@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.lukario.circleofinevitability.CircleOfInevitability;
@@ -101,7 +102,7 @@ public class TwilightGiant {
 
     // Ability 1 - Warrior's Charge (Sequence 9)
     static final int CHARGE_SEQUENCE = 9;
-    static final int CHARGE_COST = 250;
+    static final int CHARGE_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double CHARGE_RANGE = 8.0;
     static final double CHARGE_SPEED = 1.4;              // blocks per tick at most
     static final int CHARGE_TICKS = 12;                  // the rush lets go after this long anyway
@@ -111,14 +112,14 @@ public class TwilightGiant {
     static final double CHARGE_LIFT = 0.45;
     static final double CHARGE_SHOVE = 0.7;              // ...and those you brush past are shoved aside
     // sneak: Divine Blood
-    static final int BLOOD_COST = 250;
+    static final int BLOOD_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final float BLOOD_HEAL = 0.4f;                // of your maximum health, at once
     static final int BLOOD_TICKS = 200;                  // Strength II and Speed II this long
     static final int BLOOD_LEVEL = 1;
 
     // Ability 2 - Gladiator's Flurry (Sequence 8)
     static final int FLURRY_SEQUENCE = 8;
-    static final int FLURRY_COST = 300;
+    static final int FLURRY_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double FLURRY_RANGE = 4.0;
     static final int FLURRY_BLOWS = 5;
     static final int FLURRY_EVERY = 3;                   // ticks between two blows
@@ -127,7 +128,7 @@ public class TwilightGiant {
     static final double FLURRY_THROW = 1.1;              // ...and the last one throws it
     static final double FLURRY_LIFT = 0.35;
     // sneak: Supernatural Resistance
-    static final int RESIST_COST = 300;
+    static final int RESIST_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int RESIST_TICKS = 160;
     static final float RESIST_CUT = 0.4f;                // supernatural damage 40% less (status/SupernaturalResistance)
 

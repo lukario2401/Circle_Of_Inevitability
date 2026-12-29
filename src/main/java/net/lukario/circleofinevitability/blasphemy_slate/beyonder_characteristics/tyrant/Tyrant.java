@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Casts;
@@ -22,8 +23,8 @@ public final class Tyrant {
     public static final String PATHWAY = "Tyrant", PREFIX = "thunder_god_";
     public static final String SCALES = PREFIX + "scales", WRATH = PREFIX + "wrath", SOURCE = PREFIX + "source";
     public enum Spell {
-        HARPOON(9,10,0,"Throw a harpoon; drag an enemy or grapple to solid ground/water."),
-        ILLUSORY_SCALES(9,10,0,"Ten seconds of scales and absorption. Stronger while wet. Cast again to dismiss freely."),
+        HARPOON(9,LowSequenceCosts.SEQ9_NORMAL,0,"Throw a harpoon; drag an enemy or grapple to solid ground/water."),
+        ILLUSORY_SCALES(9,LowSequenceCosts.SEQ9_NORMAL,0,"Ten seconds of scales and absorption. Stronger while wet. Cast again to dismiss freely."),
         RAGING_BLOW(8,200,0,"Spend at least three Rage on one blow and its splash. Full Rage breaks a guard."),
         WRATH(8,200,0,"Strength II, Speed I, faster swings and fear immunity for ten seconds; weakness afterward."),
         WATER_VEIL(7,1250,200,"Drown and silence one enemy for six seconds. Cleanse removes the veil."),

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpells;
 import net.lukario.circleofinevitability.combat.Intentions;
 import net.lukario.circleofinevitability.combat.Later;
@@ -45,7 +46,7 @@ final class EverlastingWords implements EverlastingPart {
     // =========================
     // Costs (spirituality)
     // =========================
-    static final int WORD_COST = 5, QUICKSILVER_COST = 4, UNSPOKEN_COST = 9000;
+    static final int WORD_COST = LowSequenceCosts.SEQ9_NORMAL, QUICKSILVER_COST = LowSequenceCosts.SEQ9_LIGHT, UNSPOKEN_COST = 9000;
 
     // =========================
     // Numbers (blocks, ticks, damage)

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -96,7 +97,7 @@ public class ProfanePresbyter {
 
     // Ability 1 - Divination (Sequence 9)
     public static final int DIVINATION_SEQUENCE = 9;
-    public static final int DIVINATION_COST = 250;
+    public static final int DIVINATION_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double DIVINATION_RADIUS = 24.0;        // the pulse finds every enemy this close
     static final int REVEAL_TICKS = 200;                 // they glow (seen through walls) this long
     static final int MARK_TICKS = 200;                   // the strongest of them is marked this long...
@@ -112,14 +113,14 @@ public class ProfanePresbyter {
 
     // Ability 2 - Whispers (Sequence 8)
     public static final int WHISPERS_SEQUENCE = 8;
-    public static final int WHISPERS_COST = 300;                // Sequence 8 holds 400
+    public static final int WHISPERS_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double WHISPERS_RANGE = 24.0;
     static final int WHISPERS_TICKS = 160;               // how long the mouths whisper to it
     static final float WHISPERS_DAMAGE = 4f;             // each second
     static final int WHISPERS_WEAKNESS_LEVEL = 0;        // Weakness I and Slowness I meanwhile
     static final int WHISPERS_SLOW_LEVEL = 0;
     // sneak: Listen
-    public static final int LISTEN_COST = 300;
+    public static final int LISTEN_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int LISTEN_TICKS = 300;                 // 15 s of listening
     static final double LISTEN_RADIUS = 16.0;
     static final int LISTEN_PULSE = 40;                  // ticks between two listens

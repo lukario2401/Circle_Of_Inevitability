@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -104,7 +105,7 @@ public class Chained {
 
     // Ability 1 - Blood Chain (Sequence 9)
     static final int CHAIN_SEQUENCE = 9;
-    static final int CHAIN_COST = 250;
+    static final int CHAIN_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double CHAIN_RANGE = 16.0;
     static final float CHAIN_DAMAGE = 14f;
     static final int CHAIN_BLEED_TICKS = 80;             // the wound bleeds this long...
@@ -119,7 +120,7 @@ public class Chained {
     static final int CHAIN_FOUR_HOLD = 60;               // ...each holding this long
     static final float CHAIN_NO_DRAG_HEALTH = 150f;      // this much health or more: held where it stands, not dragged
     // sneak: Restraint
-    static final int RESTRAINT_COST = 250;
+    static final int RESTRAINT_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int RESTRAINT_TICKS = 200;
     static final float RESTRAINT_CUT = 0.5f;             // melee and projectiles 50% less
     static final int RESTRAINT_SILENT_SEQUENCE = 3;      // Disciple of Silence: 60% less, and not slowed
@@ -129,12 +130,12 @@ public class Chained {
 
     // Ability 2 - Moonstruck (Sequence 8)
     static final int MOON_SEQUENCE = 8;
-    static final int MOON_COST = 300;
+    static final int MOON_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double MOON_RANGE = 24.0;
     static final int MOON_TICKS = 120;
     static final double MOON_TURN_RANGE = 16.0;          // a mob turns on the nearest other mob this close
     // sneak: Lunar Frenzy
-    static final int FRENZY_COST = 400;
+    static final int FRENZY_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int FRENZY_TICKS = 200;
     static final int FRENZY_STRENGTH = 1;                // Strength II
     static final int FRENZY_SPEED = 1;                   // Speed II

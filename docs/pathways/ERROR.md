@@ -35,10 +35,10 @@ J again leaves either host mode after the one-second key debounce. Only J works 
 
 ## Single-key costs and rules
 
-- Item theft: 250 spirituality, six-block aimed enemy, one main-hand item per cast. Creative/spectator inventories are excluded. A full thief inventory drops the transferred item normally; items are moved, never copied.
+- Item theft: 45 spirituality, six-block aimed enemy, one main-hand item per cast. Creative/spectator inventories are excluded. A full thief inventory drops the transferred item normally; items are moved, never copied.
 - Life theft: 1800 spirituality, 24 blocks, `12 × might` true damage; heal 60% of health actually removed. The old permanently escalating vulnerability counter is no longer used.
 - Distance theft: 1500 spirituality, 24 blocks (48 from Sequence 1), collision-checked destination, respects teleport restrictions and grants five seconds of fall protection. These G casts have no cooldown.
-- Observation: 150 spirituality; reports the nearest loose item within 10 or 32 blocks. It does not inspect unopened containers. Decryption costs 700 and has a separate Sequence 7 check; both have no cooldown.
+- Observation: 30 spirituality; reports the nearest loose item within 10 or 32 blocks. It does not inspect unopened containers. Decryption costs 700 and has a separate Sequence 7 check; both have no cooldown.
 - Power theft: 1500 spirituality with no cooldown per attempt, 32 blocks (48 from Sequence 5). Higher-ranking spirits resist: success is `max(0.15, 1 − 0.18 × Sequence gap + 0.25 if decrypted)`, capped implicitly by comparing to a random value below one. Failed resistance checks spend the attempt; absent targets/full storage do not.
 - Up to five powers are held for twenty minutes. Sneak H releases the newest first. The victim's player key stays unavailable until release/expiry/death/logout/respec. A Beyonder mob supplies eligible abilities and is emptied for thirty seconds; this does not disable its AI abilities. At Sequence 3+, a successful attempt takes up to three distinct eligible powers, stopping when storage fills. Already-held player powers cannot be taken again. A failed stolen cast stays stored if it refused normally.
 - Parasite entry costs 6000, reaches six blocks and lasts at most two minutes. Initial mode costs 900/second and heals one health/second. Deep mode costs 2600/second and drains two health/second without reducing the host below two health. A stronger Beyonder, creative/spectator player, occupied host or recently exited host is refused. Hosts resist re-entry for five seconds; parasite entry/exit has a one-second debounce. Host death ejects the parasite for eight magic damage. Leaving is free.
@@ -51,7 +51,7 @@ All regular G/H/K casts have no cooldown. Parasite keeps its one-second input de
 
 | Entry | Sequence | Cost | Cooldown | Effect |
 | --- | --- | --- | --- | --- |
-| Swindler's Charm | 8 | 500 | 8 s | Six seconds unnoticed; attacks end it |
+| Swindler's Charm | 8 | 200 | 8 s | Six seconds unnoticed; attacks end it |
 | Steal Intent | 5 | 2000 | 8 s | Aimed target at 32 blocks briefly loses attacks, item use and abilities; clears a mob's target |
 | Steal Dream | 5 | 2400 | 12 s | Five-second interruptible sleep, reduced by shared player/boss hold rules; steals up to 1200 spirituality, at most 10% of what the target has |
 | Mentor of Deceit | 3 | 6000 | 15 s | Up to 24 enemies within twelve blocks gain 35% attack falter for eight seconds and a short ability interruption |

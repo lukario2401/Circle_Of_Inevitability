@@ -192,17 +192,17 @@ Sword swings use the same first- and third-person animation implementation as Er
 
 ## Starting numbers
 
-Costs follow the Fool curve (250 at Sequence 9 up to 12000 at Sequence 3). Sequences 2, 1 and 0 continue it by guess, so tune them against the spirituality pool there. Single keys have a cost only; wheel entries also have a cooldown in seconds, which stops applying at Sequence 4 (so entries from Sequence 3 on show a dash). Everything else is in the descriptions above.
+Costs follow the Fool curve (45 at Sequence 9 up to 12000 at Sequence 3). Sequences 2, 1 and 0 continue it by guess, so tune them against the spirituality pool there. Single keys have a cost only; wheel entries also have a cooldown in seconds, which stops applying at Sequence 4 (so entries from Sequence 3 on show a dash). Everything else is in the descriptions above.
 
 | Ability | Cost | Cooldown |
 |---|---|---|
-| Verdict, Brainwash | 250 | |
-| Brute Force, Iron Will | 600 | |
+| Verdict, Brainwash | 45 | |
+| Brute Force, Iron Will | 200 | |
 | Weaken, Charm, Arrogance, Connect | 1250, 1500, 1250, 800 | 8, 14, 12, 6 |
 | Coin Shot | 1000 | 3 |
 | Distort, Seal | 2450 | |
 | Disorder, Paces | 3000 | |
-| Raise Mausoleum (+100 per mausoleum already standing) | 700 | 5 |
+| Raise Mausoleum (+100 per mausoleum already standing) | 200 | 5 |
 | Corrosion, Step, Majesty, Bestowment, Exploit, Magnify, Mausoleum Salvo, Mausoleum Blast | 2450, 800, 3000, 6000, 4000, 5000, 4000, 5000 | 20, 4, 18, 12, 15, 20, 8, 10 |
 | Ruin | 2800 | 10 |
 | Frenzy, Entropy, Abolition, Exile, Inversion, Coronation, Decree | 12000, 20000, 30000, 15000, 45000, 30000, 25000 | — |

@@ -43,7 +43,7 @@ The abilities do not each get a Sequence of their own. Sequence 6 has six abilit
 | Hand of Order (1) | Order Proxy, Quell Disorder |
 | Justiciar (0) | Court of Judgment |
 
-Costs are spirituality, in the same scale as Fool (250 at the bottom, 12000 at Sequence 3). Costs for Sequences 2, 1 and 0 are set against the full bars there (78400, 86000 and 100000: `Beyonder.SEQUENCES`), the other Pathways' costs at the same Sequence, and what a sneak recast (3 times the cost, no cooldown) comes to. Cooldowns are in seconds and are a starting guess.
+Costs are spirituality, in the same scale as Fool (45 at the bottom, 12000 at Sequence 3). Costs for Sequences 2, 1 and 0 are set against the full bars there (78400, 86000 and 100000: `Beyonder.SEQUENCES`), the other Pathways' costs at the same Sequence, and what a sneak recast (3 times the cost, no cooldown) comes to. Cooldowns are in seconds and are a starting guess.
 
 | Ability | Cost | Part of the bar it unlocks at | Recast (x3) | Why |
 | --- | --- | --- | --- | --- |
@@ -60,8 +60,8 @@ If the bars in `Beyonder.SEQUENCES` change, check the recasts of Order Proxy and
 
 | Key | Ability | Sequence | Normal cast | Sneak cast |
 | --- | --- | --- | --- | --- |
-| 1 | Authority | Arbiter (9) | **Halt**: one word at the enemy you look at (16 blocks). It is stopped for 2 seconds (held, cannot act; a player for 1 second) and every mob that was hunting you forgets you. Cost 250, no cooldown. | **Presence**: a wave of Authority 8 blocks around you. Enemies get Slowness II and Weakness I for 6 seconds, and mobs under 60 max health are cowed: they cannot attack for 3 seconds. Players are only slowed. Cost 400, no cooldown. |
-| 2 | Jurisdiction | Sheriff (8) | **Jurisdiction**: claim a circle of ground, 24 blocks radius, centered where you stand, for 120 seconds (cast again to move it; one at a time). Inside it you sense every enemy that steps in (a soft chime and a glow through walls that only you see), and the place helps you: your Order abilities cost 20% less and your Decrees last 25% longer. Outside it you are on your own. Cost 1250, no cooldown. | **Recognition**: memorize the enemy you look at (48 blocks). For 60 seconds it glows through walls for you, leaves footprints only you see, and its distance is always shown while it is within 64 blocks. One at a time. Cost 600, no cooldown. |
+| 1 | Authority | Arbiter (9) | **Halt**: one word at the enemy you look at (16 blocks). It is stopped for 2 seconds (held, cannot act; a player for 1 second) and every mob that was hunting you forgets you. Cost 45, no cooldown. | **Presence**: a wave of Authority 8 blocks around you. Enemies get Slowness II and Weakness I for 6 seconds, and mobs under 60 max health are cowed: they cannot attack for 3 seconds. Players are only slowed. Cost 75, no cooldown. |
+| 2 | Jurisdiction | Sheriff (8) | **Jurisdiction**: claim a circle of ground, 24 blocks radius, centered where you stand, for 120 seconds (cast again to move it; one at a time). Inside it you sense every enemy that steps in (a soft chime and a glow through walls that only you see), and the place helps you: your Order abilities cost 20% less and your Decrees last 25% longer. Outside it you are on your own. Cost 200, no cooldown. | **Recognition**: memorize the enemy you look at (48 blocks). For 60 seconds it glows through walls for you, leaves footprints only you see, and its distance is always shown while it is within 64 blocks. One at a time. Cost 200, no cooldown. |
 | 3 | Interrogation | Interrogator (7) | Wheel: Psychic Lashing, Psychic Piercing, Whip of Pain. | The last pick again, without the wheel. |
 | 4 | Verdict | Judge (6) and up | Wheel: Imprison, Exile, Death, Maintain Secrecy, Deprivation, Execution. | The last pick again, without the wheel. |
 | 5 | Decree | Judge (6) and up | Wheel: Prohibition: Passage, Prohibition: Concealment, Imperative: Reality, Contract. | The last pick again, without the wheel. |

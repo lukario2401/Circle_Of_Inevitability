@@ -271,10 +271,10 @@ A Patient fights by being sick near people. You hurt yourself a little to hurt e
 
 | Entry | Seq | Cost | What it does |
 | --- | --- | --- | --- |
-| Open an Ulcer | 9 | 3 + 1 heart | A sore on your body bursts. Everything within 4 blocks is infected, and for 6 seconds so is anyone who comes within 2. Half a block wider each Sequence. |
-| Spit | 9 | 3 + 1 Colony | A glob that flies 16 blocks, does 3 damage and infects. In the face it blinds for 1 second. |
-| Taint | 9 | 4 | Coat your hand or weapon: your next 5 hits infect and do 2 more damage. Aimed at food, a chest or water, it taints that for 5 minutes instead. |
-| Sickbed | 9 | 5 | Lie down where you are for up to 5 seconds. You heal a heart and grow a Colony each second, and mobs you have not just hit lose interest in the dying. Moving ends it. |
+| Open an Ulcer | 9 | 30 + 1 heart | A sore on your body bursts. Everything within 4 blocks is infected, and for 6 seconds so is anyone who comes within 2. Half a block wider each Sequence. |
+| Spit | 9 | 30 + 1 Colony | A glob that flies 16 blocks, does 3 damage and infects. In the face it blinds for 1 second. |
+| Taint | 9 | 30 | Coat your hand or weapon: your next 5 hits infect and do 2 more damage. Aimed at food, a chest or water, it taints that for 5 minutes instead. |
+| Sickbed | 9 | 45 | Lie down where you are for up to 5 seconds. You heal a heart and grow a Colony each second, and mobs you have not just hit lose interest in the dying. Moving ends it. |
 | My Strain | 9 | Free | Open your Strain: name it, pick its symptoms and how it travels. Changes only outside a fight. |
 
 **The first choice you make.** With one symptom, Fever kills slowly, Sores helps in a brawl, and Cough stops archers. That choice already feels like your own pathway at Sequence 9.

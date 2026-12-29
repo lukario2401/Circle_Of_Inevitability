@@ -18,7 +18,7 @@ public final class ProfanePresbyterGuide {
         cards.add(slot("Divination", "divination", 1, PRESS, DIVINATION_SEQUENCE, DIVINATION_COST,
                 "Reveal nearby enemies and mark the strongest.",
                 "After 1.1s, enemies within 24 blocks glow for 10s. The one with the most maximum health takes 25% more damage for 10s. "
-                        + "Reports its health, distance and the number found. The ordinary Sequence 9 bar holds 20."));
+                        + "Reports its health, distance and the number found. The ordinary Sequence 9 bar holds 300."));
         cards.add(slot("Whispers", "whispers", 2, PRESS, WHISPERS_SEQUENCE, WHISPERS_COST,
                 "Wear down one enemy and disrupt its pursuit.",
                 "Aim within 24 blocks. Deal 4 damage each second for 8s and refresh Weakness I and Slowness I. "

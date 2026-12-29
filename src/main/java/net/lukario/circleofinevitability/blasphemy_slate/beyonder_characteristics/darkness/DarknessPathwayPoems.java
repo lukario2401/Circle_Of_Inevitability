@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Poem;
@@ -63,13 +64,13 @@ public final class DarknessPathwayPoems {
     static final float QUICK_CAST_COST = 2f;
 
     static final int TRANQUILIZE_SEQUENCE = 8;
-    static final int TRANQUILIZE_COST = 300;
+    static final int TRANQUILIZE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int TRANQUILIZE_COOLDOWN = 200;
     static final double TRANQUILIZE_RADIUS = 10.0;
     static final double TRANQUILIZE_LOOK = 16.0;
 
     static final int LULLABY_SEQUENCE = 8;
-    static final int LULLABY_COST = 300;
+    static final int LULLABY_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int LULLABY_COOLDOWN = 600;
     static final double LULLABY_RANGE = 8.0;
     static final double LULLABY_ANGLE = 30.0;
@@ -77,13 +78,13 @@ public final class DarknessPathwayPoems {
     static final int LULLABY_RESISTED = 60;              // a player who shakes it off: blank this long
 
     static final int PACIFY_SEQUENCE = 8;
-    static final int PACIFY_COST = 300;
+    static final int PACIFY_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int PACIFY_COOLDOWN = 600;
     static final double PACIFY_RANGE = 16.0;
     static final int PACIFY_TICKS = 160;
 
     static final int FEAR_SEQUENCE = 8;
-    static final int FEAR_COST = 300;
+    static final int FEAR_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int FEAR_COOLDOWN = 400;
     static final double FEAR_RANGE = 12.0;
     static final double FEAR_ANGLE = 35.0;

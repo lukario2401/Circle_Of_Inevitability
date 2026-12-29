@@ -72,7 +72,7 @@ The abilities do not each get a Sequence of their own. Sequence 6 and Sequence 4
 | 6 | Foul Tongue wheel | Devil (6) | Recast the last pick | Open the wheel |
 | 7 | Blood and Filth wheel | Demon (4) | Recast the last pick | Open the wheel |
 
-### Key 1: Criminal's Kit (Criminal, 9). Cost 10 each
+### Key 1: Criminal's Kit (Criminal, 9). Cost 45 each
 
 | Cast | What it does |
 |---|---|
@@ -232,7 +232,7 @@ The registered `MeleeCombo` could have six hits: Rusty Cut, Gut Slash, Backhand,
 
 ## Starting numbers
 
-Costs follow the Fool curve (Sequence 6 about 1500, 5 about 3000, 4 about 6000, 3 about 12000). Sequences 2, 1 and 0 continue it by guess; the pool from Sequence 2 is 78400 and refills at once. **The three first keys are set to costs that can be paid at their own unlock Sequence** (Sequence 9 holds a bar of 20, Sequence 8 holds 400, Sequence 7 holds 1980), as Tyrant had to do after its first draft: 10, 200, and 700 and 900.
+Costs follow the Fool curve (Sequence 6 about 1500, 5 about 3000, 4 about 6000, 3 about 12000). Sequences 2, 1 and 0 continue it by guess; the pool from Sequence 2 is 78400 and refills at once. **The three first keys are set to costs that can be paid at their own unlock Sequence** (Sequence 9 holds a bar of 300, Sequence 8 holds 800, Sequence 7 holds 1980), as Tyrant had to do after its first draft: 45, 200, and 700 and 900.
 
 ## Built from the spell kit
 

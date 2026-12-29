@@ -99,7 +99,8 @@ public final class AbilityComboGameTest {
                     tap(player, 2);
                     AbilityKeys.input(player, 5, PRESS);
                     release(player, 5);
-                    assertCombo(test, player, "conqueror_executioners_challenge", before, 2100);
+                    assertCombo(test, player, "conqueror_executioners_challenge", before,
+                            net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ8_NORMAL + 1800);
                     test.assertTrue(Taunt.isTaunted(quarry), "The challenge provokes the quarry before Cull strikes");
                 })
                 .thenIdle(18)

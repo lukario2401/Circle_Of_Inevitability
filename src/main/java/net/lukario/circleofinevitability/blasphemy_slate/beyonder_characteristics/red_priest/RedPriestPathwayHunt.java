@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
@@ -33,7 +34,7 @@ public final class RedPriestPathwayHunt {
     // Poisoned Edge (Sequence 9)
     // =========================
     static final int POISON_SEQUENCE = 9;
-    static final int POISON_COST = 15;                     // Sequence 9 holds 20
+    static final int POISON_COST = LowSequenceCosts.SEQ9_HEAVY;
     static final String POISON_COAT = "conqueror_poisoned_edge";
     static final int POISON_LASTS = 20 * 60;               // the coat dries after this long, used or not
     //                                      Seq:  0   1   2   3   4   5   6   7   8   9
@@ -48,7 +49,7 @@ public final class RedPriestPathwayHunt {
     // Field Dressing (Sequence 9)
     // =========================
     static final int DRESSING_SEQUENCE = 9;
-    static final int DRESSING_COST = 15;
+    static final int DRESSING_COST = LowSequenceCosts.SEQ9_HEAVY;
     //                                      Seq:  0     1     2     3     4     5     6     7     8     9
     static final float[] DRESSING_SHARE =       {.60f, .55f, .50f, .45f, .40f, .35f, .30f, .25f, .20f, .15f};  // of max health
     static final float DRESSING_LEAST = 3f;                // never less than this

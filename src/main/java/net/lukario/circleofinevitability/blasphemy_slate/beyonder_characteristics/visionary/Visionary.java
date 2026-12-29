@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -38,8 +39,8 @@ public final class Visionary {
     private static boolean initialized;
 
     static {
-        entry(BASIC, "observe", "Observe", 9, 4);
-        entry(BASIC, "spectator_state", "Spectator State", 9, 6);
+        entry(BASIC, "observe", "Observe", 9, LowSequenceCosts.SEQ9_LIGHT);
+        entry(BASIC, "spectator_state", "Spectator State", 9, LowSequenceCosts.SEQ9_NORMAL);
         entry(BASIC, "awe", "Awe", 8, 80);
         entry(BASIC, "frenzy", "Frenzy", 8, 100);
         entry(BASIC, "psychoanalysis", "Psychoanalysis", 7, 350);

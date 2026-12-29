@@ -159,14 +159,14 @@ Hitting mobs as the Paragon, registered in combat/MeleeCombos like the others. C
 
 ## Numbers to start from: cost and cooldown
 
-Recall, Survey and Ritual Circle cost 300, 350 and 400 rather than the planned 400, 600 and 900, so an Archaeologist can pay them (Sequence 8 holds 400); the code's constants are the truth now. Costs follow the Fool scale (250 at Sequence 9, 12000 at Sequence 3) and keep climbing; check them against the spirituality pool each Sequence gives. A cooldown of 0 means "cost only", like the Fool. Damage numbers are in the tables above. A boss is anything with more than 150 maximum health (the same line Marionette uses).
+Compound Flask, Recall, Survey and Ritual Circle cost 45, 75, 120 and 120 so they fit the pools of Sequences 9 and 8 (300 and 800); the code's constants are the truth now. Costs follow the Fool scale (45 at Sequence 9, 12000 at Sequence 3) and keep climbing; check them against the spirituality pool each Sequence gives. A cooldown of 0 means "cost only", like the Fool. Damage numbers are in the tables above. A boss is anything with more than 150 maximum health (the same line Marionette uses).
 
 | Ability | Sequence | Cost | Cooldown (s) |
 |---|---|---|---|
-| Compound Flask | 9 | 250 | none (was 2) |
-| Recall | 9 | 300 | none (was 25) |
-| Survey | 8 | 350 | none (was 15) |
-| Ritual Circle | 8 | 400 | none (was 25) |
+| Compound Flask | 9 | 45 | none (was 2) |
+| Recall | 9 | 75 | none (was 25) |
+| Survey | 8 | 120 | none (was 15) |
+| Ritual Circle | 8 | 120 | none (was 25) |
 | Appraise | 7 | 1250 | none (was 3) |
 | Exploit Flaw | 7 | 1500 | none (was 10) |
 | Clockwork Rifle | 6 | 1800 | 5 |

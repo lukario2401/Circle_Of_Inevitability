@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.*;
@@ -21,10 +22,10 @@ public final class LeftHandOfDecay {
     public record Spec(int sequence, int cost, int cooldown) {}
     static final Map<LeftHandOfDecayFx.Ability, Spec> SPECS = new EnumMap<>(LeftHandOfDecayFx.Ability.class);
     static {
-        SPECS.put(ULCEROUS_BURST, new Spec(9, 250, 160));
-        SPECS.put(CARRIERS_TOUCH, new Spec(9, 250, 400));
-        SPECS.put(RED_TAPE, new Spec(8, 600, 240));
-        SPECS.put(OFFICIAL_CAPACITY, new Spec(8, 600, 600));
+        SPECS.put(ULCEROUS_BURST, new Spec(9, LowSequenceCosts.SEQ9_NORMAL, 160));
+        SPECS.put(CARRIERS_TOUCH, new Spec(9, LowSequenceCosts.SEQ9_NORMAL, 400));
+        SPECS.put(RED_TAPE, new Spec(8, LowSequenceCosts.SEQ8_HEAVY, 240));
+        SPECS.put(OFFICIAL_CAPACITY, new Spec(8, LowSequenceCosts.SEQ8_HEAVY, 600));
         SPECS.put(CORRUPTION, new Spec(7, 1250, 500));
         SPECS.put(HOLLOW_OUT, new Spec(7, 1250, 360));
         SPECS.put(LAZINESS, new Spec(6, 2450, 280));

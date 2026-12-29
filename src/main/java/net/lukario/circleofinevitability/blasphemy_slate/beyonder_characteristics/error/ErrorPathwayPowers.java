@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.combat.*;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -92,7 +93,7 @@ public final class ErrorPathwayPowers {
                 if (target instanceof Player other && (other.isCreative() || other.isSpectator())) {
                     refuse(player, "That inventory cannot be stolen from."); return;
                 }
-                if (!Spells.paySpirituality(player, 250)) return;
+                if (!Spells.paySpirituality(player, LowSequenceCosts.SEQ9_NORMAL)) return;
                 ItemStack stolen = held.split(1);
                 if (!player.getInventory().add(stolen)) player.drop(stolen, false);
             }
@@ -121,7 +122,7 @@ public final class ErrorPathwayPowers {
                     + (last == null ? ". No recent cast witnessed." : ". Recent power: " + last.name() + ".")));
             ErrorPathwayFx.steal(sl, player, target);
         } else {
-            if (!Spells.paySpirituality(player, 150)) return;
+            if (!Spells.paySpirituality(player, LowSequenceCosts.SEQ9_LIGHT)) return;
             List<ItemEntity> items = sl.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(range), e -> !e.getItem().isEmpty());
             ItemEntity nearest = items.stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
             if (nearest == null) player.sendSystemMessage(Component.literal("No loose valuables within " + (int) range + " blocks."));
@@ -139,7 +140,7 @@ public final class ErrorPathwayPowers {
 
     private static final AbilityWheel DECEIT = AbilityWheel.create("worm_of_time_deceit", "Thought and Deceit")
             .quickCastCooldown(false).quickCastCost(3f)
-            .entry("swindle", icon("swindle"), "Swindler's Charm", 8, 500, 160, ErrorPathwayPowers.guarded(ErrorPathwayPowers::swindle))
+            .entry("swindle", icon("swindle"), "Swindler's Charm", 8, LowSequenceCosts.SEQ8_HEAVY, 160, ErrorPathwayPowers.guarded(ErrorPathwayPowers::swindle))
             .description("Swindler's Charm: for six seconds you are unnoticed, mobs lose interest and spells cannot target you directly. Attacking ends it.")
             .entry("intent", icon("intent"), "Steal Intent", 5, 2000, 160, ErrorPathwayPowers.guarded(ErrorPathwayPowers::intent))
             .description("Steal the intent of the one you aim at: it briefly cannot attack, use items or abilities, and a mob loses its target.")

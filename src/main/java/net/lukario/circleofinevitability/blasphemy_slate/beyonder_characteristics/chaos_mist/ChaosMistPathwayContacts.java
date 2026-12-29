@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
@@ -46,7 +47,7 @@ import java.util.UUID;
  */
 public final class ChaosMistPathwayContacts {
 
-    static final int COST = 10;
+    static final int COST = LowSequenceCosts.SEQ9_NORMAL;
     /** How many orders may be on their way at once. */
     static final int MOST = 5;
     private static final int MINUTE = 1200;

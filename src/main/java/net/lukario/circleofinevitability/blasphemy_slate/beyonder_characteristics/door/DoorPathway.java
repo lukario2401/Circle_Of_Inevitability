@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -95,7 +96,7 @@ public class DoorPathway {
 
     // Ability 1 - Door Opening (Sequence 9)
     static final int DOOR_SEQUENCE = 9;
-    static final int DOOR_COST = 250;
+    static final int DOOR_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int DOOR_COOLDOWN = 60;
     static final double DOOR_REAL_RANGE = 8.0;                   // a real door this close just swings open (free)
     static final double DOOR_WALL = 6.0;                         // the thickest wall it opens a Door in
@@ -106,7 +107,7 @@ public class DoorPathway {
     static final int UNBAR_SEQUENCE = 4;                         // Secrets Sorcerer: Door Opening and Slip Free
                                                                          // open Teleport roots on you
     // sneak: Slip Free
-    static final int SLIP_COST = 400;
+    static final int SLIP_COST = LowSequenceCosts.SEQ9_HEAVY;
     static final int SLIP_COOLDOWN = 400;
     static final double SLIP_RANGE = 12.0;
     static final int SLIP_GUARD = 30;                            // nothing of that kind takes again for this long

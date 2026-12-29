@@ -31,9 +31,9 @@ dimension, Sequence or pathway changes. Delayed attacks require a living caster 
 | Sun, Sequence 1 | Holy Kingdom 40000 + 600/s; Servant of Faith 15000; Pure White Light 25000 |
 | Sun, Sequence 0 | Sun 50000 + 1500/s |
 
-Costs account for the actual `Beyonder` pools. Hymns cost the smaller of 250 and 25% of maximum spirituality
-(5 at Bard, 100 at Light Suppliant). Sunshine costs the smaller of 600 and 25% (100 at Light Suppliant).
-Daytime costs the smaller of 1250 and 62.5% (250 at Light Suppliant). The draft's 90000 Sun price exceeded
+Costs account for the actual `Beyonder` pools. Hymns cost 45 at Bard, 120 at Light Suppliant and 250 from Sequence 7. Sunshine and Daytime cost 200 at
+Light Suppliant; from Sequence 7 Sunshine costs the smaller of 600 and 25% of maximum spirituality, and
+Daytime the smaller of 1250 and 62.5%. The draft's 90000 Sun price exceeded
 the real 78400 pool; its implemented price is 50000. Upkeep begins after opening, without a second initial
 charge. The mod currently refills Sequence 2–0 spirituality every tick; upkeep uses that existing economy.
 

@@ -68,10 +68,10 @@ Costs are spirituality. "Damage" is before growth and threads. Holds, stuns and 
 
 | Ability | Seq | Cost | Numbers |
 | --- | --- | --- | --- |
-| Feel the Flow | 9 | 4 | Every life within 24 blocks (4 more for each Sequence, 40 at most) shows for 10 s, and who hunts you. 1 thread of whoever you look at |
-| Pluck a Thread | 9 | 4 | Reach 16 (2 more for each Sequence). 3 damage, interrupts, 1 thread |
-| Follow the Thread | 9 | 3 | A line only you see leads to a creature you hold threads of, your hunter, your bed or your last death, for 60 s |
-| Feel the Change | 9 | 7 | For 8 s you step out of the next blow (2 from Sequence 7, 3 from 4) and gather a thread of the striker. Not while rooted |
+| Feel the Flow | 9 | 30 | Every life within 24 blocks (4 more for each Sequence, 40 at most) shows for 10 s, and who hunts you. 1 thread of whoever you look at |
+| Pluck a Thread | 9 | 30 | Reach 16 (2 more for each Sequence). 3 damage, interrupts, 1 thread |
+| Follow the Thread | 9 | 30 | A line only you see leads to a creature you hold threads of, your hunter, your bed or your last death, for 60 s |
+| Feel the Change | 9 | 45 | For 8 s you step out of the next blow (2 from Sequence 7, 3 from 4) and gather a thread of the striker. Not while rooted |
 
 ### 2 Fate Symphony
 

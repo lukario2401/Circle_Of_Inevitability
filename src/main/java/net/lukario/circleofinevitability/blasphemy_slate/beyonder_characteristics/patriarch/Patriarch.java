@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -50,15 +51,15 @@ public final class Patriarch {
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
     static final AbilityWheel SCROOGE_KEY = wheel("patriarch_scrooge", "Scrooge").selectThenFire()
-            .entry("toss_a_coin", icon("toss_a_coin"), "Toss a Coin", SCROOGE, 4, 0, PatriarchScrooge::tossACoin)
+            .entry("toss_a_coin", icon("toss_a_coin"), "Toss a Coin", SCROOGE, LowSequenceCosts.SEQ9_LIGHT, 0, PatriarchScrooge::tossACoin)
             .description("Throw a coin where you look. The nearest enemy wants it and goes to pick it up. Hold an ingot, emerald, diamond or netherite in your other hand to throw that instead.")
-            .entry("table_scraps", icon("table_scraps"), "Table Scraps", SCROOGE, 4, 0, PatriarchScrooge::tableScraps)
+            .entry("table_scraps", icon("table_scraps"), "Table Scraps", SCROOGE, LowSequenceCosts.SEQ9_LIGHT, 0, PatriarchScrooge::tableScraps)
             .description("Throw food from your other hand, or an old crust. The nearest enemy gets hungry and eats it, with whatever that food does.")
-            .entry("that_is_mine", icon("that_is_mine"), "That Is Mine", SCROOGE, 3, 0, PatriarchScrooge::thatIsMine)
+            .entry("that_is_mine", icon("that_is_mine"), "That Is Mine", SCROOGE, LowSequenceCosts.SEQ9_LIGHT, 0, PatriarchScrooge::thatIsMine)
             .description("See what you lost in the last 10 minutes through walls. Look at whoever carries it and it flies back with interest.")
-            .entry("pay_up", icon("pay_up"), "Pay Up", SCROOGE, 4, 0, PatriarchScrooge::payUp)
+            .entry("pay_up", icon("pay_up"), "Pay Up", SCROOGE, LowSequenceCosts.SEQ9_LIGHT, 0, PatriarchScrooge::payUp)
             .description("A close blow. Twice as hard on whoever carries something of yours, and it drops a piece of its loot.")
-            .entry("tight_fist", icon("tight_fist"), "Tight Fist", SCROOGE, 5, 0, PatriarchScrooge::tightFist)
+            .entry("tight_fist", icon("tight_fist"), "Tight Fist", SCROOGE, LowSequenceCosts.SEQ9_NORMAL, 0, PatriarchScrooge::tightFist)
             .description("For 4 seconds you give nothing away: less damage, and nobody can push or disarm you.");
 
     static final AbilityWheel HEDONIST_KEY = wheel("patriarch_hedonist", "Hedonist").selectThenFire()

@@ -414,14 +414,14 @@ Costs are spirituality. "R" is Resonance.
 
 | Entry | Seq | Cost | What it does |
 | --- | --- | --- | --- |
-| Midoro's Worship | 9 | 5 | Kneel for 3 seconds, not within 8 seconds of a fight. The ladder opens: see below |
-| Leaden Word | 9 | 5 | 3 damage. For 4 seconds it is slow, cannot jump and falls out of the air |
-| Sweet Word | 9 | 5 | A mob forgets you for 6 seconds and is not angry. An enemy player is 25% weaker for 3 seconds. A friend, or you with nobody aimed at, heals 4 |
-| Thunderous Word | 9 | 5 | A cone of 8 blocks: 3 damage, thrown back, and what it was doing is broken off |
-| Quicksilver Word | 9 | 4 | A dash of 8 blocks. Enemies you pass gain 10 R. Your next blow within 3 seconds does 3 more |
-| Cutting Word | 9 | 5 | 5 damage, and it bleeds 1 a second for 4 seconds |
-| Hushed Word | 9 | 5 | 2 damage, blind for 2 seconds, silenced for 1.5 seconds and 0.25 more for each Sequence. A player or a boss has 2 seconds to answer before it works on them again |
-| Radiant Word | 9 | 5 | A flash 4 blocks wide where you look: 3 damage, 6 to the undead, blind for 1.5 seconds |
+| Midoro's Worship | 9 | 45 | Kneel for 3 seconds, not within 8 seconds of a fight. The ladder opens: see below |
+| Leaden Word | 9 | 45 | 3 damage. For 4 seconds it is slow, cannot jump and falls out of the air |
+| Sweet Word | 9 | 45 | A mob forgets you for 6 seconds and is not angry. An enemy player is 25% weaker for 3 seconds. A friend, or you with nobody aimed at, heals 4 |
+| Thunderous Word | 9 | 45 | A cone of 8 blocks: 3 damage, thrown back, and what it was doing is broken off |
+| Quicksilver Word | 9 | 30 | A dash of 8 blocks. Enemies you pass gain 10 R. Your next blow within 3 seconds does 3 more |
+| Cutting Word | 9 | 45 | 5 damage, and it bleeds 1 a second for 4 seconds |
+| Hushed Word | 9 | 45 | 2 damage, blind for 2 seconds, silenced for 1.5 seconds and 0.25 more for each Sequence. A player or a boss has 2 seconds to answer before it works on them again |
+| Radiant Word | 9 | 45 | A flash 4 blocks wide where you look: 3 damage, 6 to the undead, blind for 1.5 seconds |
 | Unspoken Word | 3 | 9000 | The door opens where you look, up to 32 blocks away. Everything within 6 blocks takes 40 damage that nothing softens, and 40 R |
 
 - **Words reach** 16 blocks and 2 more for each Sequence, 32 at most. Each gives 10 R and wakes a living Secret of its gate at half strength.

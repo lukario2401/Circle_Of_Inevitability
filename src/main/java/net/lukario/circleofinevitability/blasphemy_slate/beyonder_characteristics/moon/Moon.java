@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpells;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -96,28 +97,28 @@ public class Moon {
 
     // Ability 1 - Medicine Concoction (Sequence 9)
     static final int MEDICINE_SEQUENCE = 9;
-    static final int MEDICINE_COST = 250;
+    static final int MEDICINE_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double MEDICINE_RANGE = 20.0;
     static final double MEDICINE_RADIUS = 3.5;
     static final int MEDICINE_TICKS = 160;               // the cloud lingers this long
     static final float MEDICINE_HEAL = 1f;               // health every half second, for you and your allies in it
     static final int MEDICINE_POISON_LEVEL = 0;          // enemies in it: Poison I
     // sneak: Spirit Vision
-    static final int VISION_COST = 250;
+    static final int VISION_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double VISION_RADIUS = 24.0;
     static final int VISION_TICKS = 300;                 // everything seen glows (through walls) this long
     static final int VISION_REFRESH = 40;                // its health circle is brought up to date this often
 
     // Ability 2 - Taming (Sequence 8)
     static final int TAMING_SEQUENCE = 8;
-    static final int TAMING_COST = 300;                  // Sequence 8 holds 400
+    static final int TAMING_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double TAMING_RANGE = 20.0;
     static final int TAME_TICKS = 1200;                  // it fights for you this long (Marionette, 3 at most)
     static final float TAME_MAX_HEALTH = 40f;            // at Sequence 8 only mobs with this much max health or less...
     static final float TAME_MAX_HEALTH_PER_SEQUENCE = 20f; // ...and this much more for every Sequence past it
     static final int TAME_RESIST_HOLD = 30;              // a boss or a player is only held in place this long
     // sneak: Animal Sense
-    static final int SENSE_COST = 300;
+    static final int SENSE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double SENSE_RADIUS = 16.0;
     static final double SENSE_HUNT_RANGE = 24.0;
     static final int SENSE_TICKS = 200;                  // speed and strength for the animals this long

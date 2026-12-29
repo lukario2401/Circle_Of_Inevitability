@@ -44,7 +44,7 @@ Every Sequence has its own numbers. Tyrant has new wheel entries at both Sequenc
 
 Where the numbers come from: the old ascension stage ran 1..8. Sequence 9 has the numbers of old stage 1, Sequence 8 of stage 2, down to Sequence 2 with stage 8 (changed on 2026-10-11; before that Sequence 9 and 8 shared the stage 1 numbers). They have been rebalanced since, so the table no longer matches the old stages exactly. The ability gates did not move with them: a gate `stage >= N` is still `Beyonder.hasSequence(player, 9 - N)`.
 
-Note: many abilities cost 250 or more. Sequence 9 (maximum 300) can pay 250 once from a full bar; Sequence 8 holds 800.
+What Sequence 9 and 8 abilities cost: `LowSequenceCosts` (beside `Beyonder`) holds the tiers every Pathway uses. Sequence 9 (300): light 30, normal 45, heavy 75, great 150. Sequence 8 (800): normal 120, heavy 200, great 600; Sequence 8 abilities that already cost 200 or less keep their own numbers. Change a tier there and every ability in it follows. A new ability takes its cost from a tier, such as `LowSequenceCosts.SEQ9_NORMAL`.
 
 ## Required Sequence of every ability key
 

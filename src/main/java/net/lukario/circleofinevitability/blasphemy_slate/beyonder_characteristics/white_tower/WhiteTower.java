@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.combat.*;
@@ -90,7 +91,7 @@ public final class WhiteTower {
             }
             if(marked)Appraisal.spend(p,target);sound(sp,"deductive_strike");return;
         }
-        if(!Spells.paySpirituality(p,key==1?8:120))return;
+        if(!Spells.paySpirituality(p,key==1?LowSequenceCosts.SEQ9_NORMAL:120))return;
         mark(p,target,200,.1f);
         if(key==1) {
             String mood=Fear.isAfraid(target)?"afraid":target instanceof Mob m && m.getTarget()!=null?"furious":"calm";
@@ -100,7 +101,7 @@ public final class WhiteTower {
             if(Beyonder.hasSequence(p,8))p.sendSystemMessage(Component.literal("Weakness: "+WEAKNESS.of(target)));
             String learned="omniscient_read_"+target.getType().toString();
             if(p.getPersistentData().getLongOr(learned,0)<=sl.getGameTime()){
-                p.getPersistentData().putLong(learned,sl.getGameTime()+12000);Spells.giveSpirituality(p,10);sp.giveExperiencePoints(2);
+                p.getPersistentData().putLong(learned,sl.getGameTime()+12000);Spells.giveSpirituality(p,LowSequenceCosts.SEQ9_NORMAL);sp.giveExperiencePoints(2);
             }
             if(Beyonder.hasSequence(p,4))p.sendSystemMessage(Component.literal("Beyonder: "+Beyonders.isBeyonder(target)+(Beyonder.hasSequence(p,3)?" "+Beyonders.describe(target):"")));
             show(sl,target,"info_card",120);sound(sp,"reading");
@@ -118,7 +119,7 @@ public final class WhiteTower {
     public static String weakness(LivingEntity target) { return WEAKNESS.of(target); }
     private static void ritual(ServerPlayer p,ServerLevel sl) {
         if(Countdown.isRunning(p))return;
-        if(!Spells.paySpirituality(p,15))return;
+        if(!Spells.paySpirituality(p,LowSequenceCosts.SEQ9_HEAVY))return;
         Vec3 at=p.position();float health=p.getHealth();
         Runnable finish=()->{
             double radius=Beyonder.hasSequence(p,7)?3:Beyonder.hasSequence(p,8)?2.5:2;

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.bestiary.Bestiary;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.bestiary.Creature;
@@ -54,7 +55,7 @@ final class EternalAeonDance {
 
     // Summoning Dance: a spirit of the Bestiary possesses you and lends its power
     static final int SUMMON_SEQUENCE = EternalAeon.DANCER;
-    static final int SUMMON_COST = 10;                       // Sequence 9 holds 20
+    static final int SUMMON_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int SUMMON_BLOOD = 2;                       // and 2 hearts of blood
     static final int SUMMON_DANCE = 3;                       // seconds of dancing
     static final double SUMMON_RANGE = 12, SUMMON_RANGE_CONTRACTEE = 16, SUMMON_RANGE_APPROPRIATOR = 24;
@@ -67,7 +68,7 @@ final class EternalAeonDance {
 
     // Enigmatic Dance
     static final int ENIGMA_SEQUENCE = EternalAeon.DANCER;
-    static final int ENIGMA_COST = 15;
+    static final int ENIGMA_COST = LowSequenceCosts.SEQ9_HEAVY;
     static final int ENIGMA_DANCE = 2;
     static final double ENIGMA_RADIUS = 8, ENIGMA_RADIUS_APPROPRIATOR = 12;
     static final int ENIGMA_TICKS = 200;
@@ -77,7 +78,7 @@ final class EternalAeonDance {
 
     // Wall of Spirituality
     static final int WALL_SEQUENCE = EternalAeon.DANCER;
-    static final int WALL_COST = 5;
+    static final int WALL_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double WALL_RADIUS = 3;
     static final int WALL_TICKS = 1200;
     static final String WALL = "eternal_aeon_spirit_wall";
@@ -92,7 +93,7 @@ final class EternalAeonDance {
 
     // Rhythm Step
     static final int STEP_SEQUENCE = EternalAeon.DANCER;
-    static final int STEP_COST = 5;
+    static final int STEP_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double STEP_BLOCKS = 4, STEP_BLOCKS_APPROPRIATOR = 6;
     static final int STEP_UNTOUCHABLE = 6;
     static final double STEP_SCARES = 8;                     // Fate Appropriator: villagers this close flee your shadow

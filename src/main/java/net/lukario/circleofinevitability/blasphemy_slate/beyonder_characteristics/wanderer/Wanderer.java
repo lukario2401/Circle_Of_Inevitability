@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.minecraft.core.UUIDUtil;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.DamageFx;
@@ -313,10 +314,10 @@ public class Wanderer {
     // Ability 1
     public static void wandererStarBurst(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseClassWanderer(player, bypassClassCheck)) return;
-        if (SoulCore.getSpirituality(player) < 250) return;
+        if (SoulCore.getSpirituality(player) < LowSequenceCosts.SEQ9_NORMAL) return;
         if (!Beyonder.hasSequence(player, 9)) return;
 
-        SoulCore.setSpirituality(player,SoulCore.getSpirituality(player)-250);
+        SoulCore.setSpirituality(player,SoulCore.getSpirituality(player)-LowSequenceCosts.SEQ9_NORMAL);
 
         if (player.isShiftKeyDown()){
             if (player.getPersistentData().getIntOr(NBT_WANDERER_STAR_COUNT, 0)>=1){
@@ -388,10 +389,10 @@ public class Wanderer {
     // Ability 2
     public static void wandererDash(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseClassWanderer(player, bypassClassCheck)) return;
-        if (SoulCore.getSpirituality(player) < 250) return;
+        if (SoulCore.getSpirituality(player) < LowSequenceCosts.SEQ8_NORMAL) return;
         if (!Beyonder.hasSequence(player, 8)) return;
 
-        SoulCore.setSpirituality(player,SoulCore.getSpirituality(player)-250);
+        SoulCore.setSpirituality(player,SoulCore.getSpirituality(player)-LowSequenceCosts.SEQ8_NORMAL);
 
         if (player.isShiftKeyDown()){
             teleport(player,sl,16);

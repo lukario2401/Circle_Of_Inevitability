@@ -18,7 +18,7 @@ rechecks Sequence, pathway, spirituality and cooldown on the server.
 
 | Key | Unlock | Normal | Sneak | Spirituality |
 | --- | --- | --- | --- | --- |
-| G / 1 | Monster, 9 | Danger Premonition | Spirit Vision | 10 |
+| G / 1 | Monster, 9 | Danger Premonition | Spirit Vision | 45 |
 | H / 2 | Robot, 8 | Calculation | Machine Mind | 200 |
 | J / 3 | Lucky One, 7 | Bestow signed luck menu | Spin the Wheel | 1,250 / 250 |
 | K / 4 | Calamity Priest, 6 | Calamity Redirection | Calamity Attraction | 2,000 |
@@ -28,8 +28,8 @@ rechecks Sequence, pathway, spirituality and cooldown on the server.
 
 Keys 1, 2 and 4 have no fixed cooldown. Spin has six seconds at Sequences 7–5 and
 **no cooldown from Sequence 4**. Its price and signed spending still apply. The
-PDF's 250/600 costs for Sequences 9/8 were unaffordable with the current 20/400
-maximum spirituality; the implemented 10/200 costs replace them.
+PDF's 250/600 costs for Sequences 9/8 do not fit the current 300/800
+maximum spirituality; the implemented 45/200 costs replace them.
 
 ## Signed luck reserve
 

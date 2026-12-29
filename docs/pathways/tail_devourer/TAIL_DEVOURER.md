@@ -338,10 +338,10 @@ past the one the entry unlocks at, and 40% while Ravenous. Bosses are held half 
 
 | Entry | Seq | Cost | What it does |
 | --- | --- | --- | --- |
-| Dirty Blow | 9 | 4 | Leaps 4 blocks and strikes for 3, 2 more with empty hands. In a row (5 seconds): a kick to the knee, slow for 3 seconds; sand, blind for 2; a headbutt, 5 damage and stunned for 1 |
-| Hungry Look | 9 | 5 | Within 12 blocks. It freezes for 1 second, and you do 15% more to it for 10. One of 10 health or less, or no taller than a block, runs for 5 seconds |
-| Adapt | 9 | 5 | 3 seconds, within 3 blocks. One place, two from Sequence 5, all from 3. The oldest is lost for a new one |
-| Scrounge | 9 | 3 | Within 5 blocks. Barrels, chests, composters, cauldrons, bushes, leaves, crops, sand, clay, gravel, dirt, snow. One in 6 also finds an ingredient. A spot of 2 blocks gives once a day |
+| Dirty Blow | 9 | 30 | Leaps 4 blocks and strikes for 3, 2 more with empty hands. In a row (5 seconds): a kick to the knee, slow for 3 seconds; sand, blind for 2; a headbutt, 5 damage and stunned for 1 |
+| Hungry Look | 9 | 45 | Within 12 blocks. It freezes for 1 second, and you do 15% more to it for 10. One of 10 health or less, or no taller than a block, runs for 5 seconds |
+| Adapt | 9 | 45 | 3 seconds, within 3 blocks. One place, two from Sequence 5, all from 3. The oldest is lost for a new one |
+| Scrounge | 9 | 30 | Within 5 blocks. Barrels, chests, composters, cauldrons, bushes, leaves, crops, sand, clay, gravel, dirt, snow. One in 6 also finds an ingredient. A spot of 2 blocks gives once a day |
 | Gnaw | 9 | 0 | 4 health for 6 food. Not with a full bar, and it cannot kill you |
 
 | Adapt | Learned | What it does |

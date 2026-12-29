@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Feeling;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Status;
@@ -79,7 +80,7 @@ public final class DukeOfEntropyFallen {
 
     // Raise Mausoleum
     static final int RAISE_SEQUENCE = 8;
-    static final int RAISE_COST = 700;
+    static final int RAISE_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int RAISE_MORE = 100;                  // more for every mausoleum already standing
     static final int RAISE_COOLDOWN = 100;
     static final double RAISE_RANGE = 12.0;

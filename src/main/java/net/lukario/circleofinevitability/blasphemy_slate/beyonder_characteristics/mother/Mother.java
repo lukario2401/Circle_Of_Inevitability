@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.*;
@@ -30,7 +31,7 @@ public final class Mother {
     public static final String PATHWAY="Mother", PREFIX="nature_walker_";
     public record Spell(String id, int key, int sequence, int cost, int cooldown) {}
     public static final List<Spell> SPELLS=List.of(
-        new Spell("thorn_seed",1,9,5,40), new Spell("heartfruit_seed",1,9,5,40),
+        new Spell("thorn_seed",1,9,LowSequenceCosts.SEQ9_NORMAL,40), new Spell("heartfruit_seed",1,9,LowSequenceCosts.SEQ9_NORMAL,40),
         new Spell("treatment",2,8,100,60), new Spell("soul_suture",2,8,200,160),
         new Spell("seed_catalyzation",3,7,700,120), new Spell("quicken_life",3,7,1250,400),
         new Spell("command_flora",3,7,1250,300), new Spell("weather_ritual",3,7,1250,1200),

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.PlayerMap;
@@ -58,10 +59,10 @@ import java.util.function.BiPredicate;
  */
 final class TailDevourerTramp implements TailDevourerPart {
 
-    static final int BLOW_COST = 4;
-    static final int LOOK_COST = 5;
-    static final int ADAPT_COST = 5;
-    static final int SCROUNGE_COST = 3;
+    static final int BLOW_COST = LowSequenceCosts.SEQ9_LIGHT;
+    static final int LOOK_COST = LowSequenceCosts.SEQ9_NORMAL;
+    static final int ADAPT_COST = LowSequenceCosts.SEQ9_NORMAL;
+    static final int SCROUNGE_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final int GNAW_COST = 0;
 
     // Dirty Blow: kick, sand, headbutt, and over again

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -100,7 +101,7 @@ public class JusticiarPathway {
 
     // Ability 1 - Halt (Sequence 9)
     static final int HALT_SEQUENCE = 9;
-    static final int HALT_COST = 250;
+    static final int HALT_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int HALT_COOLDOWN = 1;
     static final double HALT_RANGE = 16.0;
     static final int HALT_TICKS = 40;                    // held this long (a player: HALT_PLAYER_TICKS)
@@ -110,7 +111,7 @@ public class JusticiarPathway {
     static final double HALT_FORGET_RADIUS = 32.0;       // mobs this close that hunt you...
     static final int HALT_FORGET_TICKS = 100;            // ...cannot pick you again for this long
     // sneak: Presence
-    static final int PRESENCE_COST = 400;
+    static final int PRESENCE_COST = LowSequenceCosts.SEQ9_HEAVY;
     static final int PRESENCE_COOLDOWN = 1;
     static final double PRESENCE_RADIUS = 8.0;
     static final double PRESENCE_JUDGE_RADIUS = 12.0;    // from Judge (6)
@@ -123,7 +124,7 @@ public class JusticiarPathway {
     // Ability 2 - Jurisdiction (Sequence 8)
     static final int JUDGE_SEQUENCE = 6;                         // many things grow at Judge
     static final int JURISDICTION_SEQUENCE = 8;
-    static final int JURISDICTION_COST = 1250;
+    static final int JURISDICTION_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int JURISDICTION_COOLDOWN = 1;
     static final int JURISDICTION_TICKS = 2400;
     static final double JURISDICTION_RADIUS = 24.0;
@@ -134,7 +135,7 @@ public class JusticiarPathway {
     static final float JURISDICTION_DISCOUNT = 0.8f;             // inside: your Order costs 20% less...
     static final float JURISDICTION_DECREES_LONGER = 1.25f;      // ...and your Decrees last 25% longer
     // sneak: Recognition
-    static final int RECOGNITION_COST = 600;
+    static final int RECOGNITION_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int RECOGNITION_COOLDOWN = 1;
     static final double RECOGNITION_RANGE = 48.0;
     static final int RECOGNITION_TICKS = 1200;

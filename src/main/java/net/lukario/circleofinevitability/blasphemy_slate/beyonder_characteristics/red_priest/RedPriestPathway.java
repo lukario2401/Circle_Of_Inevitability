@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -73,7 +74,7 @@ public class RedPriestPathway {
 
     // Ability 1 - Hunter's Trap (Sequence 9)
     static final int TRAP_SEQUENCE = 9;
-    static final int TRAP_COST = 250;
+    static final int TRAP_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double TRAP_RANGE = 16.0;               // how far away a trap can be set
     static final double TRAP_RADIUS = 1.5;               // how close to its middle someone must step
     static final int TRAP_MAX = 3;                       // traps lying at once: one more replaces the oldest
@@ -84,7 +85,7 @@ public class RedPriestPathway {
     static final int TRAP_GLINT_EVERY = 40;              // ticks between the glints that show where it lies
     static final int TRAP_COLOR = 0xC0D8DCE4;            // pale steel
     static final String TRAP_NAME = "conqueror_trap";    // (combat/Trap: the kind of trap)
-    static final int CHARGE_COST = 250;                  // sneak: Explosive Charge
+    static final int CHARGE_COST = LowSequenceCosts.SEQ9_NORMAL;                  // sneak: Explosive Charge
     static final double CHARGE_RANGE = 16.0;
     static final int CHARGE_FUSE = 40;                   // ticks from planting it to the blast
     static final int CHARGE_TICK_EVERY = 10;             // ticks between the sparks and clicks of the fuse
@@ -94,13 +95,13 @@ public class RedPriestPathway {
 
     // Ability 2 - Provocation (Sequence 8)
     static final int PROVOKE_SEQUENCE = 8;
-    static final int PROVOKE_COST = 300;                 // Sequence 8 holds 400, so it can be paid from there on
+    static final int PROVOKE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double PROVOKE_RANGE = 24.0;
     static final int PROVOKE_TICKS = 200;                // how long the target stays provoked
     static final float PROVOKE_EXTRA = 0.25f;            // it takes this much more damage meanwhile (0.25 = 25%)
     static final int PROVOKE_COLOR = 0xD0FF3A2A;         // angry red
     static final String PROVOKED_MARK = "conqueror_provoked";   // the tag of the circle under a provoked one
-    static final int AURA_COST = 300;                    // sneak: Repugnant Aura
+    static final int AURA_COST = LowSequenceCosts.SEQ8_NORMAL;                    // sneak: Repugnant Aura
     static final double AURA_RADIUS = 10.0;              // the mobs this close turn on each other
     static final int AURA_MAX_TARGETS = 12;              // the nearest this many
     static final int AURA_TICKS = 200;                   // how long they fight each other

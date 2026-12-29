@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -109,7 +110,7 @@ public class Paragon {
 
     // Ability 1 - Compound Flask (Sequence 9)
     static final int FLASK_SEQUENCE = 9;
-    static final int FLASK_COST = 250;
+    static final int FLASK_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int FLASK_COOLDOWN = 1;
     static final double FLASK_RANGE = 24.0;
     static final double FLASK_SPEED = 1.4;              // blocks a tick: a lob you can see coming
@@ -126,7 +127,7 @@ public class Paragon {
     static final int ACID_TICKS = 100;
     static final float ACID_PER_SECOND = 4f;            // ...that bites whoever stands in it and Corrodes them
     // sneak: Recall
-    static final int RECALL_COST = 300;                 // Sequence 8 holds 400
+    static final int RECALL_COST = LowSequenceCosts.SEQ9_HEAVY;
     static final int RECALL_COOLDOWN = 1;
     static final int RECALL_TICKS = 60;                 // back 3 seconds...
     static final int RECALL_FAR_SEQUENCE = 5;           // ...5 from Astronomer...
@@ -139,7 +140,7 @@ public class Paragon {
 
     // Ability 2 - Survey (Sequence 8)
     static final int SURVEY_SEQUENCE = 8;
-    static final int SURVEY_COST = 350;                 // Sequence 8 holds 400 (the plan's 600 could not be paid)
+    static final int SURVEY_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int SURVEY_COOLDOWN = 1;
     static final double SURVEY_REACH = 40.0;
     static final int SURVEY_FAR_SEQUENCE = 5;           // Astronomer: further
@@ -150,7 +151,7 @@ public class Paragon {
     static final int RESIDUE_SEQUENCE = 3;              // Arcane Scholar (Environment Controller): where abilities...
     static final int RESIDUE_AGE = 1200;                // ...were cast in the last minute show (combat/Residue)...
     // sneak: Ritual Circle
-    static final int RITUAL_COST = 400;
+    static final int RITUAL_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int RITUAL_COOLDOWN = 1;
     static final double RITUAL_RADIUS = 6.0;
     static final int RITUAL_WIDE_SEQUENCE = 3;          // Arcane Scholar: a wider circle

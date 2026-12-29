@@ -27,11 +27,11 @@ public final class DukeOfEntropyGuide {
         cards.add(slot("Verdict", "compromised", 1, PRESS, VERDICT_SEQUENCE, VERDICT_COST,
                 "Strike with a gavel and leave the enemy Compromised.",
                 BASE + "Aim within 20 blocks. After 0.5s deal 40 damage and stagger for 0.6s. For 10s the victim takes 25% more damage from you "
-                        + "and your Bribe marks and Disorder last 50% longer. At Sequence 9 the ordinary spirituality bar holds 20."));
+                        + "and your Bribe marks and Disorder last 50% longer. At Sequence 9 the ordinary spirituality bar holds 300."));
         cards.add(slot("Brute Force", "rash", 2, PRESS, BRUTE_SEQUENCE, BRUTE_COST,
                 "Break the target's guard and scatter nearby enemies.",
                 BASE + "Reach 4 blocks. After 0.2s strike for 60 if still in reach, knock the target back and block item use for 5s. "
-                        + "Enemies within 2 blocks take 30 and are knocked aside. At Sequence 8 the ordinary bar holds 400."));
+                        + "Enemies within 2 blocks take 30 and are knocked aside. At Sequence 8 the ordinary bar holds 800."));
         cards.add(recast("Bribe", "avaricious", 3, DukeOfEntropyBribes.BRIBE_SEQUENCE));
         cards.add(slot("Distort", "distorted", 4, PRESS, DISTORT_SEQUENCE, DISTORT_COST,
                 "Turn a projectile back or redirect an enemy's attacks.",
@@ -47,11 +47,11 @@ public final class DukeOfEntropyGuide {
         cards.add(slot("Brainwash", "brainwashed", 1, SNEAK, VERDICT_SEQUENCE, BRAINWASH_COST,
                 "Make an enemy lose its will to target you.",
                 BASE + "Aim within 16 blocks at a target with at most 150 maximum health. Mobs forget you for 8s. "
-                        + "Players lose aimed locks on you and deal 30% less damage to you for 5s. At Sequence 9 the ordinary bar holds 20."));
+                        + "Players lose aimed locks on you and deal 30% less damage to you for 5s. At Sequence 9 the ordinary bar holds 300."));
         cards.add(slot("Iron Will", "iron_will", 2, SNEAK, BRUTE_SEQUENCE, IRON_COST,
                 "Shake off mind effects and stand firm.",
                 "For 8s, clear mental marks, fear, sleep and nausea. Resist new mental marks, fear and sleep, and gain +1 knockback resistance. "
-                        + "At Sequence 8 the ordinary bar holds 400."));
+                        + "At Sequence 8 the ordinary bar holds 800."));
         cards.add(open("Bribe Wheel", "avaricious", 3, DukeOfEntropyBribes.BRIBE_SEQUENCE,
                 "Choose a bribe or fire Coin Shot.", "Five entries unlock at Sequence 7."));
         cards.add(slot("Seal", "seal", 4, SNEAK, DISTORT_SEQUENCE, SEAL_COST,

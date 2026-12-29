@@ -49,7 +49,7 @@ Three small systems tie the Pathway together. Each one is worth writing once and
 
 ## Keys
 
-Costs for keys 1 to 4 (spirituality, both casts): 250, 350, 1250, and for Inscribe the spell's own cost plus 25% (Hex or Spellbolts 1563, Starlight Cage 3750, Star Fall 4375). Reading a scroll costs nothing. Key 2 is 350 rather than the planned 1250 so a Melee Scholar can pay it (Sequence 8 holds 400). The wheel entries carry their own costs below. The code's constants are the truth now.
+Costs for keys 1 to 4 (spirituality, both casts): 45, 120, 1250, and for Inscribe the spell's own cost plus 25% (Hex or Spellbolts 1563, Starlight Cage 3750, Star Fall 4375). Reading a scroll costs nothing. Keys 1 and 2 fit the pools of Sequences 9 and 8 (300 and 800). The wheel entries carry their own costs below. The code's constants are the truth now.
 
 | Key | Ability | Sequence | Normal cast | Sneak cast |
 | --- | --- | --- | --- | --- |
@@ -181,7 +181,7 @@ The planned `Spells.strikeStudied` became `Study.strike`. `combat/Zone`, `status
 ## To confirm
 
 - Decided while writing it: Hex and Study work on players too (as every other curse in the kit does). Their pictures show on a hexed or caged player's screen.
-- Costs for Sequences 2, 1 and 0 extend the Fool's scale (250 to 12000); from Sequence 2 the bar (78400) refills in under 3 seconds, so its size is the main limit.
+- Costs for Sequences 2, 1 and 0 extend the Fool's scale (45 to 12000); from Sequence 2 the bar (78400) refills in under 3 seconds, so its size is the main limit.
 - Cooldowns are only given for wheel entries; keys 1 to 4 have none.
 - Three wheels plus four single keys mirrors Twilight Giant. Say if you want more or fewer wheels.
 

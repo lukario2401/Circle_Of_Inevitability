@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -109,7 +110,7 @@ public class Hermit {
 
     // Ability 1 - Mystery Prying (Sequence 9)
     static final int PRY_SEQUENCE = 9;
-    static final int PRY_COST = 250;
+    static final int PRY_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int PRY_TICKS = 200;                    // the eyes stay open this long
     static final double PRY_REACH = 30.0;                // hidden things this close glow; enemies this far are read
     static final int PRY_STUDY = 25;                     // each enemy read gains this much Study
@@ -121,20 +122,20 @@ public class Hermit {
     static final int CLAIRVOYANT_PRY_SEQUENCE = 3;       // Clairvoyant: Pathway, Sequence and abilities read...
     static final double CLAIRVOYANT_REACH = 80.0;        // ...this far
     // sneak: Dowsing
-    static final int DOWSE_COST = 250;
+    static final int DOWSE_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double DOWSE_RANGE = 64.0;
     static final int DOWSE_TICKS = 240;                  // the thread points the way this long
 
     // Ability 2 - Weak-Point Strike (Sequence 8)
     static final int STRIKE_SEQUENCE = 8;
-    static final int STRIKE_COST = 350;                  // Sequence 8 holds 400
+    static final int STRIKE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double STRIKE_STEP = 3.0;               // a step this long...
     static final double STRIKE_REACH = 3.5;              // ...to an enemy this far beyond it
     static final float STRIKE_DAMAGE = 30f;              // through armor (Spells.strikeTrue)
     static final int STRIKE_STAGGER = 15;
     static final int STRIKE_STUDY = 10;
     // sneak: Sidestep
-    static final int SIDESTEP_COST = 350;
+    static final int SIDESTEP_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int SIDESTEP_TICKS = 40;                // the next blow or projectile within this is slipped...
     static final double SIDESTEP_DISTANCE = 4.0;         // ...by a step this long (to the attacker's side)
     static final double SIDESTEP_TO_ATTACKER = 8.0;      // an attacker this close: you end up at its side

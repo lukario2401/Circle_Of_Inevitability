@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.MeleeCombo;
@@ -70,7 +71,7 @@ public class FrenziedMage {
     static final int CORROSION_CORRUPTION = 10;          // old sneak Corrosion: corruption added (100 kills)
 
     // Ability 1 - Spear of Abolition (Sequence 9)
-    static final int SPEAR_COST = 250;
+    static final int SPEAR_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double SPEAR_RANGE = 28.0;
     static final double SPEAR_SPEED = 3.0;               // blocks per tick
     static final int SPEAR_WINDUP = 4;                   // ticks it hangs beside you before it flies
@@ -83,7 +84,7 @@ public class FrenziedMage {
     static final int SPEAR_FALL = 5;                     // ticks a falling spear takes to land
 
     // Ability 2 - Corroding Flame (Sequence 8)
-    static final int FLAME_COST = 1000;
+    static final int FLAME_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final double FIREBALL_RANGE = 26.0;
     static final double FIREBALL_SPEED = 1.3;            // blocks per tick
     static final double FIREBALL_RADIUS = 3.5;

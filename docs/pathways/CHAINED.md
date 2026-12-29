@@ -122,14 +122,14 @@ These do not get their own key or entry. The same ability is stronger from the S
 
 ## Starting numbers
 
-Spirituality is what each Sequence can pay: 9 holds 20, 8 holds 400, 7 holds 1980, 6 holds 6400, 5 holds 15500, 4 holds 32400, 3 holds 59780, 2 and below hold 78400. Costs follow the other Pathways (250 at Sequence 9, climbing to 30000 to 40000 at Sequence 0). Ticks: 20 are one second. Every number is a start and becomes a constant at the top of the class.
+Spirituality is what each Sequence can pay: 9 holds 300, 8 holds 800, 7 holds 1980, 6 holds 6400, 5 holds 15500, 4 holds 32400, 3 holds 59780, 2 and below hold 78400. Costs follow the other Pathways (45 at Sequence 9, climbing to 30000 to 40000 at Sequence 0). Ticks: 20 are one second. Every number is a start and becomes a constant at the top of the class.
 
 | Ability | Cost | Cooldown | Lasts | Reach / radius | Damage |
 | --- | --- | --- | --- | --- | --- |
-| Blood Chain | 250 | | 30 (held) | 16 | 14, bleeds 2 a second for 80 |
-| Restraint | 250 | | 200 | | 50% less |
-| Moonstruck | 300 | | 120 | 24 | |
-| Lunar Frenzy | 400 | | 200, crash 120 | | |
+| Blood Chain | 45 | | 30 (held) | 16 | 14, bleeds 2 a second for 80 |
+| Restraint | 45 | | 200 | | 50% less |
+| Moonstruck | 120 | | 120 | 24 | |
+| Lunar Frenzy | 120 | | 200, crash 120 | | |
 | Rending Pounce | 700 | | | 14 | 3 x 14, bleeds |
 | Werewolf Form | 1000 | 1200 | 800 | 1.1 times | claws +5, bleed |
 | Raise the Dead | 1500 | 200 | 600 | 24 | 3 + 3 zombies |
@@ -193,7 +193,7 @@ How each grows with the Sequence ("Grows with the Sequence") is in for all of th
 **Choices made while writing it**, worth a look:
 
 - **The full moon** is counted from the world's age (`Spells.isFullMoonNight`): the first night and every eighth after it. Sleeping through a night or `/time set` moves the moon in the sky but not this. Minecraft 26.2 keeps the moon phase in an environment attribute whose name could not be checked without the game's code; `isFullMoonNight` is the one place to change if it should follow the sky.
-- **Sequence 9 holds only 20 spirituality**, so Blood Chain and Restraint (250) are first paid at Sequence 8, as for every other Pathway.
+- **Sequence 9 holds 300 spirituality**, so Blood Chain and Restraint cost 45 and work from Sequence 9.
 - **A hit is a connection.** `Connection` writes down every hit any player lands (it is a kit part, so other Pathways can use it too); this Pathway's curses, chains and sentences make one as well. The padlock that shows a new one is seen from Sequence 3 only.
 - **Whispering Curse lets a Disciple cast through a hush**, but not while asleep or held fast (a root with MOVE), since a coffin or a full root also stops abilities and should still hold.
 - **Bane Aura** only touches enemies that carry no Misfortune at all, so it never cuts a deeper or longer curse short.

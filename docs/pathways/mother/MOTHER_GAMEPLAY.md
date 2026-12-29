@@ -16,7 +16,7 @@ even at zero spirituality. Key 7 opens Return at Sequence 3.
 
 | Key | Sequence | Cast | Spirituality | Cooldown |
 | --- | --- | --- | ---: | ---: |
-| 1 | 9 | Thorn Seed / sneak: Heartfruit Seed | 5 each | 2 s |
+| 1 | 9 | Thorn Seed / sneak: Heartfruit Seed | 45 each | 2 s |
 | 2 | 8 | Treatment / sneak: Soul Suture | 100 / 200 | 3 / 8 s |
 | 3 | 7 | Seed Catalyzation | 700 | 6 s |
 | 3 | 7 | Quicken Life | 1,250 | 20 s |
@@ -48,7 +48,7 @@ even at zero spirituality. Key 7 opens Return at Sequence 3.
 | 7 | 0 | Embrace of the Earth / Bountiful Earth | 15,000 / 60,000 | 60 / 300 s |
 
 The seed and Sequence 8 costs replace the brief's placeholders: actual base
-spirituality is 20 at Sequence 9 and 400 at Sequence 8. All casts refuse without
+spirituality is 300 at Sequence 9 and 800 at Sequence 8. All casts refuse without
 payment when locked, cooling down, missing required targets, or lacking valid
 planting/summon terrain. These entries currently require the owner's pathway;
 copying and stealing their live state is disabled.

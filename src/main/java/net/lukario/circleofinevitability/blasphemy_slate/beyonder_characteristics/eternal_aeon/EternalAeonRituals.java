@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.combat.Countdown;
@@ -94,7 +95,7 @@ final class EternalAeonRituals {
 
     // Animal Hide
     static final int HIDE_SEQUENCE = EternalAeon.ALMS_MONK;
-    static final int HIDE_COST = 300;
+    static final int HIDE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int HIDE_RITE = 5, HIDE_RITE_ASCETIC = 1;   // seconds of prayer
     static final double HIDE_REACH = 3, HIDE_REACH_ASCETIC = 10;
     static final int HIDE_MOB_TICKS = 400, HIDE_PLAYER_TICKS = 200, HIDE_SELF_TICKS = 6000;
@@ -112,7 +113,7 @@ final class EternalAeonRituals {
 
     // Substitution
     static final int SUB_SEQUENCE = EternalAeon.ALMS_MONK;
-    static final int SUB_COST = 250;
+    static final int SUB_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double SUB_REACH = 4;
     static final double SUB_BED = 32;
     static final int SUB_TICKS = 12000;
@@ -121,7 +122,7 @@ final class EternalAeonRituals {
 
     // Exorcism
     static final int EXORCISM_SEQUENCE = EternalAeon.ALMS_MONK;
-    static final int EXORCISM_COST = 400;                    // Sequence 8 holds 400
+    static final int EXORCISM_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int EXORCISM_RITE = 6;
     static final double EXORCISM_RANGE = 12;
     static final float WEAK_UNDEAD = 20f;                    // undead with this much max health or less are banished

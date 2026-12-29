@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -49,7 +50,7 @@ public final class DoorPathwayTricks {
     static final int TRICKS_SEQUENCE = 8;                       // the key and every trick
 
     // Flash
-    static final int FLASH_COST = 300;
+    static final int FLASH_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int FLASH_COOLDOWN = 160;
     static final double FLASH_RANGE = 14.0;
     static final double FLASH_ANGLE = 35.0;             // half the cone, degrees
@@ -57,7 +58,7 @@ public final class DoorPathwayTricks {
     static final int FLASH_FORGET = 20;                 // mobs lose their target this long
 
     // Black Screen
-    static final int SCREEN_COST = 400;
+    static final int SCREEN_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int SCREEN_COOLDOWN = 240;
     static final double SCREEN_AHEAD = 4.0;
     static final double SCREEN_HALF_WIDTH = 3.0;        // 6 wide...
@@ -67,7 +68,7 @@ public final class DoorPathwayTricks {
     static final double SCREEN_HUNTERS = 32.0;
 
     // Loud Noise
-    static final int NOISE_COST = 300;
+    static final int NOISE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int NOISE_COOLDOWN = 200;
     static final double NOISE_RANGE = 24.0;
     static final double NOISE_RADIUS = 8.0;
@@ -75,7 +76,7 @@ public final class DoorPathwayTricks {
     static final int NOISE_FORGET = 60;
 
     // Frost Ray
-    static final int FROST_COST = 600;
+    static final int FROST_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int FROST_COOLDOWN = 60;
     static final double FROST_RANGE = 10.0;
     static final double FROST_SPEED = 3.0;              // blocks a tick, an arrow's
@@ -84,7 +85,7 @@ public final class DoorPathwayTricks {
     static final int FROST_FROZEN = 160;                // freezing ticks it is left with
 
     // Gale
-    static final int GALE_COST = 500;
+    static final int GALE_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int GALE_COOLDOWN = 160;
     static final double GALE_RANGE = 12.0;
     static final double GALE_ANGLE = 40.0;
@@ -93,7 +94,7 @@ public final class DoorPathwayTricks {
     static final double GALE_SHOTS = 1.2;               // how hard arrows and thrown things are blown aside
 
     // Tumble
-    static final int TUMBLE_COST = 700;
+    static final int TUMBLE_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int TUMBLE_COOLDOWN = 280;
     static final double TUMBLE_RANGE = 16.0;
     static final double TUMBLE_RADIUS = 5.0;
@@ -103,7 +104,7 @@ public final class DoorPathwayTricks {
     static final double TUMBLE_SHOVE = 0.35;
 
     // Escape Trick
-    static final int ESCAPE_COST = 500;
+    static final int ESCAPE_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int ESCAPE_COOLDOWN = 120;
     static final int DIVERSION_TICKS = 60;              // another trick this recently is the diversion...
     static final double ESCAPE_FAR = 10.0;              // ...and the shift goes this far

@@ -70,7 +70,7 @@ public final class TyrantGameTests {
     private static void unlockCosts(GameTestHelper h){
         ServerPlayer p=player(h,9);float before=SoulCore.getSpirituality(p);
         p.setShiftKeyDown(true);key(p,p.level(),h.getLevel(),1,false);
-        same(h,before-SoulCore.getSpirituality(p),10,"Sailor can afford scales at unlock");
+        same(h,before-SoulCore.getSpirituality(p),net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ9_NORMAL,"Sailor can afford scales at unlock");
         h.assertTrue(ConjuredArmor.isWorn(p,SCALES),"Scales worn");SoulCore.setSpiritualityQuietly(p,0);key(p,p.level(),h.getLevel(),1,false);
         h.assertTrue(!ConjuredArmor.isWorn(p,SCALES),"Dismissal is free with an empty bar");
         SoulCore.setPathway(p,"none");
