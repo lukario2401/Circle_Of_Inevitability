@@ -38,7 +38,12 @@ final class BlackEmperorFx {
         ParticleShapes.modelOn(sl, fx, one, new Vec3(0, one.getBbHeight() + above, 0), facing(one, towards), 0f, 0f);
     }
 
-    /** The same, and nobody but this player sees it. */
+    /** Around somebody's body, 'above' blocks over their feet: whoever it is around does not have it in their face in first person. */
+    static void around(ServerLevel sl, ModelFx fx, LivingEntity one, double above) {
+        ParticleShapes.modelOn(sl, fx.unseenByWearer(), one, new Vec3(0, above, 0), one.getYRot(), 0f, 0f);
+    }
+
+    /** On somebody, and nobody but this player sees it. */
     static void onFor(ServerPlayer viewer, ModelFx fx, LivingEntity one, double above) {
         ParticleShapes.modelOnFor(viewer, fx, one, new Vec3(0, one.getBbHeight() + above, 0), facing(one, viewer), 0f, 0f);
     }

@@ -157,7 +157,7 @@ public final class Distortions {
         Distorted d = new Distorted(target, by, sl, way, sl.getGameTime() + ticks);
         ACTIVE.put(target.getUUID(), d);
         OnGuard.fooled(target, "distort", ticks);
-        BlackEmperorFx.on(sl, BlackEmperorFx.run("distort_lens", 14), target, -target.getBbHeight() * .5 - 1, by);
+        BlackEmperorFx.around(sl, BlackEmperorFx.run("distort_lens", 14), target, target.getBbHeight() * .5 - 1);
         if (BlackEmperorModels.entry("distort_" + way.id) != null) BlackEmperorFx.on(sl, BlackEmperorFx.run("distort_" + way.id, 30), target, .6, by);
         Spells.sound(sl, target.position(), SoundEvents.BOOK_PAGE_TURN, 1f, .5f);
         Loopholes.open(target, by);

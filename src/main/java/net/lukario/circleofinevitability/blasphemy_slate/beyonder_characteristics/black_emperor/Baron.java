@@ -12,6 +12,7 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.DamageLink;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -83,6 +84,7 @@ final class Baron {
         Guard guard = new Guard(player, sl.getGameTime() + TURNS_FOR);
         GUARDS.put(player.getUUID(), guard);
         show(guard, sl);
+        tell(guard);
         BlackEmperorFx.page(sl, player);
         return AbilityWheel.Result.DONE;
     }
@@ -92,8 +94,14 @@ final class Baron {
         return guard == null || guard.until <= who.level().getGameTime() ? 0 : guard.left;
     }
 
+    /** You do not see the rails around yourself in first person. */
+    private static void tell(Guard guard) {
+        if (guard.who instanceof ServerPlayer player)
+            player.sendOverlayMessage(Component.literal(guard.left == 0 ? "That was the last one you turned aside." : "The next " + (guard.left == 1 ? "attack" : guard.left + " attacks") + " will be turned aside."));
+    }
+
     private static void show(Guard guard, ServerLevel sl) {
-        if (guard.left > 0) BlackEmperorFx.on(sl, BlackEmperorModels.of("turned_aside").glow().lifetime(21).fade(0, 1).key(0, ModelFx.pose().frame(guard.left - 1)), guard.who, -guard.who.getBbHeight(), null);
+        if (guard.left > 0) BlackEmperorFx.around(sl, BlackEmperorModels.of("turned_aside").glow().lifetime(21).fade(0, 1).key(0, ModelFx.pose().frame(guard.left - 1)), guard.who, 0);
     }
 
     /** One attack is one, however many times it strikes in the same moment. */
@@ -105,6 +113,7 @@ final class Baron {
         guard.left--;
         guard.lastBy = by.getUUID();
         guard.lastAt = sl.getGameTime();
+        tell(guard);
         BlackEmperorFx.on(sl, BlackEmperorFx.run("deflect", 12), who, -who.getBbHeight(), by);
         Spells.sound(sl, who.position(), SoundEvents.SHIELD_BLOCK.value(), .8f, 1.5f);
         return true;

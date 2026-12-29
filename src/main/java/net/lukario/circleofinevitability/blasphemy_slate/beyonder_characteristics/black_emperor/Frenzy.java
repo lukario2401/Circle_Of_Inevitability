@@ -502,7 +502,7 @@ public final class Frenzy {
             if (!one.who.isAlive() || !(one.who.level() instanceof ServerLevel sl) || one.until <= sl.getGameTime()) {
                 BLOODY.remove(one.who.getUUID(), one);
                 blood(one.who, false);
-            } else if ((one.until - sl.getGameTime()) % 20 == 0) BlackEmperorFx.on(sl, BlackEmperorFx.run("frenzied_blood", 22), one.who, -one.who.getBbHeight(), null);
+            } else if ((one.until - sl.getGameTime()) % 20 == 0) BlackEmperorFx.around(sl, BlackEmperorFx.run("frenzied_blood", 22), one.who, 0);
         }
     }
 

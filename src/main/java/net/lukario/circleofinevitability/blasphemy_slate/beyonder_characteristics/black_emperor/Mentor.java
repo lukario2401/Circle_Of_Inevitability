@@ -243,7 +243,7 @@ final class Mentor {
             OnGuard.fooled(one, "majesty", ticks);
             Intentions.breakOff(one, sl, ticks);
             Root.applyOwned(one, "black_emperor_majesty", ticks, EnumSet.allOf(RootRestriction.class));
-            BlackEmperorFx.on(sl, BlackEmperorFx.run("kneel", ticks), one, -one.getBbHeight(), player);
+            BlackEmperorFx.around(sl, BlackEmperorFx.run("kneel", ticks), one, 0);
             knelt++;
         }
         if (knelt == 0) return guarded != null ? OnGuard.refuse(player, guarded) : BlackEmperorPathway.refuse(player, "Nobody here stands below you.");

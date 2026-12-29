@@ -130,7 +130,8 @@ final class Doors {
 
         private void show() {
             Vec3 at = Vec3.atBottomCenterOf(door);
-            BlackEmperorFx.at(sl, BlackEmperorFx.still("closed_door", 4, 42), at, yawOf(sl.getBlockState(door)));
+            Vec3 out = before.subtract(at).multiply(1, 0, 1).normalize();         // on the outside, where whoever wants in can see it
+            BlackEmperorFx.at(sl, BlackEmperorFx.still("closed_door", 4, 42), at.add(out.scale(.56)), out.lengthSqr() < .1 ? yawOf(sl.getBlockState(door)) : Spells.yawOf(out));
             int step = Math.max(1, shell.size() / MOST_TILES), k = 0;
             for (BlockPos wall : shell) {
                 if (k++ % step != 0) continue;
@@ -273,7 +274,9 @@ final class Doors {
         }
         for (Direction side : sides) {
             Set<BlockPos> air = new HashSet<>(), shell = new HashSet<>();
-            if (flood(sl, door.relative(side), air, shell)) return new Room(player, sl, door, air, shell, Vec3.atBottomCenterOf(door.relative(side.getOpposite())));
+            BlockPos behind = door.relative(side);
+            if (stands(sl, behind) && state.is(BlockTags.DOORS)) behind = behind.above();      // a step up behind the door
+            if (flood(sl, behind, air, shell)) return new Room(player, sl, door, air, shell, Vec3.atBottomCenterOf(door.relative(side.getOpposite())));
         }
         return null;
     }
