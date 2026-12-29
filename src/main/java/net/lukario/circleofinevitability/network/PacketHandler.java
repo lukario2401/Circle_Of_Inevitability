@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(16)
+            .networkProtocolVersion(17)
             .simpleChannel();
 
     public static void register() {
@@ -397,6 +397,10 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket::handle).add();
+        // Server -> Client: a row of small pictures over the hotbar (combat/HudRow)
+        INSTANCE.messageBuilder(CHudRowPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CHudRowPacket::encode).decoder(CHudRowPacket::new)
+                .consumerMainThread(CHudRowPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

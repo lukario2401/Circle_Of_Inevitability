@@ -272,11 +272,11 @@ def great_key():
 # ---- the Slam, the loudest sound of the Pathway
 
 def slam_hinge():
-    """What the enemy hears first: the hinge, for a second, and then the frame stands still."""
-    n = n_of(1.0)
-    long = level(creak(1.0, 22, 58)) * np.linspace(.35, 1, n) ** 1.4
+    """What the enemy hears first: the hinge, for six tenths of a second, and then the frame stands still."""
+    n = n_of(.6)
+    long = level(creak(.6, 26, 66)) * np.linspace(.35, 1, n) ** 1.4
     long[-n_of(.012):] *= np.linspace(1, 0, n_of(.012))
-    return mixed(1.05, (lowpass(long, 2600), 0, 1), (level(lowpass(noise(1.0), 220)) * np.linspace(0, .5, n), 0, .5), (level(tick(1300)), 0, .4))
+    return mixed(.6, (lowpass(long, 2600), 0, 1), (level(lowpass(noise(.6), 220)) * np.linspace(0, .5, n), 0, .5), (level(tick(1300)), 0, .4))
 
 
 def slam():

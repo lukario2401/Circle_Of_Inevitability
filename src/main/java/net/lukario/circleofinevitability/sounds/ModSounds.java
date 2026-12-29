@@ -1384,6 +1384,46 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /**
+     * The Door Pathway's (tools/model_gen/door_pathway/sounds.py): doorPathway("slam"). The first seven are the voices of the authorities. The great ones are
+     * sent as far as their entry in sounds.json lets them be heard.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> DOOR_PATHWAY = group("door_pathway", ModSounds::doorPathwayCarries,
+            "door", "position", "replication", "space", "concealment", "conceptualization", "seals", "door_opens", "door_shuts", "door_breaks",
+            "step_through", "keyhole", "keyhole_hit", "all_open", "locks_shut", "peephole", "wooden_door", "ban", "great_key", "slam_hinge", "slam",
+            "slam_stays", "thousand_hinges", "one_lock", "flash", "loud_noise", "curtain", "fog", "gas", "lungs_empty", "strings", "escape",
+            "freezing", "frozen_solid", "shatter", "slips", "ground_gives", "wind", "shock", "snap", "ignites", "bill", "encore", "curtain_call",
+            "vanishes", "firedamp", "fire_breath", "grapeshot", "ball", "ball_answers", "ball_silent", "interference", "found_out", "veil",
+            "star_key", "star_key_strikes", "exchange", "same_place", "lost", "where_was", "where_will_be", "arrival_ticks", "mind", "premonition",
+            "book_opens", "pen", "recorded", "record_fails", "page_burns", "state", "person", "scene", "twin", "crown", "blink", "travelers_door",
+            "coordinate", "hand", "hand_throws", "exile", "exile_back", "rift_strains", "rift", "wander", "wander_back", "crowd_gate", "planets",
+            "planet_falls", "planet_strikes", "collapse", "another_world", "world_ends", "rule", "everywhere", "conceal", "revealed", "secret",
+            "name_struck", "transfigure", "layer_breaks", "worms", "worms_gather", "charm", "toy", "toy_winds", "snow_globe", "symbol", "concept",
+            "cage", "cage_creeps", "seal_drop", "small_door", "labyrinth", "labyrinth_loops", "sky", "sky_cracks", "sky_tears", "seal_away",
+            "law_gone", "law_back", "sphere", "sphere_flies", "sphere_bursts", "form_4", "form_3", "form_2", "form_1", "form_0", "form_ends",
+            "ascension", "prayer", "permission", "refused");
+
+    /** How many blocks far (0: as far as it is loud). The third column of SOUNDS in the script. */
+    private static float doorPathwayCarries(String name) {
+        return switch (name) {
+            case "ban", "great_key", "slam_hinge", "shatter", "ground_gives", "curtain_call", "fire_breath", "grapeshot", "same_place", "crown", "worms_gather", "cage", "seal_away", "sphere", "sphere_flies", "form_4", "form_ends", "permission" -> 32f;
+            case "all_open", "loud_noise", "exile" -> 40f;
+            case "firedamp", "scene", "rift", "planets", "collapse", "rule", "everywhere", "labyrinth", "sky", "law_back", "form_3" -> 48f;
+            case "slam", "crowd_gate", "planet_falls", "world_ends", "sky_tears", "law_gone", "form_2" -> 64f;
+            case "form_1" -> 80f;
+            case "thousand_hinges", "one_lock", "planet_strikes", "another_world", "sphere_bursts" -> 96f;
+            case "form_0" -> 128f;
+            default -> 0;
+        };
+    }
+
+    /** One of the Door Pathway's sounds (see DOOR_PATHWAY). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent doorPathway(String name) {
+        RegistryObject<SoundEvent> sound = DOOR_PATHWAY.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Door sound called " + name);
+        return sound.get();
+    }
+
     // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/JUSTICIAR.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");
