@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 
 /**
  * The Gallery: folding and unfolding Paintings (SublunaryEyeGallery, status/Scrolls pouches).
- * Registered through SublunaryEyeGameTests.FUNCTIONS. Run: ./gradlew runGameTestServer -PobserverTests
+ * Registered through SublunaryEyeGameTests.FUNCTIONS. Run: ./gradlew runGameTestServer -PsublunaryEyeTests
  * Each test also needs its JSON in data/circle_of_inevitability/test_instance/ (copy observer_phase.json).
  */
 final class SublunaryEyeGalleryGameTests {

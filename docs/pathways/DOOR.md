@@ -284,7 +284,7 @@ New reusable parts (see SPELL_KIT.md): `combat/Teleport` (`throughWall`, `standN
 `status/Anchors`, `status/Seal`, `status/Toy`, `Root.addDurationScale`, `Unreadable.addTurnedAwayListener`,
 `AbilityWheel.notCopyable`.
 
-To try it: `/sequence pathway @s "Door"`, `/sequence set @s 0`, `/sequence spirituality @s 100000`. Watch another player or Beyonder mob cast a power, then check its progress with sneak + M. Run the Replication regression with `./gradlew runGameTestServer -PkeyOfStarsTests`.
+To try it: `/sequence pathway @s "Door"`, `/sequence set @s 0`, `/sequence spirituality @s 100000`. Watch another player or Beyonder mob cast a power, then check its progress with sneak + M. Run the Replication regression with `./gradlew runGameTestServer -PdoorPathwayTests`.
 
 ## Looks, sounds and pictures
 

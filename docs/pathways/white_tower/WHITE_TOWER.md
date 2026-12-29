@@ -141,7 +141,7 @@ The optional melee combo and flavor-only spare ideas are not additional ability 
 See [SPELL_KIT.md](../../SPELL_KIT.md#study-prediction-and-borrowed-powers) for reusable catalog, library, prediction,
 inspection, Madness, conditional protection, one-shot casting modifiers and spell-loan APIs.
 
-Run `./gradlew build` and `./gradlew runGameTestServer -PomniscientEyeTests`.
+Run `./gradlew build` and `./gradlew runGameTestServer -PwhiteTowerTests`.
 The 12 focused real-server tests cover study ordering/eligibility/storage/death cloning, exact wheel observation and
 replay, incomplete/preselected rejection, no-cooldown paid replication, Fate/authority abilities, free toggle cleanup,
 Tower study for keys and wheel entries, borrowed powers, one-shot cost consumption and shared kit rules.

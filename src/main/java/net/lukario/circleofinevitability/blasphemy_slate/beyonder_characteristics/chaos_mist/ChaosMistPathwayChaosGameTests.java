@@ -41,7 +41,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Key 7 of the Chaos Mist Pathway. Run: ./gradlew runGameTestServer -PtruthTests
+ * Key 7 of the Chaos Mist Pathway. Run: ./gradlew runGameTestServer -PchaosMistPathwayTests
  * Its fields reach 48 blocks, into the tests beside it, so every test does all of its work in one tick and clears them.
  */
 public final class ChaosMistPathwayChaosGameTests {

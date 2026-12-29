@@ -295,4 +295,4 @@ python3 tools/model_gen/blade_of_fate/generate.py <assets> --preview /tmp/bof   
 
 The helpers made for this pathway are described in [SPELL_KIT.md](../../SPELL_KIT.md), "Threads of fate and music".
 
-Tests: `./gradlew runGameTestServer -PbladeOfFateTests`.
+Tests: `./gradlew runGameTestServer -PeternalEdictTests`.

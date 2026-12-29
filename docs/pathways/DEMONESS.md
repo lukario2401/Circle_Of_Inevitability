@@ -73,4 +73,4 @@ Combat seals, harvest windows and ambush preparations reset on death, logout and
 They are not saved across server restarts. Existing saves discard the old counter and stack pictures.
 Beyonder mobs use the same affliction, ambush and mirror-fuel rules.
 
-Run the focused real-server checks with `./gradlew runGameTestServer -PapocalypseTests`.
+Run the focused real-server checks with `./gradlew runGameTestServer -PdemonessTests`.

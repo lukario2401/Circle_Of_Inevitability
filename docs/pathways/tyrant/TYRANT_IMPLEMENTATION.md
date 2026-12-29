@@ -172,7 +172,7 @@ keys. To test progression, set a weaker Sequence and check that higher wheel ent
 
 ```sh
 ./gradlew build
-./gradlew runGameTestServer -PthunderGodTests
+./gradlew runGameTestServer -PtyrantTests
 ```
 
 Forty real-server GameTests cover unlocks, costs, immediate recasts, refusals, water/lightning

@@ -92,20 +92,20 @@ public final class AbyssGameTests {
         }
     }
     private static void costs(GameTestHelper h) {
-        var p=player(h,9,1.5);
+        var p=player(h,9,1.5);float full=Beyonder.maxSpirituality(p);
         h.assertTrue(WHEELS.stream().mapToInt(w->w.entries().size()).sum()==35,"Exactly thirty-five casts are registered");
         h.assertTrue(PathwayAbilities.of(PATHWAY).size()==7,"All seven implemented keys enter the ability catalog");
-        h.assertTrue(cast(p,"lawless_lunge")==AbilityWheel.Result.REFUSED&&SoulCore.getSpirituality(p)==20,"No-target lunge costs nothing");
+        h.assertTrue(cast(p,"lawless_lunge")==AbilityWheel.Result.REFUSED&&SoulCore.getSpirituality(p)==full,"No-target lunge costs nothing");
         var t=target(h,p,0,4,1000);float before=t.getHealth();
         key(p,p.level(),p.level(),1,false);
-        h.assertTrue(SoulCore.getSpirituality(p)==10&&t.getHealth()<before&&p.distanceToSqr(t)<4,"G lunges, lands safely and pays 10");
+        h.assertTrue(SoulCore.getSpirituality(p)==full-10&&t.getHealth()<before&&p.distanceToSqr(t)<4,"G lunges, lands safely and pays 10");
         p.setPos(t.getX(),t.getY(),t.getZ()-3);p.setYRot(0);p.setXRot(0);p.setShiftKeyDown(true);
         key(p,p.level(),p.level(),1,false);p.setShiftKeyDown(false);
-        h.assertTrue(SoulCore.getSpirituality(p)==0&&Blind.isBlind(t)&&Falter.chance(t)>=.4f,"Sneak G blinds and makes attacks falter for 10");
+        h.assertTrue(SoulCore.getSpirituality(p)==full-20&&Blind.isBlind(t)&&Falter.chance(t)>=.4f,"Sneak G blinds and makes attacks falter for 10");
         before=t.getHealth();h.assertTrue(cast(p,"sulfur_flame")==AbilityWheel.Result.REFUSED&&t.getHealth()==before,"Sequence gate is enforced");
         SoulCore.setPathway(p,"Wanderer");SoulCore.setSequence(p,8);fund(p);
         key(p,p.level(),p.level(),2,true);
-        h.assertTrue(SoulCore.getSpirituality(p)==200&&Depravity.count(p,t)==1,"Borrowed direct cast is usable, charged once and seeds its target");
+        h.assertTrue(SoulCore.getSpirituality(p)==Beyonder.maxSpirituality(p)-200&&Depravity.count(p,t)==1,"Borrowed direct cast is usable, charged once and seeds its target");
         p.setItemSlot(EquipmentSlot.MAINHAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
         p.addEffect(new MobEffectInstance(MobEffects.STRENGTH,80,4));
         h.assertTrue(heldDamage(p)==7,"Lunge reads held-item damage without double-counting Strength");
