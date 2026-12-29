@@ -1,8 +1,8 @@
 package net.lukario.circleofinevitability.network;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerReplication;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.Codex;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbilities;
@@ -14,28 +14,28 @@ import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.Vec3;
 
-final class DoorPathwayReplicationTest {
-    private DoorPathwayReplicationTest() {}
+final class PlaneswalkerReplicationTest {
+    private PlaneswalkerReplicationTest() {}
 
     static void run(GameTestHelper test) {
         var level = test.getLevel();
         Vec3 origin = test.absoluteVec(new Vec3(1.5, 12, 1.5));
         var player = AbilityComboGameTest.player(test, origin);
         var mob = AbilityComboGameTest.target(test, origin.add(0, 0, 4));
-        SoulCore.setPathway(player, DoorPathway.PATHWAY);
+        SoulCore.setPathway(player, Planeswalker.PATHWAY);
         SoulCore.setSequence(player, 2);
         SoulCore.setSpiritualityQuietly(player, 78000);
-        BeyonderMobs.make(mob, DoorPathway.PATHWAY, 2);
+        BeyonderMobs.make(mob, Planeswalker.PATHWAY, 2);
         var sublunaryEyeMob = AbilityComboGameTest.target(test, origin.add(1, 0, 0));
-        BeyonderMobs.make(sublunaryEyeMob, DoorPathway.PATHWAY, 2);
+        BeyonderMobs.make(sublunaryEyeMob, Planeswalker.PATHWAY, 2);
         sublunaryEyeMob.setYRot(0);
         sublunaryEyeMob.setYHeadRot(0);
-        var memory = DoorPathwayReplication.MEMORY;
+        var memory = PlaneswalkerReplication.MEMORY;
         String id = "wheel/key_of_stars_starlight/toy_box";
 
-        var toyBox = MobAbilities.byId("Door/6/toy_box");
+        var toyBox = MobAbilities.byId("Planeswalker/6/toy_box");
         test.assertTrue(MobCasting.forceCast(mob, toyBox, player, level) == MobCasting.Refusal.NONE, "Mob cast Toy Box");
-        test.assertTrue(toyBox == MobAbilities.byId("Door/7/toy_box"), "Old Starlight pages still resolve");
+        test.assertTrue(toyBox == MobAbilities.byId("Planeswalker/7/toy_box"), "Old Starlight pages still resolve");
         var cast = Casts.last(mob);
         test.assertTrue(AbilityCatalog.id(cast).equals(id), "Witnesses see the exact wheel entry");
         double first = memory.progress(player, id);
@@ -54,7 +54,7 @@ final class DoorPathwayReplicationTest {
         for (int i = 2; i < Math.ceil(100 / first); i++) Casts.mobCast(mob, level, cast);
         test.assertTrue(memory.complete(sublunaryEyeMob, toyBox.storageId()), "A mob also memorizes witnessed casts");
         mob.discard();
-        test.assertTrue(MobCasting.forceCast(sublunaryEyeMob, MobAbilities.byId("Door/7"), player, level)
+        test.assertTrue(MobCasting.forceCast(sublunaryEyeMob, MobAbilities.byId("Planeswalker/7"), player, level)
                 == MobCasting.Refusal.NONE, "A mob replicates a mastered power after the source leaves");
         player.setShiftKeyDown(true);
         AbilityComboGameTest.tap(player, 7);
@@ -81,7 +81,7 @@ final class DoorPathwayReplicationTest {
         test.assertTrue(!Casts.last(player).copyable() && memory.complete(player, id), "Replication keeps its memory and cannot be copied");
         AbilityComboGameTest.tap(player, 7);
         // with no cooldown (COOLDOWN is 0) it goes off, and is paid for, again at once
-        test.assertTrue(SoulCore.getSpirituality(player) == (DoorPathwayReplication.COOLDOWN > 0 ? 63000 : 48000), "Replication observes its cooldown");
+        test.assertTrue(SoulCore.getSpirituality(player) == (PlaneswalkerReplication.COOLDOWN > 0 ? 63000 : 48000), "Replication observes its cooldown");
         SoulCore.setSpiritualityQuietly(player, 63000);
 
         player.setShiftKeyDown(true);

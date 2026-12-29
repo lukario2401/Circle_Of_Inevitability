@@ -21,7 +21,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Justiciar | [Design / gameplay](JUSTICIAR.md) |
 | Paragon | [Design / gameplay](PARAGON.md) |
 | Door (new) | [Effects](door_pathway/EFFECTS.md), [Models](door_pathway/MODELS.md). The looks, icons and sounds are made, its abilities follow |
-| Door | [Design / gameplay](DOOR.md) |
+| Planeswalker (the old Door) | [Design / gameplay](PLANESWALKER.md) |
 | Darkness | [Design / gameplay](DARKNESS.md) |
 | Hermit | [Design / gameplay](HERMIT.md) |
 | Mother | [Design / gameplay](mother/MOTHER.md), [Assets](mother/MOTHER_ASSETS.md), [Extension Guide](mother/MOTHER_EXTENSION_GUIDE.md), [Gameplay](mother/MOTHER_GAMEPLAY.md) |

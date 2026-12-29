@@ -42,7 +42,8 @@ public class PathwayHudIcon {
         ICONS.put("Paragon", icon("illuminator"));                  // shows once the Pathway exists (docs/pathways/PARAGON.md)
         ICONS.put("Condenser", icon("star_dragon"));                  // shows once the Pathway exists (docs/pathways/condenser/CONDENSER.md)
         ICONS.put("Justiciar", icon("hand_of_order"));              // docs/pathways/JUSTICIAR.md
-        ICONS.put("Door", icon("key_of_stars"));                // shows once the Pathway exists (docs/pathways/DOOR.md)
+        ICONS.put("Planeswalker", icon("key_of_stars"));        // docs/pathways/PLANESWALKER.md
+        ICONS.put("Door", icon("door_pathway"));                // docs/pathways/door_pathway/DOOR.md
         ICONS.put("Sublunary Eye", icon("observer"));                        // shows once the Pathway exists (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md)
         ICONS.put("Chaos Mist", icon("truth"));                              // docs/pathways/chaos_mist/CHAOS_MIST.md
         ICONS.put("Eternal Edict", icon("blade_of_fate"));              // docs/pathways/eternal_edict/ETERNAL_EDICT.md

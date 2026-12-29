@@ -361,7 +361,7 @@ final class PrimogenitorNatures {
     private static final class Stars extends Nature {
         Stars() {
             super("stars", "Stars", 0xB9A6FF, CRY, "sneak twice, quickly, to step 12 blocks to where you look.",
-                    source -> false, "Door", "Condenser", "Sublunary Eye");
+                    source -> false, "Door", "Planeswalker", "Condenser", "Sublunary Eye");
         }
 
         @Override void tick(Little little, ServerLevel sl) {

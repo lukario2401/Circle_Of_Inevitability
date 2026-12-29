@@ -11,7 +11,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * The commands that show a Pathway's looks, under the Pathway's name of today: /sunfx is /whitefx, /doorfx is /starsfx.
+ * The commands that show a Pathway's looks, under the Pathway's name of today: /sunfx is /whitefx, /planeswalkerfx is /starsfx.
  * The names from before 2026-12-23 (see {@link PathwayNames}) go on working. A new pair is one line in NAMES:
  *
  *   {"the command as its class registers it", "the name to offer beside it"}
@@ -39,7 +39,7 @@ public final class PathwayCommandNames {
             {"knightfx", "darknessfx"},
             {"whitefx", "sunfx"},
             {"handfx", "twilightgiantfx"},
-            {"starsfx", "doorfx"}
+            {"starsfx", "planeswalkerfx"}
     };
 
     private PathwayCommandNames() {}

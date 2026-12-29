@@ -43,7 +43,7 @@ public final class AbilityComboGameTest {
             DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
 
     static {
-        FUNCTIONS.register("key_of_stars_replication", () -> DoorPathwayReplicationTest::run);
+        FUNCTIONS.register("key_of_stars_replication", () -> PlaneswalkerReplicationTest::run);
         FUNCTIONS.register("apocalypse_combo_keys", () -> AbilityComboGameTest::apocalypse);
         FUNCTIONS.register("profane_presbyter_techniques", () -> AbilityComboGameTest::techniques);
         FUNCTIONS.register("profane_presbyter_ability_keys", () -> AbilityComboGameTest::profanePresbyter);

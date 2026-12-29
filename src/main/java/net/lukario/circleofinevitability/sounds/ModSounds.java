@@ -1385,10 +1385,10 @@ public final class ModSounds {
     }
 
     /**
-     * The Door Pathway's (tools/model_gen/door_pathway/sounds.py): doorPathway("slam"). The first seven are the voices of the authorities. The great ones are
+     * The Door Pathway's (tools/model_gen/door_pathway/sounds.py): planeswalker("slam"). The first seven are the voices of the authorities. The great ones are
      * sent as far as their entry in sounds.json lets them be heard.
      */
-    public static final java.util.Map<String, RegistryObject<SoundEvent>> DOOR_PATHWAY = group("door_pathway", ModSounds::doorPathwayCarries,
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> DOOR_PATHWAY = group("door_pathway", ModSounds::planeswalkerCarries,
             "door", "position", "replication", "space", "concealment", "conceptualization", "seals", "door_opens", "door_shuts", "door_breaks",
             "step_through", "keyhole", "keyhole_hit", "all_open", "locks_shut", "peephole", "wooden_door", "ban", "great_key", "slam_hinge", "slam",
             "slam_stays", "thousand_hinges", "one_lock", "flash", "loud_noise", "curtain", "fog", "gas", "lungs_empty", "strings", "escape",
@@ -1404,7 +1404,7 @@ public final class ModSounds {
             "ascension", "prayer", "permission", "refused");
 
     /** How many blocks far (0: as far as it is loud). The third column of SOUNDS in the script. */
-    private static float doorPathwayCarries(String name) {
+    private static float planeswalkerCarries(String name) {
         return switch (name) {
             case "ban", "great_key", "slam_hinge", "shatter", "ground_gives", "curtain_call", "fire_breath", "grapeshot", "same_place", "crown", "worms_gather", "cage", "seal_away", "sphere", "sphere_flies", "form_4", "form_ends", "permission" -> 32f;
             case "all_open", "loud_noise", "exile" -> 40f;
@@ -1418,7 +1418,7 @@ public final class ModSounds {
     }
 
     /** One of the Door Pathway's sounds (see DOOR_PATHWAY). A name that is not there is a mistake in the code: it throws. */
-    public static SoundEvent doorPathway(String name) {
+    public static SoundEvent planeswalker(String name) {
         RegistryObject<SoundEvent> sound = DOOR_PATHWAY.get(name);
         if (sound == null) throw new IllegalArgumentException("No Door sound called " + name);
         return sound.get();
@@ -1510,7 +1510,7 @@ public final class ModSounds {
     /** A gavel slams down. */
     public static final RegistryObject<SoundEvent> ORDER_GAVEL_SLAM = sound("hand_of_order.gavel_slam");
 
-    // ---------- Door (tools/model_gen/key_of_stars/sounds.py, played by DoorPathwayFx) ----------
+    // ---------- Door (tools/model_gen/key_of_stars/sounds.py, played by PlaneswalkerFx) ----------
 
     /** An illusory Door opens. */
     public static final RegistryObject<SoundEvent> STARS_DOOR_OPEN = sound("key_of_stars.door_open");

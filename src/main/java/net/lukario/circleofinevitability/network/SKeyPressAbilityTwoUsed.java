@@ -17,7 +17,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayPoems.darknessPathwayMidnightPoem;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway.justiciarPathwayJurisdiction;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererDash;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTricks.doorPathwayTricks;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerTricks.planeswalkerTricks;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwayDoor;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageFlame;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway.errorPathwayAbility2;
@@ -41,7 +41,7 @@ final class SKeyPressAbilityTwoUsed {
 
         wandererDash(player,level,serverLevel, false);
 
-        doorPathwayTricks(player, level, serverLevel, false);
+        planeswalkerTricks(player, level, serverLevel, false);
         foolPathwayFlamingJump(player,level,serverLevel, false);
         justiciarPathwayJurisdiction(player,level,serverLevel, false);
         frenziedMageFlame(player,level,serverLevel,false);

@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -44,11 +44,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension
  * Sight, Blink's lingering afterimages), the Starlit mark, the Recorded Powers' pages, the passives that show. Visual
  * only: nothing here hurts, holds, hides, heals or moves anyone. The ability code does that, at the ticks named by the
- * constants below (..._OPENED, ..._LANDS, ...), with Later.run. See docs/pathways/DOOR.md.
+ * constants below (..._OPENED, ..._LANDS, ...), with Later.run. See docs/pathways/PLANESWALKER.md.
  *
  * ---------- See them in game ----------
- *   /doorfx all              every display one after another (/doorfx all 3 = three times over)
- *   /doorfx alternate_world  just that one (press TAB after /doorfx for the names)
+ *   /planeswalkerfx all              every display one after another (/planeswalkerfx all 3 = three times over)
+ *   /planeswalkerfx alternate_world  just that one (press TAB after /planeswalkerfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -121,9 +121,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * sounds in sounds/key_of_stars/ (sounds.py) and sounds/ModSounds (STARS_...).
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
-public final class DoorPathwayFx {
+public final class PlaneswalkerFx {
 
-    private DoorPathwayFx() {}
+    private PlaneswalkerFx() {}
 
     private static ModelFx.Pose pose() {
         return ModelFx.pose();
@@ -1756,7 +1756,7 @@ public final class DoorPathwayFx {
     }
 
     // =====================================================================================
-    // /doorfx: every display, to look at in game
+    // /planeswalkerfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -2040,7 +2040,7 @@ public final class DoorPathwayFx {
                 Later.run(sl, 90, () -> recordedPagesHide(v));
             }));
 
-    /** The names /doorfx knows. */
+    /** The names /planeswalkerfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

@@ -120,8 +120,8 @@ public final class BeyonderMobRules {
             Map.entry(EternalAeon.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
             Map.entry(JusticiarPathway.PATHWAY, ModItems.JUSTICIAR),              // the Justiciar, a brass longsword
             Map.entry(DeathPathway.PATHWAY, ModItems.DEATH_LANTERN),          // the Death Lantern, a soul lantern
-            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.PATHWAY,
-                    ModItems.DOOR),                                          // the Key With No Door, a starlight key
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.PATHWAY,
+                    ModItems.DOOR),                                          // the Key With No Door, a starlight key (the Planeswalker's until 2026-12-29)
             Map.entry("Fool", ModItems.FOOL),              // the Fool's Mask, a blank clown mask
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.PATHWAY,
                     ModItems.HANGED_MAN),                                    // the Hanged Man, a soul glove

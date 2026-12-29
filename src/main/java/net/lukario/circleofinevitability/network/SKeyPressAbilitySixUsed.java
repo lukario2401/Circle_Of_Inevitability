@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness.demonessUnaging;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererOrbital;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.doorPathwaySecrets;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker.planeswalkerSecrets;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway.redPriestPathwayGalvanization;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwayWings;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManCull;
@@ -42,7 +42,7 @@ final class SKeyPressAbilitySixUsed {
 
         wandererOrbital(player,level,serverLevel,false);
 
-        doorPathwaySecrets(player, level, serverLevel, false);
+        planeswalkerSecrets(player, level, serverLevel, false);
         justiciarPathwayJudgment(player,level,serverLevel,false);
         frenziedMageEntropy(player,level,serverLevel,false);
         foolPathwayHistoricalVoid(player,level,serverLevel,false);

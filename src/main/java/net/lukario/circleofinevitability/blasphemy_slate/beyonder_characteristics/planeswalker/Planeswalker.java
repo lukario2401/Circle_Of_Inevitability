@@ -1,11 +1,11 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerFx.Status;
 import net.lukario.circleofinevitability.camera.DetachedCamera;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Cooldowns;
@@ -57,24 +57,25 @@ import java.util.List;
 
 
 /**
- * The Door Pathway of Lord of the Mysteries, the Magician card (docs/pathways/DOOR.md). Seven keys in
+ * The Planeswalker Pathway (docs/pathways/PLANESWALKER.md): the first Door Pathway, renamed on 2026-12-29 when a new one
+ * took the name (door_pathway/DoorPathway). Its icons, sounds and models are still called key_of_stars. Seven keys in
  * the Fool pattern, from Apprentice (Sequence 9) up to Door (Sequence 0):
  *
  *   1 Door Opening   (Apprentice)        step through a wall by an illusory Door; a real door swings open for free
  *                                                                              | sneak: Slip Free (you or the ally aimed at)
  *   2 Tricks         (Trickmaster)       the wheel: Flash, Black Screen, Loud Noise, Frost Ray, Gale, Tumble, Escape
- *                                        Trick (DoorPathwayTricks)          | sneak: the last trick again
+ *                                        Trick (PlaneswalkerTricks)          | sneak: the last trick again
  *   3 Astrology      (Astrologer)        Star Divination: the creature aimed at is Starlit and read; at nothing, every
  *                                        creature near shows as a star     | sneak: Interference (Unreadable)
- *   4 Record         (Scribe)            for a while the first power cast near you is written down (DoorPathwayRecord)
+ *   4 Record         (Scribe)            for a while the first power cast near you is written down (PlaneswalkerRecord)
  *                                                                              | sneak: Replay the oldest page
  *   5 Travel         (Traveler)          the wheel: Traveler's Door, Blink, Invisible Hand, Star Anchor, Wandering (3)
- *                                        (DoorPathwayTravel); while Wandering, the key steps you out | sneak: the last pick
+ *                                        (PlaneswalkerTravel); while Wandering, the key steps you out | sneak: the last pick
  *   6 Secrets        (Secrets Sorcerer)  the wheel: Space Concealment, Transfiguration, Exile, Pocket Space, Space
- *                                        Tearing (3) (DoorPathwaySecrets)  | sneak: last pick, or Starlight from Sequence 2
+ *                                        Tearing (3) (PlaneswalkerSecrets)  | sneak: last pick, or Starlight from Sequence 2
  *   7 Replication    (Planeswalker)      cast a fully studied power       | sneak: choose it in the Codex
  *
- * The parts of the kit it leans on, any Pathway can use too: status/Starlit (the mark; DoorPathway.starlit shows it),
+ * The parts of the kit it leans on, any Pathway can use too: status/Starlit (the mark; Planeswalker.starlit shows it),
  * status/Anchors (Star Anchors), status/Unbound (Slip Free), status/Unreadable (Interference; its turned-away hook
  * turns the search back), combat/Teleport (every door and hop; Safe Landing is its fall guard), Root.addDurationScale
  * (Footprints of Freedom, Astral Footing), combat/Casts (what everyone cast: Record, Replication, Quick Study, the
@@ -83,12 +84,12 @@ import java.util.List;
  * Every cast's cost goes through costFor (the wheels through wheelCostFor) and every wheel's cooldown through
  * cooldownFor: the Secrets Sorcerer's quick powers after a Blink live there, Door of Doors in doorOfDoors.
  *
- * Every look and sound is in DoorPathwayFx (see /doorfx); this class only decides who goes where, who is marked and
+ * Every look and sound is in PlaneswalkerFx (see /planeswalkerfx); this class only decides who goes where, who is marked and
  * hurt, and when. Nothing here breaks blocks or lights real fire (a real door is only swung). Numbers are right below.
  */
-public class DoorPathway {
+public class Planeswalker {
 
-    public static final String PATHWAY = "Door";
+    public static final String PATHWAY = "Planeswalker";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -132,7 +133,7 @@ public class DoorPathway {
     public static final int STARLIT_TICKS = 240;
     static final double STARLIT_SEEN = 64.0;                     // you and your allies see your marks this close
 
-    // Passives (docs/pathways/DOOR.md, "Passives")
+    // Passives (docs/pathways/PLANESWALKER.md, "Passives")
     static final float FOOTPRINTS_SHORTER = 0.75f;               // Apprentice: roots and holds on you last 25% less
     static final int NIMBLE_SEQUENCE = 8;                        // Trickmaster: no fall damage under...
     static final double NIMBLE_FALL = 6.0;
@@ -176,22 +177,22 @@ public class DoorPathway {
     // =========================
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public static class DoorPathwayEvents {
+    public static class PlaneswalkerEvents {
 
-        // (here, not in DoorPathway: the event bus loads this class when the mod starts, so the rules are in from the start)
+        // (here, not in Planeswalker: the event bus loads this class when the mod starts, so the rules are in from the start)
         static {
             // the single keys have no cooldown (KEY_COOLDOWNS)
-            if (!KEY_COOLDOWNS) Cooldowns.addFree(Cooldowns.keysStartingWith("key_of_stars_", DoorPathwayReplication.COOLDOWN_KEY));
+            if (!KEY_COOLDOWNS) Cooldowns.addFree(Cooldowns.keysStartingWith("key_of_stars_", PlaneswalkerReplication.COOLDOWN_KEY));
             // Footprints of Freedom (9): roots and holds on you last a quarter less; Astral Footing (3): Teleport roots half
             Root.addDurationScale((target, restriction) -> {
-                if (!(target instanceof Player player) || !isDoorPathway(player, DOOR_SEQUENCE)) return 1f;
+                if (!(target instanceof Player player) || !isPlaneswalker(player, DOOR_SEQUENCE)) return 1f;
                 float scale = FOOTPRINTS_SHORTER;
-                if (restriction == RootRestriction.TELEPORT && isDoorPathway(player, ASTRAL_SEQUENCE)) scale *= ASTRAL_SHORTER;
+                if (restriction == RootRestriction.TELEPORT && isPlaneswalker(player, ASTRAL_SEQUENCE)) scale *= ASTRAL_SHORTER;
                 return scale;
             });
             // Lost Position (1): abilities cannot pick you out from further than LOST_POSITION_RANGE unless you are Starlit by them
             Spells.addUnchoosableCheck((chooser, target) -> target instanceof Player player && chooser != null && chooser != player
-                    && isDoorPathway(player, LOST_POSITION_SEQUENCE) && chooser.distanceTo(player) > LOST_POSITION_RANGE
+                    && isPlaneswalker(player, LOST_POSITION_SEQUENCE) && chooser.distanceTo(player) > LOST_POSITION_RANGE
                     && !Starlit.has(player, chooser));
             // Interference: the first search that is turned away from you is turned back, and its caster is Starlit
             Unreadable.addTurnedAwayListener((chooser, target) -> {
@@ -200,60 +201,60 @@ public class DoorPathway {
                 player.getPersistentData().remove(INTERFERENCE_TURNS);
                 Later.run(sl, 1, () -> {                                     // after the aiming that asked is done
                     if (!chooser.isAlive() || chooser.level() != sl) return;
-                    DoorPathwayFx.interferenceTurned(sl, player, chooser);
+                    PlaneswalkerFx.interferenceTurned(sl, player, chooser);
                     if (Spells.isEnemy(player, chooser)) starlit(player, chooser, TURNED_BACK_TICKS);
                 });
             });
             // a Starlit mark ended: its look comes off
             Starlit.addListener((caster, target) -> {
                 if (caster == null || target == null || !(target.level() instanceof ServerLevel sl)) return;
-                DoorPathwayFx.starlitEnd(sl, target, starlitTag(caster, target));
+                PlaneswalkerFx.starlitEnd(sl, target, starlitTag(caster, target));
             });
             // every cast anyone makes, a player or a Beyonder mob: a watching Scribe records it (Quick Study glints)
-            Casts.addAnyCasterListener(DoorPathwayRecord::seen);
+            Casts.addAnyCasterListener(PlaneswalkerRecord::seen);
             // Omnipresence and the Planeswalker's Blink afterimages repeat their own Beyonder's
             Casts.addListener((caster, sl, cast) -> {
                 if (!SoulCore.getPathway(caster).equals(PATHWAY)) return;
-                DoorPathwayStarlight.echo(caster, sl, cast);
-                DoorPathwayTravel.echo(caster, sl, cast);
+                PlaneswalkerStarlight.echo(caster, sl, cast);
+                PlaneswalkerTravel.echo(caster, sl, cast);
             });
             // what an echo never repeats from elsewhere: this Pathway's travels and what shapes the world round you
             Echo.addSkip(cast -> cast.pathway().equals(PATHWAY) && ((cast.key() == 1 && !cast.sneak()) || cast.key() == 4
-                    || (cast.entry() != null && (DoorPathwayTravel.isTravel(cast.entry().key())
-                    || DoorPathwayTricks.isTravel(cast.entry().key()) || DoorPathwaySecrets.isOwnSpace(cast.entry().key())
-                    || DoorPathwayStarlight.isWorldShaping(cast.entry().key())))));
+                    || (cast.entry() != null && (PlaneswalkerTravel.isTravel(cast.entry().key())
+                    || PlaneswalkerTricks.isTravel(cast.entry().key()) || PlaneswalkerSecrets.isOwnSpace(cast.entry().key())
+                    || PlaneswalkerStarlight.isWorldShaping(cast.entry().key())))));
             // Alternate World: roots on the enemies inside last twice as long
-            Root.addDurationScale((target, restriction) -> DoorPathwayStarlight.worldHoldScale(target));
+            Root.addDurationScale((target, restriction) -> PlaneswalkerStarlight.worldHoldScale(target));
             // a Starlight Seal mended itself
-            Seal.addListener((target, sl) -> DoorPathwayFx.sealRepaired(sl, target));
+            Seal.addListener((target, sl) -> PlaneswalkerFx.sealRepaired(sl, target));
         }
 
         @SubscribeEvent
-        public static void onDoorPathwayTick(TickEvent.PlayerTickEvent.Post event) {
+        public static void onPlaneswalkerTick(TickEvent.PlayerTickEvent.Post event) {
             Player player = event.player();
             if (!(player.level() instanceof ServerLevel sl) || !SoulCore.getPathway(player).equals(PATHWAY)) return;
             if (player instanceof ServerPlayer sp) cameraChargeTick(sp);
-            DoorPathwayTravel.tick(player, sl);
-            DoorPathwaySecrets.tick(player, sl);
-            DoorPathwayStarlight.tick(player, sl);
+            PlaneswalkerTravel.tick(player, sl);
+            PlaneswalkerSecrets.tick(player, sl);
+            PlaneswalkerStarlight.tick(player, sl);
             if (player.tickCount % 20 == 0) {
                 starlitTick(player, sl);
                 anchorsTick(player);
                 interferenceTick(player, sl);
-                DoorPathwayRecord.tick(player, sl);
+                PlaneswalkerRecord.tick(player, sl);
             }
-            if (isDoorPathway(player, STARLIT_EYES_SEQUENCE) && player.tickCount % WORM_AURA_EVERY == 0) {
-                DoorPathwayFx.wormAura(sl, player, WORM_AURA_EVERY + 20, wormsTag(player));
+            if (isPlaneswalker(player, STARLIT_EYES_SEQUENCE) && player.tickCount % WORM_AURA_EVERY == 0) {
+                PlaneswalkerFx.wormAura(sl, player, WORM_AURA_EVERY + 20, wormsTag(player));
                 player.getPersistentData().putBoolean(WORMS_SHOWN, true);
             }
         }
 
         /** Nimble (8): no fall damage under NIMBLE_FALL blocks; Astral Footing (3): none at all. */
         @SubscribeEvent
-        public static boolean onDoorPathwayFall(LivingFallEvent event) {
+        public static boolean onPlaneswalkerFall(LivingFallEvent event) {
             if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return false;
-            if (isDoorPathway(player, ASTRAL_SEQUENCE)) return true;
-            return isDoorPathway(player, NIMBLE_SEQUENCE) && event.getDistance() < NIMBLE_FALL;
+            if (isPlaneswalker(player, ASTRAL_SEQUENCE)) return true;
+            return isPlaneswalker(player, NIMBLE_SEQUENCE) && event.getDistance() < NIMBLE_FALL;
         }
 
         /**
@@ -261,16 +262,16 @@ public class DoorPathway {
          * from an attacker pass through an illusory door and miss. Omnipresence (0): a hit may strike an afterimage instead.
          */
         @SubscribeEvent
-        public static boolean onDoorPathwayAttacked(LivingAttackEvent event) {
+        public static boolean onPlaneswalkerAttacked(LivingAttackEvent event) {
             if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel sl)) return false;
-            if (!isDoorPathway(player, DOOR_SEQUENCE)) return false;
+            if (!isPlaneswalker(player, DOOR_SEQUENCE)) return false;
             DamageSource source = event.getSource();
             if (source.is(DamageTypes.SWEET_BERRY_BUSH)) return true;
             if (source.is(DamageTypes.FREEZE) && player.level().getBlockState(player.blockPosition()).is(Blocks.POWDER_SNOW)) return true;
-            if (source.getEntity() != null && source.getEntity() != player && DoorPathwayStarlight.afterimageTakes(player, sl)) return true;
-            if (isDoorPathway(player, AFTERIMAGES_SEQUENCE) && source.getEntity() != null && source.getEntity() != player
+            if (source.getEntity() != null && source.getEntity() != player && PlaneswalkerStarlight.afterimageTakes(player, sl)) return true;
+            if (isPlaneswalker(player, AFTERIMAGES_SEQUENCE) && source.getEntity() != null && source.getEntity() != player
                     && Leaning.comes(player.getRandom(), AFTERIMAGES_MISS, player, source.getEntity())) {
-                DoorPathwayFx.afterimageMiss(sl, player);
+                PlaneswalkerFx.afterimageMiss(sl, player);
                 return true;
             }
             return false;
@@ -278,24 +279,24 @@ public class DoorPathway {
 
         /** Starlit Eyes (4): blindness and nausea do not take. */
         @SubscribeEvent
-        public static void onDoorPathwayEffect(MobEffectEvent.Applicable event) {
+        public static void onPlaneswalkerEffect(MobEffectEvent.Applicable event) {
             if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel sl)) return;
-            if (!isDoorPathway(player, STARLIT_EYES_SEQUENCE)) return;
+            if (!isPlaneswalker(player, STARLIT_EYES_SEQUENCE)) return;
             var effect = event.getEffectInstance().getEffect();
             if (effect != MobEffects.BLINDNESS && effect != MobEffects.NAUSEA) return;
             event.setResult(Result.DENY);
-            DoorPathwayFx.illusionBroken(sl, player);
+            PlaneswalkerFx.illusionBroken(sl, player);
         }
 
         /** Spiritual Intuition (7): a soft chime and a star the way of something that starts hunting you. */
         @SubscribeEvent
-        public static void onDoorPathwayHunted(LivingChangeTargetEvent event) {
+        public static void onPlaneswalkerHunted(LivingChangeTargetEvent event) {
             if (!(event.getNewTarget() instanceof ServerPlayer hunted) || event.getEntity().level().isClientSide()) return;
-            if (!isDoorPathway(hunted, INTUITION_SEQUENCE)) return;
+            if (!isPlaneswalker(hunted, INTUITION_SEQUENCE)) return;
             long now = hunted.level().getGameTime();
             if (hunted.getPersistentData().getLongOr(INTUITION_READY, 0L) > now) return;
             hunted.getPersistentData().putLong(INTUITION_READY, now + INTUITION_REST);
-            DoorPathwayFx.intuition(hunted, event.getEntity().getEyePosition());
+            PlaneswalkerFx.intuition(hunted, event.getEntity().getEyePosition());
         }
 
         @SubscribeEvent
@@ -305,17 +306,17 @@ public class DoorPathway {
 
         // what was on the screen does not survive relogging or dying: start clean (a Wandering is ended where they are)
         @SubscribeEvent
-        public static void onDoorPathwayLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        public static void onPlaneswalkerLogin(PlayerEvent.PlayerLoggedInEvent event) {
             clearState(event.getEntity());
         }
 
         @SubscribeEvent
-        public static void onDoorPathwayRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        public static void onPlaneswalkerRespawn(PlayerEvent.PlayerRespawnEvent event) {
             clearState(event.getEntity());
         }
 
         @SubscribeEvent
-        public static void onDoorPathwayLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        public static void onPlaneswalkerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             cancelCameraCharge(event.getEntity());
         }
     }
@@ -325,27 +326,27 @@ public class DoorPathway {
         player.getPersistentData().remove(INTERFERENCE_TURNS);
         player.getPersistentData().remove(INTERFERENCE_SHOWN);
         player.getPersistentData().remove(WORMS_SHOWN);
-        DoorPathwayTravel.clearState(player);
-        DoorPathwayTricks.clearState(player);
-        DoorPathwaySecrets.clearState(player);
-        DoorPathwayStarlight.clearState(player);
+        PlaneswalkerTravel.clearState(player);
+        PlaneswalkerTricks.clearState(player);
+        PlaneswalkerSecrets.clearState(player);
+        PlaneswalkerStarlight.clearState(player);
         boolean mine = SoulCore.getPathway(player).equals(PATHWAY);
-        if (mine) for (Status status : Status.values()) DoorPathwayFx.statusEnd(player, status);   // a clock left running
-        DoorPathwayRecord.clearState(player);                                    // the pages are drawn again (or dropped)
+        if (mine) for (Status status : Status.values()) PlaneswalkerFx.statusEnd(player, status);   // a clock left running
+        PlaneswalkerRecord.clearState(player);                                    // the pages are drawn again (or dropped)
     }
 
     // =========================
     // Ability 1 - Door Opening
     // Normal: Door Opening. Aimed at a real door, trapdoor or fence gate within DOOR_REAL_RANGE it swings it open (or
     //         shut), free. Else an illusory Door opens in the wall in front of you (no thicker than DOOR_WALL; Wanderer:
-    //         DOOR_THICK_WALL) and you step through at DoorPathwayFx.DOOR_OPENED. It goes even with a Teleport root on
+    //         DOOR_THICK_WALL) and you step through at PlaneswalkerFx.DOOR_OPENED. It goes even with a Teleport root on
     //         you (the book's Apprentice); a root on everything stops casting altogether. Astrologer: allies within
     //         DOOR_COMPANY come with you. Secrets Sorcerer: the Teleport roots on you open.
     // Sneak:  Slip Free. You, or the ally aimed at within SLIP_RANGE: every root (not a Teleport one until the Secrets
     //         Sorcerer), harmful effect, fire and control ends, and nothing of that kind takes for SLIP_GUARD
     //         (status/Unbound).
     // =========================
-    public static void doorPathwayDoorOpening(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void planeswalkerDoorOpening(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, DOOR_SEQUENCE)) return;
         if (player.isShiftKeyDown()) slipFree(player, sl);
         else doorOpening(player, sl);
@@ -363,23 +364,23 @@ public class DoorPathway {
         }
         if (!free && !pay(player, DOOR_COST)) return;
         if (!free) Cooldowns.start(player, DOOR_KEY, DOOR_COOLDOWN);
-        else DoorPathwayFx.doorOfDoors(sl, player);
+        else PlaneswalkerFx.doorOfDoors(sl, player);
         if (Beyonder.hasSequence(player, UNBAR_SEQUENCE) && Root.ticksLeft(player, RootRestriction.TELEPORT) > 0) {
             Root.remove(player, RootRestriction.TELEPORT);
-            DoorPathwayFx.travelUnbarred(sl, player);
+            PlaneswalkerFx.travelUnbarred(sl, player);
         }
         List<LivingEntity> company = Beyonder.hasSequence(player, DOOR_COMPANY_SEQUENCE)
                 ? Spells.alliesAround(player, sl, player.position(), DOOR_COMPANY) : List.of();
         Vec3 exit = pass.exit();
-        DoorPathwayFx.doorOpening(sl, player, pass.face(), exit);
-        Later.run(sl, DoorPathwayFx.DOOR_OPENED, () -> {
+        PlaneswalkerFx.doorOpening(sl, player, pass.face(), exit);
+        Later.run(sl, PlaneswalkerFx.DOOR_OPENED, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             teleport(player, sl, exit, true);
             for (LivingEntity ally : company) {
                 if (!ally.isAlive() || ally.level() != sl) continue;
                 Vec3 spot = Teleport.standNear(ally, sl, exit, 2.0);
                 if (spot != null && Teleport.of(ally).ignoringTeleportRoots().fallGuard(SAFE_LANDING_TICKS).go(sl, spot)) {
-                    DoorPathwayFx.doorStep(sl, ally, spot);
+                    PlaneswalkerFx.doorStep(sl, ally, spot);
                 }
             }
         });
@@ -397,7 +398,7 @@ public class DoorPathway {
                 || state.getBlock() instanceof FenceGateBlock) || !state.hasProperty(BlockStateProperties.OPEN)) return false;
         boolean open = !state.getValue(BlockStateProperties.OPEN);
         sl.setBlock(pos, state.setValue(BlockStateProperties.OPEN, open), 3);   // a door's other half follows by itself
-        DoorPathwayFx.realDoor(sl, Vec3.atCenterOf(pos));
+        PlaneswalkerFx.realDoor(sl, Vec3.atCenterOf(pos));
         return true;
     }
 
@@ -408,20 +409,20 @@ public class DoorPathway {
         if (!pay(player, SLIP_COST)) return;
         Cooldowns.start(player, SLIP_KEY, SLIP_COOLDOWN);
         Unbound.free(target, SLIP_GUARD, Beyonder.hasSequence(player, UNBAR_SEQUENCE));
-        DoorPathwayFx.slipFree(sl, player, target);
+        PlaneswalkerFx.slipFree(sl, player, target);
     }
 
     // =========================
     // Ability 3 - Astrology
     // Normal: Star Divination. A crystal ball of starlight in the hand. The enemy aimed at within DIVINATION_RANGE
-    //         (Planeswalker: DIMENSION_SIGHT_RANGE) is Starlit for STARLIT_TICKS at DoorPathwayFx.DIVINED and read to
+    //         (Planeswalker: DIMENSION_SIGHT_RANGE) is Starlit for STARLIT_TICKS at PlaneswalkerFx.DIVINED and read to
     //         you: its health, its Pathway and Sequence, every effect on it, the last power it cast. Aimed at nothing: every creature within
     //         SWEEP_RADIUS shows as a small star through walls for SWEEP_TICKS, for you alone.
     // Sneak:  Interference. For INTERFERENCE_TICKS you are Unreadable from further than INTERFERENCE_RANGE (status/
     //         Unreadable: abilities cannot pick you, mobs further away forget you). The first search turned away from
     //         you is turned back: its caster is Starlit for TURNED_BACK_TICKS.
     // =========================
-    public static void doorPathwayAstrology(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void planeswalkerAstrology(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, ASTROLOGY_SEQUENCE)) return;
         if (player.isShiftKeyDown()) interference(player, sl);
         else starDivination(player, sl);
@@ -433,17 +434,17 @@ public class DoorPathway {
         LivingEntity target = Spells.aimEnemy(player, sl, range);
         if (!pay(player, DIVINATION_COST)) return;
         Cooldowns.start(player, DIVINATION_KEY, DIVINATION_COOLDOWN);
-        DoorPathwayFx.starDivination(sl, player, target);
+        PlaneswalkerFx.starDivination(sl, player, target);
         if (target == null) {
             if (!(player instanceof ServerPlayer owner)) return;
             for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SWEEP_RADIUS),
                     other -> other != player && other.isAlive() && other.distanceTo(player) <= SWEEP_RADIUS)) {
-                DoorPathwayFx.smallStar(owner, one, SWEEP_TICKS);
+                PlaneswalkerFx.smallStar(owner, one, SWEEP_TICKS);
             }
             return;
         }
-        if (target instanceof ServerPlayer watched && isDoorPathway(watched, INTUITION_SEQUENCE)) DoorPathwayFx.divinationFelt(watched);
-        Later.run(sl, DoorPathwayFx.DIVINED, () -> {
+        if (target instanceof ServerPlayer watched && isPlaneswalker(watched, INTUITION_SEQUENCE)) PlaneswalkerFx.divinationFelt(watched);
+        Later.run(sl, PlaneswalkerFx.DIVINED, () -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
             starlit(player, target, STARLIT_TICKS);
             player.sendSystemMessage(reading(target));
@@ -478,20 +479,20 @@ public class DoorPathway {
         player.getPersistentData().putLong(INTERFERENCE_TURNS, sl.getGameTime() + INTERFERENCE_TICKS);
         player.getPersistentData().putBoolean(INTERFERENCE_SHOWN, true);
         String tag = interferenceTag(player);
-        DoorPathwayFx.interferenceEnd(sl, player, tag);                          // cast again: one veil, not two
-        DoorPathwayFx.interference(sl, player, INTERFERENCE_TICKS, tag);
+        PlaneswalkerFx.interferenceEnd(sl, player, tag);                          // cast again: one veil, not two
+        PlaneswalkerFx.interference(sl, player, INTERFERENCE_TICKS, tag);
     }
 
     /** Once a second: static drifts off while Unreadable; the veil comes off when it ends. */
     private static void interferenceTick(Player player, ServerLevel sl) {
         if (!player.getPersistentData().getBooleanOr(INTERFERENCE_SHOWN, false)) return;
         if (Unreadable.isUnreadable(player)) {
-            DoorPathwayFx.interferenceTick(sl, player);
+            PlaneswalkerFx.interferenceTick(sl, player);
             return;
         }
         player.getPersistentData().remove(INTERFERENCE_SHOWN);
         player.getPersistentData().remove(INTERFERENCE_TURNS);
-        DoorPathwayFx.interferenceEnd(sl, player, interferenceTag(player));
+        PlaneswalkerFx.interferenceEnd(sl, player, interferenceTag(player));
     }
 
     private static String interferenceTag(Player player) {
@@ -501,12 +502,12 @@ public class DoorPathway {
     // =========================
     // Abilities 4, 6 and 7 live in their own classes; the keys (network/SKeyPressAbility...Used) call these.
     // =========================
-    public static void doorPathwayRecord(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        DoorPathwayRecord.doorPathwayRecord(player, level, sl, bypassClassCheck);
+    public static void planeswalkerRecord(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        PlaneswalkerRecord.planeswalkerRecord(player, level, sl, bypassClassCheck);
     }
 
-    public static void doorPathwaySecrets(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        DoorPathwaySecrets.doorPathwaySecrets(player, level, sl, bypassClassCheck);
+    public static void planeswalkerSecrets(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        PlaneswalkerSecrets.planeswalkerSecrets(player, level, sl, bypassClassCheck);
     }
 
     // =========================
@@ -518,8 +519,8 @@ public class DoorPathway {
         if (!(target.level() instanceof ServerLevel sl) || !Spells.isEnemy(caster, target)) return;
         if (!Starlit.mark(target, caster, ticks)) return;                       // (sealed connections: status/Seal)
         String tag = starlitTag(caster, target);
-        DoorPathwayFx.starlitEnd(sl, target, tag);                               // marked again: one mark, not two
-        DoorPathwayFx.starlit(sl, caster, target, ticks, tag);
+        PlaneswalkerFx.starlitEnd(sl, target, tag);                               // marked again: one mark, not two
+        PlaneswalkerFx.starlit(sl, caster, target, ticks, tag);
     }
 
     static String starlitTag(Player caster, LivingEntity target) {
@@ -543,17 +544,17 @@ public class DoorPathway {
             if (target.level() != sl) continue;
             for (ServerPlayer viewer : viewers) {
                 boolean near = viewer.distanceTo(target) <= STARLIT_SEEN;
-                if (near) DoorPathwayFx.starlitSeen(viewer, target);
-                else if (anywhere && viewer == player) DoorPathwayFx.dimensionSight(viewer, target);
+                if (near) PlaneswalkerFx.starlitSeen(viewer, target);
+                else if (anywhere && viewer == player) PlaneswalkerFx.dimensionSight(viewer, target);
             }
         }
     }
 
     /** Sense of Direction (Traveler): once a second, a small star the way of each of your Star Anchors here. */
     private static void anchorsTick(Player player) {
-        if (!(player instanceof ServerPlayer owner) || !isDoorPathway(player, SAFE_LANDING_SEQUENCE)) return;
+        if (!(player instanceof ServerPlayer owner) || !isPlaneswalker(player, SAFE_LANDING_SEQUENCE)) return;
         for (Anchors.Anchor anchor : Anchors.list(player, ANCHOR)) {
-            if (anchor.isIn(player.level())) DoorPathwayFx.anchorDirection(owner, anchor.at());
+            if (anchor.isIn(player.level())) PlaneswalkerFx.anchorDirection(owner, anchor.at());
         }
     }
 
@@ -620,13 +621,13 @@ public class DoorPathway {
     }
 
     /** True for a Door at that Sequence or stronger. */
-    public static boolean isDoorPathway(Player player, int sequence) {
+    public static boolean isPlaneswalker(Player player, int sequence) {
         return SoulCore.getPathway(player).equals(PATHWAY) && Beyonder.hasSequence(player, sequence);
     }
 
     /** The same for anyone: a player as above, a Beyonder mob of this Pathway by its own Sequence. */
-    public static boolean isDoorPathway(LivingEntity entity, int sequence) {
-        if (entity instanceof Player player) return isDoorPathway(player, sequence);
+    public static boolean isPlaneswalker(LivingEntity entity, int sequence) {
+        if (entity instanceof Player player) return isPlaneswalker(player, sequence);
         return PATHWAY.equals(Beyonders.pathwayOf(entity)) && Beyonder.hasSequence(entity, sequence);
     }
 
@@ -634,7 +635,7 @@ public class DoorPathway {
     static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
         if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY)) return false;
         if (!Beyonder.hasSequence(player, sequence)) return false;
-        if (DoorPathwayTravel.isWandering(player)) {
+        if (PlaneswalkerTravel.isWandering(player)) {
             player.sendSystemMessage(Component.literal("Nothing can be cast from the Astral World."));
             return false;
         }
@@ -652,12 +653,12 @@ public class DoorPathway {
     /** What a wheel entry of 'cost' costs: the Secrets Sorcerer's quick powers after a Blink make it 30% cheaper. */
     public static int wheelCostFor(Player player, int cost) {
         if (cost <= 0 || Beyonder.isCastingUnbound(player)) return cost;
-        return DoorPathwayTravel.isQuickened(player) ? Math.round(cost * DoorPathwayTravel.QUICK_COST) : costFor(player, cost);
+        return PlaneswalkerTravel.isQuickened(player) ? Math.round(cost * PlaneswalkerTravel.QUICK_COST) : costFor(player, cost);
     }
 
     /** A wheel cooldown of 'ticks' for this player now: halved by the quick powers after a Blink. */
     public static int cooldownFor(Player player, int ticks) {
-        return DoorPathwayTravel.isQuickened(player) ? Math.round(ticks * DoorPathwayTravel.QUICK_COOLDOWN) : ticks;
+        return PlaneswalkerTravel.isQuickened(player) ? Math.round(ticks * PlaneswalkerTravel.QUICK_COOLDOWN) : ticks;
     }
 
     /** Pays for a key's cast (after costFor). False, with the usual message, if it cannot. */
@@ -668,7 +669,7 @@ public class DoorPathway {
 
     /** Door of Doors (Door): Door Opening, Escape Trick and Blink cost nothing and have no cooldown. */
     static boolean doorOfDoors(Player player) {
-        return isDoorPathway(player, DOOR_OF_DOORS_SEQUENCE);
+        return isPlaneswalker(player, DOOR_OF_DOORS_SEQUENCE);
     }
 
     /**
@@ -676,17 +677,17 @@ public class DoorPathway {
      * an Alternate World on your side (its Open Doors rule).
      */
     static boolean freeTravel(Player player) {
-        return doorOfDoors(player) || (isDoorPathway(player, DOOR_SEQUENCE) && DoorPathwayStarlight.inFriendlyWorld(player));
+        return doorOfDoors(player) || (isPlaneswalker(player, DOOR_SEQUENCE) && PlaneswalkerStarlight.inFriendlyWorld(player));
     }
 
     /** How long a root this Beyonder puts on someone lasts: Door of Doors makes it DOOR_OF_DOORS_LONGER. */
     static int rootTicks(Player caster, int ticks) {
-        return isDoorPathway(caster, DOOR_OF_DOORS_SEQUENCE) ? Math.round(ticks * DOOR_OF_DOORS_LONGER) : ticks;
+        return isPlaneswalker(caster, DOOR_OF_DOORS_SEQUENCE) ? Math.round(ticks * DOOR_OF_DOORS_LONGER) : ticks;
     }
 
     /** Fall damage spared after one of this Pathway's teleports: Safe Landing from the Traveler. */
     static int safeLanding(Player player) {
-        return isDoorPathway(player, SAFE_LANDING_SEQUENCE) ? SAFE_LANDING_TICKS : 0;
+        return isPlaneswalker(player, SAFE_LANDING_SEQUENCE) ? SAFE_LANDING_TICKS : 0;
     }
 
     /** The Pathway's own teleport (combat/Teleport) with Safe Landing's fall guard. ignoreRoots: Door Opening's. */

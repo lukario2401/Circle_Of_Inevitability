@@ -18,7 +18,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwaySpirits.darknessPathwaySpiritCommanding;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayDecrees.justiciarPathwayDecree;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererTransport;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTravel.doorPathwayTravel;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerTravel.planeswalkerTravel;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwaySpikes;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageMeteor;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy.dukeOfEntropyDisorder;
@@ -42,7 +42,7 @@ final class SKeyPressAbilityFiveUsed {
 
         wandererTransport(player,level,serverLevel, false);
 
-        doorPathwayTravel(player, level, serverLevel, false);
+        planeswalkerTravel(player, level, serverLevel, false);
         foolPathwayCountdown(player,level,serverLevel, false);
         justiciarPathwayDecree(player,level,serverLevel, false);
         frenziedMageMeteor(player,level,serverLevel,false);

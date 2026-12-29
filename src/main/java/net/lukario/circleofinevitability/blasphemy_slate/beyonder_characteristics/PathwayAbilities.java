@@ -15,10 +15,10 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTravel;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTricks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerTravel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerTricks;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayDecrees;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayInterrogation;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayOrder;
@@ -210,21 +210,21 @@ public final class PathwayAbilities {
             new Ability("Fool", 7, "Grafting", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> FoolPathway.foolPathwayGrafting(player, level, sl, true)),
 
-            // ---- Door (docs/pathways/DOOR.md) ----
-            new Ability("Door", 1, "Door Opening", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> DoorPathway.doorPathwayDoorOpening(player, level, sl, true)),
-            new Ability("Door", 2, "Tricks", 8, SNEAK, STEALABLE,                       // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> DoorPathwayTricks.doorPathwayTricks(player, level, sl, true)),
-            new Ability("Door", 3, "Star Divination", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> DoorPathway.doorPathwayAstrology(player, level, sl, true)),
-            new Ability("Door", 4, "Record", 6, SNEAK, OWN_PATHWAY_ONLY,                 // the pages are the Scribe's own
-                    (player, level, sl) -> DoorPathway.doorPathwayRecord(player, level, sl, true)),
-            new Ability("Door", 5, "Travel", 5, SNEAK, OWN_PATHWAY_ONLY,                // Wandering needs its own Pathway's tick and key
-                    (player, level, sl) -> DoorPathwayTravel.doorPathwayTravel(player, level, sl, true)),
-            new Ability("Door", 6, "Secrets and Space", 4, SNEAK, STEALABLE,             // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> DoorPathway.doorPathwaySecrets(player, level, sl, true)),
-            new Ability("Door", 7, "Replication", 2, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> DoorPathwayReplication.use(player)),
+            // ---- Planeswalker, the first Door Pathway (docs/pathways/PLANESWALKER.md) ----
+            new Ability("Planeswalker", 1, "Door Opening", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> Planeswalker.planeswalkerDoorOpening(player, level, sl, true)),
+            new Ability("Planeswalker", 2, "Tricks", 8, SNEAK, STEALABLE,                       // stolen: no wheel, its last (or a random) entry
+                    (player, level, sl) -> PlaneswalkerTricks.planeswalkerTricks(player, level, sl, true)),
+            new Ability("Planeswalker", 3, "Star Divination", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> Planeswalker.planeswalkerAstrology(player, level, sl, true)),
+            new Ability("Planeswalker", 4, "Record", 6, SNEAK, OWN_PATHWAY_ONLY,                 // the pages are the Scribe's own
+                    (player, level, sl) -> Planeswalker.planeswalkerRecord(player, level, sl, true)),
+            new Ability("Planeswalker", 5, "Travel", 5, SNEAK, OWN_PATHWAY_ONLY,                // Wandering needs its own Pathway's tick and key
+                    (player, level, sl) -> PlaneswalkerTravel.planeswalkerTravel(player, level, sl, true)),
+            new Ability("Planeswalker", 6, "Secrets and Space", 4, SNEAK, STEALABLE,             // stolen: no wheel, its last (or a random) entry
+                    (player, level, sl) -> Planeswalker.planeswalkerSecrets(player, level, sl, true)),
+            new Ability("Planeswalker", 7, "Replication", 2, SNEAK, OWN_PATHWAY_ONLY,
+                    (player, level, sl) -> PlaneswalkerReplication.use(player)),
 
             // ---- Justiciar (docs/pathways/JUSTICIAR.md) ----
             new Ability("Justiciar", 1, "Halt", 9, SNEAK, STEALABLE,

@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.SafeSpots;
@@ -403,16 +403,16 @@ public final class DoorTeleport {
         int rest = restLeft(player);
         if (rest > 0) list.title("Open a Door (rests " + (rest + 19) / 20 + " s)");
         for (Destination place : places) {
-            String icon = place.marked() ? DoorPathwayFx.WHEEL_STAR_ANCHOR
-                    : place.person() != null ? DoorPathwayFx.WHEEL_WANDERING : DoorPathwayFx.WHEEL_TRAVELERS_DOOR;
+            String icon = place.marked() ? PlaneswalkerFx.WHEEL_STAR_ANCHOR
+                    : place.person() != null ? PlaneswalkerFx.WHEEL_WANDERING : PlaneswalkerFx.WHEEL_TRAVELERS_DOOR;
             list.row(icon, place.name(), place.detail());
         }
         list.side("The Door")
-                .sideRow(DoorPathwayFx.WHEEL_STAR_ANCHOR, "Mark this place", "Name where you stand")
+                .sideRow(PlaneswalkerFx.WHEEL_STAR_ANCHOR, "Mark this place", "Name where you stand")
                 .sideDescription("Save where you stand, with a name, to open a Door to it later from anywhere.")
-                .sideRow(DoorPathwayFx.WHEEL_STAR_ANCHOR, "Mark where you look", "Name the spot you aim at")
+                .sideRow(PlaneswalkerFx.WHEEL_STAR_ANCHOR, "Mark where you look", "Name the spot you aim at")
                 .sideDescription("Save the spot your crosshair is on without going there.")
-                .sideRow(DoorPathwayFx.WHEEL_TRAVELERS_DOOR, "Go to coordinates", "x y z, x z, a dimension or a name")
+                .sideRow(PlaneswalkerFx.WHEEL_TRAVELERS_DOOR, "Go to coordinates", "x y z, x z, a dimension or a name")
                 .sideDescription("Type where the Door should open: \"120 64 -300\", \"120 -300\" (top of the ground), \"~ ~20 ~\", \"nether 0 70 0\", \"the end\", or the name of a marked place or a player.");
         list.onPick((p, picks) -> {
             if (picks.isEmpty() || picks.get(0) >= places.size()) return;

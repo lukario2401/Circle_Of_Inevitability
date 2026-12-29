@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /** A Planeswalker's permanent memory of witnessed powers. Scribe pages have their own one-use inventory. */
-public final class DoorPathwayReplication {
+public final class PlaneswalkerReplication {
     public static final AbilityStudy MEMORY = new AbilityStudy("key_of_stars_replication");
     static final String COOLDOWN_KEY = "key_of_stars_replication";
     static final int SEQUENCE = 2;
@@ -22,14 +22,14 @@ public final class DoorPathwayReplication {
     public static final int COOLDOWN = 0;                       // ticks (20 = 1 second); 0: spirituality is the only limit
     static final float STRENGTH = 0.8f;
 
-    private DoorPathwayReplication() {}
+    private PlaneswalkerReplication() {}
 
     public static boolean enabled(Player player) {
-        return DoorPathway.PATHWAY.equals(SoulCore.getPathway(player)) && SoulCore.getSequence(player) <= SEQUENCE;
+        return Planeswalker.PATHWAY.equals(SoulCore.getPathway(player)) && SoulCore.getSequence(player) <= SEQUENCE;
     }
 
     public static void use(Player player) {
-        if (!(player instanceof ServerPlayer caster) || !DoorPathway.ready(caster, false, SEQUENCE)) return;
+        if (!(player instanceof ServerPlayer caster) || !Planeswalker.ready(caster, false, SEQUENCE)) return;
         if (caster.isShiftKeyDown()) {
             Codex.open(caster);
             return;
@@ -41,7 +41,7 @@ public final class DoorPathwayReplication {
             return;
         }
         if (!Cooldowns.ready(caster, COOLDOWN_KEY, "Replication")) return;
-        int cost = DoorPathway.wheelCostFor(caster, COST);
+        int cost = Planeswalker.wheelCostFor(caster, COST);
         if (SoulCore.getSpirituality(caster) < Spells.costFor(caster, cost)) {
             caster.sendSystemMessage(Component.translatable("message.circle_of_inevitability.not_enough_spirituality"));
             return;
@@ -53,8 +53,8 @@ public final class DoorPathwayReplication {
             return;
         }
         Spells.paySpirituality(caster, cost);
-        Cooldowns.start(caster, COOLDOWN_KEY, DoorPathway.cooldownFor(caster, COOLDOWN));
-        DoorPathwayFx.replication(caster.level(), caster);
+        Cooldowns.start(caster, COOLDOWN_KEY, Planeswalker.cooldownFor(caster, COOLDOWN));
+        PlaneswalkerFx.replication(caster.level(), caster);
         caster.sendSystemMessage(Component.literal("Replicated " + power.name() + "."));
     }
 }

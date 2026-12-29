@@ -37,14 +37,14 @@ public final class HangedManPowerGameTests {
     /** A Door soul lends its whole soul (every key form and wheel entry it reaches); a stronger one more; R takes its best. */
     private static void abilities(GameTestHelper h) {
         TestKit.room(h);
-        Soul weak = Soul.of(EntityTypes.HUSK, 25f, "Door", 9, 0);
-        Soul strong = Soul.of(EntityTypes.HUSK, 60f, "Door", 4, 0);
+        Soul weak = Soul.of(EntityTypes.HUSK, 25f, "Planeswalker", 9, 0);
+        Soul strong = Soul.of(EntityTypes.HUSK, 60f, "Planeswalker", 4, 0);
         List<AbilityCatalog.Power> few = HangedManPowers.abilitiesOf(weak);
         List<AbilityCatalog.Power> many = HangedManPowers.abilitiesOf(strong);
         h.assertTrue(!few.isEmpty(), "A Sequence 9 Door soul lends at least Door Opening");
-        h.assertTrue(many.equals(AbilityCatalog.soulPowers("Door", 4)), "The same powers Grazing takes from such a soul");
+        h.assertTrue(many.equals(AbilityCatalog.soulPowers("Planeswalker", 4)), "The same powers Grazing takes from such a soul");
         for (AbilityCatalog.Power a : many) {
-            h.assertTrue("Door".equals(a.cast().pathway()), "Only its own Pathway: " + a.name());
+            h.assertTrue("Planeswalker".equals(a.cast().pathway()), "Only its own Pathway: " + a.name());
             h.assertTrue(a.sequence() >= 4, "Only what Sequence 4 reaches: " + a.name());
         }
         h.assertTrue(many.size() >= few.size() && many.containsAll(few), "A stronger soul lends everything a weaker one does");
@@ -131,13 +131,13 @@ public final class HangedManPowerGameTests {
         TestKit.room(h);
         HangedManPowers.hookIntoCore();
         HangedManSoul stars = new HangedManSoul(java.util.UUID.randomUUID(), "minecraft:husk", "Husk", 25f, false,
-                "Door", 9, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
+                "Planeswalker", 9, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
         HangedManSoul plain = new HangedManSoul(java.util.UUID.randomUUID(), "minecraft:husk", "Husk", 20f, false,
                 "", -1, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
         h.assertTrue(HangedManSouls.Hooks.isActive.test(stars), "A Door soul's power goes on R");
         h.assertFalse(HangedManSouls.Hooks.isActive.test(plain), "A soul with no Pathway has nothing for R");
         Soul as = HangedManPowers.toSoul(stars, 1);
-        h.assertTrue("Door".equals(as.pathway()) && as.sequence() == 9 && as.slot() == 1
+        h.assertTrue("Planeswalker".equals(as.pathway()) && as.sequence() == 9 && as.slot() == 1
                 && as.type() == EntityTypes.HUSK, "The core's soul keeps its Pathway, Sequence, kind and slot");
         h.succeed();
     }

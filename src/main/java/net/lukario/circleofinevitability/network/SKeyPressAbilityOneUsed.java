@@ -17,7 +17,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway.darknessPathwayNightSight;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway.justiciarPathwayAuthority;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererStarBurst;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.doorPathwayDoorOpening;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker.planeswalkerDoorOpening;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwayRoot;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageSpear;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway.errorPathwayAbility1;
@@ -40,7 +40,7 @@ final class SKeyPressAbilityOneUsed {
 
         wandererStarBurst(player,level,serverLevel,false);
 
-        doorPathwayDoorOpening(player, level, serverLevel, false);
+        planeswalkerDoorOpening(player, level, serverLevel, false);
         foolPathwayPaperDagger(player,level,serverLevel,false);
         frenziedMageSpear(player,level,serverLevel,false);
         justiciarPathwayAuthority(player,level,serverLevel,false);

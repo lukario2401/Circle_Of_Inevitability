@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedCurses.chainedCurses;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness.demonessCatastrophe;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererCosmicPlague;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerReplication;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway.redPriestPathwayFogOfWar;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwayWraiths;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManDegeneration;
@@ -50,7 +50,7 @@ final class SKeyPressAbilitySevenUsed {
 
         wandererCosmicPlague(player,level,serverLevel,false);
 
-        DoorPathwayReplication.use(player);
+        PlaneswalkerReplication.use(player);
         justiciarPathwayOrder(player,level,serverLevel,false);
         frenziedMageAbolition(player,level,serverLevel,false);
         foolPathwayGrafting(player,level,serverLevel,false);

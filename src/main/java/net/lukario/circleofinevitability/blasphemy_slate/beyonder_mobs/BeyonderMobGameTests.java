@@ -49,7 +49,7 @@ public final class BeyonderMobGameTests {
             h.assertTrue(PathwayNames.current(pathway).equals(pathway), pathway + " is a current name");
         }
         h.assertTrue(PathwayNames.slug("Fool").equals("attendant_of_mysteries") && PathwayNames.slug("Ferry Man").equals("ferry_man"), "Slugs");
-        h.assertTrue(PathwayNames.migrateId("key/Key Of Stars/1/false").equals("key/Door/1/false")
+        h.assertTrue(PathwayNames.migrateId("key/Key Of Stars/1/false").equals("key/Planeswalker/1/false")
                 && PathwayNames.migrateId("Observer|5\nTruth|3").equals("Sublunary Eye|5\nChaos Mist|3")
                 && PathwayNames.migrateId("wheel/truth_ambition/x").equals("wheel/truth_ambition/x"), "Ids");
         var commands = h.getLevel().getServer().getCommands().getDispatcher().getRoot();
@@ -115,6 +115,18 @@ public final class BeyonderMobGameTests {
         h.assertTrue("Duke Of Entropy".equals(BeyonderMobs.pathway(vassal)) && its.getBooleanOr("coi_black_emperor_handed_over", false)
                 && vassal.getCustomName() != null && vassal.getCustomName().toString().contains("Duke Of Entropy"), "It joined as a Duke Of Entropy: " + vassal.getCustomName());
         vassal.discard();
+
+        // Door was the name of today's Planeswalker until 2026-12-29
+        CompoundTag door = new CompoundTag();
+        door.putString("pathway", "Door");
+        door.putString("trait", "beyonder_dish_door");
+        door.putInt("key/Door/5/true", 40);
+        h.assertTrue(PathwayNames.handOver("Door", door) && door.getStringOr("pathway", "").equals("Planeswalker")
+                && door.getStringOr("trait", "").equals("beyonder_dish_planeswalker") && door.getIntOr("key/Planeswalker/5/true", 0) == 40, "The old Door: " + door);
+        h.assertTrue(PathwayNames.slug("Planeswalker").equals("key_of_stars") && PathwayNames.slug("Door").equals("door_pathway")
+                && PathwayNames.current("Key Of Stars").equals("Planeswalker"), "The pictures stay with the old one");
+        h.assertTrue(PathwayNames.fromItem("Door", 0).equals("Planeswalker") && PathwayNames.fromItem("Door", 1).equals("Planeswalker")
+                && PathwayNames.fromItem("Door", PathwayNames.ITEM_NAMES).equals("Door"), "Items from before and after");
 
         // a mob of an old world: made, given back its old name, then it enters the world
         Husk mob = EntityTypes.HUSK.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);

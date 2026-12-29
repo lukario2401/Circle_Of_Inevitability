@@ -16,7 +16,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonPotions;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayVerdicts.justiciarPathwayVerdict;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererSeal;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.doorPathwayRecord;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker.planeswalkerRecord;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwaySpearSkull;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageHammer;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDawn.twilightGiantDawn;
@@ -42,7 +42,7 @@ final class SKeyPressAbilityFourUsed {
 
         wandererSeal(player,level,serverLevel,false);
 
-        doorPathwayRecord(player, level, serverLevel, false);
+        planeswalkerRecord(player, level, serverLevel, false);
         foolPathwayAirCannon(player,level,serverLevel,false);
         frenziedMageHammer(player,level,serverLevel,false);
         justiciarPathwayVerdict(player,level,serverLevel,false);

@@ -17,7 +17,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway.darknessPathwayNightmare;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayInterrogation.justiciarPathwayInterrogation;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererBuff;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.doorPathwayAstrology;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker.planeswalkerAstrology;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwaySerpent;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageFrost;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway.errorPathwayAbility3;
@@ -41,7 +41,7 @@ final class SKeyPressAbilityThreeUsed {
 
         wandererBuff(player,level,serverLevel,false);
 
-        doorPathwayAstrology(player, level, serverLevel, false);
+        planeswalkerAstrology(player, level, serverLevel, false);
         foolPathwayDamageTransfer(player,level,serverLevel,false);
         justiciarPathwayInterrogation(player,level,serverLevel,false);
         frenziedMageFrost(player,level,serverLevel,false);

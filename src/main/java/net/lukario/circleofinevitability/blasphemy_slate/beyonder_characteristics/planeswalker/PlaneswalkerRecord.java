@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Door, key 4: Record (Scribe, Sequence 6). docs/pathways/DOOR.md, "Keys" and "Pathway systems".
+ * Door, key 4: Record (Scribe, Sequence 6). docs/pathways/PLANESWALKER.md, "Keys" and "Pathway systems".
  *
  *   Record   for a while you watch: the first Beyonder ability another caster uses near you and in your sight is
  *            copied into a free Recorded slot, if the roll succeeds ("I came, I saw, I recorded."). A Beyonder mob
@@ -38,9 +38,9 @@ import java.util.UUID;
  * memory: they survive a relog and a death, not a server restart. Only what combat/Casts calls copyable can be
  * written down (not an ability that works only for its own Pathway).
  */
-public final class DoorPathwayRecord {
+public final class PlaneswalkerRecord {
 
-    private DoorPathwayRecord() {}
+    private PlaneswalkerRecord() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -95,8 +95,8 @@ public final class DoorPathwayRecord {
     // Sneak:  Replay. The oldest Recorded Power is cast at once, toward your crosshair, free, at its strength; its
     //         slot empties. One that does not go off (no target) stays.
     // =========================
-    public static void doorPathwayRecord(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DoorPathway.ready(player, bypassClassCheck, RECORD_SEQUENCE) || !(player instanceof ServerPlayer sp)) return;
+    public static void planeswalkerRecord(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!Planeswalker.ready(player, bypassClassCheck, RECORD_SEQUENCE) || !(player instanceof ServerPlayer sp)) return;
         if (player.isShiftKeyDown()) replay(sp, sl);
         else record(sp, sl);
     }
@@ -111,10 +111,10 @@ public final class DoorPathwayRecord {
             player.sendSystemMessage(Component.literal("Every page is written. Replay one first (sneak)."));
             return; // nothing spent
         }
-        if (!DoorPathway.pay(player, RECORD_COST)) return;
+        if (!Planeswalker.pay(player, RECORD_COST)) return;
         Cooldowns.start(player, RECORD_KEY, RECORD_COOLDOWN);
         player.getPersistentData().putLong(WATCH_UNTIL, sl.getGameTime() + RECORD_TICKS);
-        DoorPathwayFx.record(sl, player, RECORD_TICKS, recordTag(player));
+        PlaneswalkerFx.record(sl, player, RECORD_TICKS, recordTag(player));
 
         // mobs cast nothing: a Beyonder mob you look at (blasphemy_slate/beyonder_mobs) is written down at once, one of
         // its Pathway's abilities up to its Sequence, with the same roll
@@ -131,7 +131,7 @@ public final class DoorPathwayRecord {
         }
         if (!Cooldowns.ready(player, REPLAY_KEY, "Replay")) return;
         Recorded oldest = pages.get(0);
-        DoorPathwayFx.replay(sl, player);
+        PlaneswalkerFx.replay(sl, player);
         boolean went = Echo.weaker(player, oldest.strength(), () -> Casts.recast(player, oldest.cast()));
         if (!went) {
             player.sendSystemMessage(Component.literal(oldest.cast().name() + " did not go off. It stays written."));
@@ -154,7 +154,7 @@ public final class DoorPathwayRecord {
     static void seen(LivingEntity caster, ServerLevel sl, Casts.Cast cast) {
         if (!cast.copyable()) return;
         for (ServerPlayer watcher : sl.players()) {
-            if (watcher == caster || !DoorPathway.isDoorPathway(watcher, RECORD_SEQUENCE)) continue;
+            if (watcher == caster || !Planeswalker.isPlaneswalker(watcher, RECORD_SEQUENCE)) continue;
             if (watcher.distanceTo(caster) > RECORD_RANGE || !watcher.hasLineOfSight(caster)) continue;
             float chance = chance(watcher, cast.sequence());
             if (isWatching(watcher)) {
@@ -164,7 +164,7 @@ public final class DoorPathwayRecord {
             long now = sl.getGameTime();
             if (watcher.getPersistentData().getLongOr(STUDY_READY, 0L) > now) continue;
             watcher.getPersistentData().putLong(STUDY_READY, now + QUICK_STUDY_REST);
-            DoorPathwayFx.quickStudy(watcher, caster);
+            PlaneswalkerFx.quickStudy(watcher, caster);
             HudTimer.show(watcher, STUDY_CLOCK, cast.name() + " · Record chance " + Math.round(chance * 100) + "%", QUICK_STUDY_SHOWN, 0xE8ECFC);
         }
     }
@@ -173,7 +173,7 @@ public final class DoorPathwayRecord {
     private static void write(ServerPlayer player, ServerLevel sl, LivingEntity caster, Casts.Cast cast, float chance) {
         endWatching(player, sl);
         if (chance <= 0f || player.getRandom().nextFloat() >= chance) {
-            DoorPathwayFx.recordFailed(sl, player);
+            PlaneswalkerFx.recordFailed(sl, player);
             player.sendSystemMessage(Component.literal(cast.name() + " was too much to write down."));
             return;
         }
@@ -181,7 +181,7 @@ public final class DoorPathwayRecord {
         if (pages.size() >= slots(player)) return;                    // (filled while watching: checked when it began)
         boolean angel = cast.sequence() <= ANGEL_LEVEL;
         pages.add(new Recorded(cast, strength(player, cast.sequence()), angel));
-        DoorPathwayFx.recorded(sl, player, caster.getEyePosition(), angel);
+        PlaneswalkerFx.recorded(sl, player, caster.getEyePosition(), angel);
         showPages(player);
         player.sendSystemMessage(Component.literal("I came, I saw, I recorded: " + cast.name() + "."));
     }
@@ -214,7 +214,7 @@ public final class DoorPathwayRecord {
 
     private static void endWatching(Player player, ServerLevel sl) {
         player.getPersistentData().remove(WATCH_UNTIL);
-        DoorPathwayFx.recordEnd(sl, player, recordTag(player));
+        PlaneswalkerFx.recordEnd(sl, player, recordTag(player));
     }
 
     /** Once a second for a Door Beyonder: a watch that saw nothing ends. */
@@ -244,15 +244,15 @@ public final class DoorPathwayRecord {
         List<Recorded> pages = pages(player);
         boolean[] angel = new boolean[pages.size()];
         for (int i = 0; i < angel.length; i++) angel[i] = pages.get(i).angel();
-        DoorPathwayFx.recordedPages(player, angel);
+        PlaneswalkerFx.recordedPages(player, angel);
     }
 
     /** A relog or a respawn: the watch is over; the pages are drawn again. */
     static void clearState(Player player) {
         player.getPersistentData().remove(WATCH_UNTIL);
         player.getPersistentData().remove(STUDY_READY);
-        if (!SoulCore.getPathway(player).equals(DoorPathway.PATHWAY)) {
-            if (PAGES.remove(player.getUUID()) != null) DoorPathwayFx.recordedPagesHide(player);   // a Pathway left behind
+        if (!SoulCore.getPathway(player).equals(Planeswalker.PATHWAY)) {
+            if (PAGES.remove(player.getUUID()) != null) PlaneswalkerFx.recordedPagesHide(player);   // a Pathway left behind
             return;
         }
         showPages(player);

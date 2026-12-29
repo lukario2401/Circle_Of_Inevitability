@@ -3,8 +3,8 @@ package net.lukario.circleofinevitability.combat;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayRecord;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerRecord;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerReplication;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.Codex;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.StolenAbilities;
 import net.lukario.circleofinevitability.status.KeySeal;
@@ -25,11 +25,11 @@ public final class AbilityKeys {
     if (pathway.equals("Error"))
       for (var held : StolenAbilities.held(p))
         candidates.add(new Candidate(2, held.ability().sequence()));
-    if (pathway.equals("Door"))
-      for (var page : DoorPathwayRecord.recorded(p))
+    if (pathway.equals("Planeswalker"))
+      for (var page : PlaneswalkerRecord.recorded(p))
         candidates.add(new Candidate(4, page.cast().sequence()));
-    if (DoorPathwayReplication.enabled(p))
-      for (var row : DoorPathwayReplication.MEMORY.rows(p, AbilityCatalog.all().values()))
+    if (PlaneswalkerReplication.enabled(p))
+      for (var row : PlaneswalkerReplication.MEMORY.rows(p, AbilityCatalog.all().values()))
         if (row.study() >= 100 && row.sequence() >= SoulCore.getSequence(p))
           candidates.add(new Candidate(7, row.sequence()));
     if (pathway.equals("White Tower"))

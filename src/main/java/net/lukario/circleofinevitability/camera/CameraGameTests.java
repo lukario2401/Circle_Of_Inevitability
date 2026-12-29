@@ -6,7 +6,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -142,26 +142,26 @@ public final class CameraGameTests {
         var tick = new TickEvent.PlayerTickEvent.Post(player);
         var body = player.position();
         var eye = player.getEyePosition();
-        DoorPathway.beginCameraCharge(player);
+        Planeswalker.beginCameraCharge(player);
         player.tickCount += 20;
-        SoulCore.setPathway(player, DoorPathway.PATHWAY);
-        h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Other pathways cannot prime the teleport");
+        SoulCore.setPathway(player, Planeswalker.PATHWAY);
+        h.assertTrue(!Planeswalker.releaseCameraCharge(player), "Other pathways cannot prime the teleport");
 
-        DoorPathway.beginCameraCharge(player);
+        Planeswalker.beginCameraCharge(player);
         player.tickCount += 9;
-        h.assertTrue(!DoorPathway.releaseCameraCharge(player) && !DetachedCamera.active(player), "A short tap stays in body");
-        DoorPathway.beginCameraCharge(player);
+        h.assertTrue(!Planeswalker.releaseCameraCharge(player) && !DetachedCamera.active(player), "A short tap stays in body");
+        Planeswalker.beginCameraCharge(player);
         player.tickCount += 20;
-        DoorPathway.cancelCameraCharge(player);
-        h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Cancelling discards the charge");
+        Planeswalker.cancelCameraCharge(player);
+        h.assertTrue(!Planeswalker.releaseCameraCharge(player), "Cancelling discards the charge");
 
         player.setXRot(-90);
-        DoorPathway.beginCameraCharge(player);
+        Planeswalker.beginCameraCharge(player);
         h.assertTrue(DetachedCamera.active(player), "Holding the chord opens the view at once");
         fly(player, tick, 18);
-        DoorPathway.beginCameraCharge(player);                                     // a repeated press changes nothing
+        Planeswalker.beginCameraCharge(player);                                     // a repeated press changes nothing
         fly(player, tick, 7);
-        h.assertTrue(DoorPathway.releaseCameraCharge(player), "Release leaves the view open");
+        h.assertTrue(Planeswalker.releaseCameraCharge(player), "Release leaves the view open");
         var camera = DetachedCamera.handle(player).orElseThrow();
         Vec3 target = eye.add(0, 12.5, 0);
         h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-4,
@@ -169,35 +169,35 @@ public final class CameraGameTests {
         var forward = new Input(true, false, false, false, false, false, false);
         for (int i = 0; i < 610; i++) {
             DetachedCamera.input(player, new CameraInput(camera.id(), forward, 90, 0, false, false, false, true));
-            DoorPathway.cameraChargeTick(player);
+            Planeswalker.cameraChargeTick(player);
             DetachedCamera.tick(tick);
         }
         h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-4 && player.position().equals(body),
                 "The camera stays where it was let go and the body stays put");
         DetachedCamera.input(player, new CameraInput(camera.id(), Input.EMPTY, 0, 0, false, true, false, false));
-        h.assertTrue(!DetachedCamera.active(player) && !DoorPathway.releaseCameraCharge(player),
+        h.assertTrue(!DetachedCamera.active(player) && !Planeswalker.releaseCameraCharge(player),
                 "Backspace restores the body and a duplicate release cannot reopen the view");
 
         player.setXRot(-90);
-        DoorPathway.beginCameraCharge(player);
+        Planeswalker.beginCameraCharge(player);
         fly(player, tick, 200);
-        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A long hold keeps one view");
+        h.assertTrue(Planeswalker.releaseCameraCharge(player), "A long hold keeps one view");
         h.assertTrue(Math.abs(DetachedCamera.handle(player).orElseThrow().view().orElseThrow().position().distanceTo(eye) - 48) < 1e-4,
                 "It never goes further than 48 blocks");
         DetachedCamera.stop(player);
         BlockPos ward = BlockPos.containing(eye.add(0, 2, 0));
         h.getLevel().setBlockAndUpdate(ward, Blocks.OBSIDIAN.defaultBlockState());
-        DoorPathway.beginCameraCharge(player);
+        Planeswalker.beginCameraCharge(player);
         fly(player, tick, 50);
-        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A ward stops the view, not the cast");
+        h.assertTrue(Planeswalker.releaseCameraCharge(player), "A ward stops the view, not the cast");
         var blocked = DetachedCamera.handle(player).orElseThrow();
         h.assertTrue(blocked.view().orElseThrow().position().y < ward.getY(), "The held view cannot cross the ward");
         blocked.stop();
 
-        h.assertTrue(DoorPathway.openScoutingCamera(player), "Z+C still opens free flight");
-        DoorPathway.beginCameraCharge(player);
+        h.assertTrue(Planeswalker.openScoutingCamera(player), "Z+C still opens free flight");
+        Planeswalker.beginCameraCharge(player);
         player.tickCount += 20;
-        h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Scouting cannot be replaced by the charged cast");
+        h.assertTrue(!Planeswalker.releaseCameraCharge(player), "Scouting cannot be replaced by the charged cast");
         var scout = DetachedCamera.handle(player).orElseThrow();
         var held = new CameraInput(scout.id(), Input.EMPTY, 0, 0, false, false, false, true);
         for (int i = 0; i < 20; i++) {
@@ -212,7 +212,7 @@ public final class CameraGameTests {
     private static void fly(ServerPlayer player, TickEvent.PlayerTickEvent.Post tick, int ticks) {
         for (int i = 0; i < ticks; i++) {
             player.tickCount++;
-            DoorPathway.cameraChargeTick(player);
+            Planeswalker.cameraChargeTick(player);
             DetachedCamera.tick(tick);
         }
     }

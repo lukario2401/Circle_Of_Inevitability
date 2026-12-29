@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.combat.Dome;
@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Door, key 6: the Secrets and Space wheel (Secrets Sorcerer, Sequence 4). docs/pathways/DOOR.md, "Key 6 wheel".
+ * Door, key 6: the Secrets and Space wheel (Secrets Sorcerer, Sequence 4). docs/pathways/PLANESWALKER.md, "Key 6 wheel".
  *
  *   Space Concealment   a sphere of space split off from the world where you aim (or round you): nothing outside
  *                       sees in or shoots in, allies inside are hidden and healed, enemies inside are Starlit and kept
@@ -42,12 +42,12 @@ import java.util.UUID;
  *   Pocket Space        a Door to your own Concealed space: your Ender Chest, anywhere
  *   Space Tearing (3)   space tears round an enemy: a heavy hit to all near it, then a space-time storm burns them
  *
- * Sneak casts the last pick again without the wheel. Every entry's cost goes through DoorPathway.wheelCostFor and every
- * cooldown through DoorPathway.cooldownFor. The looks are DoorPathwayFx's; every number is right below.
+ * Sneak casts the last pick again without the wheel. Every entry's cost goes through Planeswalker.wheelCostFor and every
+ * cooldown through Planeswalker.cooldownFor. The looks are PlaneswalkerFx's; every number is right below.
  */
-public final class DoorPathwaySecrets {
+public final class PlaneswalkerSecrets {
 
-    private DoorPathwaySecrets() {}
+    private PlaneswalkerSecrets() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -140,39 +140,39 @@ public final class DoorPathwaySecrets {
 
     private static final AbilityWheel WHEEL = AbilityWheel.create("key_of_stars_secrets", "Secrets and Space")
             .radius(72)
-            .quickCastCooldown(false).quickCastCost(DoorPathway.QUICK_CAST_COST)     // sneak: no cooldown, 3x the cost
-            .cooldownBy(DoorPathway::cooldownFor)
-            .entry("space_concealment", DoorPathwayFx.WHEEL_SPACE_CONCEALMENT, "Space Concealment", SECRETS_SEQUENCE,
-                    CONCEAL_COST, CONCEAL_COOLDOWN, DoorPathwaySecrets::spaceConcealment)
+            .quickCastCooldown(false).quickCastCost(Planeswalker.QUICK_CAST_COST)     // sneak: no cooldown, 3x the cost
+            .cooldownBy(Planeswalker::cooldownFor)
+            .entry("space_concealment", PlaneswalkerFx.WHEEL_SPACE_CONCEALMENT, "Space Concealment", SECRETS_SEQUENCE,
+                    CONCEAL_COST, CONCEAL_COOLDOWN, PlaneswalkerSecrets::spaceConcealment)
             .description("Split a sphere of space off from the world: nothing outside sees or shoots in, allies inside are hidden and healed, and enemies inside are Starlit and kept in but for one Door. Cast again to shut the Door.")
-            .costBy(DoorPathway::wheelCostFor)
-            .free(DoorPathwaySecrets::canShutDoor)                                // shutting the Door: free
-            .entry("transfiguration", DoorPathwayFx.WHEEL_TRANSFIGURATION, "Transfiguration", SECRETS_SEQUENCE,
-                    TRANSFIG_COST, TRANSFIG_COOLDOWN, DoorPathwaySecrets::transfiguration)
+            .costBy(Planeswalker::wheelCostFor)
+            .free(PlaneswalkerSecrets::canShutDoor)                                // shutting the Door: free
+            .entry("transfiguration", PlaneswalkerFx.WHEEL_TRANSFIGURATION, "Transfiguration", SECRETS_SEQUENCE,
+                    TRANSFIG_COST, TRANSFIG_COOLDOWN, PlaneswalkerSecrets::transfiguration)
             .description("You become layers of illusory Doors: every hit tears one and you appear 3 blocks aside, unhurt.")
-            .costBy(DoorPathway::wheelCostFor)
+            .costBy(Planeswalker::wheelCostFor)
             .notCopyable()                                                       // its layers end on this Pathway's tick
-            .entry("exile", DoorPathwayFx.WHEEL_EXILE, "Exile", SECRETS_SEQUENCE, EXILE_COST, EXILE_COOLDOWN,
-                    DoorPathwaySecrets::exile)
+            .entry("exile", PlaneswalkerFx.WHEEL_EXILE, "Exile", SECRETS_SEQUENCE, EXILE_COST, EXILE_COOLDOWN,
+                    PlaneswalkerSecrets::exile)
             .description("A Starlit or held enemy is swallowed by Doors into a space-time storm, and comes back hurt.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("pocket_space", DoorPathwayFx.WHEEL_POCKET_SPACE, "Pocket Space", SECRETS_SEQUENCE, POCKET_COST,
-                    POCKET_COOLDOWN, DoorPathwaySecrets::pocketSpace)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("pocket_space", PlaneswalkerFx.WHEEL_POCKET_SPACE, "Pocket Space", SECRETS_SEQUENCE, POCKET_COST,
+                    POCKET_COOLDOWN, PlaneswalkerSecrets::pocketSpace)
             .description("Open a Door to your own concealed space: your Ender Chest, anywhere.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("space_tearing", DoorPathwayFx.WHEEL_SPACE_TEARING, "Space Tearing", TEARING_SEQUENCE, TEARING_COST,
-                    TEARING_COOLDOWN, DoorPathwaySecrets::spaceTearing)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("space_tearing", PlaneswalkerFx.WHEEL_SPACE_TEARING, "Space Tearing", TEARING_SEQUENCE, TEARING_COST,
+                    TEARING_COOLDOWN, PlaneswalkerSecrets::spaceTearing)
             .description("Space tears around an enemy: a heavy hit to everyone near it, then a space-time storm burns them.")
-            .costBy(DoorPathway::wheelCostFor);
+            .costBy(Planeswalker::wheelCostFor);
 
     // =========================
     // Ability 6 - Secrets and Space
     // Sneak repeats the last Secrets pick until Planeswalker, then opens Starlight. Borrowed casts use Secrets.
     // =========================
-    public static void doorPathwaySecrets(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DoorPathway.ready(player, bypassClassCheck, SECRETS_SEQUENCE)) return;
-        if (player.isShiftKeyDown() && !bypassClassCheck && DoorPathwayReplication.enabled(player)) {
-            DoorPathwayStarlight.open(player);
+    public static void planeswalkerSecrets(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!Planeswalker.ready(player, bypassClassCheck, SECRETS_SEQUENCE)) return;
+        if (player.isShiftKeyDown() && !bypassClassCheck && PlaneswalkerReplication.enabled(player)) {
+            PlaneswalkerStarlight.open(player);
         } else if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
@@ -194,14 +194,14 @@ public final class DoorPathwaySecrets {
     // projectiles from outside stop at the shell. Inside, you and your allies are hidden (status/Concealment) and heal
     // CONCEAL_HEAL a second; the enemies caught in it are Starlit. One Door stands in the shell on the side facing you:
     // an enemy at it may pass. Cast again while it stands and the Door is open: the Door shuts for the rest of the time,
-    // free. The shell closes at DoorPathwayFx.CONCEALED. Wanderer: Spatial Cage, closed at once, the Door on the side you
+    // free. The shell closes at PlaneswalkerFx.CONCEALED. Wanderer: Spatial Cage, closed at once, the Door on the side you
     // look toward. Planeswalker: HOSTEL_RADIUS and HOSTEL_TICKS.
     // =========================
     private static AbilityWheel.Result spaceConcealment(ServerPlayer player, ServerLevel sl) {
         Concealed standing = CONCEALED.get(player.getUUID());
         if (standing != null && Dome.isRaised(player, CONCEAL_DOME) && standing.doorOpen) {
             standing.doorOpen = false;
-            DoorPathwayFx.concealmentShut(sl, standing.center, standing.radius, standing.doorYaw, standing.tag);
+            PlaneswalkerFx.concealmentShut(sl, standing.center, standing.radius, standing.doorYaw, standing.tag);
             return AbilityWheel.Result.FREE;
         }
         boolean hostel = Beyonder.hasSequence(player, HOSTEL_SEQUENCE);
@@ -219,12 +219,12 @@ public final class DoorPathwaySecrets {
         Dome.close(player, CONCEAL_DOME);
         Concealed made = new Concealed(center, radius, doorYaw, tag);
         CONCEALED.put(player.getUUID(), made);
-        DoorPathwayFx.spaceConcealment(sl, player, center, radius, ticks, doorYaw, cage, tag);
-        int risen = cage ? 2 : DoorPathwayFx.CONCEALED;
+        PlaneswalkerFx.spaceConcealment(sl, player, center, radius, ticks, doorYaw, cage, tag);
+        int risen = cage ? 2 : PlaneswalkerFx.CONCEALED;
         Later.run(sl, risen, () -> {
             if (!Spells.casterStillHere(player, sl) || CONCEALED.get(player.getUUID()) != made) return;
             for (LivingEntity enemy : Spells.enemiesAround(player, sl, center, radius)) {
-                DoorPathway.starlit(player, enemy, DoorPathway.STARLIT_TICKS);
+                Planeswalker.starlit(player, enemy, Planeswalker.STARLIT_TICKS);
             }
             Dome.at(center, radius)
                     .lasts(ticks - risen)
@@ -233,9 +233,9 @@ public final class DoorPathwaySecrets {
                     .outsiders(entity -> Spells.isEnemy(player, entity)
                             && !(made.doorOpen && entity.position().distanceTo(made.door) <= DOOR_WIDTH))
                     .onEnd(() -> {
-                        DoorPathwayFx.concealmentEnd(sl, center, radius, tag);
+                        PlaneswalkerFx.concealmentEnd(sl, center, radius, tag);
                         CONCEALED.remove(player.getUUID(), made);
-                        DoorPathwayFx.statusEnd(player, DoorPathwayFx.Status.SPACE_CONCEALMENT);
+                        PlaneswalkerFx.statusEnd(player, PlaneswalkerFx.Status.SPACE_CONCEALMENT);
                     })
                     .raise(player, sl, CONCEAL_DOME);
         });
@@ -258,7 +258,7 @@ public final class DoorPathwaySecrets {
             Concealment.hide(ally, 15);
             if (player.tickCount % 20 == 0 && ally.getHealth() < ally.getMaxHealth()) {
                 net.lukario.circleofinevitability.combat.Support.heal(player, ally, CONCEAL_HEAL);
-                DoorPathwayFx.concealedHeal(sl, ally);
+                PlaneswalkerFx.concealedHeal(sl, ally);
             }
         }
     }
@@ -276,14 +276,14 @@ public final class DoorPathwaySecrets {
         }
         int layers = Beyonder.hasSequence(player, MORE_LAYERS_SEQUENCE) ? MORE_LAYERS : LAYERS;
         player.getPersistentData().putLong(TRANSFIG_UNTIL, sl.getGameTime() + TRANSFIG_TICKS);
-        DoorPathwayFx.transfiguration(sl, player, layers, TRANSFIG_TICKS, transfigTag(player));
+        PlaneswalkerFx.transfiguration(sl, player, layers, TRANSFIG_TICKS, transfigTag(player));
         Substitute.arm(player, TRANSFIG_TICKS, layers, (saved, source, amount, level) -> {
             Vec3 from = player.position();
             Vec3 side = Spells.rightOf(player).scale(player.getRandom().nextBoolean() ? 1 : -1);
             Vec3 to = Teleport.canGo(player) ? Spells.freeSpotNear(player, level, from, side, LAYER_STEP) : null;
-            if (to != null) DoorPathway.teleport(player, level, to, false);
+            if (to != null) Planeswalker.teleport(player, level, to, false);
             int left = Substitute.charges(player);
-            DoorPathwayFx.layerTorn(level, player, from, to != null ? to : from, left);
+            PlaneswalkerFx.layerTorn(level, player, from, to != null ? to : from, left);
             if (left <= 0) endTransfiguration(player, level);
         });
         return AbilityWheel.Result.DONE;
@@ -302,7 +302,7 @@ public final class DoorPathwaySecrets {
     private static void endTransfiguration(Player player, ServerLevel sl) {
         player.getPersistentData().remove(TRANSFIG_UNTIL);
         Substitute.disarm(player);
-        DoorPathwayFx.transfigurationEnd(sl, player, transfigTag(player));
+        PlaneswalkerFx.transfigurationEnd(sl, player, transfigTag(player));
     }
 
     private static String transfigTag(Player player) {
@@ -311,7 +311,7 @@ public final class DoorPathwaySecrets {
 
     // =========================
     // Exile: an enemy within EXILE_RANGE that you have Starlit, or that is held (rooted, Sealed). Doors swallow it at
-    // DoorPathwayFx.EXILE_SWALLOWED into a space-time storm (status/Exile): for EXILE_TICKS (Wanderer EXILE_LONGER, Key of
+    // PlaneswalkerFx.EXILE_SWALLOWED into a space-time storm (status/Exile): for EXILE_TICKS (Wanderer EXILE_LONGER, Key of
     // Stars EXILE_LONGEST; a boss EXILE_BOSS) it cannot be seen, hit or act, then it comes back out of the same Door on
     // the same spot and takes EXILE_DAMAGE. The Starlit mark is used up. Key of Stars: up to EXILE_MANY at once (the
     // one aimed at and the nearest others you have Starlit).
@@ -345,17 +345,17 @@ public final class DoorPathwaySecrets {
     private static void exileOne(ServerPlayer player, ServerLevel sl, LivingEntity target, int ticks) {
         Starlit.consume(target, player);
         int time = Spells.isBoss(target) ? EXILE_BOSS : ticks;
-        DoorPathwayFx.exile(sl, player, target);
-        Later.run(sl, DoorPathwayFx.EXILE_SWALLOWED, () -> {
+        PlaneswalkerFx.exile(sl, player, target);
+        Later.run(sl, PlaneswalkerFx.EXILE_SWALLOWED, () -> {
             if (!target.isAlive() || target.level() != sl) return;
             Vec3 at = target.position();
             String tag = "ks_exile_" + target.getId();
             if (!Exile.banish(target, time, at, (who, level) -> {
-                DoorPathwayFx.exileReturn(level, at, tag);
+                PlaneswalkerFx.exileReturn(level, at, tag);
                 if (player.isAlive() && player.level() == level) Spells.strike(player, who, EXILE_DAMAGE);
                 else who.hurt(who.damageSources().magic(), EXILE_DAMAGE);
             })) return;
-            DoorPathwayFx.exiled(sl, target, at, time, tag);
+            PlaneswalkerFx.exiled(sl, target, at, time, tag);
         });
     }
 
@@ -364,7 +364,7 @@ public final class DoorPathwaySecrets {
     // (The vanilla Ender Chest: its 27 slots are the ones every ender chest opens.)
     // =========================
     private static AbilityWheel.Result pocketSpace(ServerPlayer player, ServerLevel sl) {
-        DoorPathwayFx.pocketSpace(sl, player);
+        PlaneswalkerFx.pocketSpace(sl, player);
         Later.run(sl, POCKET_OPENS, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             player.openMenu(new SimpleMenuProvider(
@@ -375,7 +375,7 @@ public final class DoorPathwaySecrets {
     }
 
     // =========================
-    // Space Tearing (Wanderer): aimed at an enemy within TEARING_RANGE. A ring warns for DoorPathwayFx.TEAR_LANDS, then
+    // Space Tearing (Wanderer): aimed at an enemy within TEARING_RANGE. A ring warns for PlaneswalkerFx.TEAR_LANDS, then
     // space tears round it: it and every enemy within TEARING_RADIUS take TEARING_DAMAGE and burn in a space-time storm
     // for STORM_SECONDS (STORM_DAMAGE a second, Slowness II). Planeswalker: TEARING_WIDE_RANGE, TEARING_WIDE_RADIUS,
     // and space tears round you as well.
@@ -389,9 +389,9 @@ public final class DoorPathwaySecrets {
             player.sendSystemMessage(Component.literal("No enemy stands close enough where you look."));
             return AbilityWheel.Result.REFUSED;
         }
-        DoorPathwayFx.spaceTearing(sl, player, target, radius);
-        if (wide) DoorPathwayFx.spaceTearing(sl, player, player, radius);
-        Later.run(sl, DoorPathwayFx.TEAR_LANDS, () -> {
+        PlaneswalkerFx.spaceTearing(sl, player, target, radius);
+        if (wide) PlaneswalkerFx.spaceTearing(sl, player, player, radius);
+        Later.run(sl, PlaneswalkerFx.TEAR_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             Set<LivingEntity> torn = new LinkedHashSet<>();
             Vec3 at = target.isAlive() ? target.position() : null;
@@ -412,11 +412,11 @@ public final class DoorPathwaySecrets {
     private static void storm(Player player, ServerLevel sl, LivingEntity target) {
         if (!target.isAlive()) return;
         String tag = "ks_storm_" + target.getId();
-        DoorPathwayFx.storm(sl, target, STORM_SECONDS * 20, tag);
+        PlaneswalkerFx.storm(sl, target, STORM_SECONDS * 20, tag);
         for (int s = 1; s <= STORM_SECONDS; s++) {
             Later.run(sl, s * 20, () -> {
                 if (!target.isAlive() || target.level() != sl) return;
-                DoorPathwayFx.stormTick(sl, target);
+                PlaneswalkerFx.stormTick(sl, target);
                 Spells.keepEffect(target, MobEffects.SLOWNESS, 1, 25);
                 if (player.isAlive() && player.level() == sl) Spells.strike(player, target, STORM_DAMAGE);
             });

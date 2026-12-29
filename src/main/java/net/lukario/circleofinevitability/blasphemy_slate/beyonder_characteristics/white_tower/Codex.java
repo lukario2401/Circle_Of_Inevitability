@@ -3,7 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import java.util.*;
 import net.lukario.circleofinevitability.combat.AbilityStudy.Row;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerReplication;
 import net.lukario.circleofinevitability.combat.*;
 import net.lukario.circleofinevitability.network.*;
 import net.minecraft.nbt.CompoundTag;
@@ -36,7 +36,7 @@ public final class Codex {
     }
     private static AbilityStudy activeLibrary(Player player) {
         if (enabled(player)) return LIBRARY;
-        return DoorPathwayReplication.enabled(player) ? DoorPathwayReplication.MEMORY : null;
+        return PlaneswalkerReplication.enabled(player) ? PlaneswalkerReplication.MEMORY : null;
     }
 
     public static void observe(LivingEntity caster,ServerLevel sl,Casts.Cast cast) {
@@ -49,7 +49,7 @@ public final class Codex {
             String key=id(cast);
             if (library.complete(p, key)) continue;
             double progress = library.add(p, key, StudyRules.gain(seq, cast.sequence()));
-            if (library == DoorPathwayReplication.MEMORY && progress >= 100) {
+            if (library == PlaneswalkerReplication.MEMORY && progress >= 100) {
                 p.sendSystemMessage(Component.literal("Memorized " + cast.name() + " for Replication."));
             }
         }

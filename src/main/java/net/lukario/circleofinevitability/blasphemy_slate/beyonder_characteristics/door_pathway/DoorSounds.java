@@ -16,7 +16,7 @@ public final class DoorSounds {
 
     /** For everybody who is to see the display. */
     public static void play(Eyes eyes, Vec3 at, String name, float volume, float pitch) {
-        eyes.sound(at, ModSounds.doorPathway(name), volume, SpellFx.wobble(pitch, .04f));
+        eyes.sound(at, ModSounds.planeswalker(name), volume, SpellFx.wobble(pitch, .04f));
     }
 
     /** For everybody near. */
@@ -26,6 +26,6 @@ public final class DoorSounds {
 
     /** Beside the ears of everybody who is to see it, wherever in this world they are. */
     public static void playFor(Eyes eyes, String name, float volume, float pitch) {
-        eyes.soundInTheirEars(ModSounds.doorPathway(name), volume, pitch);
+        eyes.soundInTheirEars(ModSounds.planeswalker(name), volume, pitch);
     }
 }

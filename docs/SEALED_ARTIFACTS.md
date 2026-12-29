@@ -684,7 +684,7 @@ Game tests: `./gradlew runGameTestServer -PdeathServantTests`.
 /give @s circle_of_inevitability:door_uniqueness
 ```
 
-The Uniqueness of the Door Pathway (the Door Pathway in code, `DoorPathway.PATHWAY`): a key of black iron, silver and
+The Uniqueness of the Door Pathway (`DoorPathway.PATHWAY`; the old Door is Planeswalker now): a key of black iron, silver and
 starlight. Its bow is an octagonal silver ring round an eight-pointed iron star, with a raised keyhole plate full of
 night sky in the middle and starlight gems on the ring; a faceted collar with a burning band, an octagonal shaft with a
 starlit silver band and a star finial; its bit is a tiny gold door under a pointed pediment, standing ajar with

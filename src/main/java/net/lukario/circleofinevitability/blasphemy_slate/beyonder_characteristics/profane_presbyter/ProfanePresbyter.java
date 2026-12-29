@@ -697,7 +697,8 @@ public class ProfanePresbyter {
             case "White Tower" -> 0xB0D1A94B;
             case "Left Hand Of Decay" -> 0xB09AB82E;
             case "Wanderer" -> 0xB0A0B4FF;
-            case "Door" -> 0xB09DB4FF;                        // starlight (docs/pathways/DOOR.md)
+            case "Door" -> 0xB08E6BFF;                        // violet and starlight (door_pathway/DoorPathway)
+            case "Planeswalker" -> 0xB09DB4FF;                        // starlight (docs/pathways/PLANESWALKER.md)
             case "Error" -> 0xB052E3C4;
             case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/JUSTICIAR.md)
             case "Fool" -> 0xB09CFFE6;

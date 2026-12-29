@@ -876,9 +876,9 @@ Everything it uses is generated, from `tools/model_gen/hand_of_order/` (run each
 
 Statuses: `JusticiarPathwayFx.status(player, Status.CONVICT, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away. `courtClauses(player, written, ticks)` shows the Court's clauses in the row beside the hotbar and the tablet in the top right.
 
-### Door: ready-made displays
+### Planeswalker: ready-made displays
 
-`DoorPathwayFx` (in `beyonder_characteristics/door/`) holds the Door pathway looks for all seven keys, both casts, the four wheels (Tricks on key 2, Travel on key 5, Secrets and Space on key 6, Starlight on key 7), the Starlit mark, the Recorded Powers' pages, the statuses, the passives that show and what grows at higher Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension Sight, Blink's lingering afterimages). Every key uses them (`DoorPathway`, `DoorPathwayTricks`, `DoorPathwayRecord`, `DoorPathwayTravel`, `DoorPathwaySecrets`, `DoorPathwayStarlight`); they only show things, and the damage, holding, hiding and moving are the ability's, at the ticks the constants name (`DOOR_OPENED`, `SCREEN_DOWN`, `DIVINED`, `TRAVEL_ENTERED`, `HAND_GRABS`, `CONCEALED`, `EXILE_SWALLOWED`, `TEAR_LANDS`, `TOY_SHRUNK`, `SEALED_AT`, `LABYRINTH_RISEN`, `WORLD_UNFOLDED`, `DOORS_SHUT`). The class comment lists every call by key; [DOOR.md](pathways/DOOR.md) says which call goes with which ability.
+`PlaneswalkerFx` (in `beyonder_characteristics/planeswalker/`) holds the Planeswalker (the old Door) pathway looks for all seven keys, both casts, the four wheels (Tricks on key 2, Travel on key 5, Secrets and Space on key 6, Starlight on key 7), the Starlit mark, the Recorded Powers' pages, the statuses, the passives that show and what grows at higher Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension Sight, Blink's lingering afterimages). Every key uses them (`Planeswalker`, `PlaneswalkerTricks`, `PlaneswalkerRecord`, `PlaneswalkerTravel`, `PlaneswalkerSecrets`, `PlaneswalkerStarlight`); they only show things, and the damage, holding, hiding and moving are the ability's, at the ticks the constants name (`DOOR_OPENED`, `SCREEN_DOWN`, `DIVINED`, `TRAVEL_ENTERED`, `HAND_GRABS`, `CONCEALED`, `EXILE_SWALLOWED`, `TEAR_LANDS`, `TOY_SHRUNK`, `SEALED_AT`, `LABYRINTH_RISEN`, `WORLD_UNFOLDED`, `DOORS_SHUT`). The class comment lists every call by key; [DOOR.md](pathways/PLANESWALKER.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/key_of_stars/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -889,7 +889,7 @@ Everything it uses is generated, from `tools/model_gen/key_of_stars/` (run each 
 | `particles.py` | The particle pictures `fx/star_door`, `star_worm`, `star_key`, `wind_key`, `sound_wave`, `planet`, `rift_crack`, `maze` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/key_of_stars/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`STARS_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../knowledge_emperor/sounds.py` |
 
-**See them in game** (cheats on): `/doorfx all` or `/doorfx alternate_world` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/planeswalkerfx all` or `/planeswalkerfx alternate_world` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -904,7 +904,7 @@ Everything it uses is generated, from `tools/model_gen/key_of_stars/` (run each 
 | `key_of_stars/space_tear`, `record_page` | A jagged rift with stars inside; a written page with a gold seal | their middle | Standing, their own colors |
 | `key_of_stars/black_screen`, `space_shell`, `closed_door`, `afterimage` | A dark curtain (animated, its own colors); a panel of hexagons with drifting stars (animated); a barred door with a lock; a person's silhouette, 1 x 2 | default | Standing; set `space_shell` in rings for walls and domes |
 
-Statuses: `DoorPathwayFx.status(player, Status.STARLIT, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away. `layersLeft(player, layers, ticks)` shows Transfiguration's layers, `recordedPages(player, angel[])` the Recorded Powers in the row right of the hotbar.
+Statuses: `PlaneswalkerFx.status(player, Status.STARLIT, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away. `layersLeft(player, layers, ticks)` shows Transfiguration's layers, `recordedPages(player, angel[])` the Recorded Powers in the row right of the hotbar.
 
 ### Sublunary Eye: ready-made displays
 

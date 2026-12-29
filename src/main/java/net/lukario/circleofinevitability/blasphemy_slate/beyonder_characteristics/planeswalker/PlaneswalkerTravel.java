@@ -1,8 +1,8 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx.Form;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerFx.Form;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerFx.Status;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Echo;
 import net.lukario.circleofinevitability.combat.Later;
@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Door, key 5: the Travel wheel (Traveler, Sequence 5). docs/pathways/DOOR.md, "Key 5 wheel: Travel".
+ * Door, key 5: the Travel wheel (Traveler, Sequence 5). docs/pathways/PLANESWALKER.md, "Key 5 wheel: Travel".
  *
  *   Traveler's Door   a Door to the Spirit World and out of another where you aim (or at the Star Anchor you aim at);
  *                     the further, the longer you wait inside; allies touching you come along
@@ -47,13 +47,13 @@ import java.util.UUID;
  *                     unseen and unhurt; pressing the key again steps you out. Symbolization (2): longer, and allies
  *                     touching you come along. Conceptualization (0): enemies you fly through are banished for a while
  *
- * Sneak casts the last pick again without the wheel. Every entry's cost goes through DoorPathway.wheelCostFor and every
- * cooldown through DoorPathway.cooldownFor. Every teleport goes through combat/Teleport (DoorPathway.teleport). The looks
- * are DoorPathwayFx's; every number is right below.
+ * Sneak casts the last pick again without the wheel. Every entry's cost goes through Planeswalker.wheelCostFor and every
+ * cooldown through Planeswalker.cooldownFor. Every teleport goes through combat/Teleport (Planeswalker.teleport). The looks
+ * are PlaneswalkerFx's; every number is right below.
  */
-public final class DoorPathwayTravel {
+public final class PlaneswalkerTravel {
 
-    private DoorPathwayTravel() {}
+    private PlaneswalkerTravel() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -149,43 +149,43 @@ public final class DoorPathwayTravel {
 
     private static final AbilityWheel WHEEL = AbilityWheel.create("key_of_stars_travel", "Travel")
             .radius(72)
-            .quickCastCooldown(false).quickCastCost(DoorPathway.QUICK_CAST_COST)     // sneak: no cooldown, 3x the cost
-            .cooldownBy(DoorPathway::cooldownFor)
-            .entry("travelers_door", DoorPathwayFx.WHEEL_TRAVELERS_DOOR, "Traveler's Door", TRAVEL_SEQUENCE, DOOR_COST,
-                    DOOR_COOLDOWN, DoorPathwayTravel::travelersDoor)
+            .quickCastCooldown(false).quickCastCost(Planeswalker.QUICK_CAST_COST)     // sneak: no cooldown, 3x the cost
+            .cooldownBy(Planeswalker::cooldownFor)
+            .entry("travelers_door", PlaneswalkerFx.WHEEL_TRAVELERS_DOOR, "Traveler's Door", TRAVEL_SEQUENCE, DOOR_COST,
+                    DOOR_COOLDOWN, PlaneswalkerTravel::travelersDoor)
             .description("Step through a Door into the Spirit World and out of another where you aim (or at a Star Anchor). The further, the longer you wait inside; allies touching you come along.")
-            .costBy(DoorPathway::wheelCostFor)
-            .free(DoorPathway::freeTravel)                                       // an Alternate World's Open Doors
-            .entry("blink", DoorPathwayFx.WHEEL_BLINK, "Blink", TRAVEL_SEQUENCE, BLINK_COST, BLINK_COOLDOWN,
-                    DoorPathwayTravel::blink)
+            .costBy(Planeswalker::wheelCostFor)
+            .free(Planeswalker::freeTravel)                                       // an Alternate World's Open Doors
+            .entry("blink", PlaneswalkerFx.WHEEL_BLINK, "Blink", TRAVEL_SEQUENCE, BLINK_COST, BLINK_COOLDOWN,
+                    PlaneswalkerTravel::blink)
             .description("Hop toward where you look, up to three in a row. Each hop dodges the next hit.")
-            .costBy(DoorPathway::wheelCostFor)
-            .free(player -> DoorPathway.freeTravel(player) || chainOpen(player) || DoorPathwayStarlight.isOmnipresent(player))
-            .entry("invisible_hand", DoorPathwayFx.WHEEL_INVISIBLE_HAND, "Invisible Hand", TRAVEL_SEQUENCE, HAND_COST,
-                    HAND_COOLDOWN, DoorPathwayTravel::invisibleHand)
+            .costBy(Planeswalker::wheelCostFor)
+            .free(player -> Planeswalker.freeTravel(player) || chainOpen(player) || PlaneswalkerStarlight.isOmnipresent(player))
+            .entry("invisible_hand", PlaneswalkerFx.WHEEL_INVISIBLE_HAND, "Invisible Hand", TRAVEL_SEQUENCE, HAND_COST,
+                    HAND_COOLDOWN, PlaneswalkerTravel::invisibleHand)
             .description("An unseen hand yanks the creature you look at to your feet and Starlits it; loose things fly to you.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("star_anchor", DoorPathwayFx.WHEEL_STAR_ANCHOR, "Star Anchor", TRAVEL_SEQUENCE, ANCHOR_COST,
-                    ANCHOR_COOLDOWN, DoorPathwayTravel::starAnchor)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("star_anchor", PlaneswalkerFx.WHEEL_STAR_ANCHOR, "Star Anchor", TRAVEL_SEQUENCE, ANCHOR_COST,
+                    ANCHOR_COOLDOWN, PlaneswalkerTravel::starAnchor)
             .description("Save this place as an Anchor to come back to with Traveler's Door. Cast again on it to lift it.")
-            .costBy(DoorPathway::wheelCostFor)
-            .free(DoorPathwayTravel::onOwnAnchor)                                // lifting one: free, no cooldown
-            .entry("wandering", DoorPathwayFx.WHEEL_WANDERING, "Wandering", WANDERING_SEQUENCE, WANDERING_COST,
-                    WANDERING_COOLDOWN, DoorPathwayTravel::wandering)
+            .costBy(Planeswalker::wheelCostFor)
+            .free(PlaneswalkerTravel::onOwnAnchor)                                // lifting one: free, no cooldown
+            .entry("wandering", PlaneswalkerFx.WHEEL_WANDERING, "Wandering", WANDERING_SEQUENCE, WANDERING_COST,
+                    WANDERING_COOLDOWN, PlaneswalkerTravel::wandering)
             .description("Become a trail of starlight in the Astral World: through blocks and creatures, unseen and unhurt. Press the key again to step out.")
-            .costBy(DoorPathway::wheelCostFor)
+            .costBy(Planeswalker::wheelCostFor)
             .notCopyable();                                                      // it flies on this Pathway's tick and key
 
     // =========================
     // Ability 5 - Travel
     // Normal: the Travel wheel. Sneak: the last pick again, without the wheel. While Wandering: steps you out.
     // =========================
-    public static void doorPathwayTravel(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void planeswalkerTravel(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (isWandering(player)) {
             endWandering(player, sl);
             return;
         }
-        if (!DoorPathway.ready(player, bypassClassCheck, TRAVEL_SEQUENCE)) return;
+        if (!Planeswalker.ready(player, bypassClassCheck, TRAVEL_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
@@ -207,7 +207,7 @@ public final class DoorPathwayTravel {
     // =========================
     // Traveler's Door: aim at a spot within DOOR_RANGE (Secrets Sorcerer DOOR_FAR, Wanderer DOOR_FARTHER,
     // Planeswalker DOOR_SIGHT and no waiting) or at one of your Star Anchors in this dimension (any distance). A Door
-    // opens before you, you step in at DoorPathwayFx.TRAVEL_ENTERED and wait inside DOOR_WAIT_PER_BLOCK a block of
+    // opens before you, you step in at PlaneswalkerFx.TRAVEL_ENTERED and wait inside DOOR_WAIT_PER_BLOCK a block of
     // the way (hidden), then step out of another Door there. Allies within DOOR_COMPANY come along.
     // A teleport: a Teleport root stops it, before it starts or while you wait (you come out where you went in).
     // Wanderer: looking straight up (DOOR_WORLDS_PITCH), it goes to your newest Anchor in another dimension.
@@ -221,7 +221,7 @@ public final class DoorPathwayTravel {
             Anchors.Anchor away = newestElsewhere(player);
             if (away != null) return toAnotherWorld(player, sl, away);
         }
-        Anchors.Anchor anchor = Anchors.aimed(player, DoorPathway.ANCHOR, ANCHOR_AIM);
+        Anchors.Anchor anchor = Anchors.aimed(player, Planeswalker.ANCHOR, ANCHOR_AIM);
         Vec3 there = anchor != null ? Teleport.standNear(player, sl, anchor.at(), 3.0)
                 : Spells.blinkSpot(player, sl, doorRange(player));
         if (there == null) {
@@ -231,8 +231,8 @@ public final class DoorPathwayTravel {
         Vec3 from = player.position();
         int wait = Beyonder.hasSequence(player, DOOR_SIGHT_SEQUENCE) ? 0
                 : (int) Math.round(from.distanceTo(there) * DOOR_WAIT_PER_BLOCK);
-        DoorPathwayFx.travelersDoor(sl, player, from);
-        Later.run(sl, DoorPathwayFx.TRAVEL_ENTERED, () -> {
+        PlaneswalkerFx.travelersDoor(sl, player, from);
+        Later.run(sl, PlaneswalkerFx.TRAVEL_ENTERED, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             List<LivingEntity> company = Spells.alliesAround(player, sl, player.position(), DOOR_COMPANY);
             Concealment.hide(player, wait + 4);
@@ -241,12 +241,12 @@ public final class DoorPathwayTravel {
                 if (!Spells.casterStillHere(player, sl)) return;
                 Concealment.reveal(player);
                 float yaw = player.getYRot();
-                if (DoorPathway.teleport(player, sl, there, false)) DoorPathwayFx.travelersArrive(sl, there, yaw);
+                if (Planeswalker.teleport(player, sl, there, false)) PlaneswalkerFx.travelersArrive(sl, there, yaw);
                 for (LivingEntity ally : company) {
                     Concealment.reveal(ally);
                     if (!ally.isAlive() || ally.level() != sl) continue;
                     Vec3 spot = Teleport.standNear(ally, sl, there, 2.0);
-                    if (spot != null) Teleport.of(ally).fallGuard(DoorPathway.safeLanding(player)).go(sl, spot);
+                    if (spot != null) Teleport.of(ally).fallGuard(Planeswalker.safeLanding(player)).go(sl, spot);
                 }
             });
         });
@@ -255,7 +255,7 @@ public final class DoorPathwayTravel {
 
     /** The newest of this player's Star Anchors that lies in another dimension, or null. */
     private static Anchors.Anchor newestElsewhere(Player player) {
-        List<Anchors.Anchor> all = Anchors.list(player, DoorPathway.ANCHOR);
+        List<Anchors.Anchor> all = Anchors.list(player, Planeswalker.ANCHOR);
         for (int i = all.size() - 1; i >= 0; i--) {
             if (!all.get(i).isIn(player.level())) return all.get(i);
         }
@@ -273,8 +273,8 @@ public final class DoorPathwayTravel {
             player.sendSystemMessage(Component.literal("The Door will not open to that Anchor."));
             return AbilityWheel.Result.REFUSED;
         }
-        DoorPathwayFx.travelersDoor(sl, player, player.position());
-        Later.run(sl, DoorPathwayFx.TRAVEL_ENTERED, () -> {
+        PlaneswalkerFx.travelersDoor(sl, player, player.position());
+        Later.run(sl, PlaneswalkerFx.TRAVEL_ENTERED, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             List<LivingEntity> company = Spells.alliesAround(player, sl, player.position(), DOOR_COMPANY);
             Concealment.hide(player, DOOR_WORLDS_WAIT + 4);
@@ -283,14 +283,14 @@ public final class DoorPathwayTravel {
                 if (!Spells.casterStillHere(player, sl)) return;
                 Concealment.reveal(player);
                 float yaw = player.getYRot();
-                int guard = DoorPathway.safeLanding(player);
+                int guard = Planeswalker.safeLanding(player);
                 for (LivingEntity ally : company) {
                     Concealment.reveal(ally);
                     if (!ally.isAlive() || ally.level() != sl) continue;
                     Vec3 near = Teleport.standNear(ally, there, spot, 2.0);
                     if (near != null) Teleport.of(ally).fallGuard(guard).goTo(there, near);
                 }
-                if (Teleport.of(player).fallGuard(guard).goTo(there, spot)) DoorPathwayFx.travelersArrive(there, spot, yaw);
+                if (Teleport.of(player).fallGuard(guard).goTo(there, spot)) PlaneswalkerFx.travelersArrive(there, spot, yaw);
             });
         });
         return AbilityWheel.Result.DONE;
@@ -324,20 +324,20 @@ public final class DoorPathwayTravel {
             return AbilityWheel.Result.REFUSED;
         }
         boolean chained = chainOpen(player);
-        boolean doorOfDoors = DoorPathway.freeTravel(player) || DoorPathwayStarlight.isOmnipresent(player);
-        if (chained && !doorOfDoors && !Spells.paySpirituality(player, DoorPathway.wheelCostFor(player, BLINK_COST))) {
+        boolean doorOfDoors = Planeswalker.freeTravel(player) || PlaneswalkerStarlight.isOmnipresent(player);
+        if (chained && !doorOfDoors && !Spells.paySpirituality(player, Planeswalker.wheelCostFor(player, BLINK_COST))) {
             return AbilityWheel.Result.REFUSED;
         }
         int hop = chained ? player.getPersistentData().getIntOr(BLINK_HOPS, 1) : 0;
-        DoorPathwayFx.blink(sl, player, from, to, hop);
-        DoorPathway.teleport(player, sl, to, false);
-        Substitute.arm(player, BLINK_DODGE, 1, (saved, source, amount, level) -> DoorPathwayFx.blinkDodge(level, player));
+        PlaneswalkerFx.blink(sl, player, from, to, hop);
+        Planeswalker.teleport(player, sl, to, false);
+        Substitute.arm(player, BLINK_DODGE, 1, (saved, source, amount, level) -> PlaneswalkerFx.blinkDodge(level, player));
         if (Beyonder.hasSequence(player, QUICK_SEQUENCE)) {
             player.getPersistentData().putLong(QUICK_UNTIL, sl.getGameTime() + QUICK_TICKS);
-            DoorPathwayFx.quickened(player, QUICK_TICKS);
+            PlaneswalkerFx.quickened(player, QUICK_TICKS);
             Unbound.breakControl(player);
         }
-        if (doorOfDoors) DoorPathwayFx.doorOfDoors(sl, player);
+        if (doorOfDoors) PlaneswalkerFx.doorOfDoors(sl, player);
         if (Beyonder.hasSequence(player, ECHO_SEQUENCE)) leaveAfterimage(player, sl, from);
         // the chain: the first hop opens it, the last closes it
         if (hop + 1 >= BLINK_CHAIN) {
@@ -361,7 +361,7 @@ public final class DoorPathwayTravel {
         }
         String tag = "ks_blink_echo_" + player.getId() + "_" + now;
         images.add(new Afterimage(at, now + ECHO_TICKS, tag));
-        DoorPathwayFx.blinkEcho(sl, player, at, ECHO_TICKS, tag);
+        PlaneswalkerFx.blinkEcho(sl, player, at, ECHO_TICKS, tag);
     }
 
     /** Every cast of this Door: each Blink afterimage still standing casts it too. */
@@ -398,23 +398,23 @@ public final class DoorPathwayTravel {
 
     // =========================
     // Invisible Hand: an unseen hand grabs what you look at within HAND_RANGE. An enemy (not a boss, and not one that
-    // cannot be moved) is yanked to your feet at DoorPathwayFx.HAND_GRABS, staggered for HAND_STAGGER and Starlit; a boss
+    // cannot be moved) is yanked to your feet at PlaneswalkerFx.HAND_GRABS, staggered for HAND_STAGGER and Starlit; a boss
     // is only Starlit. Looking at no one: the loose things (items, arrows, XP and the like) within HAND_LOOSE of where
     // you look fly to you.
     // =========================
     private static AbilityWheel.Result invisibleHand(ServerPlayer player, ServerLevel sl) {
         LivingEntity target = Spells.aimEnemy(player, sl, HAND_RANGE);
         if (target != null) {
-            DoorPathwayFx.invisibleHand(sl, player, target);
-            Later.run(sl, DoorPathwayFx.HAND_GRABS, () -> {
+            PlaneswalkerFx.invisibleHand(sl, player, target);
+            Later.run(sl, PlaneswalkerFx.HAND_GRABS, () -> {
                 if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
-                DoorPathway.starlit(player, target, DoorPathway.STARLIT_TICKS);
+                Planeswalker.starlit(player, target, Planeswalker.STARLIT_TICKS);
                 if (Spells.isBoss(target) || Spells.cannotBeMoved(target)) return;
                 Vec3 feet = Teleport.standNear(target, sl, player.position().add(Spells.flatLook(player).scale(1.3)), 2.0);
                 if (feet == null || !Teleport.of(target).ignoringTeleportRoots().go(sl, feet)) return;
-                int ticks = DoorPathway.rootTicks(player, HAND_STAGGER);
+                int ticks = Planeswalker.rootTicks(player, HAND_STAGGER);
                 Root.apply(target, ticks, RootRestriction.MOVE, RootRestriction.ATTACK);
-                DoorPathwayFx.yanked(sl, target);
+                PlaneswalkerFx.yanked(sl, target);
             });
             return AbilityWheel.Result.DONE;
         }
@@ -424,9 +424,9 @@ public final class DoorPathwayTravel {
             player.sendSystemMessage(Component.literal("The Hand finds nothing to take."));
             return AbilityWheel.Result.REFUSED;
         }
-        DoorPathwayFx.invisibleHandItem(sl, player, aimed);
+        PlaneswalkerFx.invisibleHandItem(sl, player, aimed);
         Vec3 to = player.position().add(0, 0.5, 0);
-        Later.run(sl, DoorPathwayFx.HAND_GRABS, () -> {
+        Later.run(sl, PlaneswalkerFx.HAND_GRABS, () -> {
             for (Entity thing : loose) {
                 if (!thing.isAlive() || thing.level() != sl) continue;
                 thing.teleportTo(to.x, to.y, to.z);
@@ -439,25 +439,25 @@ public final class DoorPathwayTravel {
     // =========================
     // Star Anchor: plant one where you stand for ANCHOR_TICKS (status/Anchors; at most ANCHOR_MAX, Wanderer
     // ANCHOR_MORE: a new one past that lifts the oldest). Cast standing within ANCHOR_LIFT of one of yours: it is lifted,
-    // free. Traveler's Door goes to the one you aim at; Sense of Direction shows the way to each (DoorPathway).
+    // free. Traveler's Door goes to the one you aim at; Sense of Direction shows the way to each (Planeswalker).
     // =========================
     private static AbilityWheel.Result starAnchor(ServerPlayer player, ServerLevel sl) {
         Vec3 here = player.position();
-        Anchors.Anchor lifted = Anchors.removeNear(player, DoorPathway.ANCHOR, sl, here, ANCHOR_LIFT);
+        Anchors.Anchor lifted = Anchors.removeNear(player, Planeswalker.ANCHOR, sl, here, ANCHOR_LIFT);
         if (lifted != null) {
-            DoorPathwayFx.anchorLift(sl, lifted.at(), anchorTag(player, lifted.at()));
+            PlaneswalkerFx.anchorLift(sl, lifted.at(), anchorTag(player, lifted.at()));
             return AbilityWheel.Result.FREE;
         }
         int max = Beyonder.hasSequence(player, ANCHOR_MORE_SEQUENCE) ? ANCHOR_MORE : ANCHOR_MAX;
-        Anchors.Anchor dropped = Anchors.add(player, DoorPathway.ANCHOR, sl, here, ANCHOR_TICKS, max);
-        if (dropped != null && dropped.isIn(sl)) DoorPathwayFx.anchorLift(sl, dropped.at(), anchorTag(player, dropped.at()));
-        DoorPathwayFx.starAnchor(sl, player, here, ANCHOR_TICKS, anchorTag(player, here));
+        Anchors.Anchor dropped = Anchors.add(player, Planeswalker.ANCHOR, sl, here, ANCHOR_TICKS, max);
+        if (dropped != null && dropped.isIn(sl)) PlaneswalkerFx.anchorLift(sl, dropped.at(), anchorTag(player, dropped.at()));
+        PlaneswalkerFx.starAnchor(sl, player, here, ANCHOR_TICKS, anchorTag(player, here));
         return AbilityWheel.Result.DONE;
     }
 
     /** True while the player stands within ANCHOR_LIFT of one of their own Star Anchors here. */
     private static boolean onOwnAnchor(Player player) {
-        for (Anchors.Anchor anchor : Anchors.list(player, DoorPathway.ANCHOR)) {
+        for (Anchors.Anchor anchor : Anchors.list(player, Planeswalker.ANCHOR)) {
             if (anchor.isIn(player.level()) && anchor.at().distanceTo(player.position()) <= ANCHOR_LIFT) return true;
         }
         return false;
@@ -494,7 +494,7 @@ public final class DoorPathwayTravel {
         player.getPersistentData().putLong(WANDER_UNTIL, sl.getGameTime() + ticks);
         player.getPersistentData().putInt(WANDER_FORM, form.ordinal());
         Concealment.hide(player, ticks + 5);
-        DoorPathwayFx.wandering(sl, player, ticks, form, wanderTag(player));
+        PlaneswalkerFx.wandering(sl, player, ticks, form, wanderTag(player));
         return AbilityWheel.Result.DONE;
     }
 
@@ -527,11 +527,11 @@ public final class DoorPathwayTravel {
                 ally.fallDistance = 0;
             }
         }
-        if (player.tickCount % 2 == 0) DoorPathwayFx.wanderingTick(sl, player, form);
+        if (player.tickCount % 2 == 0) PlaneswalkerFx.wanderingTick(sl, player, form);
         if (form == Form.CONCEPTUALIZATION) {
             for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.getBoundingBox().getCenter(), CONCEPTUALIZATION_REACH)) {
                 if (Exile.isExiled(enemy)) continue;
-                DoorPathwayFx.conceptualized(sl, enemy);
+                PlaneswalkerFx.conceptualized(sl, enemy);
                 Exile.banish(enemy, CONCEPTUALIZATION_BANISH);
             }
         }
@@ -551,8 +551,8 @@ public final class DoorPathwayTravel {
             if (spot != null) Teleport.of(ally).ignoringTeleportRoots().fallGuard(WANDERING_LANDING).go(sl, spot);
         }
         WANDER_COMPANY.remove(player.getUUID());
-        DoorPathwayFx.wanderingEnd(sl, player, wanderTag(player));
-        DoorPathwayFx.statusEnd(player, Status.WANDERING);
+        PlaneswalkerFx.wanderingEnd(sl, player, wanderTag(player));
+        PlaneswalkerFx.statusEnd(player, Status.WANDERING);
     }
 
     private static String wanderTag(Player player) {

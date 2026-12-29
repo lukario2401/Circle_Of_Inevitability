@@ -1,7 +1,7 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerFx.Status;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Echo;
 import net.lukario.circleofinevitability.combat.Enclosure;
@@ -47,12 +47,12 @@ import java.util.UUID;
  *                             meant for you
  *   Close the Door (0)        every enemy near loses travel, their Seals and roots double, the hidden are forced out
  *
- * Every entry's cost goes through DoorPathway.wheelCostFor and every
- * cooldown through DoorPathway.cooldownFor. The looks are DoorPathwayFx's; every number is right below.
+ * Every entry's cost goes through Planeswalker.wheelCostFor and every
+ * cooldown through Planeswalker.cooldownFor. The looks are PlaneswalkerFx's; every number is right below.
  */
-public final class DoorPathwayStarlight {
+public final class PlaneswalkerStarlight {
 
-    private DoorPathwayStarlight() {}
+    private PlaneswalkerStarlight() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -141,38 +141,38 @@ public final class DoorPathwayStarlight {
 
     private static final AbilityWheel WHEEL = AbilityWheel.create("key_of_stars_starlight", "Starlight")
             .radius(84)
-            .cooldownBy(DoorPathway::cooldownFor)
-            .entry("toy_box", DoorPathwayFx.WHEEL_TOY_BOX, "Toy Box", STARLIGHT_SEQUENCE, TOY_COST, TOY_COOLDOWN,
-                    DoorPathwayStarlight::toyBox)
+            .cooldownBy(Planeswalker::cooldownFor)
+            .entry("toy_box", PlaneswalkerFx.WHEEL_TOY_BOX, "Toy Box", STARLIGHT_SEQUENCE, TOY_COST, TOY_COOLDOWN,
+                    PlaneswalkerStarlight::toyBox)
             .description("A veil where you aim: small enemies in it become wind-up toys, the rest are slowed.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("space_fragmentation", DoorPathwayFx.WHEEL_SPACE_FRAGMENTATION, "Space Fragmentation",
-                    KEY_OF_STARS_SEQUENCE, FRAGMENTATION_COST, FRAGMENTATION_COOLDOWN, DoorPathwayStarlight::spaceFragmentation)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("space_fragmentation", PlaneswalkerFx.WHEEL_SPACE_FRAGMENTATION, "Space Fragmentation",
+                    KEY_OF_STARS_SEQUENCE, FRAGMENTATION_COST, FRAGMENTATION_COOLDOWN, PlaneswalkerStarlight::spaceFragmentation)
             .description("Nine planets circle where you aim; their gravity drags and shreds enemies, then they collapse.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("starlight_seal", DoorPathwayFx.WHEEL_STARLIGHT_SEAL, "Starlight Seal", KEY_OF_STARS_SEQUENCE, SEAL_COST,
-                    SEAL_COOLDOWN, DoorPathwayStarlight::starlightSeal)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("starlight_seal", PlaneswalkerFx.WHEEL_STARLIGHT_SEAL, "Starlight Seal", KEY_OF_STARS_SEQUENCE, SEAL_COST,
+                    SEAL_COOLDOWN, PlaneswalkerStarlight::starlightSeal)
             .description("Seal a caught enemy: no abilities, no teleports. Aimed at an ally, their connections are sealed instead.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("labyrinth", DoorPathwayFx.WHEEL_LABYRINTH, "Space-Time Labyrinth", KEY_OF_STARS_SEQUENCE,
-                    LABYRINTH_COST, LABYRINTH_COOLDOWN, DoorPathwayStarlight::labyrinth)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("labyrinth", PlaneswalkerFx.WHEEL_LABYRINTH, "Space-Time Labyrinth", KEY_OF_STARS_SEQUENCE,
+                    LABYRINTH_COST, LABYRINTH_COOLDOWN, PlaneswalkerStarlight::labyrinth)
             .description("A space-time maze: enemies in it are slowed, cannot teleport, and every way out leads back in.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("alternate_world", DoorPathwayFx.WHEEL_ALTERNATE_WORLD, "Alternate World", DOOR_SEQUENCE, WORLD_COST,
-                    WORLD_COOLDOWN, DoorPathwayStarlight::alternateWorld)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("alternate_world", PlaneswalkerFx.WHEEL_ALTERNATE_WORLD, "Alternate World", DOOR_SEQUENCE, WORLD_COST,
+                    WORLD_COOLDOWN, PlaneswalkerStarlight::alternateWorld)
             .description("A kingdom of Doors around you: no exits for enemies, free travel for you and yours, and roots and Seals on enemies last twice as long. Cast again to end it.")
-            .costBy(DoorPathway::wheelCostFor)
+            .costBy(Planeswalker::wheelCostFor)
             .free(player -> Enclosure.isOpen(player, WORLD))                     // ending it early: free
             .notCopyable()                                                       // its rules are this Pathway's
-            .entry("omnipresence", DoorPathwayFx.WHEEL_OMNIPRESENCE, "Omnipresence", DOOR_SEQUENCE, OMNI_COST,
-                    OMNI_COOLDOWN, DoorPathwayStarlight::omnipresence)
+            .entry("omnipresence", PlaneswalkerFx.WHEEL_OMNIPRESENCE, "Omnipresence", DOOR_SEQUENCE, OMNI_COST,
+                    OMNI_COOLDOWN, PlaneswalkerStarlight::omnipresence)
             .description("Six afterimages circle you, repeat every ability you cast and take the hits meant for you.")
-            .costBy(DoorPathway::wheelCostFor)
+            .costBy(Planeswalker::wheelCostFor)
             .notCopyable()                                                       // its echoes are this Pathway's
-            .entry("close_the_door", DoorPathwayFx.WHEEL_CLOSE_THE_DOOR, "Close the Door", DOOR_SEQUENCE, CLOSE_COST,
-                    CLOSE_COOLDOWN, DoorPathwayStarlight::closeTheDoor)
+            .entry("close_the_door", PlaneswalkerFx.WHEEL_CLOSE_THE_DOOR, "Close the Door", DOOR_SEQUENCE, CLOSE_COST,
+                    CLOSE_COOLDOWN, PlaneswalkerStarlight::closeTheDoor)
             .description("Every enemy near you loses its travel, its Seals and roots double, and the hidden are forced out.")
-            .costBy(DoorPathway::wheelCostFor);
+            .costBy(Planeswalker::wheelCostFor);
 
     static void open(Player player) {
         WHEEL.open(player);
@@ -197,7 +197,7 @@ public final class DoorPathwayStarlight {
 
     // =========================
     // Toy Box: a veil of TOY_RADIUS where you aim (TOY_RANGE) for TOY_TICKS (combat/Zone). An enemy that steps in (or
-    // stands in it) with up to TOY_MAX_HEALTH, and not a player, shrinks into a wind-up toy at DoorPathwayFx.TOY_SHRUNK
+    // stands in it) with up to TOY_MAX_HEALTH, and not a player, shrinks into a wind-up toy at PlaneswalkerFx.TOY_SHRUNK
     // (status/Toy: a quarter of its size, much slower, a fifth of its damage) until the box closes. Players and bigger
     // creatures are slowed (Slowness III for TOY_SLOWED). A new Toy Box releases the old one's toys.
     // =========================
@@ -213,20 +213,20 @@ public final class DoorPathwayStarlight {
                 .every(10)
                 .onEnter(enemy -> intoTheBox(player, sl, enemy, toys, tag))
                 .onInside((enemy, ticksInside) -> {
-                    if (Toy.isToy(enemy) && ticksInside % 20 == 0) DoorPathwayFx.toyTick(sl, enemy);
+                    if (Toy.isToy(enemy) && ticksInside % 20 == 0) PlaneswalkerFx.toyTick(sl, enemy);
                 })
                 .onEnd(() -> {
                     for (LivingEntity toy : toys) {
                         if (!Toy.isToy(toy)) continue;
                         Toy.release(toy);
-                        DoorPathwayFx.toyReleased(sl, toy, tag);
+                        PlaneswalkerFx.toyReleased(sl, toy, tag);
                     }
                     toys.clear();
                     TOYS.remove(player.getUUID(), toys);
-                    DoorPathwayFx.toyBoxEnd(sl, center, tag);
+                    PlaneswalkerFx.toyBoxEnd(sl, center, tag);
                 })
                 .open(player, sl, TOY_ZONE);
-        DoorPathwayFx.toyBox(sl, player, center, TOY_RADIUS, TOY_TICKS, tag);
+        PlaneswalkerFx.toyBox(sl, player, center, TOY_RADIUS, TOY_TICKS, tag);
         return AbilityWheel.Result.DONE;
     }
 
@@ -234,12 +234,12 @@ public final class DoorPathwayStarlight {
         if (Toy.isToy(enemy)) return;
         if (enemy instanceof Player || enemy.getMaxHealth() > TOY_MAX_HEALTH) {
             enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TOY_SLOWED, 2));
-            DoorPathwayFx.toySlowed(sl, enemy, TOY_SLOWED);
+            PlaneswalkerFx.toySlowed(sl, enemy, TOY_SLOWED);
             return;
         }
         int ticks = Math.max(20, Zone.ticksLeft(player, TOY_ZONE));
-        DoorPathwayFx.toyed(sl, enemy, ticks, tag);
-        Later.run(sl, DoorPathwayFx.TOY_SHRUNK, () -> {
+        PlaneswalkerFx.toyed(sl, enemy, ticks, tag);
+        Later.run(sl, PlaneswalkerFx.TOY_SHRUNK, () -> {
             if (!enemy.isAlive() || !Zone.isOpen(player, TOY_ZONE)) return;
             if (Toy.make(enemy, Math.max(20, Zone.ticksLeft(player, TOY_ZONE)))) toys.add(enemy);
         });
@@ -272,7 +272,7 @@ public final class DoorPathwayStarlight {
                     Spells.strike(player, enemy, dps);
                 })
                 .onPulse(ticksLeft -> {
-                    DoorPathwayFx.fragmentationTick(sl, center, radius);
+                    PlaneswalkerFx.fragmentationTick(sl, center, radius);
                     for (Projectile shot : Spells.hostileShotsAround(player, sl, middle, radius)) {
                         Vec3 away = shot.position().subtract(middle);
                         if (away.lengthSqr() < 1.0E-4) continue;
@@ -281,18 +281,18 @@ public final class DoorPathwayStarlight {
                     }
                 })
                 .onEnd(() -> {
-                    DoorPathwayFx.fragmentationCollapse(sl, center, radius, tag);
+                    PlaneswalkerFx.fragmentationCollapse(sl, center, radius, tag);
                     if (!Spells.casterStillHere(player, sl)) return;
                     for (LivingEntity enemy : Spells.enemiesAround(player, sl, middle, radius)) Spells.strike(player, enemy, collapse);
                 })
                 .open(player, sl, FRAGMENTATION_ZONE);
-        DoorPathwayFx.spaceFragmentation(sl, player, center, radius, FRAGMENTATION_TICKS, tag);
+        PlaneswalkerFx.spaceFragmentation(sl, player, center, radius, FRAGMENTATION_TICKS, tag);
         return AbilityWheel.Result.DONE;
     }
 
     // =========================
     // Starlight Seal (Key of Stars): aimed at an enemy within SEAL_RANGE that is caught (you have it Starlit, or it is
-    // held: rooted or Sealed already), starlight falls on it and it is Sealed at DoorPathwayFx.SEALED_AT for SEAL_TICKS
+    // held: rooted or Sealed already), starlight falls on it and it is Sealed at PlaneswalkerFx.SEALED_AT for SEAL_TICKS
     // (a boss SEAL_BOSS; Door of Doors and an Alternate World longer): no abilities, no teleports, and nothing that
     // cleanses or frees opens it (status/Seal). Aimed at an ally instead: their connections are sealed for SEAL_ALLY,
     // so no enemy ability can pick them and nothing can Starlit them.
@@ -304,16 +304,16 @@ public final class DoorPathwayStarlight {
                 player.sendSystemMessage(Component.literal("It is not caught: Starlit it or hold it first."));
                 return AbilityWheel.Result.REFUSED;
             }
-            int ticks = DoorPathway.rootTicks(player, Spells.isBoss(enemy) ? SEAL_BOSS : SEAL_TICKS);
+            int ticks = Planeswalker.rootTicks(player, Spells.isBoss(enemy) ? SEAL_BOSS : SEAL_TICKS);
             if (inEnemyWorld(enemy)) ticks = Math.round(ticks * WORLD_HOLDS_LONGER);
             int sealed = ticks;
             String tag = "ks_seal_" + enemy.getId();
-            DoorPathwayFx.starlightSeal(sl, player, enemy, sealed, tag);
-            Later.run(sl, DoorPathwayFx.SEALED_AT, () -> {
+            PlaneswalkerFx.starlightSeal(sl, player, enemy, sealed, tag);
+            Later.run(sl, PlaneswalkerFx.SEALED_AT, () -> {
                 if (enemy.isAlive()) Seal.apply(enemy, sealed);
             });
-            Later.run(sl, DoorPathwayFx.SEALED_AT + sealed, () -> {
-                if (!Seal.isSealed(enemy)) DoorPathwayFx.sealEnd(sl, enemy, tag);
+            Later.run(sl, PlaneswalkerFx.SEALED_AT + sealed, () -> {
+                if (!Seal.isSealed(enemy)) PlaneswalkerFx.sealEnd(sl, enemy, tag);
             });
             return AbilityWheel.Result.DONE;
         }
@@ -323,13 +323,13 @@ public final class DoorPathwayStarlight {
             return AbilityWheel.Result.REFUSED;
         }
         Seal.guard(ally, SEAL_ALLY);
-        DoorPathwayFx.sealAlly(sl, player, ally, SEAL_ALLY, "ks_seal_ally_" + ally.getId());
+        PlaneswalkerFx.sealAlly(sl, player, ally, SEAL_ALLY, "ks_seal_ally_" + ally.getId());
         return AbilityWheel.Result.DONE;
     }
 
     // =========================
     // Space-Time Labyrinth (Key of Stars): a maze fills LABYRINTH_RADIUS round where you aim (LABYRINTH_RANGE) for
-    // LABYRINTH_TICKS, standing at DoorPathwayFx.LABYRINTH_RISEN (combat/Enclosure). Enemies inside are slowed
+    // LABYRINTH_TICKS, standing at PlaneswalkerFx.LABYRINTH_RISEN (combat/Enclosure). Enemies inside are slowed
     // (Slowness III), cannot teleport, and walking out of the edge brings them back in at the opposite side. You and
     // your allies walk freely.
     // =========================
@@ -337,8 +337,8 @@ public final class DoorPathwayStarlight {
         Vec3 center = Spells.aimGround(player, sl, LABYRINTH_RANGE);
         String tag = "ks_labyrinth_" + player.getId() + "_" + sl.getGameTime();
         Enclosure.close(player, LABYRINTH);
-        DoorPathwayFx.labyrinth(sl, player, center, LABYRINTH_RADIUS, LABYRINTH_TICKS, tag);
-        int risen = DoorPathwayFx.LABYRINTH_RISEN;
+        PlaneswalkerFx.labyrinth(sl, player, center, LABYRINTH_RADIUS, LABYRINTH_TICKS, tag);
+        int risen = PlaneswalkerFx.LABYRINTH_RISEN;
         Later.run(sl, risen, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             Enclosure.at(center, LABYRINTH_RADIUS)
@@ -348,12 +348,12 @@ public final class DoorPathwayStarlight {
                     .onInside(enemy -> {
                         Spells.keepEffect(enemy, MobEffects.SLOWNESS, 2, 30);
                         Root.apply(enemy, 30, RootRestriction.TELEPORT);
-                        DoorPathwayFx.lost(sl, enemy, 30);
+                        PlaneswalkerFx.lost(sl, enemy, 30);
                     })
-                    .onLoop((enemy, from, to) -> DoorPathwayFx.labyrinthLoop(sl, from, to))
+                    .onLoop((enemy, from, to) -> PlaneswalkerFx.labyrinthLoop(sl, from, to))
                     .onEnd(() -> {
-                        DoorPathwayFx.labyrinthEnd(sl, center, LABYRINTH_RADIUS, tag);
-                        DoorPathwayFx.statusEnd(player, Status.LABYRINTH);
+                        PlaneswalkerFx.labyrinthEnd(sl, center, LABYRINTH_RADIUS, tag);
+                        PlaneswalkerFx.statusEnd(player, Status.LABYRINTH);
                     })
                     .open(player, sl, LABYRINTH);
         });
@@ -362,9 +362,9 @@ public final class DoorPathwayStarlight {
 
     // =========================
     // Alternate World (Door): a kingdom of Doors covers WORLD_RADIUS round you for WORLD_TICKS, in force from
-    // DoorPathwayFx.WORLD_UNFOLDED (combat/Enclosure). No Exits: enemies inside cannot teleport and walking out brings
+    // PlaneswalkerFx.WORLD_UNFOLDED (combat/Enclosure). No Exits: enemies inside cannot teleport and walking out brings
     // them back in. Open Doors: you and every Door Beyonder on your side inside use Door Opening, Escape Trick, Blink and
-    // Traveler's Door for free (DoorPathway.freeTravel). Sealed: roots and Seals put on enemies inside last
+    // Traveler's Door for free (Planeswalker.freeTravel). Sealed: roots and Seals put on enemies inside last
     // WORLD_HOLDS_LONGER times as long. Cast again: it ends, free.
     // =========================
     private static AbilityWheel.Result alternateWorld(ServerPlayer player, ServerLevel sl) {
@@ -374,8 +374,8 @@ public final class DoorPathwayStarlight {
         }
         Vec3 center = player.position();
         String tag = "ks_world_" + player.getId() + "_" + sl.getGameTime();
-        DoorPathwayFx.alternateWorld(sl, player, center, WORLD_RADIUS, WORLD_TICKS, tag);
-        int unfolded = DoorPathwayFx.WORLD_UNFOLDED;
+        PlaneswalkerFx.alternateWorld(sl, player, center, WORLD_RADIUS, WORLD_TICKS, tag);
+        int unfolded = PlaneswalkerFx.WORLD_UNFOLDED;
         Later.run(sl, unfolded, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             Enclosure.at(center, WORLD_RADIUS)
@@ -383,11 +383,11 @@ public final class DoorPathwayStarlight {
                     .lasts(WORLD_TICKS - unfolded)
                     .every(20)
                     .onInside(enemy -> Root.apply(enemy, 30, RootRestriction.TELEPORT))
-                    .onLoop((enemy, from, to) -> DoorPathwayFx.labyrinthLoop(sl, from, to))
-                    .onPulse(ticksLeft -> DoorPathwayFx.alternateWorldTick(sl, center, WORLD_RADIUS))
+                    .onLoop((enemy, from, to) -> PlaneswalkerFx.labyrinthLoop(sl, from, to))
+                    .onPulse(ticksLeft -> PlaneswalkerFx.alternateWorldTick(sl, center, WORLD_RADIUS))
                     .onEnd(() -> {
-                        DoorPathwayFx.alternateWorldEnd(sl, center, WORLD_RADIUS, tag);
-                        DoorPathwayFx.statusEnd(player, Status.ALTERNATE_WORLD);
+                        PlaneswalkerFx.alternateWorldEnd(sl, center, WORLD_RADIUS, tag);
+                        PlaneswalkerFx.statusEnd(player, Status.ALTERNATE_WORLD);
                     })
                     .open(player, sl, WORLD);
         });
@@ -412,7 +412,7 @@ public final class DoorPathwayStarlight {
         return false;
     }
 
-    /** How much longer a root on this creature lasts (Root.addDurationScale, from DoorPathway). */
+    /** How much longer a root on this creature lasts (Root.addDurationScale, from Planeswalker). */
     static float worldHoldScale(LivingEntity target) {
         return inEnemyWorld(target) ? WORLD_HOLDS_LONGER : 1f;
     }
@@ -430,7 +430,7 @@ public final class DoorPathwayStarlight {
         }
         player.getPersistentData().putLong(OMNI_UNTIL, sl.getGameTime() + OMNI_TICKS);
         player.getPersistentData().putInt(OMNI_LEFT, (1 << AFTERIMAGES) - 1);
-        DoorPathwayFx.omnipresence(sl, player, OMNI_TICKS, omniTag(player));
+        PlaneswalkerFx.omnipresence(sl, player, OMNI_TICKS, omniTag(player));
         return AbilityWheel.Result.DONE;
     }
 
@@ -446,10 +446,10 @@ public final class DoorPathwayStarlight {
         List<Integer> index = new ArrayList<>();
         for (int i = 0; i < AFTERIMAGES; i++) {
             if ((left & (1 << i)) == 0) continue;
-            spots.add(DoorPathwayFx.afterimageAt(player, i));
+            spots.add(PlaneswalkerFx.afterimageAt(player, i));
             index.add(i);
         }
-        Echo.repeat(player, cast, spots, OMNI_STRENGTH, i -> DoorPathwayFx.omnipresenceEcho(sl, player, index.get(i)));
+        Echo.repeat(player, cast, spots, OMNI_STRENGTH, i -> PlaneswalkerFx.omnipresenceEcho(sl, player, index.get(i)));
     }
 
     /**
@@ -467,7 +467,7 @@ public final class DoorPathwayStarlight {
             if ((left & (1 << i)) == 0) continue;
             if (pick-- > 0) continue;
             player.getPersistentData().putInt(OMNI_LEFT, left & ~(1 << i));
-            DoorPathwayFx.afterimageStruck(sl, player, omniTag(player), i);
+            PlaneswalkerFx.afterimageStruck(sl, player, omniTag(player), i);
             return true;
         }
         return false;
@@ -476,7 +476,7 @@ public final class DoorPathwayStarlight {
     private static void endOmnipresence(Player player, ServerLevel sl) {
         player.getPersistentData().remove(OMNI_UNTIL);
         player.getPersistentData().remove(OMNI_LEFT);
-        DoorPathwayFx.omnipresenceEnd(sl, player, omniTag(player));
+        PlaneswalkerFx.omnipresenceEnd(sl, player, omniTag(player));
     }
 
     private static String omniTag(Player player) {
@@ -484,7 +484,7 @@ public final class DoorPathwayStarlight {
     }
 
     // =========================
-    // Close the Door: every Door closes. A great door slams behind you and at DoorPathwayFx.DOORS_SHUT, for
+    // Close the Door: every Door closes. A great door slams behind you and at PlaneswalkerFx.DOORS_SHUT, for
     // CLOSE_TICKS within CLOSE_RADIUS (combat/Zone): every enemy loses its teleports, Blink and every ability that
     // travels (a Teleport root, kept on while it is inside), and the hidden are forced out (status/Concealment) and
     // kept out. At the shutting, every Seal, root and Starlit mark on enemies inside starts over CLOSE_LONGER as long.
@@ -492,8 +492,8 @@ public final class DoorPathwayStarlight {
     private static AbilityWheel.Result closeTheDoor(ServerPlayer player, ServerLevel sl) {
         Vec3 center = player.position();
         String tag = "ks_close_" + player.getId() + "_" + sl.getGameTime();
-        DoorPathwayFx.closeTheDoor(sl, player, center, CLOSE_RADIUS, CLOSE_TICKS, tag);
-        Later.run(sl, DoorPathwayFx.DOORS_SHUT, () -> {
+        PlaneswalkerFx.closeTheDoor(sl, player, center, CLOSE_RADIUS, CLOSE_TICKS, tag);
+        Later.run(sl, PlaneswalkerFx.DOORS_SHUT, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             forceOut(player, sl, center);
             for (LivingEntity enemy : Spells.enemiesAround(player, sl, center, CLOSE_RADIUS)) doubleHolds(player, enemy);
@@ -501,7 +501,7 @@ public final class DoorPathwayStarlight {
                     .height(24.0)
                     .lasts(CLOSE_TICKS)
                     .every(10)
-                    .onEnter(enemy -> DoorPathwayFx.doorsClosed(sl, enemy, Zone.ticksLeft(player, CLOSE_ZONE), tag))
+                    .onEnter(enemy -> PlaneswalkerFx.doorsClosed(sl, enemy, Zone.ticksLeft(player, CLOSE_ZONE), tag))
                     .onInside((enemy, ticksInside) -> Root.apply(enemy, 15, RootRestriction.TELEPORT))
                     .onPulse(ticksLeft -> forceOut(player, sl, center))
                     .open(player, sl, CLOSE_ZONE);
@@ -516,7 +516,7 @@ public final class DoorPathwayStarlight {
                 one -> one.isAlive() && Concealment.isHidden(one) && !Spells.isFriend(player, one)
                         && one.position().distanceTo(center) <= CLOSE_RADIUS)) {
             Concealment.reveal(hidden);
-            DoorPathwayFx.forcedOut(sl, hidden);
+            PlaneswalkerFx.forcedOut(sl, hidden);
         }
     }
 
@@ -528,7 +528,7 @@ public final class DoorPathwayStarlight {
             if (left > 0) Root.apply(enemy, Math.round(left * CLOSE_LONGER), restriction);
         }
         int lit = Starlit.ticksLeft(enemy, player);
-        if (lit > 0) DoorPathway.starlit(player, enemy, Math.round(lit * CLOSE_LONGER));
+        if (lit > 0) Planeswalker.starlit(player, enemy, Math.round(lit * CLOSE_LONGER));
     }
 
     /** The entries a copy from elsewhere (an echo) never repeats: they shape the world round you, or copy. */

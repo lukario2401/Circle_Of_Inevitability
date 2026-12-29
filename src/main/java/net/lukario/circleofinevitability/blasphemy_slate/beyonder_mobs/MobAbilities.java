@@ -17,7 +17,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathwayMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.CondenserMobs;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +32,7 @@ import java.util.Map;
  * at that Sequence or stronger (and has the spirituality: MobCasting).
  *
  * Each Pathway keeps its mob versions in one class next to its player abilities (justiciar/JusticiarPathwayMobs,
- * door/DoorPathwayMobs, condenser/CondenserMobs), with a register() that this class calls once.
+ * planeswalker/PlaneswalkerMobs, condenser/CondenserMobs), with a register() that this class calls once.
  *
  * To give mobs another ability of a Pathway that already has a ...Mobs class: one more MobAbilities.register(...)
  * in its register(). To give mobs a Pathway that has none yet: write its ...Mobs class the same way, add one line
@@ -46,7 +46,7 @@ public final class MobAbilities {
     static {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.registerMobs();
         JusticiarPathwayMobs.register();
-        DoorPathwayMobs.register();
+        PlaneswalkerMobs.register();
         CondenserMobs.register();
         ChainedMobs.register();
         TwilightGiantMobs.register();

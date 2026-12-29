@@ -59,6 +59,7 @@ final class BeyonderDishes {
     /** The aftertastes: slower, louder, less healing, dearer, clumsier. */
     private static final double SLOWER = -0.03, HANDS_SLOWER = -0.03, LOUDER = 1.25, DEARER = 0.05;
     private static final float LESS_HEALING = 0.05f;
+    private static final int ONE_SHOT_IN = 8;
 
     /** One Pathway's dish. */
     record Course(String pathway, Traits.Trait gift, Traits.Trait aftertaste) {}
@@ -122,7 +123,7 @@ final class BeyonderDishes {
             FLESH_FOR_FLESH = good("profane_presbyter", "Each kill gives you back a heart.");
     private static final Traits.Trait POISON_PASSES = good("abyss", "Poison lasts half as long on you."),
             CONSTITUTION = good("second_law", "Hunger, nausea and weakness last half as long on you."),
-            STEPS_ASIDE = good("door", "A blow for a quarter of your health puts you 4 blocks away, once every 20 seconds.").damaged((one, event, strength) -> stepAside(one, event.getAmount()));
+            STEPS_ASIDE = good("planeswalker", "A blow for a quarter of your health puts you 4 blocks away, once every 20 seconds.").damaged((one, event, strength) -> stepAside(one, event.getAmount()));
 
     /** When each player last stepped aside. */
     private static final Map<UUID, Long> STEPPED = PlayerMap.untilLogout();
@@ -178,7 +179,10 @@ final class BeyonderDishes {
         course("Mother", good("mother", "Plants near you grow by themselves now and then.").second((one, strength) -> garden(one)), hungrier("mother"));
         course("Visionary", good("visionary", "You see how much life is left in whatever you strike.").strikes((one, event, strength) -> readLife(one, event.getEntity())), slowHands("visionary"));
         course("White Tower", DishRules.experience(good("white_tower", "10% more experience."), 0.1), slower("white_tower"));
-        course("Door", STEPS_ASIDE, louder("door", "Doors creak where you walk. Mobs notice you from a quarter further."));
+        course("Planeswalker", STEPS_ASIDE, louder("planeswalker", "Doors creak where you walk. Mobs notice you from a quarter further."));
+        course("Door", good("door", "One shot in eight goes through you as if a door stood open.").hurt((one, event, strength) -> {
+                    if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile && one.getRandom().nextInt(ONE_SHOT_IN) == 0) event.setAmount(0);
+                }), slower("door"));
         course("Wheel Of Fortune", good("wheel_of_fortune", "One blow in ten does half again as much.").strikes((one, event, strength) -> { if (one.getRandom().nextInt(LUCKY_ONE_IN) == 0) less(event, -0.5f); }),
                 bad("wheel_of_fortune", "One blow in twenty does half.").strikes((one, event, strength) -> { if (one.getRandom().nextInt(CLUMSY_ONE_IN) == 0) less(event, 0.5f); }));
         course("Hanged Man", good("hanged_man", "A twentieth of what your blows do comes back as health.")

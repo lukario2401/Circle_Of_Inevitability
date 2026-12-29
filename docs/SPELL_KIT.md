@@ -4013,7 +4013,7 @@ Starlit.addListener((caster, target) -> ...) // once: a mark ended (time up, rep
 Starlit.addImmunity(entity -> ...)           // once: nothing can mark these (mark returns false); a Seal's guard
 ```
 
-Nothing shows by itself (`DoorPathway.starlit` marks and shows it). Not saved.
+Nothing shows by itself (`Planeswalker.starlit` marks and shows it). Not saved.
 
 ### Anchors
 

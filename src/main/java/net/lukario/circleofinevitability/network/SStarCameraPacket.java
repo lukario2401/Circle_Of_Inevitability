@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.network;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 
@@ -19,10 +19,10 @@ public record SStarCameraPacket(Action action) {
         var player = context.getSender();
         if (player == null) return;
         switch (action) {
-            case SCOUT -> DoorPathway.openScoutingCamera(player);
-            case BEGIN_CHARGE -> DoorPathway.beginCameraCharge(player);
-            case RELEASE -> DoorPathway.releaseCameraCharge(player);
-            case CANCEL -> DoorPathway.cancelCameraCharge(player);
+            case SCOUT -> Planeswalker.openScoutingCamera(player);
+            case BEGIN_CHARGE -> Planeswalker.beginCameraCharge(player);
+            case RELEASE -> Planeswalker.releaseCameraCharge(player);
+            case CANCEL -> Planeswalker.cancelCameraCharge(player);
         }
     }
 }

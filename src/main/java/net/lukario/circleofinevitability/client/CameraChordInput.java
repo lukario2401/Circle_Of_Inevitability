@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.network.SStarCameraPacket;
 import net.lukario.circleofinevitability.network.SStarCameraPacket.Action;
@@ -38,8 +38,8 @@ public final class CameraChordInput {
     public static boolean updateContext(Minecraft mc) {
         boolean gameplay = mc.player != null && mc.player.isAlive() && mc.isWindowActive()
                 && mc.gui.screen() == null && mc.gui.overlay() == null;
-        boolean enabled = gameplay && (ClientPathwayData.is(DoorPathway.PATHWAY) || ClientDetachedCamera.viewpoint() != null);
-        if (charging && (!gameplay || owner != mc.player || level != mc.level || !ClientPathwayData.is(DoorPathway.PATHWAY))) {
+        boolean enabled = gameplay && (ClientPathwayData.is(Planeswalker.PATHWAY) || ClientDetachedCamera.viewpoint() != null);
+        if (charging && (!gameplay || owner != mc.player || level != mc.level || !ClientPathwayData.is(Planeswalker.PATHWAY))) {
             charging = false;
             if (mc.getConnection() != null) PacketHandler.sendToServer(new SStarCameraPacket(Action.CANCEL));
         }
@@ -93,7 +93,7 @@ public final class CameraChordInput {
         if (detached) claimed.add(key);
         boolean open = complete(key, keys.cameraOpen);
         boolean teleport = complete(key, keys.cameraStep);
-        if (detached || charging || !ClientPathwayData.is(DoorPathway.PATHWAY)) return;
+        if (detached || charging || !ClientPathwayData.is(Planeswalker.PATHWAY)) return;
         if (open) {
             PacketHandler.sendToServer(new SStarCameraPacket(Action.SCOUT));
         } else if (teleport) {

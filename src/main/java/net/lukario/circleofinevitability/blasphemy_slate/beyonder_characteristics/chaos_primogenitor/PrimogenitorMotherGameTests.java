@@ -110,7 +110,7 @@ public final class PrimogenitorMotherGameTests {
         Map<String, List<String>> table = Map.of(
                 "sun", List.of("Sun"), "storm", List.of("Tyrant"), "night", List.of("Darkness", "Moon", "Demoness", "Hanged Man"),
                 "grave", List.of("Death", "Second Law", "Chained"), "war", List.of("Red Priest", "Twilight Giant", "Paragon"),
-                "stars", List.of("Door", "Condenser", "Sublunary Eye", "none", "Mother"), "fate", List.of("Wheel Of Fortune", "Eternal Edict", "Eternal Aeon", "Error"),
+                "stars", List.of("Door", "Planeswalker", "Condenser", "Sublunary Eye", "none", "Mother"), "fate", List.of("Wheel Of Fortune", "Eternal Edict", "Eternal Aeon", "Error"),
                 "mind", List.of("Visionary", "Everlasting", "Fool", "Abyss"));
         table.forEach((nature, pathways) -> pathways.forEach(pathway -> {
             SoulCore.setPathway(by, pathway);

@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Door, key 2: the Tricks wheel (Trickmaster, Sequence 8). docs/pathways/DOOR.md, "Key 2 wheel: Tricks".
+ * Door, key 2: the Tricks wheel (Trickmaster, Sequence 8). docs/pathways/PLANESWALKER.md, "Key 2 wheel: Tricks".
  * Strange but relatively weak: cheap and fast, and the real use is in what they set up.
  *
  *   Flash          a blinding flash in a cone: Blindness, and mobs lose you for a moment
@@ -36,12 +36,12 @@ import net.minecraft.world.phys.Vec3;
  *   Tumble         a greased circle where you aim: enemies in it slip, are shoved and stagger now and then
  *   Escape Trick   a long shift toward where you look after another trick (the diversion), else a small hop
  *
- * Sneak casts the last trick again without the wheel. Every entry's cost goes through DoorPathway.wheelCostFor and
- * every cooldown through DoorPathway.cooldownFor. The looks are DoorPathwayFx's; every number is right below.
+ * Sneak casts the last trick again without the wheel. Every entry's cost goes through Planeswalker.wheelCostFor and
+ * every cooldown through Planeswalker.cooldownFor. The looks are PlaneswalkerFx's; every number is right below.
  */
-public final class DoorPathwayTricks {
+public final class PlaneswalkerTricks {
 
-    private DoorPathwayTricks() {}
+    private PlaneswalkerTricks() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -124,37 +124,37 @@ public final class DoorPathwayTricks {
 
     private static final AbilityWheel WHEEL = AbilityWheel.create("key_of_stars_tricks", "Tricks")
             .radius(80)
-            .quickCastCooldown(false).quickCastCost(DoorPathway.QUICK_CAST_COST)     // sneak: no cooldown, 3x the cost
-            .cooldownBy(DoorPathway::cooldownFor)
-            .entry("flash", DoorPathwayFx.WHEEL_FLASH, "Flash", TRICKS_SEQUENCE, FLASH_COST, FLASH_COOLDOWN,
-                    DoorPathwayTricks::flash)
+            .quickCastCooldown(false).quickCastCost(Planeswalker.QUICK_CAST_COST)     // sneak: no cooldown, 3x the cost
+            .cooldownBy(Planeswalker::cooldownFor)
+            .entry("flash", PlaneswalkerFx.WHEEL_FLASH, "Flash", TRICKS_SEQUENCE, FLASH_COST, FLASH_COOLDOWN,
+                    PlaneswalkerTricks::flash)
             .description("A blinding flash in a cone: enemies are blinded and mobs lose track of you for a moment.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("black_screen", DoorPathwayFx.WHEEL_BLACK_SCREEN, "Black Screen", TRICKS_SEQUENCE, SCREEN_COST,
-                    SCREEN_COOLDOWN, DoorPathwayTricks::blackScreen)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("black_screen", PlaneswalkerFx.WHEEL_BLACK_SCREEN, "Black Screen", TRICKS_SEQUENCE, SCREEN_COST,
+                    SCREEN_COOLDOWN, PlaneswalkerTricks::blackScreen)
             .description("A dark curtain a few blocks ahead: a mob that would see you through it loses you.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("loud_noise", DoorPathwayFx.WHEEL_LOUD_NOISE, "Loud Noise", TRICKS_SEQUENCE, NOISE_COST, NOISE_COOLDOWN,
-                    DoorPathwayTricks::loudNoise)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("loud_noise", PlaneswalkerFx.WHEEL_LOUD_NOISE, "Loud Noise", TRICKS_SEQUENCE, NOISE_COST, NOISE_COOLDOWN,
+                    PlaneswalkerTricks::loudNoise)
             .description("A bang where you aim: enemies nearby are slowed, and mobs forget you and go to look.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("frost_ray", DoorPathwayFx.WHEEL_FROST_RAY, "Frost Ray", TRICKS_SEQUENCE, FROST_COST, FROST_COOLDOWN,
-                    DoorPathwayTricks::frostRay)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("frost_ray", PlaneswalkerFx.WHEEL_FROST_RAY, "Frost Ray", TRICKS_SEQUENCE, FROST_COST, FROST_COOLDOWN,
+                    PlaneswalkerTricks::frostRay)
             .description("A ray of frost: damage, Slowness III and freezing, and the fire on what it hits goes out.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("gale", DoorPathwayFx.WHEEL_GALE, "Gale", TRICKS_SEQUENCE, GALE_COST, GALE_COOLDOWN,
-                    DoorPathwayTricks::gale)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("gale", PlaneswalkerFx.WHEEL_GALE, "Gale", TRICKS_SEQUENCE, GALE_COST, GALE_COOLDOWN,
+                    PlaneswalkerTricks::gale)
             .description("A gale in a cone: enemies are shoved back, their arrows blown aside and their fire put out.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("tumble", DoorPathwayFx.WHEEL_TUMBLE, "Tumble", TRICKS_SEQUENCE, TUMBLE_COST, TUMBLE_COOLDOWN,
-                    DoorPathwayTricks::tumble)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("tumble", PlaneswalkerFx.WHEEL_TUMBLE, "Tumble", TRICKS_SEQUENCE, TUMBLE_COST, TUMBLE_COOLDOWN,
+                    PlaneswalkerTricks::tumble)
             .description("A greased circle where you aim: enemies in it slip, get shoved and stagger now and then.")
-            .costBy(DoorPathway::wheelCostFor)
-            .entry("escape_trick", DoorPathwayFx.WHEEL_ESCAPE_TRICK, "Escape Trick", TRICKS_SEQUENCE, ESCAPE_COST,
-                    ESCAPE_COOLDOWN, DoorPathwayTricks::escapeTrick)
+            .costBy(Planeswalker::wheelCostFor)
+            .entry("escape_trick", PlaneswalkerFx.WHEEL_ESCAPE_TRICK, "Escape Trick", TRICKS_SEQUENCE, ESCAPE_COST,
+                    ESCAPE_COOLDOWN, PlaneswalkerTricks::escapeTrick)
             .description("Right after another trick (the diversion), a long shift toward where you look; otherwise a small hop.")
-            .costBy(DoorPathway::wheelCostFor)
-            .free(DoorPathway::freeTravel)                                        // Door of Doors (or an Alternate World): free
+            .costBy(Planeswalker::wheelCostFor)
+            .free(Planeswalker::freeTravel)                                        // Door of Doors (or an Alternate World): free
             .onCast((player, sl, entry) -> {
                 if (!entry.key().equals("escape_trick")) player.getPersistentData().putLong(LAST_TRICK, sl.getGameTime());
             });
@@ -163,8 +163,8 @@ public final class DoorPathwayTricks {
     // Ability 2 - Tricks
     // Normal: the Tricks wheel. Sneak: the last trick again, without the wheel.
     // =========================
-    public static void doorPathwayTricks(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DoorPathway.ready(player, bypassClassCheck, TRICKS_SEQUENCE)) return;
+    public static void planeswalkerTricks(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!Planeswalker.ready(player, bypassClassCheck, TRICKS_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
@@ -183,11 +183,11 @@ public final class DoorPathwayTricks {
     // target for FLASH_FORGET. No damage.
     // =========================
     private static AbilityWheel.Result flash(ServerPlayer player, ServerLevel sl) {
-        DoorPathwayFx.flash(sl, player, FLASH_RANGE);
+        PlaneswalkerFx.flash(sl, player, FLASH_RANGE);
         for (LivingEntity enemy : Spells.enemiesInCone(player, sl, player.getEyePosition(), player.getLookAngle(),
                 FLASH_RANGE, FLASH_ANGLE)) {
             enemy.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, FLASH_BLIND, 0));
-            DoorPathwayFx.blinded(sl, enemy, FLASH_BLIND);
+            PlaneswalkerFx.blinded(sl, enemy, FLASH_BLIND);
             if (enemy instanceof Mob mob) Forgotten.apply(mob, player, FLASH_FORGET);
         }
         return AbilityWheel.Result.DONE;
@@ -203,9 +203,9 @@ public final class DoorPathwayTricks {
         Vec3 normal = Spells.flatLook(player);
         Vec3 center = Spells.groundAt(player, sl, player.position().add(normal.scale(SCREEN_AHEAD)).add(0, 1.0, 0));
         String tag = "ks_screen_" + player.getId() + "_" + sl.getGameTime();
-        DoorPathwayFx.blackScreen(sl, center, yaw, SCREEN_TICKS, tag);
+        PlaneswalkerFx.blackScreen(sl, center, yaw, SCREEN_TICKS, tag);
         screenTick(player, sl, center, normal, SCREEN_TICKS);
-        Later.run(sl, SCREEN_TICKS, () -> DoorPathwayFx.blackScreenEnd(sl, center, tag));
+        Later.run(sl, SCREEN_TICKS, () -> PlaneswalkerFx.blackScreenEnd(sl, center, tag));
         return AbilityWheel.Result.DONE;
     }
 
@@ -240,10 +240,10 @@ public final class DoorPathwayTricks {
         Vec3 eye = player.getEyePosition();
         boolean aimed = Spells.aimPoint(player, sl, NOISE_RANGE).distanceTo(eye) < NOISE_RANGE - 0.5;
         Vec3 at = aimed ? Spells.aimGround(player, sl, NOISE_RANGE) : player.position();
-        DoorPathwayFx.loudNoise(sl, player, at);
+        PlaneswalkerFx.loudNoise(sl, player, at);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, at, NOISE_RADIUS)) {
             enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, NOISE_SLOW, 0));
-            DoorPathwayFx.deafened(sl, enemy, NOISE_SLOW);
+            PlaneswalkerFx.deafened(sl, enemy, NOISE_SLOW);
             if (enemy instanceof Mob mob) {
                 Forgotten.apply(mob, player, NOISE_FORGET);
                 mob.getNavigation().moveTo(at.x, at.y, at.z, 1.0);
@@ -265,7 +265,7 @@ public final class DoorPathwayTricks {
                 ClipContext.Fluid.NONE, player)).getLocation();
         LivingEntity target = Spells.firstEnemyOnLine(player, sl, hand, stop, 0.4);
         Vec3 reach = target == null ? stop : target.getBoundingBox().getCenter();
-        DoorPathwayFx.frostRay(sl, player, hand, reach);
+        PlaneswalkerFx.frostRay(sl, player, hand, reach);
         if (target != null) {
             int flight = Math.max(1, (int) Math.ceil(hand.distanceTo(reach) / FROST_SPEED));
             Later.run(sl, flight, () -> {
@@ -274,7 +274,7 @@ public final class DoorPathwayTricks {
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, FROST_SLOW, 2));
                 target.setTicksFrozen(Math.max(target.getTicksFrozen(), FROST_FROZEN));
                 target.clearFire();
-                DoorPathwayFx.frosted(sl, target, FROST_SLOW, "ks_frost_" + target.getId());
+                PlaneswalkerFx.frosted(sl, target, FROST_SLOW, "ks_frost_" + target.getId());
             });
         }
         return AbilityWheel.Result.DONE;
@@ -287,11 +287,11 @@ public final class DoorPathwayTricks {
     private static AbilityWheel.Result gale(ServerPlayer player, ServerLevel sl) {
         Vec3 chest = player.getEyePosition().add(0, -0.4, 0);
         Vec3 look = player.getLookAngle();
-        DoorPathwayFx.gale(sl, player, GALE_RANGE);
+        PlaneswalkerFx.gale(sl, player, GALE_RANGE);
         for (LivingEntity enemy : Spells.enemiesInCone(player, sl, chest, look, GALE_RANGE, GALE_ANGLE)) {
             Spells.push(enemy, player.position(), GALE_PUSH, GALE_LIFT);
             enemy.clearFire();
-            DoorPathwayFx.galeHit(sl, enemy);
+            PlaneswalkerFx.galeHit(sl, enemy);
         }
         Vec3 aside = new Vec3(-look.z, 0, look.x);
         double narrowest = Math.cos(Math.toRadians(GALE_ANGLE));
@@ -318,22 +318,22 @@ public final class DoorPathwayTricks {
                 .lasts(TUMBLE_TICKS)
                 .every(10)
                 .onInside((enemy, ticksInside) -> slip(player, sl, enemy, ticksInside))
-                .onPulse(ticksLeft -> DoorPathwayFx.tumbleTick(sl, center, TUMBLE_RADIUS))
-                .onEnd(() -> DoorPathwayFx.tumbleEnd(sl, center, tag))
+                .onPulse(ticksLeft -> PlaneswalkerFx.tumbleTick(sl, center, TUMBLE_RADIUS))
+                .onEnd(() -> PlaneswalkerFx.tumbleEnd(sl, center, tag))
                 .open(player, sl, TUMBLE);
-        DoorPathwayFx.tumble(sl, player, center, TUMBLE_RADIUS, TUMBLE_TICKS, tag);
+        PlaneswalkerFx.tumble(sl, player, center, TUMBLE_RADIUS, TUMBLE_TICKS, tag);
         return AbilityWheel.Result.DONE;
     }
 
     private static void slip(Player player, ServerLevel sl, LivingEntity enemy, int ticksInside) {
-        if (enemy instanceof Player other && DoorPathway.isDoorPathway(other, TRICKS_SEQUENCE)) return;   // Nimble
+        if (enemy instanceof Player other && Planeswalker.isPlaneswalker(other, TRICKS_SEQUENCE)) return;   // Nimble
         Spells.keepEffect(enemy, MobEffects.SLOWNESS, 1, 20);
         double a = enemy.getRandom().nextDouble() * Math.PI * 2;
         Spells.push(enemy, enemy.position().add(Math.cos(a), 0, Math.sin(a)), TUMBLE_SHOVE, 0.05);
         if (ticksInside > 0 && ticksInside % TUMBLE_STAGGER_EVERY == 0) {
-            int ticks = DoorPathway.rootTicks(player, TUMBLE_STAGGER);
+            int ticks = Planeswalker.rootTicks(player, TUMBLE_STAGGER);
             Root.apply(enemy, ticks, RootRestriction.MOVE, RootRestriction.ATTACK);
-            DoorPathwayFx.slipped(sl, enemy, ticks);
+            PlaneswalkerFx.slipped(sl, enemy, ticks);
         }
     }
 
@@ -359,9 +359,9 @@ public final class DoorPathwayTricks {
             player.sendSystemMessage(Component.literal("There is no room to slip away to."));
             return AbilityWheel.Result.REFUSED;
         }
-        DoorPathwayFx.escapeTrick(sl, player, from, to, diversion);
-        DoorPathway.teleport(player, sl, to, false);
-        if (DoorPathway.freeTravel(player)) DoorPathwayFx.doorOfDoors(sl, player);
+        PlaneswalkerFx.escapeTrick(sl, player, from, to, diversion);
+        Planeswalker.teleport(player, sl, to, false);
+        if (Planeswalker.freeTravel(player)) PlaneswalkerFx.doorOfDoors(sl, player);
         player.getPersistentData().remove(LAST_TRICK);                          // one diversion, one escape
         return AbilityWheel.Result.DONE;
     }

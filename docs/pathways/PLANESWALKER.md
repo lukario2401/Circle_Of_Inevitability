@@ -1,10 +1,10 @@
-# Door: ability design
+# Planeswalker (until December 2026: Door): ability design
 
 The Door Pathway is one of the Pathways of Lord of the Mysteries, the Magician tarot card: Apprentice (9), Trickmaster (8), Astrologer (7), Scribe (6), Traveler (5), Secrets Sorcerer (4), Wanderer (3), Planeswalker (2), Key of Stars (1), Door (0). Source: the Door Pathway and Door Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 Every key is written, with what grows on it and every passive ("What is built" at the end says how, and what was left out). This file was the plan: what every ability does, the numbers to start from, which existing parts of the spell kit build it, and which new reusable parts are worth writing first. Every look, sound and picture is already made ("Looks, sounds and pictures" at the end).
 
-Pathway name in code: `"Door"`. The first `DoorPathway` class (Star Burst, Dash, Buff, Seal, Transport, Orbital, Cosmic Plague) is now the `Wanderer` Pathway (`Wanderer.java`, `"Wanderer"`); it is not part of this design.
+Pathway name in code: `"Planeswalker"`. The first `Planeswalker` class (Star Burst, Dash, Buff, Seal, Transport, Orbital, Cosmic Plague) is now the `Wanderer` Pathway (`Wanderer.java`, `"Wanderer"`); it is not part of this design.
 
 ## Theme
 
@@ -70,7 +70,7 @@ From Apprentice (Sequence 9), **Z+C** opens free flight for 30 seconds. **Z+V** 
 | 4 | Record | Scribe (6) | **Record:** for 8 seconds you watch. The first Beyonder ability another player uses within 32 blocks and in your sight is copied into a free Recorded slot, if the roll succeeds (see Pathway systems). Pressed while looking at a Beyonder mob, one of its abilities (its Pathway, up to its Sequence) is rolled for at once. A message appears: "I came, I saw, I recorded." | **Replay:** casts the oldest Recorded ability at once, from your hand toward your crosshair, free, at the reduced strength, and empties its slot. No stack, no cost. |
 | 5 | Travel | Traveler (5) | The Travel wheel: Traveler's Door, Blink, Invisible Hand, Star Anchor, Wandering. Each has its own Sequence, cost and cooldown. | The last pick again, without the wheel. |
 | 6 | Secrets and Space | Secrets Sorcerer (4) | The Secrets wheel: Space Concealment, Transfiguration, Exile, Pocket Space, Space Tearing. | At Sequences 4 and 3, repeat the last Secrets pick. From Sequence 2, open the Starlight wheel. |
-| 7 | Replication | Planeswalker (2) | Cast the selected, fully studied power at 80% damage. A successful cast costs 15,000 spirituality and starts no cooldown (`DoorPathwayReplication.COOLDOWN`). | Open the Codex to check progress, favorite a power or select a fully studied one. |
+| 7 | Replication | Planeswalker (2) | Cast the selected, fully studied power at 80% damage. A successful cast costs 15,000 spirituality and starts no cooldown (`PlaneswalkerReplication.COOLDOWN`). | Open the Codex to check progress, favorite a power or select a fully studied one. |
 
 ## Key 2 wheel: Tricks
 
@@ -229,7 +229,7 @@ All made; see "Looks, sounds and pictures" at the end. The door is two models (`
 
 ## Rules for every ability
 
-- Same signature as the Fool's: `(Player player, Level level, ServerLevel sl, boolean bypassClassCheck)`, with a `ready(player, bypassClassCheck, sequence)` check per ability, and wheel entries each with their own Sequence. Method names like `doorPathwayDoorOpening`.
+- Same signature as the Fool's: `(Player player, Level level, ServerLevel sl, boolean bypassClassCheck)`, with a `ready(player, bypassClassCheck, sequence)` check per ability, and wheel entries each with their own Sequence. Method names like `planeswalkerDoorOpening`.
 - Nothing is spent when a cast cannot happen (no room, no target, nothing recorded): a message and `return`, like the Fool.
 - Casting anything else ends Concealment-style hiding, as in the Fool; the exceptions are Wandering and Transfiguration, which are their own hiding.
 - Anything copied by Record, Replay or Replication runs free, adds no stack and cannot be copied again.
@@ -250,10 +250,10 @@ Gas Transfer, Fog, Ignition, Object Manipulation and Electric Shock (the weaker 
 
 ## What is built
 
-The code is in `beyonder_characteristics/door/`, one class per key that needs one: `DoorPathway` (keys 1 and 3, the
-Starlit mark, the passives, the cost, cooldown and free-travel rules, and the events), `DoorPathwayTricks` (key 2),
-`DoorPathwayRecord` (key 4 and Quick Study), `DoorPathwayTravel` (key 5), `DoorPathwaySecrets` (key 6) and
-`DoorPathwayStarlight` (sneak + key 6). `DoorPathwayReplication` handles key 7. Every number is a constant at the top of its class, with the line of this plan it comes from.
+The code is in `beyonder_characteristics/planeswalker/`, one class per key that needs one: `Planeswalker` (keys 1 and 3, the
+Starlit mark, the passives, the cost, cooldown and free-travel rules, and the events), `PlaneswalkerTricks` (key 2),
+`PlaneswalkerRecord` (key 4 and Quick Study), `PlaneswalkerTravel` (key 5), `PlaneswalkerSecrets` (key 6) and
+`PlaneswalkerStarlight` (sneak + key 6). `PlaneswalkerReplication` handles key 7. Every number is a constant at the top of its class, with the line of this plan it comes from.
 `PathwayAbilities` lists all seven keys: 1, 2, 3 and 6 can be stolen; 4 (the pages are the Scribe's own), 5 (Wandering needs
 its own key) and 7 (Replication uses its owner's memory) cannot.
 
@@ -284,11 +284,11 @@ New reusable parts (see SPELL_KIT.md): `combat/Teleport` (`throughWall`, `standN
 `status/Anchors`, `status/Seal`, `status/Toy`, `Root.addDurationScale`, `Unreadable.addTurnedAwayListener`,
 `AbilityWheel.notCopyable`.
 
-To try it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`, `/beyonder spirituality @s 100000`. Watch another player or Beyonder mob cast a power, then check its progress with sneak + M. Run the Replication regression with `./gradlew runGameTestServer -PdoorPathwayTests`.
+To try it: `/beyonder pathway @s "Planeswalker"`, `/beyonder sequence @s 0`, `/beyonder spirituality @s 100000`. Watch another player or Beyonder mob cast a power, then check its progress with sneak + M. Run the Replication regression with `./gradlew runGameTestServer -PplaneswalkerTests`.
 
 ## Looks, sounds and pictures
 
-Everything the abilities need to look and sound right is in `DoorPathwayFx.java` (`beyonder_characteristics/door/`). It only shows things; the ability does the damage, holding, hiding, healing and moving, at the ticks its constants name. `/doorfx all` plays every display in game, `/doorfx <name>` one of them (TAB lists the names; there are also `real_door`, `divination_sweep`, `starlit`, `dimension_sight`, `blink_echo`, `conceptualization`, `spatial_cage`, `seal_ally`, `passives` and `statuses`).
+Everything the abilities need to look and sound right is in `PlaneswalkerFx.java` (`beyonder_characteristics/planeswalker/`). It only shows things; the ability does the damage, holding, hiding, healing and moving, at the ticks its constants name. `/planeswalkerfx all` plays every display in game, `/planeswalkerfx <name>` one of them (TAB lists the names; there are also `real_door`, `divination_sweep`, `starlit`, `dimension_sight`, `blink_echo`, `conceptualization`, `spatial_cage`, `seal_ally`, `passives` and `statuses`).
 
 | Ability | Normal cast | Sneak cast |
 | --- | --- | --- |
@@ -303,7 +303,7 @@ Everything the abilities need to look and sound right is in `DoorPathwayFx.java`
 | Starlit | `starlit(sl, caster, target, ticks, tag)`, `starlitSeen(viewer, who)` each second for the caster and each ally (only they see it through walls), `dimensionSight(owner, who)` (Planeswalker), `starlitEnd` | |
 | Passives | `wormAura(sl, player, ticks, tag)` (Secrets Sorcerer), `intuition(owner, from)`, `divinationFelt(owner)`, `quickStudy(owner, caster)` (show the chance in the action bar), `safeLanding(sl, player)`, `illusionBroken(sl, player)`, `afterimageMiss(sl, player)`, `doorOfDoors(sl, player)` (only the owner sees or hears the ones that take `owner`) | |
 
-Every timed cast can show its picture and clock above the hotbar: `DoorPathwayFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 12 for what the Beyonder holds, 12 for what is done to others when they are players; most displays above already show theirs). `layersLeft(player, layers, ticks)` shows Transfiguration with the layers left. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Door"`, its soul color in `ProfanePresbyter.pathwayColor`.
+Every timed cast can show its picture and clock above the hotbar: `PlaneswalkerFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 12 for what the Beyonder holds, 12 for what is done to others when they are players; most displays above already show theirs). `layersLeft(player, layers, ticks)` shows Transfiguration with the layers left. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Door"`, its soul color in `ProfanePresbyter.pathwayColor`.
 
 Things to know when the abilities are written:
 - Models stuck to an entity (the Seal, the Starlit mark, the toy's key, the veil) are taken off with `ParticleShapes.clearModels(sl, entity, tag)`; the ones on the ground (the shell, the maze, the Alternate World) with the same tag from any spot, so give every cast its own tag. Omnipresence tags each afterimage `tag + "_" + index`.

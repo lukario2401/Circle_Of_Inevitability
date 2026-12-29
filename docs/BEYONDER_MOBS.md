@@ -2,13 +2,13 @@
 
 Some mobs carry a Beyonder Characteristic of one Pathway and Sequence. When one dies, it drops that characteristic (the `beyonder_characteristic` item, see `item/BeyonderCharacteristicItem`). Abilities that steal or copy powers only find something in a Beyonder mob, and only from its Pathway, up to its Sequence.
 
-Code: `blasphemy_slate/beyonder_mobs/` (`BeyonderMobRules`, `BeyonderMobs`, `BeyonderMobCommands`, and for casting `MobCasting`, `MobAbilities`, `MobAbility`, `MobSpirituality`, `MobSpells`), `blasphemy_slate/beyonder/Beyonders`, and one `...Mobs` class per Pathway next to its player abilities (`justiciar/JusticiarPathwayMobs`, `door/DoorPathwayMobs`, `condenser/CondenserMobs`).
+Code: `blasphemy_slate/beyonder_mobs/` (`BeyonderMobRules`, `BeyonderMobs`, `BeyonderMobCommands`, and for casting `MobCasting`, `MobAbilities`, `MobAbility`, `MobSpirituality`, `MobSpells`), `blasphemy_slate/beyonder/Beyonders`, and one `...Mobs` class per Pathway next to its player abilities (`justiciar/JusticiarPathwayMobs`, `planeswalker/PlaneswalkerMobs`, `condenser/CondenserMobs`).
 
 ## Who is one
 
 | Mobs | Chance to be a Beyonder | Sequences | Pathways |
 | --- | --- | --- | --- |
-| Every hostile mob (anything that is an `Enemy`) | 5% | 9 to 5 | Door, Justiciar, Condenser |
+| Every hostile mob (anything that is an `Enemy`) | 5% | 9 to 5 | Planeswalker, Justiciar, Condenser |
 | Wither, Warden, Ender Dragon | 50% | 4 to 0 | the same |
 
 Within each row, a stronger Sequence is rarer:
@@ -36,7 +36,7 @@ Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, sum
 - **Name**: "Zombie (Justiciar, Sequence 7)" above its head, in its Pathway's color. A mob that already had a name (a name tag) keeps it. `SHOW_NAME`, `NAME_ALWAYS_VISIBLE`.
 - **Aura**: a few motes of its Pathway's color around its body every half second. None while it is invisible. `AURA_EVERY_TICKS`, `AURA_MOTES`.
 - **Stronger**: the extra health and damage in the tables above, as permanent attribute modifiers (saved with the mob). It spawns at full health.
-- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Door's crystal ball, Darkness's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
+- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Planeswalker's crystal ball, Darkness's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
 
 ## Its characteristic
 
@@ -50,8 +50,8 @@ Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tie
 | --- | --- | --- | --- |
 | Error: Theft (H) | one of their abilities, up to their Sequence | one of its Pathway's, up to its Sequence (then empty for 30 s, as before) | nothing |
 | Profane Presbyter: Grazing (L) | the same, when you kill them | the same, when you kill it | nothing |
-| Door: Replication (M) | study powers you see them cast, then select one at 100% | study powers you see it cast under the same rules | nothing |
-| Door: Record (K) | the first thing they cast while you watch | looking at it when you press Record: one of its abilities, rolled for at once; or, while you watch, the first thing it really casts (Quick Study glints at its casts too) | nothing |
+| Planeswalker: Replication (M) | study powers you see them cast, then select one at 100% | study powers you see it cast under the same rules | nothing |
+| Planeswalker: Record (K) | the first thing they cast while you watch | looking at it when you press Record: one of its abilities, rolled for at once; or, while you watch, the first thing it really casts (Quick Study glints at its casts too) | nothing |
 
 Only abilities marked `STEALABLE` in `PathwayAbilities` can be taken, as before.
 
@@ -82,8 +82,8 @@ The abilities mobs have so far:
 | --- | --- | --- | --- | --- | --- |
 | Justiciar | Halt | 9 | 250 | 8 s | its target is within 16 blocks, in sight and not held already: held 2 s (a player 1 s; from Judge 6: 3 s / 1.5 s) |
 | Justiciar | Presence | 9 | 400 | 14 s | its target is within the wave (8 blocks, Judge 12): enemies slowed; non-players weakened, and cowed if weak; Intimidation from 4 |
-| Door | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
-| Door | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
+| Planeswalker | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
+| Planeswalker | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
 | Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |
 
 What a mob's ability deals to a player is halved (`DAMAGE_TO_PLAYERS`): the player numbers were made against mobs. A mob's cast is remembered like a player's: the crystal ball shows it as its last power, Replication can copy it, and a watching Record writes it down.
@@ -178,7 +178,7 @@ MobAbilities.register(MobAbility.of(PATHWAY, 4, MobAbility.NORMAL)   // key 4 of
 | `Cooldowns`, `pay(...)`, messages to the player | nothing: `MobCasting` does the paying and the cooldown |
 
    Return true when it went off, false when it refused (nothing is spent then).
-5. The ability's looks (`...Fx`) usually take a `Player`. If the method only uses where the caster is and where it faces, change its parameter to `LivingEntity` (the player calls still compile). That is how `JusticiarPathwayFx.halt`, `DoorPathwayFx.doorOpening` and `CondenserFx.piercingRay` were done.
+5. The ability's looks (`...Fx`) usually take a `Player`. If the method only uses where the caster is and where it faces, change its parameter to `LivingEntity` (the player calls still compile). That is how `JusticiarPathwayFx.halt`, `PlaneswalkerFx.doorOpening` and `CondenserFx.piercingRay` were done.
 
 Some abilities are not worth porting as they are: ones that open a wheel, need the player's screen or items, or are a toggle the same key ends. Give mobs a simple version of those instead.
 
@@ -280,7 +280,7 @@ Examples:
 
 ```
 /beyondermob summon zombie "Justiciar" 7                 a Sequence 7 Justiciar zombie where you stand
-/beyondermob summon skeleton "Door" 5 ~ ~ ~5 3       three Sequence 5 Door skeletons, 5 blocks away
+/beyondermob summon skeleton "Planeswalker" 5 ~ ~ ~5 3       three Sequence 5 Planeswalker skeletons, 5 blocks away
 /beyondermob summon wither "Condenser" 0                   a Sequence 0 Condenser Wither
 /beyondermob summon villager "Justiciar" 9               any living mob works, not only hostile ones
 ```
