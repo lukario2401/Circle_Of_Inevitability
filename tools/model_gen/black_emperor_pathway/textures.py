@@ -266,8 +266,8 @@ def fur_tip(seed):
 
 @material
 def skin_dark(seed):
-    z = noise(4, seed) * .5 + soft_noise(CELL, CELL, 1.3, seed + 1) * .5
-    return solid(.36 + bumps(z, 2) + (z - .5) * .35, '0C0A0E', '1E1A20', '35303A', '544D58', '7A7280')
+    z = soft_noise(CELL, CELL, 2.6, seed) * .65 + soft_noise(CELL, CELL, 1.2, seed + 1) * .35
+    return solid(.42 + bumps(z, 1) * .55 + (z - .5) * .5, '141117', '221E25', '332E37', '453F4A', '5C5562')
 
 
 @material
@@ -598,16 +598,19 @@ def _curl_plate(w, h, seed, colors, curls=7, thick=2.3):
                 x0 = w * (.12 + .76 * (i + rnd.rand() * .7) / curls)
                 end = h * (.66 + .3 * rnd.rand()) * (1 if layer else .9)
                 pts, phase, amp = [], rnd.rand() * TAU, 1.0 + rnd.rand() * 1.4
+                top = (.02 + .16 * rnd.rand()) * h                       # no straight edge where they begin
                 for s in range(26):
                     t = s / 25
                     x = x0 + (w / 2 - x0) * .25 * t + math.sin(phase + t * 9) * amp * (.3 + t)
-                    pts.append((x * k, t * end * k))
+                    pts.append((x * k, (top + t * (end - top)) * k))
                 cx, cy, r = pts[-1][0] / k, pts[-1][1] / k, 1.6 + rnd.rand()
                 side = 1 if rnd.rand() > .5 else -1
                 pts += [((cx + side * (r - r * math.cos(q))) * k, (cy + r * math.sin(q)) * k) for q in np.linspace(.3, 4.6, 12)]
                 shade = colors[min(len(colors) - 1, layer + int(rnd.rand() * 2))]
                 d.line(pts, fill=rgb(shade), width=int(thick * k * (1.25 - layer * .25)), joint='curve')
-    return _cut(_draw(w, h, paint), 90)
+    a = np.asarray(_cut(_draw(w, h, paint), 90)).astype(float)
+    a[..., :3] *= np.clip(.42 + np.linspace(0, 1.5, h), 0, 1)[:, None, None]      # dark at the root, so that it grows out of the coat
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
 @plate

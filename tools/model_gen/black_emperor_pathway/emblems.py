@@ -371,7 +371,7 @@ for _name, _, _lines in LAWS:
     _law_plate(_name, _lines)
 
 
-def _pair_plate(name, side, lines, w=112, h=168):
+def _pair_plate(name, side, lines, w=122, h=182):
     """One of two laws that contradict each other, cut into its stone: the left one in gold, the right one in silver."""
     def made():
         img = t.black_sheet(w, h, len(name) + side)

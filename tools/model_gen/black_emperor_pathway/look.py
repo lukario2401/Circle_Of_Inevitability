@@ -103,7 +103,7 @@ def V3(*v):
 
 def gallery(out, title, entries, columns=3, card=(640, 400), views=None):
     """A sheet for people: a card for each model with its name, what it is (its docstring) and its frames side by side.
-    entries: 'shelf/name', or ('shelf/name', dict(frames=(0, 2), yaw=, pitch=, zoom=, says=, set='...'))."""
+    entries: 'shelf/name', or ('shelf/name', dict(frames=(0, 2), yaw=, pitch=, zoom=, says=, name=, set='...'))."""
     from PIL import Image, ImageDraw, ImageFont
     big, small = ImageFont.load_default(25), ImageFont.load_default(18)
     head, foot, gap = 74, 92, 14
@@ -133,7 +133,8 @@ def gallery(out, title, entries, columns=3, card=(640, 400), views=None):
             jobs.append((g, yaw, pitch, (each, tall), o.get('zoom', 1.0), o.get('lit', False), (50, 52, 62), 2, 0.0, fit))
             spots.append((x + k % best * each + ((best - n % best) * each // 2 if n % best and k >= n - n % best else 0), y + k // best * tall))
         d.rectangle([x, y + h, x + w - 1, y + h + foot - 1], fill=(36, 34, 43))
-        d.text((x + 14, y + h + 8), name + (f'   ({len(every)} frames)' if len(every) > 1 else ''), font=big, fill=(222, 190, 110))
+        label = o.get('name') or (o['set'] if isinstance(o.get('set'), str) else name)
+        d.text((x + 14, y + h + 8), label + (f'   ({len(every)} frames)' if len(every) > 1 and label == name else ''), font=big, fill=(222, 190, 110))
         says = o.get('says') or ' '.join((fn.__doc__ or '').split()).split(' Frames ')[0].split(' Frame n')[0]
         line, lines = '', []
         for word in says.split():

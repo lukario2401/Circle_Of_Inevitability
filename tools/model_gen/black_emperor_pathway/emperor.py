@@ -589,7 +589,7 @@ def voice():
 
 @emperor
 def throne():
-    """His throne, 5 blocks high: black stone, tarnished gold, nine spikes on its back like the crown. Its seat is 1.5 blocks up."""
+    """His throne, almost 7 blocks high: black stone, tarnished gold, nine spikes on its back like the crown. Its seat is 1.5 blocks up."""
     m = Thing('the throne of the Black Emperor')
     for i, (w, d, look) in enumerate(((34, 30, 'black_stone'), (28, 24, 'gold_dark'), (27, 23, 'black_stone'))):
         m.brick(f's{i}', (-w, (0, 6, 7.6)[i], -d + 4), (w, (6, 7.6, 13)[i], d), look)
