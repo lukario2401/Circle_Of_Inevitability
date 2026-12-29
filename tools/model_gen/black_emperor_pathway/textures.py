@@ -280,7 +280,7 @@ def skin_face(seed):
 def skin_ridge(seed):
     """The bare ridges beside a baboon's nose, here the colour of old wine."""
     r = .5 + .5 * np.sin(V * 5 * TAU)
-    return solid(r * .55 + noise(6, seed) * .35, '24090F', '46121C', '6C1E2A', '94404A')
+    return solid(r * .55 + noise(6, seed) * .35, '3A0D15', '641824', '8E2835', 'B4505A')
 
 
 @material

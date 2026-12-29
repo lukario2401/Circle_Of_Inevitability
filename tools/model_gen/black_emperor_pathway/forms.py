@@ -109,7 +109,8 @@ def ape_head(m, c, k=1.0, muzzle=1.0, ridges=True, jaw=.0, mane=True, whiskers=1
         for i in range(3):                                               # its end, a broad nose
             y0, y1 = -3.6 + i * 2.4, -1.2 + i * 2.4
             m.brick(f'end{i}', (-4.4 + abs(i - 1) * .7, end[1] + y0, end[2] - .7), (4.4 - abs(i - 1) * .7, end[1] + y1, end[2] + .5), 'skin_face')
-        m.brick('nose', (-3.6, end[1] + 1.6, end[2] - 1.6), (3.6, end[1] + 4.2, end[2] + .8), 'skin_dark')
+        m.brick('nose', (-3.5, end[1] + 1.2, end[2] - 1.6), (3.5, end[1] + 4.3, end[2] + .8), 'skin_ridge')
+        m.slab('bridge', end + (0, 4.0, .4), (0, 2.6, -8.8), 3.0, 1.6, (0, 1, 0), 'skin_ridge')              # red from the front too
         for s in (-1, 1):
             m.brick(f'nst{s}', (s * 1.7 - .8, end[1] + 2.0, end[2] - 1.75), (s * 1.7 + .8, end[1] + 3.3, end[2] - 1.4), 'mouth')
             if ridges:                                                   # the bare ridges beside its nose
