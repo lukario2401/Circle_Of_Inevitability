@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 
 /**
  * Keys 1 and 3 of the Eternal Edict Pathway, status/FateThreads and the passives.
- * Run: ./gradlew runGameTestServer -PbladeOfFateTests
+ * Run: ./gradlew runGameTestServer -PeternalEdictTests
  */
 public final class EternalEdictGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =

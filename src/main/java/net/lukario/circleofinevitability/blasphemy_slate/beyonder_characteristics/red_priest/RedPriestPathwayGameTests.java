@@ -18,7 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** The Red Priest's wheels (RedPriestPathwayWheels). Run: ./gradlew runGameTestServer -PconquerorTests */
+/** The Red Priest's wheels (RedPriestPathwayWheels). Run: ./gradlew runGameTestServer -PredPriestPathwayTests */
 public final class RedPriestPathwayGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

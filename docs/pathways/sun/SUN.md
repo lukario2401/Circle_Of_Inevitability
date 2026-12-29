@@ -93,7 +93,7 @@ It cannot stop damage that bypasses invulnerability, including the void and `/ki
 
 ## Validation and previews
 
-Run `./gradlew build` and `./gradlew runGameTestServer -PwhiteAngelTests`. Tests exercise costs, unlocks,
+Run `./gradlew build` and `./gradlew runGameTestServer -PsunTests`. Tests exercise costs, unlocks,
 free lowering, flight cleanup, innocence/guilt, warned Judgment, player pact consent, shared equipment
 cleanup, copied-power key ranking, believer conversion and the fatal-hit resource gate.
 

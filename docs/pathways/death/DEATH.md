@@ -12,7 +12,7 @@ The old Pathway that used to share this name is now `"Ferry Man"` in code (`Ferr
 
 ## What is built
 
-Code: `blasphemy_slate/beyonder_characteristics/death/`. `DeathPathway` holds the keys, the six wheels, the passives, the Legion rules and every event. Each wheel has its own class: `DeathPathwaySight` (key 1), `DeathPathwaySpirits` (key 2), `DeathPathwayDead` (key 3), `DeathPathwayUnderworld` (key 4), `DeathPathwayBody` (key 5), `DeathPathwayDeath` (key 6) and `DeathPathwaySovereign` (key 7). The numbers are constants at the top of each class. The game tests are in `DeathPathwayGameTests` (`./gradlew runGameTestServer -PpaleEmperorTests`).
+Code: `blasphemy_slate/beyonder_characteristics/death/`. `DeathPathway` holds the keys, the six wheels, the passives, the Legion rules and every event. Each wheel has its own class: `DeathPathwaySight` (key 1), `DeathPathwaySpirits` (key 2), `DeathPathwayDead` (key 3), `DeathPathwayUnderworld` (key 4), `DeathPathwayBody` (key 5), `DeathPathwayDeath` (key 6) and `DeathPathwaySovereign` (key 7). The numbers are constants at the top of each class. The game tests are in `DeathPathwayGameTests` (`./gradlew runGameTestServer -PdeathPathwayTests`).
 
 New reusable parts: `status/Legion` (a roster of servants with a cap, stow and unleash, rebellion, and the servants that just fell: `Legion.fallen`, `Legion.raiseAgain`), `status/Pallor` (levels 1 to 5 of drained color), `combat/Gate` (a door that pulls, takes behind it and spits back with a toll) and `Marionette.turnOn` (a servant turns on its master for a while).
 

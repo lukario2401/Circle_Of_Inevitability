@@ -119,7 +119,7 @@ for the complete form's longer cooldown.
 
 ## Validation
 
-`./gradlew runGameTestServer -PnatureWalkerTests build` runs both Mother
+`./gradlew runGameTestServer -PmotherTests build` runs both Mother
 suites and ordinary build checks. Higher-sequence fixtures force separate chunk
 areas and let the server promote them before ray targeting. Test behavior and
 ownership boundaries rather than mirroring the implementation's formulas.

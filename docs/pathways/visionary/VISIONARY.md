@@ -172,7 +172,7 @@ Client receives only its relevant HUD state.
 
 ## Verification
 
-Run `./gradlew build runGameTestServer -PauthorTests`. Ten dedicated-server scenarios exercise all 26
+Run `./gradlew build runGameTestServer -PvisionaryTests`. Ten dedicated-server scenarios exercise all 26
 abilities, sequence/resource gates, independent Insight, sleep/root ownership, delayed friendship checks,
 cleanse and pathway cleanup, dragon Strain/flight, scripts, grounded travel, puppets and imagined life.
 Test fixtures are isolated vertically and disable random Beyonder mob rolls. Damage fixtures have zero

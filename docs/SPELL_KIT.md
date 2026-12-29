@@ -5863,7 +5863,7 @@ Tests: `-PonlyTests=wheel_of_fortune_luck`.
 | `AbilityWheel.group(name)` | The entries added after it belong together: a wheel that opens as a list shows the name beside each cost. |
 | `Contracts.addPriceRule / addWorthRule` | Change what a mob asks for, or what an item is worth to it, in every deal (the Mist Sphere's too). |
 
-Tests: `-PtruthTests`.
+Tests: `-PchaosMistPathwayTests`.
 
 ## Riddle: a question that wants an answer
 

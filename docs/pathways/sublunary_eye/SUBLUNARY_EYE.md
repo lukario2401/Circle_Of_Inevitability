@@ -27,7 +27,7 @@ Pathway name in code: `"Sublunary Eye"` (the Sequence 0 name, like every pathway
 | Gaze, Territory | `combat/Gaze`, `combat/Territory` (reusable) | Territory's owner bonus is `Territory.addCostScale` (15% off, 30% at 0) and `Territory.addRegen` (30%). |
 | Passives 9 to 0 | `SequencePassives` and `SublunaryEye` | Spirit Sense (night vision in the dark, the hunted chime), Reporter's Hands (Speed I, 20% faster attacks), Painter's Eye (others' Paintings and hidden Traps within 16 blocks show, and a Painting new to you says who made it in the action bar), Fiction and Reality (Blindness, Nausea, Darkness 40% shorter), Featherfall, Demigod Body, Prayers Heard (players and your own marionettes), Shadow Body, Eyes Everywhere, Sublunary Sight (it also makes True Sight always open, as "Grows with the Sequence" says). |
 | Folded Paintings, wall walking | `status/Scrolls` named pouches, `Painting.aged` / `age` / `takeDown`, `status/WallWalk` (all reusable) | See their class comments and SPELL_KIT.md. |
-| Game tests | `SublunaryEyeGameTests` (with `SublunaryEyeGalleryGameTests`, `SublunaryEyeWallWalkGameTests`, `SublunaryEyeExtrasGameTests`) | `./gradlew runGameTestServer -PobserverTests` |
+| Game tests | `SublunaryEyeGameTests` (with `SublunaryEyeGalleryGameTests`, `SublunaryEyeWallWalkGameTests`, `SublunaryEyeExtrasGameTests`) | `./gradlew runGameTestServer -PsublunaryEyeTests` |
 
 Not built yet: a separate `Manifest` part (the share by Sequence is `SublunaryEyeFiction.share`), Painted Face hiding the name tag, and an `SublunaryEyeGuide` for `/sequence`.
 

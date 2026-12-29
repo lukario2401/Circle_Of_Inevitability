@@ -111,7 +111,7 @@ See [reusable combat helpers](../../SPELL_KIT_LIFECYCLES.md) for channel, blood-
 Twenty-two dedicated GameTests exercise all 35 casts on a real server, including payment and unlocks, borrowed direct casts, Seed ownership, ally protection, projectiles, summons, forms, fields, warning timing, channels, conditional resurrection, boss caps, barriers, discounts, passive progression and cleanup. Run with the repository's required Java toolchain:
 
 ```sh
-./gradlew runGameTestServer -PfilthyMonarchTests --no-configuration-cache
+./gradlew runGameTestServer -PabyssTests --no-configuration-cache
 ./gradlew build --no-configuration-cache
 python tools/model_gen/filthy_monarch/validate.py
 ```

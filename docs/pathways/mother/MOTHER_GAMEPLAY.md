@@ -125,7 +125,7 @@ abilities and other pathways.
 
 ## Validation
 
-Run `./gradlew runGameTestServer -PnatureWalkerTests` for the focused server suite.
+Run `./gradlew runGameTestServer -PmotherTests` for the focused server suite.
 It covers all 39 entries across nineteen scenarios, payment/refusal, channels, growth lifecycle, healing,
 control-group isolation, terrain hazards, safe travel, construct replacement,
 forms, realms, rebirth, mutations, upgrades, owner cleanup and mob registration. Run `./gradlew build` for the ordinary
