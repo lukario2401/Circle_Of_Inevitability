@@ -241,7 +241,9 @@ public final class DoorSecretsGameTests {
         h.assertTrue(cast(p, "keyhole") == AbilityWheel.Result.REFUSED, "nor cast");
         for (int i = 0; i < 7; i++) hit(husk, p, 30);
         h.assertTrue(!Changes.isDoors(p), "the last one is broken");
-        h.assertTrue(hit(husk, p, 5) > 0, "and there you are");
+        boolean struck = false;
+        for (int i = 0; i < 20 && !struck; i++) struck = hit(husk, p, 5) > 0;                       // a fifth of its blows misses you while that lock is open
+        h.assertTrue(struck, "and there you are");
         h.succeed();
     }
 
