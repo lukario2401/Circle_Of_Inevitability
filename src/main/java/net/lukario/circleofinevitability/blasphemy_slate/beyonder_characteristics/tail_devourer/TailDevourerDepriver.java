@@ -3,8 +3,6 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import org.jspecify.annotations.Nullable;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbilities;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbility;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAutoKit;
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Casts;
@@ -194,31 +192,19 @@ final class TailDevourerDepriver implements TailDevourerPart {
 
     /** Everything it could still use and that can be eaten, the most dangerous first. */
     static List<AbilityCatalog.Power> dangers(LivingEntity one) {
-        if (!Beyonders.isBeyonder(one)) {
-            AbilityCatalog.Power trick = MobTricks.left(one);
-            return trick == null ? List.of() : List.of(trick);
-        }
-        List<AbilityCatalog.Power> all = new ArrayList<>(AbilityCatalog.soulPowers(Beyonders.pathwayOf(one), Beyonders.sequenceOf(one)));
+        List<AbilityCatalog.Power> all = new ArrayList<>(Devoured.leftTo(one));
+        if (!Beyonders.isBeyonder(one)) return all;                                   // its trick, if it has one
         Casts.Cast last = Devoured.original(Casts.lastPerformed(one) != null ? Casts.lastPerformed(one) : Casts.last(one));
         String justUsed = last == null || last.combo() != null || last.entry() != null && last.wheel() == null ? "" : AbilityCatalog.id(last);
-        if (one instanceof Mob mob) {
-            List<MobAbility> known = MobAbilities.knownBy(mob);
-            all.removeIf(power -> known.stream().noneMatch(ability -> !ability.isSupport() && isVersionOf(ability, power.cast())));
-        } else if (!justUsed.isEmpty() && last.copyable() && all.stream().noneMatch(power -> power.id().equals(justUsed))) {
+        if (!(one instanceof Mob) && !justUsed.isEmpty() && last.copyable() && all.stream().noneMatch(power -> power.id().equals(justUsed))) {
             AbilityCatalog.Power borrowed = Devoured.resolve(justUsed);              // stolen, grazed or eaten, and still in its hands
-            if (borrowed != null) all.add(borrowed);
+            if (borrowed != null && Devoured.canBeEaten(borrowed) && !Devoured.isGone(one, borrowed)) all.add(borrowed);
         }
-        all.removeIf(power -> !Devoured.canBeEaten(power) || Devoured.isGone(one, power));
         long age = last == null ? Long.MAX_VALUE : one.level().getGameTime() - last.time();
         Map<String, Double> worth = new HashMap<>();
         for (AbilityCatalog.Power power : all) worth.put(power.id(), danger(one, power, power.id().equals(justUsed) ? age : Long.MAX_VALUE));
         all.sort(Comparator.comparingDouble(power -> -worth.get(power.id())));
         return all;
-    }
-
-    private static boolean isVersionOf(MobAbility ability, Casts.Cast cast) {
-        if (cast.entry() != null) return ability.entry().equals(cast.entry().key());
-        return ability.entry().isEmpty() && ability.key() == cast.key() && ability.sneak() == cast.sneak();
     }
 
     /** age: ticks since it used this very ability. */

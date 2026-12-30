@@ -1191,6 +1191,15 @@ public final class Spells {
         }
     }
 
+    /** Spirituality torn out of somebody (never below none): a player's, a Beyonder mob's own bar. What it takes; no cost, so nobody is told. */
+    public static float takeSpirituality(LivingEntity from, float amount) {
+        float torn = Math.min(amount, spiritualityOf(from));
+        if (torn <= 0f) return 0f;
+        if (from instanceof Player player) SoulCore.setSpiritualityQuietly(player, SoulCore.getSpirituality(player) - torn);
+        else MobSpirituality.set(from, MobSpirituality.get(from) - torn);
+        return torn;
+    }
+
     /** The most spirituality a caster holds: a player's by their Sequence, a Beyonder mob's own bar. */
     public static float maxSpiritualityOf(LivingEntity caster) {
         return caster instanceof Player player ? Beyonder.maxSpirituality(player) : MobSpirituality.max(caster);

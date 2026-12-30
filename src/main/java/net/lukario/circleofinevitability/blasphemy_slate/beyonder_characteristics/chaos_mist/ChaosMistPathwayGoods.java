@@ -2,9 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
-import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
-import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.status.HiddenBody;
@@ -37,15 +35,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * What a Broker's contacts can get that no one else can: the bullets, the Substitute Figurine and the Counterfeit Exit.
+ * What a Broker's contacts can get that no one else can: the Substitute Figurine and the Counterfeit Exit. (The bullets: ChaosMistPathwayBullets.)
  * Anyone may use them. They are sold in ChaosMistPathwayContacts.
  */
 public final class ChaosMistPathwayGoods {
 
-    static final double SHOT_RANGE = 40;
-    static final float LIFE_SHARE = 0.2f, LIFE_MOST = 100f;
-    static final double IMPLOSION_RADIUS = 7;
-    static final float IMPLOSION_DAMAGE = 24;
     static final int FIGURINE_TICKS = 600;
     static final int DOOR_TICKS = 600;
 
@@ -67,73 +61,6 @@ public final class ChaosMistPathwayGoods {
             stack.consume(1, player);
             return InteractionResult.SUCCESS;
         }
-    }
-
-    private static void shoot(ServerPlayer player, ServerLevel sl) {
-        Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.2, 0);
-        Spells.sound(sl, hand, SoundEvents.CROSSBOW_SHOOT, 1f, 0.6f);
-        Spells.sound(sl, hand, SoundEvents.FIREWORK_ROCKET_BLAST, 0.6f, 1.6f);
-    }
-
-    private static Vec3 muzzle(ServerPlayer player) {
-        return player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.15, 0);
-    }
-
-    // =========================
-    // The bullets
-    // =========================
-
-    /** Takes 20% of the target's health and gives it to the shooter. */
-    public static final class LifeDrinkingBullet extends Consumed {
-        public LifeDrinkingBullet(Properties properties) {
-            super(properties);
-        }
-
-        @Override
-        boolean use(ServerPlayer player, ServerLevel sl, ItemStack stack) {
-            Vec3 from = muzzle(player);
-            Shot.of(ChaosMistPathwayFx.LIFE_BULLET.scale(0.5f)).speed(3).range(SHOT_RANGE).width(0.4)
-                    .onHit((target, at) -> drink(player, sl, target))
-                    .fire(player, sl, from, Spells.aimFrom(player, sl, from, SHOT_RANGE));
-            shoot(player, sl);
-            return true;
-        }
-    }
-
-    static void drink(LivingEntity shooter, ServerLevel sl, LivingEntity target) {
-        float before = target.getHealth();
-        Spells.strikeTrue(shooter, target, Math.min(LIFE_MOST, before * LIFE_SHARE));
-        float taken = Math.max(0, before - target.getHealth());
-        if (taken > 0) Healing.apply(shooter, taken);
-        ChaosMistPathwayFx.drained(sl, target, shooter);
-    }
-
-    /** Drags enemies together where it ends, then bursts. */
-    public static final class ImplosionBullet extends Consumed {
-        public ImplosionBullet(Properties properties) {
-            super(properties);
-        }
-
-        @Override
-        boolean use(ServerPlayer player, ServerLevel sl, ItemStack stack) {
-            Vec3 from = muzzle(player);
-            Shot.of(ChaosMistPathwayFx.IMPLOSION_BULLET.scale(0.5f)).speed(3).range(SHOT_RANGE).width(0.4)
-                    .onEnd((at, hitBlock) -> implode(player, sl, at))
-                    .fire(player, sl, from, Spells.aimFrom(player, sl, from, SHOT_RANGE));
-            shoot(player, sl);
-            return true;
-        }
-    }
-
-    static void implode(LivingEntity shooter, ServerLevel sl, Vec3 at) {
-        int ticks = 16;
-        ChaosMistPathwayFx.implosion(sl, at, IMPLOSION_RADIUS, ticks);
-        for (int t = 0; t < ticks; t += 4) Later.run(sl, t, () -> {
-            for (LivingEntity enemy : Spells.enemiesAround(shooter, sl, at, IMPLOSION_RADIUS)) Spells.pull(enemy, at, 0.7, 0.1);
-        });
-        Later.run(sl, ticks, () -> {
-            for (LivingEntity enemy : Spells.enemiesAround(shooter, sl, at, IMPLOSION_RADIUS * 0.6)) Spells.strike(shooter, enemy, IMPLOSION_DAMAGE);
-        });
     }
 
     // =========================

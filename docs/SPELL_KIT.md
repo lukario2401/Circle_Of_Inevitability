@@ -214,6 +214,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | The projectiles of the other side near a spot, to slow, stop, hang or bend them | [`Spells.hostileShotsAround`](#1-spells-aiming-and-enemies) | `combat/` |
 | "Less each time": how often a player used something lately, as a multiplier (a story told too often, a trick that wears thin) | [`Tellings`](#tellings-less-each-time) | `combat/` |
 | Ground (or an aura) where gravity is wrong: it pulls things in, presses them down, lifts and holds them, slows them | [`GravityField`](#gravityfield-gravity-gone-wrong) | `combat/` |
+| More damage for a hit in the head, with sparks and a ding | [`Headshot`](#headshot-hits-in-the-head) | `combat/` |
 | An instant beam at light speed that shows its line first and cannot be dodged once it fires, through one or everyone on it | [`Ray`](#ray-a-beam-at-light-speed) | `combat/` |
 | Take every blessing and every ward off someone at once, or unmake a summon (a deletion, a word of unmaking) | [`Dispel`](#dispel) | `status/` |
 | Nothing can hurt, choose or hold someone for a while, though they are seen, and what would have hurt them is added up | [`Invulnerable`](#invulnerable) | `status/` |
@@ -1304,6 +1305,23 @@ Ray.from(player.getEyePosition(), player.getLookAngle())
 | `.fire(player, sl)` | Fires it |
 
 The line is fixed at the cast; who is on it is worked out when it fires, so stepping off the line in time saves you. Every method returns a new copy, like `Shot`, so a `Ray` in a constant is safe. Nothing happens if the caster died, left or changed dimension before it fired.
+
+## Headshot: hits in the head
+
+Tells a head hit from a body hit for anything that lands at a point, on any creature of any size. One line gives the extra damage, the sparks and a ding only the shooter hears:
+
+```java
+Shot.of(DAGGER).onHit((target, at) -> Spells.strike(player, target, Headshot.damage(player, target, at, 12f, 1.5f)))
+```
+
+| Call | What it does |
+| --- | --- |
+| `Headshot.damage(shooter, target, at, damage, multiplier)` | The damage to deal: multiplied and shown if `at` is on the head |
+| `Headshot.isHead(target, at)` | Only the answer, when you know the point it was hit at |
+| `Headshot.isHead(target, from, direction)` | The same when you only know the line. Use this with a `Ray`: the point it gives is the middle of the body |
+| `Headshot.show(shooter, sl, at)` | Only the sparks and the ding |
+
+The head is everything from an eighth of the body's height below the eyes upward (`BELOW_EYES`). The revolver uses it.
 
 ## Tellings: less each time
 
@@ -5455,6 +5473,7 @@ Devoured.keep(player, power, "characteristic", "Sun", Devoured.FOREVER);   // on
 Devoured.takeFrom(victim, power, 900, eater);                    // only the taking, for 45 seconds
 Devoured.giveBack(victim, power);
 Devoured.isGone(victim, power);                                  // can they not use it now
+Devoured.leftTo(victim);                                         // everything that could still be taken from it (a Deprivation Bullet picks one)
 
 for (Devoured.Kept kept : Devoured.of(player)) ...               // kept.power(), kept.from(), kept.isBorrowed(), kept.ticksLeft()
 Devoured.cast(player, id, 1f, 1f);                               // times its own price, times their own strength (0 = free)

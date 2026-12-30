@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "circle_of_inevitability:revolver_bullet",
+    "circle_of_inevitability:life_drinking_bullet",
+    "circle_of_inevitability:implosion_bullet",
+    "circle_of_inevitability:impregnating_bullet",
+    "circle_of_inevitability:poison_bullet",
+    "circle_of_inevitability:putrid_bullet",
+    "circle_of_inevitability:weakening_bullet",
+    "circle_of_inevitability:deprivation_bullet"
+  ]
+}

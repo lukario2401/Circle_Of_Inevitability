@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbilities;
@@ -17,6 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -45,6 +47,7 @@ import java.util.function.Predicate;
  *   Devoured.giveBack(victim, power)
  *   Devoured.of(player)   Devoured.has(player, id)   Devoured.forget(player, id)
  *   Devoured.cast(player, id, 1f, 1f)                                // at its own price and strength; 0 = free
+ *   Devoured.leftTo(one)                                             // everything that could still be taken from it
  *   Devoured.resolve(id)                                             // the Power of a saved id
  *   Devoured.addListener(change -> ...)                              // once: something was kept, or is gone again
  *   Devoured.addReturnListener(owner -> ...)                         // once: whoever it was taken from has it back, for a look
@@ -120,6 +123,29 @@ public final class Devoured {
     /** Whether it can be taken and kept at all. */
     public static boolean canBeEaten(AbilityCatalog.Power power) {
         return isTrick(power.id()) || power.cast().copyable() && SpellSeal.canSeal(power.cast());
+    }
+
+    /**
+     * Everything this one could still use and that can be taken from it: what its Pathway gives a player at their Sequence, what a Beyonder
+     * mob casts (not what only helps it), the trick of a creature. In no order that means anything. Empty: it has nothing (left).
+     */
+    public static List<AbilityCatalog.Power> leftTo(LivingEntity one) {
+        if (!Beyonders.isBeyonder(one)) {
+            AbilityCatalog.Power trick = MobTricks.left(one);
+            return trick == null ? List.of() : List.of(trick);
+        }
+        List<AbilityCatalog.Power> all = new ArrayList<>(AbilityCatalog.soulPowers(Beyonders.pathwayOf(one), Beyonders.sequenceOf(one)));
+        if (one instanceof Mob mob) {
+            List<MobAbility> known = MobAbilities.knownBy(mob);
+            all.removeIf(power -> known.stream().noneMatch(ability -> !ability.isSupport() && isVersionOf(ability, power.cast())));
+        }
+        all.removeIf(power -> !canBeEaten(power) || isGone(one, power));
+        return all;
+    }
+
+    private static boolean isVersionOf(MobAbility ability, Casts.Cast cast) {
+        if (cast.entry() != null) return ability.entry().equals(cast.entry().key());
+        return ability.entry().isEmpty() && ability.key() == cast.key() && ability.sneak() == cast.sneak();
     }
 
     private static boolean isTrick(String id) {

@@ -311,7 +311,7 @@ public final class ChaosMistPathwayGameTests {
         ServerPlayer p = player(h, 7);
         Husk husk = husk(h, 1.5, 2.5);
         p.setHealth(10);
-        ChaosMistPathwayGoods.drink(p, h.getLevel(), husk);
+        ChaosMistPathwayBullets.drink(p, h.getLevel(), husk.position(), husk);
         h.assertTrue(husk.getHealth() < husk.getMaxHealth() && p.getHealth() > 10, "It drinks");
         var copy = ChaosMistPathwayGoods.copy(p, h.getLevel());
         h.assertTrue(copy != null && copy.isAlive(), "The figurine stands up");

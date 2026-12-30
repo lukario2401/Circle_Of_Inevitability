@@ -5,6 +5,9 @@ import net.lukario.circleofinevitability.item.artifacts.CreepingHunger;
 import net.lukario.circleofinevitability.item.artifacts.SunBroochItem;
 import net.lukario.circleofinevitability.ritual.RitualTableBlock;
 import net.lukario.circleofinevitability.ritual.SacrificialKnifeItem;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayBullets;
+import net.lukario.circleofinevitability.item.revolver.RevolverRound;
+import net.lukario.circleofinevitability.item.revolver.SpecialBullet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -180,10 +183,19 @@ public final class ModItems {
     }
 
     // What a Broker's contacts sell, and the copy of a Shadow Contract (the Chaos Mist Pathway: chaos_mist/ChaosMistPathwayContacts)
-    public static final RegistryObject<Item> LIFE_DRINKING_BULLET = ITEMS.register("life_drinking_bullet", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.LifeDrinkingBullet(good("life_drinking_bullet").stacksTo(16)));
-    public static final RegistryObject<Item> IMPLOSION_BULLET = ITEMS.register("implosion_bullet", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.ImplosionBullet(good("implosion_bullet").stacksTo(16)));
+    /** The special bullets (item/revolver/SpecialBullet says what a new one needs). */
+    public static final RegistryObject<Item> LIFE_DRINKING_BULLET = bullet("life_drinking_bullet", "life", () -> ChaosMistPathwayBullets::drink);
+    public static final RegistryObject<Item> IMPLOSION_BULLET = bullet("implosion_bullet", "implosion", () -> ChaosMistPathwayBullets::implode);
+    public static final RegistryObject<Item> IMPREGNATING_BULLET = bullet("impregnating_bullet", "impregnating", () -> ChaosMistPathwayBullets::conceive);
+    public static final RegistryObject<Item> POISON_BULLET = bullet("poison_bullet", "poison", () -> ChaosMistPathwayBullets::poison);
+    public static final RegistryObject<Item> PUTRID_BULLET = bullet("putrid_bullet", "putrid", () -> ChaosMistPathwayBullets::putrefy);
+    public static final RegistryObject<Item> WEAKENING_BULLET = bullet("weakening_bullet", "weakening", () -> ChaosMistPathwayBullets::weaken);
+    public static final RegistryObject<Item> DEPRIVATION_BULLET = bullet("deprivation_bullet", "deprivation", () -> ChaosMistPathwayBullets::deprive);
+
+    private static RegistryObject<Item> bullet(String name, String model, java.util.function.Supplier<RevolverRound> effect) {
+        return ITEMS.register(name, () -> new SpecialBullet(good(name).stacksTo(16), model, effect.get()));
+    }
+
     public static final RegistryObject<Item> SUBSTITUTE_FIGURINE = ITEMS.register("substitute_figurine", () ->
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.SubstituteFigurine(good("substitute_figurine").stacksTo(1)));
     public static final RegistryObject<Item> COUNTERFEIT_EXIT = ITEMS.register("counterfeit_exit", () ->
@@ -234,6 +246,15 @@ public final class ModItems {
     // Spirituality potions and totems, one item per tier (item/spirit/SpiritBoost)
     static {
         net.lukario.circleofinevitability.item.spirit.SpiritBoost.register(ITEMS, ModItems::properties);
+    }
+
+    /** What a revolver is loaded with. Anything in the item tag revolver_ammo works. */
+    public static final RegistryObject<Item> REVOLVER_BULLET = ITEMS.register("revolver_bullet", () -> new Item(properties("revolver_bullet")));
+
+    // revolver_1.. and backpack_1.., one item per tier (item/revolver/RevolverItem.TIERS, item/backpack/BackpackItem.ROWS)
+    static {
+        net.lukario.circleofinevitability.item.revolver.RevolverItem.register(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.backpack.BackpackItem.register(ITEMS, ModItems::properties);
     }
 
     private ModItems() {}

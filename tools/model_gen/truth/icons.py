@@ -280,23 +280,6 @@ def map_(p):
     p.line([(13, 4), (10.8, 6.4)], BLOOD, 1)
 
 
-def bullet(p, glass, light):
-    p.rect(5.4, 8.6, 10.6, 14, BRASS)
-    p.rect(5.4, 8.6, 6.8, 14, BRASS_LIGHT)
-    p.poly([(5.8, 8.6), (5.8, 5), (8, 1.4), (10.2, 5), (10.2, 8.6)], glass)
-    p.line([(7, 7.6), (7, 5)], light, 1)
-
-
-@small
-def life_drinking_bullet(p):
-    bullet(p, BLOOD, (220, 120, 124, 255))
-
-
-@small
-def implosion_bullet(p):
-    bullet(p, DARK, WHITE)
-
-
 @small
 def ingredients(p):
     p.poly([(6, 2), (10, 2), (10, 6), (13, 13), (3, 13), (6, 6)], PALE)
