@@ -29,7 +29,7 @@ public final class AccessoryClient {
         @SubscribeEvent
         public static void onAccessorySetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
-                MenuScreens.register(BackpackMenu.TYPE.get(), BackpackScreen::new);
+                BackpackMenu.TYPES.forEach(type -> MenuScreens.register(type.get(), BackpackScreen::new));
                 RevolverClient.register();
             });
         }

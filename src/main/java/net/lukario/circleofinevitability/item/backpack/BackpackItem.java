@@ -100,8 +100,8 @@ public final class BackpackItem extends Item implements Accessory {
 
     /** 'where' = the stack that is there now: once it is another one, the backpack shuts. 'slot' = its place in the inventory. */
     private void open(ServerPlayer player, ItemStack stack, Supplier<ItemStack> where, int slot) {
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory, rows(), slot, stack, where), stack.getHoverName()),
-                extra -> extra.writeVarInt(rows()).writeVarInt(slot + 1));
+        player.doCloseContainer();      // what is on the cursor goes back into the inventory
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory, tier, slot, stack, where), stack.getHoverName()));
         sound(player, ModSounds.BACKPACK_OPEN.get());
     }
 
