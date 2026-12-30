@@ -94,7 +94,9 @@ final class Recording {
         Done done = new Done(who, what, as, sl, who.position(), sl.getGameTime());
         boolean anybody = false;
         for (ServerPlayer player : sl.players()) {
-            if (player == who || !DoorPathway.isDoor(player, Book.WRITES) || player.distanceTo(who) > DoorPathway.grownReach(player, 6, NEAR) || !player.hasLineOfSight(who)) continue;
+            if (player == who || !DoorPathway.isDoor(player, Book.WRITES) || isKept(who, player)) continue;
+            // whoever holds Replication reads through walls, as far as the Permission reaches
+            if (!(DoorPermissions.REPLICATION.holds(player) && player.distanceTo(who) <= DoorPermissions.REPLICATION.reach(player)) && (player.distanceTo(who) > DoorPathway.grownReach(player, 6, NEAR) || !player.hasLineOfSight(who))) continue;
             anybody = true;
             sees(player, who, what, as);
         }
@@ -102,6 +104,9 @@ final class Recording {
         LATELY.removeIf(one -> sl.getGameTime() - one.time > LOOKS_BACK);
         LATELY.add(done);
     }
+
+    /** Nobody copies what somebody does who holds Replication. */
+    private static boolean isKept(LivingEntity who, ServerPlayer reader) { return who instanceof ServerPlayer holder && DoorPermissions.REPLICATION.holds(holder) && !DoorPathway.isDoor(reader, net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders.sequenceOf(holder)); }
 
     /** An ordinary creature has just done what only it can do. */
     static void creature(@Nullable Entity one) {
@@ -118,7 +123,7 @@ final class Recording {
         if (DoorLocks.isOpen(player, who, Authority.REPLICATION)) {
             DoorLocks.LOCKS.shut(player, who, Authority.REPLICATION);                       // the next power, and only that one
             writes(player, who, what, as);
-        } else if (DoorPathway.isDoor(player, 2) && Book.next(player, what.id()) == null && Book.hasRoom(player, what.colour())) writes(player, who, what, as);
+        } else if (DoorPermissions.REPLICATION.holds(player) && Book.next(player, what.id()) == null && Book.hasRoom(player, what.colour())) writes(player, who, what, as);
     }
 
     private static void watched(ServerPlayer player, LivingEntity who, Book.What what, int as) {

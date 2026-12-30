@@ -173,6 +173,9 @@ final class DoorGrowth {
     }
 
     private static void secrets() {
+        GROWTH.grow("ritualistic_magic", "Ritualistic Magic").at(4, "You can hold a ritual under the open sky, without a table.");
+        GROWTH.grow("at_home", "At home anywhere").at(2, "Lava too.").at(1, "Friends within 8 blocks as well.");
+        GROWTH.grow("prayers", "Prayers").at(2, "Anywhere in this world.").at(0, "In every world.");
         GROWTH.grow("worms_of_star", "Worms of Star").at(3, "They rest for 8 minutes.").at(2, "6 minutes, and half of your health comes back.").at(1, "4 minutes.").at(0, "2 minutes, and all of your health.");
         GROWTH.grow("starry_eyes", "Starry eyes").at(2, "At once, and you see in every dark.");
         GROWTH.grow("conceal_a_place", "Conceal a Place")

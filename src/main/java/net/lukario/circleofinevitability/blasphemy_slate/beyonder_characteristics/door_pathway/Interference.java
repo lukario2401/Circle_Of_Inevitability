@@ -87,6 +87,7 @@ final class Interference {
         long now = sl.getGameTime();
         if (FOUND.getOrDefault(looker.getUUID(), 0L) > now) return;
         FOUND.put(looker.getUUID(), now + FOUND_AGAIN);
+        net.lukario.circleofinevitability.advancing.Acting.did(cover.owner, "not_found");
         if (looker instanceof ServerPlayer player) PositionFx.misled(Eyes.only(player), player.getEyePosition().add(player.getLookAngle()));
         if (!DoorPathway.isDoor(cover.owner, 1)) return;
         PositionFx.foundOut(Eyes.only(cover.owner), looker, cover.owner);

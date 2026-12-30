@@ -167,6 +167,12 @@ public final class Casts {
     /** Once, in a static block: while it says true of somebody, nobody else finds what they cast in the records below, so nobody copies it. */
     public static void addSecretive(Predicate<Entity> rule) { SECRETIVE.add(rule); }
 
+    /** Nobody finds out what they cast: ask it before stealing a power as well. */
+    public static boolean isSecretive(Entity one) {
+        for (Predicate<Entity> rule : SECRETIVE) if (rule.test(one)) return true;
+        return false;
+    }
+
     private static boolean isSecretive(ServerLevel sl, Cast cast) {
         if (SECRETIVE.isEmpty() || !(sl.getEntity(cast.caster()) instanceof Entity caster)) return false;
         for (Predicate<Entity> rule : SECRETIVE) if (rule.test(caster)) return true;

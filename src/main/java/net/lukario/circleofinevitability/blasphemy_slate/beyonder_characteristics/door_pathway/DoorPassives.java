@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Unbound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.HashMap;
@@ -23,6 +24,8 @@ final class DoorPassives {
     private static final Map<UUID, Integer> HELD = new HashMap<>();
     private static final Map<UUID, Long> RESTS = new HashMap<>();
     private static final Map<UUID, Integer> SHOWN = new HashMap<>();
+
+    private static final java.util.Set<UUID> FELT = new java.util.HashSet<>();
 
     private DoorPassives() {}
 
@@ -46,6 +49,7 @@ final class DoorPassives {
                 Unbound.breakControl(player);
                 Root.remove(player);
                 HELD.remove(player.getUUID());
+                FormsFx.slipsFree(Eyes.all(sl), player);
             }
         }
         if (sequence <= 4) Worms.eyes(player, sl, sequence);
@@ -69,6 +73,14 @@ final class DoorPassives {
         HitForecast.Blow blow = HitForecast.worst(player, sl, SEES, sequence <= 4 ? DEMIGOD_EARLY : EARLY);
         if (blow == null) return;
         DoorHud.premonition(player, blow.from(), Math.max(10, blow.ticks()));
+        if (FELT.add(player.getUUID())) {                                                       // acting: was it there when the blow came?
+            Vec3 stood = player.position();
+            float health = player.getHealth();
+            net.lukario.circleofinevitability.combat.Later.run(sl, Math.max(1, blow.ticks()) + 12, () -> {
+                FELT.remove(player.getUUID());
+                if (player.isAlive() && player.level() == sl && player.getHealth() >= health && player.position().distanceTo(stood) > 1.5) net.lukario.circleofinevitability.advancing.Acting.did(player, "blow_avoided");
+            });
+        }
         if (sequence <= 2) PositionFx.shotAhead(Eyes.only(player), blow.from(), player.getBoundingBox().getCenter(), 12);
     }
 
@@ -83,6 +95,7 @@ final class DoorPassives {
     static void left(ServerPlayer player) { if (SHOWN.remove(player.getUUID()) != null) DoorHud.hideStars(player); }
 
     static void forget(UUID who) {
+        FELT.remove(who);
         HELD.remove(who);
         RESTS.remove(who);
         SHOWN.remove(who);

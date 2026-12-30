@@ -463,6 +463,8 @@ public final class DoorSealsGameTests {
             pack.setTarget(p);
             h.assertTrue(pack.getTarget() == null, "and does not come back");
             pack.setLastHurtByMob(p);
+            DoorPermissions.touches(p, pack);                                                     // (the Permission of Position hides you as well)
+            net.lukario.circleofinevitability.combat.LoseTrack.stopIgnoring(pack, p);
             pack.setTarget(p);
             h.assertTrue(pack.getTarget() == p, "until you strike it");
             h.succeed();

@@ -40,6 +40,8 @@ import java.util.UUID;
  *   Secrets, Concealing, Rooms, KeptSecrets, Nameless, Changes, Charms, MythicalForms, Toys, Globes      key 6 (one more thing a form does: MythicalForms.second)
  *   Seals, Cages, BodySeals, Labyrinth, StarrySky, SealAway, Laws, DarkSphere      key 7 (one more law: Laws and SealsFx.Away; one more seal: BodySeals and SealsFx.BodySeal)
  *   Worms                          Worms of Star and Starry eyes
+ *   DoorPermissions                the seven Permissions (combat/Permissions), from Sequence 2, 1 and 0 on
+ *   Home, Ascension                At home anywhere, Prayers, Ritualistic Magic; what happens when somebody becomes the Door
  *   DoorPassives, DoorEvents       what one has without doing anything, and everything that listens to the world
  *   DoorMobs, DoorGuide            the creatures of this Pathway; what /beyonder guide says
  *
@@ -75,6 +77,9 @@ public final class DoorPathway {
         Space.init();
         Secrets.init();
         Seals.init();
+        DoorPermissions.init();
+        Home.init();
+        Ascension.init();
     }
 
     private DoorPathway() {}
@@ -296,7 +301,10 @@ public final class DoorPathway {
 
     static void stars(ServerPlayer player) {
         if (!isDoor(player, 9)) DoorHud.hideStars(player);
-        else DoorHud.stars(player, sequenceOf(player), begun(sequenceOf(player)));
+        else {
+            Set<Authority> begun = begun(sequenceOf(player));
+            DoorHud.stars(player, one -> DoorPermissions.of(one).holds(player) ? DoorHud.Star.BRIGHT : begun.contains(one) ? DoorHud.Star.PALE : DoorHud.Star.DARK);
+        }
     }
 
     static void forget(UUID who) { CAST.remove(who); }

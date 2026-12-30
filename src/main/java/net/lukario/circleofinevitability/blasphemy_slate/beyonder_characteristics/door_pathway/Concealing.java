@@ -243,6 +243,7 @@ final class Concealing {
             Vec3 way = player.position().subtract(target.position()).multiply(1, 0, 1), side = way.lengthSqr() < .01 ? new Vec3(1, 0, 0) : way.normalize();
             ConcealmentFx.hiddenDoor(Eyes.only(player), target.position().add(side.scale(target.getBbWidth() / 2 + 1)), Spells.yawOf(side), ticks, tag);
             DoorLocks.open(player, target, Authority.CONCEALMENT);
+            net.lukario.circleofinevitability.advancing.Acting.did(player, "enemy_hidden");
             if (target instanceof ServerPlayer victim) victim.sendOverlayMessage(Component.literal("Everybody is gone."));
             Later.run(sl, ticks, () -> { if (target.isAlive() && target.level() == sl) ConcealmentFx.revealed(Eyes.all(sl), target.position(), 3); });
         });

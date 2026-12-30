@@ -82,15 +82,21 @@ The abilities mobs have so far:
 | --- | --- | --- | --- | --- | --- |
 | Justiciar | Halt | 9 | 250 | 8 s | its target is within 16 blocks, in sight and not held already: held 2 s (a player 1 s; from Judge 6: 3 s / 1.5 s) |
 | Justiciar | Presence | 9 | 400 | 14 s | its target is within the wave (8 blocks, Judge 12): enemies slowed; non-players weakened, and cowed if weak; Intimidation from 4 |
-| Door | Keyhole | 9 | like the player's | 2.5 s | its target is within 24 blocks and in sight: a ray that opens the Door lock |
+| Door | Keyhole | 9 | like the player's | 3 s | its target is within 24 blocks and in sight: a ray that opens the Door lock |
 | Door | Door Opening | 9 | like the player's | 7 s | its target is more than 8 blocks away, or behind a wall: it comes out of a Door behind it |
 | Door | Flash, Freezing, Electric Shock, Tumble | 8 | like the player's | 10, 6, 8, 13 s | its target is within 8, 10, 4 and 10 blocks and in sight |
+| Door | Storm in a Jar | 8 | like the player's | 15 s | its target is within 14 blocks and in sight: fog, a bang on one side, then a shock from the other. It bows for 1.5 seconds, and can be struck |
 | Door | Slam the Door | 7 | like the player's | 10 s | three of its target's locks are open, or it is nearly dead: a Door slams on it (two blocks aside and it misses) |
 | Door | Read a Page | 6 | like the player's | 12 s | its target has used a power in the last 10 seconds, in sight: it uses the same one |
 | Door | Blink | 5 | like the player's | 5 s | its target is within 24 blocks: it is behind it, and its Door stays |
 | Door | Exile | 4 | like the player's | 20 s | three of its target's locks are open: 4 seconds out of the world |
+| Door | Spatial Cage | 3 | like the player's | 20 s | its target is in sight: a cage with one side open, toward it |
+| Door | Mythical Form | 3 | like the player's | 2 min | it has less than 60% health: 30 seconds of its true form |
 | Door | A Warden steps out | 2 | like the player's | 30 s | its target is within 24 blocks: a Warden shouts once. A pearl thrown near it lands in front of it |
+| Door | Starlight Seal | 2 | like the player's | 18 s | its target is within 20 blocks and in sight: its feet or its eyes are sealed |
+| Door | Seal Away | 1 | like the player's | 35 s | its target has used an ability in the last 10 seconds: that one is gone for a while |
 | Door | Nine Planets | 1 | like the player's | 45 s | its target is within 20 blocks: nine of it for 10 seconds, 8 a second within 12 blocks. The real one's planet has the ring |
+| Door | Every Door is shut | 0 | 40 a blow | 35 s | its target is within 32 blocks: nine tenths of every blow stay outside. Five times it steps into a Door beside its target and strikes half a second later; there it takes half as much again |
 | Planeswalker | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
 | Planeswalker | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
 | Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |

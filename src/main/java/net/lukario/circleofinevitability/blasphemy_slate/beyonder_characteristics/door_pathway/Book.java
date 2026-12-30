@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.combat.MobTricks;
 import net.lukario.circleofinevitability.menu.GrowthList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -147,6 +148,7 @@ public final class Book {
         List<Leaf> all = leaves(player);
         all.add(new Leaf(what.id, as, 0));
         keep(player, all);
+        if (player instanceof ServerPlayer writer) net.lukario.circleofinevitability.advancing.Acting.first(writer, "new_page", what.id);
         return true;
     }
 

@@ -103,6 +103,7 @@ final class Scenes {
         for (LivingEntity one : Spells.alliesAround(player, sl, centre, radius)) shelters(one, ticks);
         shelters(player, ticks);
         for (LivingEntity one : Spells.enemiesAround(player, sl, centre, radius)) DoorLocks.open(player, one, Authority.REPLICATION);
+        net.lukario.circleofinevitability.advancing.Acting.did(player, "scene_brought");
         if (!forGood) Later.run(sl, ticks, () -> ReplicationFx.sceneEnds(eyes, centre, radius, tag));
         return AbilityWheel.Result.DONE;
     }

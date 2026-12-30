@@ -22,6 +22,31 @@ public record RitualAltar(int rank, int limit, String pattern, List<Missing> mis
         }
     }
 
+    private static final List<java.util.function.ToIntFunction<net.minecraft.world.entity.player.Player>> RANKS = new ArrayList<>();
+    private static final List<java.util.function.Predicate<net.minecraft.world.entity.player.Player>> SKY = new ArrayList<>();
+
+    /** Once, in a static block: an altar counts so many ranks higher for this player (3 at most). */
+    public static void addRank(java.util.function.ToIntFunction<net.minecraft.world.entity.player.Player> more) { RANKS.add(more); }
+
+    /** Once, in a static block: this player needs no table: under an open sky they stand before a full altar. */
+    public static void addOpenSky(java.util.function.Predicate<net.minecraft.world.entity.player.Player> rule) { SKY.add(rule); }
+
+    /** What the altar is worth for this player: see addRank. */
+    public static RitualAltar inspect(net.minecraft.world.entity.player.Player player, BlockPos pos) {
+        RitualAltar altar = inspect(player.level(), pos);
+        int more = 0;
+        if (altar.rank > 0) for (var rule : RANKS) more = Math.max(more, rule.applyAsInt(player));
+        int rank = Math.min(3, altar.rank + more);
+        return rank == altar.rank ? altar : new RitualAltar(rank, rank == 3 ? 100 : 60, altar.pattern, altar.missing);
+    }
+
+    /** The rank a rite of theirs has here: of the table (null: none near), or of the open sky. */
+    public static int rank(net.minecraft.world.entity.player.Player player, @org.jspecify.annotations.Nullable BlockPos table) {
+        if (table != null) return inspect(player, table).rank;
+        for (var rule : SKY) if (rule.test(player) && player.level().canSeeSky(player.blockPosition().above())) return 3;
+        return 0;
+    }
+
     public static RitualAltar inspect(Level level, BlockPos pos) {
         List<Missing> missing = new ArrayList<>();
         if (!level.getBlockState(pos).is(RitualTableBlock.TABLE.get())) {

@@ -53,6 +53,16 @@ public final class Transformed {
 
     private Transformed() {}
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> IMMUNE = new java.util.ArrayList<>();
+
+    /** Once, in a static block: while it says true nobody else gives this one another shape (animal or status/Toy). A disguise of their own still works. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { IMMUNE.add(rule); }
+
+    static boolean isImmune(LivingEntity target) {
+        for (var rule : IMMUNE) if (rule.test(target)) return true;
+        return false;
+    }
+
     /** Turns 'target' into an 'animal' for 'ticks'. False if it cannot be (a boss, already transformed, no room). */
     public static boolean into(LivingEntity target, EntityType<? extends Mob> animal, int ticks) {
         return into(target, animal, ticks, true);
@@ -64,7 +74,7 @@ public final class Transformed {
      */
     public static boolean into(LivingEntity target, EntityType<? extends Mob> animal, int ticks, boolean powerless) {
         if (!(target.level() instanceof ServerLevel sl) || ticks <= 0 || isTransformed(target)) return false;
-        if (Spells.isBoss(target) || target.getType() == animal) return false;
+        if (Spells.isBoss(target) || target.getType() == animal || powerless && isImmune(target)) return false;
         Mob body = animal.create(sl, EntitySpawnReason.MOB_SUMMONED);
         if (body == null) return false;
         body.snapTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), 0f);

@@ -62,7 +62,7 @@ final class Readers {
         for (AbilityCatalog.Power power : AbilityCatalog.soulPowers(Beyonders.pathwayOf(one), Beyonders.sequenceOf(one)).reversed())
             if (power.cast().copyable() && !have.contains(power.id())) lack.add(AbilityCatalog.shortName(power));
         return Beyonders.pathwayOf(one) + ", Sequence " + Beyonders.sequenceOf(one) + (full <= 0 ? "" : ", bar " + Math.round(100 * Spells.spiritualityOf(one) / full) + "%")
-                + (lack.isEmpty() ? ". You have all of it." : ". You lack " + lack.size() + ": " + String.join(", ", lack.subList(0, Math.min(3, lack.size()))) + (lack.size() > 3 ? ", ..." : ""));
+                + (lack.isEmpty() ? ". You have all of it." : ". You lack " + lack.size() + ": " + String.join(", ", lack.subList(0, Math.min(2, lack.size()))) + (lack.size() > 2 ? ", ..." : ""));
     }
 
     static void forget(UUID who) { LOOKING.remove(who); }

@@ -157,6 +157,7 @@ minecraft {
             if (providers.gradleProperty('onlyTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('only-gametest')
                 args '--tests', 'circle_of_inevitability:' + providers.gradleProperty('onlyTests').get()
+                if (providers.gradleProperty("repeat").isPresent()) args "--repeatCount", providers.gradleProperty("repeat").get()
             }
             if (providers.gradleProperty('starDragonBossTests').isPresent()) {
                 args '--tests', 'circle_of_inevitability:star_dragon_boss_*'

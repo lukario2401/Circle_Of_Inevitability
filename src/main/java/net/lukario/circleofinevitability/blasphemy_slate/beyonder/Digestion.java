@@ -86,8 +86,14 @@ public final class Digestion {
         player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.sequence.advanced",
                 target, SoulCore.getPathway(player)));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 0.8f);
+        for (java.util.function.ObjIntConsumer<ServerPlayer> listener : ADVANCED) listener.accept(player, target);
         return Result.ADVANCED;
     }
+
+    private static final List<java.util.function.ObjIntConsumer<ServerPlayer>> ADVANCED = new java.util.ArrayList<>();
+
+    /** Once, in a static block: told when somebody has advanced, with their new Sequence. Not for /beyonder sequence. */
+    public static void addListener(java.util.function.ObjIntConsumer<ServerPlayer> listener) { ADVANCED.add(listener); }
 
     private static List<AdvancementRequirement.Check> checks(ServerPlayer player, int target) {
         return AdvancementRequirement.ALL.stream().flatMap(requirement -> requirement.checks(player, target).stream()).toList();

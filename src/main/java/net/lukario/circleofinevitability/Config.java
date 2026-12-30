@@ -72,6 +72,17 @@ public class Config
             .comment("The Door Pathway's Replicate a Scene can bring a remembered place here: for a while the blocks around you are the blocks of that place, and then everything is as it was. false: you can only go there.")
             .define("doorScenesMoveBlocks", true);
 
+    private static final java.util.Map<net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.Authority, ForgeConfigSpec.BooleanValue> DOOR_PERMISSIONS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (var authority : net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.Authority.values())
+            DOOR_PERMISSIONS.put(authority, BUILDER.comment("Door Pathway: the Permission of " + authority.title + ", from Sequence " + authority.heldFrom + ". false turns it off for everybody.").define(authority.configName(), true));
+    }
+
+    private static final ForgeConfigSpec.BooleanValue DOOR_HIDES_NAMES = BUILDER
+            .comment("Door Pathway, Sequence 0: the name of a Door turns into small stars in chat, on signs, in the player list and in death messages. false keeps names readable.")
+            .define("doorHidesNames", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -81,6 +92,7 @@ public class Config
     public static boolean blackEmperorTwistedChat = true;
     public static boolean doorOpensOthers = true;
     public static boolean doorScenesMoveBlocks = true;
+    public static boolean doorHidesNames = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -112,6 +124,8 @@ public class Config
         blackEmperorTwistedChat = BLACK_EMPEROR_TWISTED_CHAT.get();
         doorOpensOthers = DOOR_OPENS_OTHERS.get();
         doorScenesMoveBlocks = DOOR_SCENES_MOVE_BLOCKS.get();
+        doorHidesNames = DOOR_HIDES_NAMES.get();
+        DOOR_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();

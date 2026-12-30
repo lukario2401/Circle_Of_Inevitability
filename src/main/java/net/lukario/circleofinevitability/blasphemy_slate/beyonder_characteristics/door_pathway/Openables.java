@@ -137,9 +137,13 @@ public final class Openables {
     static boolean open(ServerPlayer you, ServerLevel sl, BlockPos pos, Thing thing) {
         if (!thing.opens.at(you, sl, pos)) return false;
         DoorsFx.thingOpens(Eyes.all(sl), Vec3.atBottomCenterOf(pos), front(sl, pos, you));
+        first(you, sl, pos);
         LAST.put(you.getUUID(), new Shut(you.getUUID(), sl, pos, sl.getGameTime() + 200, false));
         return true;
     }
+
+    /** Acting: a kind of door, lid or gate they never opened before. */
+    static void first(ServerPlayer you, ServerLevel sl, BlockPos pos) { if (at(sl, pos, 0) != null) net.lukario.circleofinevitability.advancing.Acting.first(you, "new_door", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sl.getBlockState(pos).getBlock()).toString()); }
 
     static boolean shut(ServerPlayer you, ServerLevel sl, BlockPos pos, Thing thing, int ticks) {
         if (!thing.shuts.at(you, sl, pos)) return false;

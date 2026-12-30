@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.root.Freeze;
 import net.lukario.circleofinevitability.status.Forgotten;
 import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -84,6 +85,9 @@ final class Acts {
         LivingEntity target = then.target() != null ? then.target() : first.target();
         Scene scene = new Scene(you, sl, first.where(), then.where(), target, eye.hand(), eye.look(), 1);
         pair.plays.play(scene);
+        if (you instanceof ServerPlayer player && !sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16), one -> one != player && one.isAlive() && (one instanceof net.minecraft.world.entity.npc.villager.AbstractVillager || one instanceof net.minecraft.world.entity.player.Player) && one.hasLineOfSight(player)).isEmpty())
+            net.lukario.circleofinevitability.advancing.Acting.did(player, "act_seen");
+        if (you instanceof net.minecraft.world.entity.Mob mob) DoorMobs.bows(mob, sl);
         if (sequence <= 2) outOfDoors(pair, scene);
         if (sequence <= 6) Later.run(sl, ENCORE, () -> {
             if (!you.isAlive() || you.level() != sl && !eye.away()) return;

@@ -71,6 +71,8 @@ public final class Rewind {
 
     /** Puts the entity back as it was 'seconds' ago. False if nothing is remembered. */
     public static boolean restore(LivingEntity entity, int seconds) {
+        WhatHit.Use now = WhatHit.now();
+        if (now != null && now.caster() != entity && isImmune(entity)) return false;
         Moment then = moment(entity, seconds);
         if (then == null || !entity.isAlive() || OneWay.stops(entity, null)) return false;
         put(entity, then);
@@ -98,6 +100,17 @@ public final class Rewind {
             player.getFoodData().setFoodLevel(then.food());
             player.getFoodData().setSaturation(then.saturation());
         }
+    }
+
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> IMMUNE = new java.util.ArrayList<>();
+
+    /** Once, in a static block: while it says true nobody else sends this one back with restore. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { IMMUNE.add(rule); }
+
+    /** Ask it before put. */
+    public static boolean isImmune(LivingEntity entity) {
+        for (var rule : IMMUNE) if (rule.test(entity)) return true;
+        return false;
     }
 
     public static void forget(LivingEntity entity) {

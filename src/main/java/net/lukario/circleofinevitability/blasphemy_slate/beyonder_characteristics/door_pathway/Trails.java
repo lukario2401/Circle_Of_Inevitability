@@ -35,6 +35,7 @@ final class Trails {
         if (to.horizontalDistance() < THERE) {
             PositionFx.trailEnd(Eyes.only(player), new Vec3(way.to.x, Math.abs(to.y) < 24 ? way.to.y : player.getY(), way.to.z), 60, "door_trail_end_" + player.getId());
             WAYS.remove(player.getUUID());
+            net.lukario.circleofinevitability.advancing.Acting.did(player, "ball_found");
             return;
         }
         Vec3 flat = to.multiply(1, 0, 1).normalize();

@@ -77,6 +77,23 @@ public final class Marks {
     // API
     // =========================
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> IMMUNE = new java.util.ArrayList<>();
+
+    /** Once, in a static block: while it says true for somebody nobody else marks them (what they count on themselves goes on). */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { IMMUNE.add(rule); }
+
+    private static boolean isImmune(LivingEntity entity, @org.jspecify.annotations.Nullable Entity by) {
+        if (IMMUNE.isEmpty() || by == null || by == entity) return false;
+        for (var rule : IMMUNE) if (rule.test(entity)) return true;
+        return false;
+    }
+
+    /** Whoever casts right now, for marks that do not say whose they are. */
+    private static @org.jspecify.annotations.Nullable Entity caster() {
+        var now = net.lukario.circleofinevitability.combat.WhatHit.now();
+        return now == null ? null : now.caster();
+    }
+
     /** One more mark, 'max' at most. All marks of this name last 'ticks' ticks from now. Returns how many it carries now. */
     public static int add(LivingEntity entity, String name, int max, int ticks) {
         return add(entity, name, 1, max, ticks);
@@ -84,7 +101,7 @@ public final class Marks {
 
     /** 'amount' more marks (a negative amount takes some away), 'max' at most. Returns how many it carries now. */
     public static int add(LivingEntity entity, String name, int amount, int max, int ticks) {
-        if (entity.level().isClientSide()) return count(entity, name);
+        if (entity.level().isClientSide() || amount > 0 && isImmune(entity, caster())) return count(entity, name);
 
         int now = Math.min(max, count(entity, name) + amount);
         if (now <= 0 || ticks <= 0) {
@@ -152,7 +169,7 @@ public final class Marks {
     /** 'amount' more of 'owner's marks (negative takes some away), 'max' at most. Returns his count now. */
     public static int add(LivingEntity entity, Entity owner, String name, int amount, int max, int dropEvery) {
         String key = keyOf(owner, name);
-        if (entity.level().isClientSide()) return count(entity, key);
+        if (entity.level().isClientSide() || amount > 0 && isImmune(entity, owner)) return count(entity, key);
 
         int now = Math.min(max, count(entity, key) + amount);
         if (now <= 0 || dropEvery <= 0) {

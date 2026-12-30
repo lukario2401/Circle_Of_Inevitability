@@ -55,6 +55,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Without cooldowns: nobody falls for the same hold, blindness or trick twice in a row | [`OnceBitten`](#oncebitten-not-twice-in-a-row) | `status/` |
 | Locks in a victim that different abilities open for a while, and how many are open decides what you can do | [`Locks`](#locks-opened-one-by-one) | `status/` |
 | Doorways that stand for a while and lead into each other, for people, creatures and shots, into other worlds too | [`Passages`](#passages-doorways-that-lead-into-each-other) | `combat/` |
+| Nobody near a holder does something unless they let them: teleport, summon, hide, open doors | [`Permissions`](#permissions-not-unless-you-let-them) | `combat/` |
 | A player looks and casts from another place or world while their body stays behind | [`Elsewhere`](#elsewhere-eyes-in-another-place) | `combat/` |
 | Find the nearest of whatever somebody typed: a player, creature, thing, block, biome or structure | [`Whereabouts`](#whereabouts-find-it-by-its-name) | `combat/` |
 | A display that only some players see | [`Eyes`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
@@ -865,6 +866,28 @@ for (Locks.Pair<Authority> one : LOCKS.pairs(server)) ...               // who h
 
 Every opener has locks of their own in a victim. What an open lock does is yours: ask from your events. The Door Pathway's seven (door_pathway/DoorLocks) are the example to copy. Not saved. Call sweep now and then (pairs does it by itself).
 
+## Permissions: not unless you let them
+
+Permissions: what nobody near you does unless you let them. For an authority, a rain that belongs to somebody, a king's peace.
+
+```java
+static final Permission RAIN = Permissions.of("Tyrant", "rain", "Rain")     // Pathway, id for the command, title
+        .heldFrom(1)                              // the Sequence it begins at (default 2)
+        .says("Nobody near you ...")              // the hover text
+        .reach(sequence -> 48)                    // default 32 at 2, 64 at 1, 128 at 0
+        .allowed(() -> Config.rainPermission)     // the server's switch (default: always)
+        .shows(holder -> ...)                     // a look when they open their list
+        .creatures();                             // creatures of that Pathway hold it too (default: only players)
+
+LivingEntity holder = RAIN.over(enemy);           // whose permission this one would need here; null: nobody's. over(enemy, there): there as well
+RAIN.holds(player)      RAIN.binds(holder, one)   // reach does not count in these two
+RAIN.underOf(friend)    RAIN.shelters(friend)     // the holder they stand under: themselves, or a friend of Sequence 0 in reach
+RAIN.keepsOff(one, by)                            // they are sheltered, and 'by' is bound
+RAIN.bound(player, sl)                            // everybody it binds now
+```
+
+WHO IS BOUND: hostile creatures, whatever hunts the holder, other Beyonders and players who are no friends; nobody of a stronger Sequence, nobody in creative, and not somebody who holds the same one at the same Sequence. A Permission does nothing by itself: ask it where the thing happens. `/beyonder permission` lists and switches it at once; its icon is `textures/gui/ability_menus/<pathway>_pathway/permission_<id>.png`. Used by the Door Pathway (`DoorPermissions`).
+
 ## Passages: doorways that lead into each other
 
 Passages: doorways that stand somewhere for a while and lead into each other. Whoever walks into one comes out of another, and shots, potions and thrown items fly through as well. For doors of light, mirrors, burrows, a row of standing stones.
@@ -928,6 +951,13 @@ The answer comes at once, or a moment later on the server thread when it is a st
 - `DetachedCamera.atHandle(...).letsCast()`: the ability keys go on working while the view is open. `Handle.moves()`: do they press a walking key.
 - `Eyes.allBut(level, player)`: everybody else sees an effect, for what would fill that player's own view.
 - `Teleport.throughWall(player, level, thickness, reach)`: the wall may be up to `reach` blocks ahead (1.6 without it).
+- `Teleport.addTurn((who, level, feet) -> feet)`: every teleport of the mod asks where it ends. Another place turns it there, null forbids it, `feet` leaves it.
+- `Works.addPass((owner, who) -> ...)`: this one goes through that owner's domes, walls, cages and fields as if they were a friend.
+- `Passages.now()`: the doorway somebody is stepping through at this moment.
+- `Marks`, `Transformed`, `Tempo`, `Rewind`, `Slumber` and others: `addImmunity(one -> ...)`, once. `Root.addDurationScale` now counts for `Freeze` and `Slumber` as well.
+- `Casts.isSecretive(entity)`: may nobody copy or steal what this one does? Ask it before you do.
+- `Suppression.addOutbreak(player -> 2)`: the other way round from suppressing. Nothing holds the downsides of their sealed artifacts back, and what grows or costs does it twice as fast.
+- `Spells.areSeparated(one, other)`: some check says that the two cannot reach each other.
 - `AbilityWheel.Entry.costFor(player, times)`: what an entry costs this player now.
 
 ## Small additions for whoever stands above

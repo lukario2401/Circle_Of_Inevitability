@@ -171,6 +171,7 @@ final class DoorOpening {
         if (net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders.isBeyonder(work.owner())
                 && net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders.sequenceOf(work.owner()) < DoorPathway.sequenceOf(player) - 1)
             return DoorPathway.refuse(player, "Somebody far stronger has closed this.");
+        if (DoorPermissions.keepsSeals(work.owner())) return DoorPathway.refuse(player, "Nobody breaks a seal of a Door.");
         Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(2)).add(0, -.4, 0);
         DoorsFx.greatKey(Eyes.all(sl), at, player.getYRot());
         Later.run(sl, DoorsFx.KEY_TURNED, () -> {

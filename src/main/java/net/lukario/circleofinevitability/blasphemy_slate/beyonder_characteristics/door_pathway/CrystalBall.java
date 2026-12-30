@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway;
 
+import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.FalseBody;
 import net.lukario.circleofinevitability.combat.Information;
@@ -47,10 +48,10 @@ final class CrystalBall {
     static final List<Ask> ASKS = List.of(
             new Ask("where_is_it", "Where is it?", 7, "The nearest structure, biome or ore you name. A line of stars leads you there for 2 minutes.", "A structure, a biome or a block", CrystalBall::whereIsIt),
             new Ask("where_was_i", "Where was I?", 7, "Your last death, your bed and your last ten portals. From Sequence 5 on it writes the one you pick down as a Coordinate.", null, CrystalBall::whereWasI),
-            new Ask("is_it_who", "Is it who it says it is?", 7, "Look at somebody: doubles, disguises and illusions show themselves.", null, CrystalBall::isItWho),
+            new Ask("is_it_who", "Is it who it says it is?", 7, "Look at somebody: doubles, disguises and illusions show themselves. Ask about a second one within 20 seconds, and you see whether the two are the same.", null, CrystalBall::isItWho),
             new Ask("what_next", "What will it do next?", 7, "Look at somebody: for 20 seconds you see one second ahead what it will do.", null, CrystalBall::whatNext),
             new Ask("where_are_they", "Where are they?", 5, "Direction and distance of a player or a creature you name. It opens the Position lock in them, however far away they are.", "A player or a creature", CrystalBall::whereAreThey),
-            new Ask("what_happened", "What happened here?", 4, "Which powers were used at this spot in the last 10 minutes, and by whom.", null, CrystalBall::whatHappened));
+            new Ask("what_happened", "What happened here?", 4, "Which powers were used at this spot in the last 10 minutes, and by whom. Pick one, and it is written into your book, if the ink holds.", null, CrystalBall::whatHappened));
 
     /** Whom somebody has found last: Dimension Sight looks at them. */
     private static final Map<UUID, UUID> FOUND = new HashMap<>();
@@ -182,8 +183,28 @@ final class CrystalBall {
             is = "a " + (body == null ? one : body).getType().getDescription().getString() + " that wears somebody's face";
         } else if (one instanceof ServerPlayer other && !other.getDisplayName().getString().contains(other.getScoreboardName())) is = other.getScoreboardName() + " under another name";
         else if (net.lukario.circleofinevitability.status.Construct.isBuilt(one)) is = "a thing that somebody has conjured";
+        // two, one after the other: their silhouettes lie over each other
+        Asked before = ASKED.put(player.getUUID(), new Asked(one.getUUID(), who(one, is), one.getName().getString(), sl.getGameTime() + 400));
+        if (before != null && !before.id.equals(one.getUUID()) && before.until > sl.getGameTime()) {
+            boolean same = before.who.equals(who(one, is));
+            is = same ? is : is == null ? "" : is;
+            PositionFx.silhouettes(Eyes.only(player), one.position().add(0, one.getBbHeight() + .3, 0), Spells.yawOf(player.position().subtract(one.position())), same);
+            Spells.tell(player, Component.literal(before.name + " and " + one.getName().getString() + (same ? " are the same." : " are not the same.") + (is == null || is.isEmpty() ? "" : " This is " + is + ".")));
+            return;
+        }
         PositionFx.silhouettes(Eyes.only(player), one.position().add(0, one.getBbHeight() + .3, 0), Spells.yawOf(player.position().subtract(one.position())), is == null);
         Spells.tell(player, Component.literal(is == null ? one.getName().getString() + " is who it says it is." : "It is " + is + "."));
+    }
+
+    private record Asked(UUID id, String who, String name, long until) {}
+    private static final Map<UUID, Asked> ASKED = new HashMap<>();
+
+    /** Whose body it is, whatever it looks like. */
+    private static String who(LivingEntity one, @Nullable String is) {
+        if (FalseBody.isFalse(one) && FalseBody.ownerId(one) != null) return FalseBody.ownerId(one).toString();
+        if (one instanceof ServerPlayer) return one.getUUID().toString();
+        LivingEntity body = Likeness.bodyOf(one);
+        return is != null && body == null ? one.getUUID().toString() : (body == null ? one : body).getType().toString();
     }
 
     private static void whatNext(ServerPlayer player, ServerLevel sl, String typed) {
@@ -256,7 +277,13 @@ final class CrystalBall {
             long ago = one.age(sl) / 20;
             list.row(one.entry() != null ? one.entry().icon() : DoorPathway.icon("ask_what_happened"), one.name(), (secret ? "somebody" : one.casterName()) + ", " + (ago < 60 ? ago + " seconds ago" : ago / 60 + " minutes ago"));
         }
-        list.onPick((you, picks) -> {}).open(player);                       // key 4 records the one that is picked
+        list.hint(Book.WRITES >= DoorPathway.sequenceOf(player) ? "Pick one to record it" : "").onPick((you, picks) -> {
+            if (picks.isEmpty() || picks.getFirst() >= all.size() || !DoorPathway.isDoor(you, Book.WRITES)) return;
+            Casts.Cast one = all.get(picks.getFirst());
+            Book.What what = Book.what(AbilityCatalog.id(one));
+            if (what == null) Spells.tell(you, Component.literal(one.name() + " cannot be written down."));
+            else Recording.writes(you, you.level().getEntity(one.caster()) instanceof LivingEntity caster ? caster : you, what, what.sequence());
+        }).open(player);
     }
 
     /** Sequence 0: for ten seconds everybody stands where they will stand three seconds from now. */

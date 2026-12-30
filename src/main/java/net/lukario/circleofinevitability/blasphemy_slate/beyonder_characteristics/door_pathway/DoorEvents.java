@@ -52,6 +52,8 @@ final class DoorEvents {
         WoodenDoors.tick(server);
         Times.tick(server.getTickCount());
         KeptSecrets.tick(server);
+        DoorPermissions.serverTick(server);
+        Ascension.tick(server);
         Cages.tick();
         Labyrinth.tick();
         StarrySky.tick();
@@ -72,6 +74,8 @@ final class DoorEvents {
     public static void onDoorPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
         Peephole.tick(player);
+        DoorPermissions.tick(player, sl);
+        Home.tick(player, sl);
         Trails.tick(player);
         Wander.tick(player, sl);
         Concealing.tick(player, sl);
@@ -103,9 +107,11 @@ final class DoorEvents {
     public static boolean onDoorAttacked(LivingAttackEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl)) return false;
-        if (BodySeals.unheard(victim, event.getSource())) return true;
+        if (BodySeals.unheard(victim, event.getSource()) || DoorPermissions.stops(victim, event.getSource()) || Home.harmless(victim, event.getSource())) return true;
         LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity one && one != victim ? one : null;
         if (attacker == null) return false;
+        if (net.lukario.circleofinevitability.combat.FalseBody.isFalse(victim) && net.lukario.circleofinevitability.combat.FalseBody.ownerId(victim) instanceof UUID owner && sl.getServer().getPlayerList().getPlayer(owner) instanceof ServerPlayer player && Spells.isEnemy(player, attacker))
+            net.lukario.circleofinevitability.advancing.Acting.did(player, "image_struck");
         if (Cages.blocks(attacker, victim) || Labyrinth.blocks(attacker, victim)) return true;
         if (OpenYourself.cannotStrike(attacker) || Changes.cannotStrike(attacker, victim, event.getSource())) return true;
         if (Changes.untouched(victim, attacker, event.getSource())) return true;
@@ -122,6 +128,12 @@ final class DoorEvents {
         return DoorPassives.isNotThere(victim, sl, event.getAmount());
     }
 
+    /** Whoever has no body to strike. */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onDoorSoftened(LivingHurtEvent event) {
+        if (!event.getEntity().level().isClientSide() && event.getAmount() > 0) event.setAmount(DoorMobs.softens(event.getEntity(), event.getSource(), DoorPermissions.softens(event.getEntity(), event.getSource(), event.getAmount())));
+    }
+
     @SubscribeEvent(priority = Priority.LOW)
     public static void onDoorHurt(LivingHurtEvent event) {
         LivingEntity victim = event.getEntity();
@@ -133,6 +145,8 @@ final class DoorEvents {
         if (Everywhere.is(victim)) amount *= Everywhere.TENTH;
         event.setAmount(MythicalForms.struck(victim, attacker, event.getSource(), amount));
         Rooms.hurt(victim);
+        DoorPermissions.touches(attacker, victim);
+        Home.moves(attacker);
         if (attacker instanceof ServerPlayer player && Wander.isAmongStars(player)) Wander.lands(player);          // whoever strikes is no longer out of reach
         Acts.struck(attacker);
         if (victim instanceof ServerPlayer player) Recording.feels(player, attacker);
@@ -153,7 +167,7 @@ final class DoorEvents {
     public static void onDoorEffect(MobEffectEvent.Applicable event) {
         if (event.getEntity().level().isClientSide() || event.getEffectInstance() == null) return;
         MobEffectCategory kind = event.getEffectInstance().getEffect().value().getCategory();
-        if (BodySeals.denies(event.getEntity(), event.getEffectInstance().getEffect())) event.setResult(Result.DENY);
+        if (BodySeals.denies(event.getEntity(), event.getEffectInstance().getEffect()) || DoorPermissions.denies(event.getEntity(), event.getEffectInstance().getEffect())) event.setResult(Result.DENY);
         if (kind == MobEffectCategory.HARMFUL && KeptSecrets.inDome(event.getEntity())) event.setResult(Result.DENY);
         if (kind == MobEffectCategory.BENEFICIAL && DoorLocks.cannotBeHelped(event.getEntity())) event.setResult(Result.DENY);
     }
@@ -167,14 +181,17 @@ final class DoorEvents {
     // ---------- what is shut ----------
 
     private static boolean shut(net.minecraft.world.level.Level level, BlockPos pos, Entity who) {
-        return level instanceof ServerLevel sl && (Openables.holds(sl, pos, who) || Everything.refuses(sl, pos, who) || KeptSecrets.keeps(sl, pos, who));
+        return level instanceof ServerLevel sl && (Openables.holds(sl, pos, who) || Everything.refuses(sl, pos, who) || DoorPermissions.refuses(sl, pos, who) || KeptSecrets.keeps(sl, pos, who));
     }
 
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onDoorUses(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return false;
         if (Rooms.looksOut(player, event.getPos())) return true;
-        if (!shut(player.level(), event.getPos(), player)) return false;
+        if (!shut(player.level(), event.getPos(), player)) {
+            Openables.first(player, player.level(), event.getPos());
+            return false;
+        }
         DoorsFx.refused(net.lukario.circleofinevitability.particles.fx.Eyes.all((ServerLevel) player.level()), Vec3.atCenterOf(event.getPos()));
         player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("It is shut, and not for you to open."));
         return true;
@@ -226,9 +243,13 @@ final class DoorEvents {
     public static void onDoorShot(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return;
         if (event.getEntity() instanceof LivingEntity one) Nameless.named(one);
-        if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !event.loadedFromDisk()) Nameless.joins(mob, sl);
+        if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !event.loadedFromDisk()) {
+            Nameless.joins(mob, sl);
+            DoorPermissions.joins(mob, sl);
+        }
         if (event.getEntity() instanceof Projectile shot) {
             Places.shoots(shot);
+            DoorPermissions.shoots(shot);
             if (!event.loadedFromDisk()) Recording.creature(shot.getOwner());
         } else if (event.getEntity() instanceof net.minecraft.world.entity.projectile.EvokerFangs fangs) Recording.creature(fangs.getOwner());
     }
@@ -237,9 +258,12 @@ final class DoorEvents {
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onDoorSealedHands(EntityJoinLevelEvent event) { return !event.getLevel().isClientSide() && !event.loadedFromDisk() && BodySeals.handsAreShut(event.getEntity()); }
 
+    @SubscribeEvent
+    public static boolean onDoorSought(net.minecraftforge.event.entity.living.LivingChangeTargetEvent event) { return !event.getEntity().level().isClientSide() && Home.cannotSee(event.getEntity(), event.getNewTarget()); }
+
     /** Sealed feet stand where they stand. */
     @SubscribeEvent
-    public static boolean onDoorKnocked(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) { return !event.getEntity().level().isClientSide() && BodySeals.stands(event.getEntity()); }
+    public static boolean onDoorKnocked(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) { return !event.getEntity().level().isClientSide() && (BodySeals.stands(event.getEntity()) || DoorPermissions.cannotBePushed(event.getEntity())); }
 
     /** A Creeper goes off: that is what it does. */
     @SubscribeEvent
@@ -247,14 +271,33 @@ final class DoorEvents {
         if (event.getExplosion().getDirectSourceEntity() instanceof net.minecraft.world.entity.monster.Creeper creeper) Recording.creature(creeper);
     }
 
-    @SubscribeEvent
-    public static void onDoorPearl(EntityTeleportEvent.EnderPearl event) {
-        Vec3 there = DoorMobs.pearl(event.getPlayer(), event.getPlayer().level(), event.getTarget());
+    /** Pearls, chorus fruit, Endermen: in reach of a Permission they end before its holder. */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onDoorTeleportPermission(EntityTeleportEvent event) {
+        if (event instanceof EntityTeleportEvent.TeleportCommand || event instanceof EntityTeleportEvent.SpreadPlayersCommand || !(event.getEntity() instanceof LivingEntity one) || !(one.level() instanceof ServerLevel sl)) return;
+        Vec3 there = DoorPermissions.lands(one, sl, event.getTarget());
         if (there == null) return;
         event.setTargetX(there.x);
         event.setTargetY(there.y);
         event.setTargetZ(there.z);
     }
+
+    @SubscribeEvent
+    public static void onDoorSpawner(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
+        if (event.getLevel() instanceof ServerLevel sl && DoorPermissions.silent(sl, new Vec3(event.getX(), event.getY(), event.getZ()), event.getSpawnReason())) event.setSpawnCancelled(true);
+    }
+
+    /** A zombie does not break what is shut either. */
+    @SubscribeEvent
+    public static boolean onDoorSmashed(net.minecraftforge.event.entity.living.LivingDestroyBlockEvent event) { return event.getEntity().level() instanceof ServerLevel sl && DoorPermissions.refuses(sl, event.getPos(), event.getEntity()); }
+
+    // ---------- a name that cannot be written ----------
+
+    @SubscribeEvent
+    public static void onDoorNamed(PlayerEvent.NameFormat event) { if (!event.getEntity().level().isClientSide() && DoorPermissions.isNameless(event.getEntity())) event.setDisplayname(net.minecraft.network.chat.Component.literal(DoorPermissions.STARS)); }
+
+    @SubscribeEvent
+    public static void onDoorListed(PlayerEvent.TabListNameFormat event) { if (!event.getEntity().level().isClientSide() && DoorPermissions.isNameless(event.getEntity())) event.setDisplayName(net.minecraft.network.chat.Component.literal(DoorPermissions.STARS)); }
 
     @SubscribeEvent
     public static void onDoorTeleport(EntityTeleportEvent event) {
@@ -334,6 +377,8 @@ final class DoorEvents {
         Tricks.forget(who);
         Trails.forget(who);
         StarKey.forget(who);
+        DoorPermissions.forget(who);
+        Home.forget(who);
         DoorPassives.forget(who);
         LEFT.remove(who);
     }
@@ -373,6 +418,10 @@ final class DoorEvents {
         StarrySky.stops();
         SealAway.stops();
         DarkSphere.stops();
+        DoorPermissions.stops();
+        DoorMobs.stops();
+        Home.stops();
+        Ascension.stops();
         LEFT.clear();
     }
 }

@@ -21,19 +21,25 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Creatures of the Door Pathway, for keys 1 to 5 and 7: they open your locks one after the other, shut the Door on you, from
- * Sequence 4 on throw you out of the world, and from 3 on put you in a cage with one open side. Each can be beaten by noticing one thing (DOOR.md says which). */
+/**
+ * Creatures of the Door Pathway: they open your locks one after the other, shut the Door on you, from Sequence 4 on throw you out of the world, from
+ * 3 on put you in a cage with one open side and grow into their Mythical Form, and the one at 0 stands behind doors that are all shut but the one it
+ * strikes through. Each can be beaten by noticing one thing (DOOR.md says which). Another power: one more register(...) with an .entry of its own.
+ */
 public final class DoorMobs {
 
     static final int SLAM_AT = 3, EXILES = 80, NINE = 200, REMEMBERS = 200;
-    static final float TEARS = 8;
+    static final int BOW = 30, FORM = 600, BLOWS = 5, BETWEEN = 60, STRIKES = 15, STANDS_OPEN = 40;
+    static final float TEARS = 8, BLOW = 40;
+    /** Who has shut every door, and whether the one it strikes through stands open now. */
+    private static final java.util.Map<java.util.UUID, Boolean> SHUT = new java.util.HashMap<>();
 
     private DoorMobs() {}
 
     /** MobAbilities calls this once. */
     public static void register() {
         MobAutoKit.handMadeOnly(DoorPathway.PATHWAY);
-        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 1, false, "Keyhole", 9, 50, 24).sight().cast((mob, target, sl) -> {
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 1, false, "Keyhole", 9, 60, 24).sight().cast((mob, target, sl) -> {
             MobSpells.face(mob, target);
             Vec3 from = mob.getEyePosition(), body = target.getBoundingBox().getCenter();
             int sequence = DoorPathway.sequenceOf(mob);
@@ -46,6 +52,8 @@ public final class DoorMobs {
         trick("freezing", 120, 10);
         trick("electric_shock", 160, 4);
         trick("tumble", 260, 10);
+        // fog, a bang on one side, and it strikes from the other
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 2, false, "Storm in a Jar", 8, 300, 14).entry("storm_in_a_jar").sight().cast(DoorMobs::performs));
         MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 3, false, "Slam the Door", 7, 200, 24).sight().when((mob, target, sl) -> DoorLocks.count(mob, target) >= SLAM_AT || target.getHealth() < 8)
                 .cast((mob, target, sl) -> {
                     Slam.shuts(mob, target);
@@ -83,6 +91,17 @@ public final class DoorMobs {
         }));
         // the open side faces it: walk at it and you are out
         MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 7, false, "Spatial Cage", 3, 400, 24).entry("spatial_cage").sight().when((mob, target, sl) -> Cages.of(target) == null).cast((mob, target, sl) -> Cages.set(mob, sl, target)));
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 6, false, "Mythical Form", 3, 2400, 24).entry("mythical_form").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .6f && !MythicalForms.is(mob, 4)).cast((mob, target, sl) -> {
+            MythicalForms.grows(mob, sl);
+            Later.run(sl, FORM, () -> { if (MythicalForms.is(mob, 4)) net.lukario.circleofinevitability.status.GiantForm.end(mob); });
+            return true;
+        }));
+        // the drop of starlight flies: something solid between you is enough
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 7, false, "Starlight Seal", 2, 360, 20).entry("starlight_seal").sight().cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            return BodySeals.seals(mob, target, java.util.List.of(mob.getRandom().nextBoolean() ? SealsFx.BodySeal.FEET : SealsFx.BodySeal.SIGHT), false, true);
+        }));
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 3, false, "Every Door is shut", 0, 700, 32).entry("every_door_is_shut").cast(DoorMobs::shutsItself));
         // what you used last is gone: do not end on the one you need
         MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 7, false, "Seal Away", 1, 700, 24).entry("seal_away").sight().when((mob, target, sl) -> lately(target, sl) != null).cast((mob, target, sl) -> {
             Casts.Cast last = lately(target, sl);
@@ -94,6 +113,73 @@ public final class DoorMobs {
         }));
         MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 5, false, "Nine Planets", 1, 900, 20).entry("nine_planets").cast(DoorMobs::nine));
     }
+
+    // ---------- the magician at 8 ----------
+
+    private static boolean performs(Mob mob, LivingEntity target, ServerLevel sl) {
+        Tricks.Trick fog = Tricks.named("fog"), shock = Tricks.named("electric_shock");
+        if (fog == null || shock == null || !Tricks.does(mob, fog)) return false;
+        Vec3 side = Spells.flatLook(target).yRot((float) Math.PI / (mob.getRandom().nextBoolean() ? 2 : -2));
+        Later.run(sl, 20, () -> TricksFx.loudNoise(Eyes.all(sl), target.position().add(side.scale(4)).add(0, 1, 0)));
+        Later.run(sl, 35, () -> {
+            if (!mob.isAlive() || !target.isAlive() || target.level() != sl || mob.level() != sl) return;
+            Vec3 spot = Teleport.standNear(mob, sl, target.position().subtract(side.scale(2)), 2);
+            if (spot == null || !Teleport.of(mob).fallGuard(40).go(sl, spot)) return;
+            MobSpells.face(mob, target);
+            Tricks.does(mob, shock);
+        });
+        return true;
+    }
+
+    /** After every Act it bows, and a magician who bows can be struck. */
+    static void bows(Mob mob, ServerLevel sl) {
+        net.lukario.circleofinevitability.root.Root.applyOwned(mob, "door_bow", BOW, net.lukario.circleofinevitability.root.RootRestriction.EVERYTHING);
+        Later.repeat(sl, 1, BOW, tick -> {
+            mob.setXRot(60);
+            return mob.isAlive();
+        });
+    }
+
+    // ---------- the one at 0 ----------
+
+    private static boolean shutsItself(Mob mob, LivingEntity target, ServerLevel sl) {
+        if (SHUT.containsKey(mob.getUUID())) return false;
+        SHUT.put(mob.getUUID(), false);
+        DoorsFx.closeEverything(Eyes.all(sl), mob);
+        Everything.around(sl, mob.blockPosition(), 24, 8, false);
+        for (net.minecraft.server.level.ServerPlayer one : sl.players()) if (one.distanceTo(mob) < 64) one.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Every door is shut. It has to open one to reach you."));
+        for (int blow = 0; blow < BLOWS; blow++) Later.run(sl, 60 + blow * BETWEEN, () -> opensOne(mob, target, sl));
+        Later.run(sl, 60 + BLOWS * BETWEEN, () -> SHUT.remove(mob.getUUID()));
+        return true;
+    }
+
+    /** One Door beside you, and it steps into the frame. Half a second later it strikes; as long as it stands there it can be struck. */
+    private static void opensOne(Mob mob, LivingEntity target, ServerLevel sl) {
+        if (!mob.isAlive() || !target.isAlive() || mob.level() != sl || target.level() != sl || !SHUT.containsKey(mob.getUUID())) return;
+        Vec3 way = Vec3.directionFromRotation(0, mob.getRandom().nextFloat() * 360), spot = Teleport.standNear(mob, sl, target.position().add(way.scale(3)), 2);
+        if (spot == null) return;
+        DoorsFx.opening(Eyes.all(sl), DoorsFx.standing(0, mob.getId()), mob.position(), spot, Spells.yawOf(target.position().subtract(spot)));
+        if (!Teleport.of(mob).fallGuard(40).go(sl, spot)) return;
+        SHUT.put(mob.getUUID(), true);
+        net.lukario.circleofinevitability.status.AbilityLock.apply(mob, STANDS_OPEN);                       // it stands in the frame and strikes, nothing else
+        net.lukario.circleofinevitability.root.Root.applyOwned(mob, "door_frame", STANDS_OPEN, java.util.Set.of(net.lukario.circleofinevitability.root.RootRestriction.MOVE));
+        MobSpells.face(mob, target);
+        Later.run(sl, STRIKES, () -> {
+            if (!mob.isAlive() || !target.isAlive() || target.level() != sl || mob.distanceTo(target) > 5.5) return;
+            mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            DoorPathway.strike(mob, target, BLOW, false);
+            DoorLocks.openNext(mob, target);
+        });
+        Later.run(sl, STANDS_OPEN, () -> SHUT.computeIfPresent(mob.getUUID(), (id, open) -> false));
+    }
+
+    /** Behind shut doors next to nothing reaches it; in the open one everything does, and half as much again. */
+    static float softens(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        Boolean open = SHUT.isEmpty() || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) ? null : SHUT.get(victim.getUUID());
+        return open == null ? amount : open ? amount * 1.5f : amount * .1f;
+    }
+
+    static void stops() { SHUT.clear(); }
 
     private static Casts.@Nullable Cast lately(LivingEntity target, ServerLevel sl) {
         Casts.Cast last = Casts.last(target);
@@ -128,13 +214,6 @@ public final class DoorMobs {
             return true;
         });
         return true;
-    }
-
-    /** From Sequence 2 on a pearl lands in front of it. */
-    static @Nullable Vec3 pearl(ServerPlayer thrower, ServerLevel sl, Vec3 lands) {
-        for (Mob mob : sl.getEntitiesOfClass(Mob.class, new AABB(lands, lands).inflate(48), mob -> mob.isAlive() && mob.getTarget() == thrower && DoorPathway.isDoor(mob, 2)))
-            return Teleport.standNear(thrower, sl, mob.position().add(Spells.flatLook(mob).scale(2)), 3);
-        return null;
     }
 
     private static void trick(String id, int cooldown, double range) {

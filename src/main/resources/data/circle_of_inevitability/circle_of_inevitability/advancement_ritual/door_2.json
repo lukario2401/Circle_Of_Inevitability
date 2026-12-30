@@ -1,0 +1,19 @@
+{
+  "pathway": "Door",
+  "sequence": 2,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "legends",
+      "count": 9,
+      "apart": 200,
+      "dimensions": [
+        "minecraft:the_nether",
+        "minecraft:the_end"
+      ]
+    }
+  ]
+}

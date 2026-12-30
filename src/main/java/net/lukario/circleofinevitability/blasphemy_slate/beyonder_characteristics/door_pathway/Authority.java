@@ -35,6 +35,11 @@ public enum Authority {
         this.heldFrom = heldFrom;
     }
 
+    /** The server's own switch for its Permission (config doorPermission&lt;Name&gt;). */
+    public boolean allowed = true;
+
+    public String configName() { return "doorPermission" + Character.toUpperCase(id.charAt(0)) + id.substring(1); }
+
     /** The colour with everything it needs for particles and lines (0xFFRRGGBB). */
     public int argb() {
         return 0xFF000000 | rgb;

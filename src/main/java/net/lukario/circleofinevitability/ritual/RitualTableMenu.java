@@ -89,7 +89,7 @@ record RitualTableMenu(ResourceKey<Level> dimension, BlockPos pos, int playerEnt
             return;
         }
         if (!faith.hasAssignment()) faith.bind(pos);
-        var altar = RitualAltar.inspect(player.level(), pos);
+        var altar = RitualAltar.inspect(player, pos);
         var menu = menu(deity.name() + " · " + (faith.exalted() ? "Favour " + faith.favour() : "Friendship " + faith.friendship()) + "/100");
         option(menu, "white_angel/blessing", "Offerings", -85, -56, "Gifts, blood and prayer",
                 "Choose the cost and see the friendship it earns.", false, this::offerings);
@@ -126,7 +126,7 @@ record RitualTableMenu(ResourceKey<Level> dimension, BlockPos pos, int playerEnt
 
     private void giftPage(ServerPlayer p, int page) {
         Worship f = new Worship(p);
-        RitualAltar altar = RitualAltar.inspect(p.level(), pos);
+        RitualAltar altar = RitualAltar.inspect(p, pos);
         AbilityMenu menu = menu("Offerings · " + waitText(f, "offering_ready"));
         var gifts = f.deity.offerings();
         int room = f.room(altar, false);
@@ -161,7 +161,7 @@ record RitualTableMenu(ResourceKey<Level> dimension, BlockPos pos, int playerEnt
         Worship f = new Worship(p);
         if (!f.hasAssignment()) f.bind(pos);
         var t = f.task();
-        var altar = RitualAltar.inspect(p.level(), pos);
+        var altar = RitualAltar.inspect(p, pos);
         var menu = menu("Ritual task · " + waitText(f, "task_ready"));
         int done = f.taskProgress(pos);
         String terms = t.instructions() + " Earn up to " + t.reward() + (f.exalted() ? " favour" : " friendship")
@@ -178,7 +178,7 @@ record RitualTableMenu(ResourceKey<Level> dimension, BlockPos pos, int playerEnt
     }
 
     private void structure(ServerPlayer p) {
-        RitualAltar altar = RitualAltar.inspect(p.level(), pos);
+        RitualAltar altar = RitualAltar.inspect(p, pos);
         var menu = menu("Altar " + altar.rank() + "/3 · Friendship cap " + altar.limit());
         p.sendSystemMessage(Component.literal(altar.pattern()));
         for (var missing : altar.missing()) {
@@ -204,7 +204,7 @@ record RitualTableMenu(ResourceKey<Level> dimension, BlockPos pos, int playerEnt
 
     private void higher(ServerPlayer p) {
         Worship f = new Worship(p);
-        var altar = RitualAltar.inspect(p.level(), pos);
+        var altar = RitualAltar.inspect(p, pos);
         var menu = menu("Higher favour · " + f.favour() + "/100");
         p.sendSystemMessage(Component.literal("Sanctuary tasks replenish favour. One point fades every two online minutes. Rank seven needs 50."));
         if (f.deity.revival()) {
@@ -220,7 +220,7 @@ record RitualTableMenu(ResourceKey<Level> dimension, BlockPos pos, int playerEnt
 
     private void heartScreen(ServerPlayer player) {
         Worship faith = new Worship(player);
-        if (!faith.canSacrifice(RitualAltar.inspect(player.level(), pos))) { home(player); return; }
+        if (!faith.canSacrifice(RitualAltar.inspect(player, pos))) { home(player); return; }
         AbilityMenu menu = menu("Give up one maximum heart?");
         option(menu, "filthy_monarch/blood_burst", "Sacrifice heart", -68, 0,
                 "Max health decreases by 2", "This cost lasts through death and relogging. Change faith to recover the heart.",

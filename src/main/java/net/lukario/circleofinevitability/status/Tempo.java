@@ -62,9 +62,15 @@ public final class Tempo {
     // API
     // =========================
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> UNSLOWED = new java.util.ArrayList<>();
+
+    /** Once, in a static block: while it says true nothing slows this one's time. Being faster still works. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { UNSLOWED.add(rule); }
+
     /** For so many ticks this body lives at 'speed' (0.33 = a third, 2 = twice as fast), for the reason 'name'. The same name starts over. */
     public static void apply(LivingEntity target, String name, double speed, int ticks) {
         if (target.level().isClientSide() || ticks <= 0 || !target.isAlive() || !Double.isFinite(speed)) return;
+        if (speed < 1) for (var rule : UNSLOWED) if (rule.test(target)) return;
         Body body = BODIES.get(target.getUUID());
         if (body == null || body.who != target) BODIES.put(target.getUUID(), body = new Body(target));
         body.reasons.put(name, new Reason(Math.clamp(speed, SLOWEST, FASTEST), target.level().getGameTime() + ticks));

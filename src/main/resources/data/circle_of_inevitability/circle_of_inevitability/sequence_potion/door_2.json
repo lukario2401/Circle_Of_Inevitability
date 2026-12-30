@@ -1,0 +1,22 @@
+{
+  "pathway": "Door",
+  "sequence": 2,
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    },
+    {
+      "item": "minecraft:soul_sand",
+      "count": 8
+    },
+    {
+      "item": "minecraft:glowstone",
+      "count": 8
+    }
+  ]
+}

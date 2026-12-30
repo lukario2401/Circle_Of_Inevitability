@@ -4,7 +4,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.lukario.circleofinevitability.combat.Permissions;
 import net.lukario.circleofinevitability.menu.AbilityGuide;
+import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.network.COpenGuidePacket;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.minecraft.commands.CommandSourceStack;
@@ -70,6 +72,14 @@ public class SequenceCommands {
                             return 1;
                         }))
 
+                // /beyonder permission [<id> on|off]: what nobody does near you without your permission
+                .then(Commands.literal("permission")
+                        .executes(ctx -> permissions(ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("permission", StringArgumentType.word())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Permissions.of(ctx.getSource().getPlayerOrException()).stream().map(Permissions.Permission::id), builder))
+                                .then(Commands.literal("on").executes(ctx -> permission(ctx.getSource(), StringArgumentType.getString(ctx, "permission"), true)))
+                                .then(Commands.literal("off").executes(ctx -> permission(ctx.getSource(), StringArgumentType.getString(ctx, "permission"), false)))))
+
                 // /beyonder digestion <player> <0-100>
                 .then(Commands.literal("digestion")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -119,6 +129,40 @@ public class SequenceCommands {
                                         .executes(ctx -> setSpirituality(ctx.getSource(), EntityArgument.getPlayers(ctx, "players"),
                                                 StringArgumentType.getString(ctx, "amount"))))))
         );
+    }
+
+    /** A list: a click switches one. */
+    private static int permissions(ServerPlayer player) {
+        List<Permissions.Permission> all = Permissions.of(player);
+        if (all.isEmpty()) {
+            player.sendSystemMessage(Component.literal("You hold no authority yet."));
+            return 0;
+        }
+        all.stream().filter(one -> one.isAllowed() && Permissions.isOn(player, one)).max(java.util.Comparator.comparingDouble(one -> one.reach(player))).ifPresent(one -> one.show(player));
+        AbilityList list = AbilityList.create("permissions").title("Your Permissions").hint("A click switches one on or off");
+        for (Permissions.Permission one : all) {
+            boolean on = Permissions.isOn(player, one);
+            list.row("ability_menus/" + one.pathway().toLowerCase(java.util.Locale.ROOT).replace(' ', '_') + "_pathway/permission_" + one.id(), one.title(),
+                    !one.isAllowed() ? "off on this server" : on ? "on, within " + Math.round(one.reach(player)) + " blocks" : "off").description(one.text()).marked(on && one.isAllowed()).locked(!one.isAllowed());
+        }
+        list.onPick((you, picks) -> {
+            if (picks.isEmpty()) return;
+            Permissions.Permission one = all.get(picks.getFirst());
+            Permissions.turn(you, one, !Permissions.isOn(you, one));
+            permissions(you);
+        }).open(player);
+        return all.size();
+    }
+
+    private static int permission(CommandSourceStack source, String id, boolean on) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        for (Permissions.Permission one : Permissions.of(player)) if (one.id().equals(id)) {
+            Permissions.turn(player, one, on);
+            source.sendSuccess(() -> Component.literal("Your Permission of " + one.title() + " is " + (!one.isAllowed() ? "off on this server." : on ? "on, within " + Math.round(one.reach(player)) + " blocks." : "off.")), false);
+            return 1;
+        }
+        source.sendFailure(Component.literal("You do not hold that authority."));
+        return 0;
     }
 
     /** "100" is that much spirituality, "50%" is that share of each player's own maximum. Both stay within 0..max. */

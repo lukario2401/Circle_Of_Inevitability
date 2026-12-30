@@ -1,0 +1,110 @@
+{
+  "pathway": "Door",
+  "rules": [
+    {
+      "description": "open a kind of door, lid or gate you never opened before",
+      "sequence": 9,
+      "deed": "new_door",
+      "percent": 2,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "enchant something",
+      "sequence": 9,
+      "statistic": "minecraft.custom:minecraft.enchant_item",
+      "percent": 1,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "an Act in front of a villager or a player",
+      "sequence": 8,
+      "deed": "act_seen",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "an enemy strikes your image",
+      "sequence": 8,
+      "deed": "image_struck",
+      "percent": 1,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "walk to what the Crystal Ball showed you",
+      "sequence": 7,
+      "deed": "ball_found",
+      "percent": 3,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "step out of the way of a blow you felt coming",
+      "sequence": 7,
+      "deed": "blow_avoided",
+      "percent": 1,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "write a page you never had before",
+      "sequence": 6,
+      "deed": "new_page",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "see a kind of village you never saw",
+      "sequence": 6,
+      "deed": "new_village",
+      "percent": 2,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "enter a biome you have never been to",
+      "sequence": 5,
+      "deed": "new_biome",
+      "percent": 2,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "somebody looks for you and finds nothing",
+      "sequence": 4,
+      "deed": "not_found",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "hide an enemy from its friends",
+      "sequence": 4,
+      "deed": "enemy_hidden",
+      "percent": 1,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "enter a kind of structure you never entered",
+      "sequence": 3,
+      "deed": "new_structure",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "somebody reads a book you signed",
+      "sequence": 2,
+      "deed": "book_read",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "bring a scene somewhere else",
+      "sequence": 2,
+      "deed": "scene_brought",
+      "percent": 1,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "find what somebody else has lost",
+      "sequence": 1,
+      "deed": "lost_found",
+      "percent": 3,
+      "cooldown_seconds": 30
+    }
+  ]
+}

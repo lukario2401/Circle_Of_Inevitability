@@ -1,0 +1,25 @@
+{
+  "pathway": "Door",
+  "sequence": 0,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "time",
+      "is": "night"
+    },
+    {
+      "type": "weather",
+      "is": "thunder"
+    },
+    {
+      "type": "sealed_in",
+      "blocks": [
+        "minecraft:obsidian",
+        "minecraft:crying_obsidian"
+      ]
+    }
+  ]
+}

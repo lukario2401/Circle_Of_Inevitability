@@ -40,6 +40,8 @@ import java.util.function.Predicate;
  *
  * Something that should know about every teleport made through here (a Safe Landing, a trail left behind):
  *   Teleport.addListener((entity, from, to) -> ...)    // once, in a static block
+ * Something that decides where others come out, or that nobody moves somebody:
+ *   Teleport.addTurn((who, to, feet) -> ...)           // another spot, the same one, or null: it does not happen
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -92,6 +94,10 @@ public final class Teleport {
     public boolean go(ServerLevel sl, Vec3 feet) {
         if (feet == null || !who.isAlive() || who.level() != sl) return false;
         if (isStopped(who) || !ignoreRoots && !canGo(who)) return false;
+        for (Turn rule : TURNS) {
+            feet = rule.turned(who, sl, feet);
+            if (feet == null) return false;
+        }
         Vec3 from = who.position();
         who.teleportTo(feet.x, feet.y, feet.z);
         who.fallDistance = 0;
@@ -116,6 +122,7 @@ public final class Teleport {
         if (to == null || feet == null || !who.isAlive()) return false;
         if (who.level() == to) return go(to, feet);
         if (isStopped(who) || !ignoreRoots && !canGo(who)) return false;
+        for (Turn rule : TURNS) if (rule.turned(who, to, feet) == null) return false;
         Vec3 from = who.position();
         Entity arrived = who.teleport(new TeleportTransition(to, feet, Vec3.ZERO, who.getYRot(), who.getXRot(),
                 TeleportTransition.DO_NOTHING));
@@ -163,6 +170,15 @@ public final class Teleport {
     public static void addStop(Predicate<LivingEntity> rule) {
         STOPS.add(rule);
     }
+
+    /** Where a teleport ends instead: 'feet' leaves it alone, null stops it. Into another world only the null counts. */
+    @FunctionalInterface
+    public interface Turn { Vec3 turned(LivingEntity who, ServerLevel to, Vec3 feet); }
+
+    private static final List<Turn> TURNS = new ArrayList<>();
+
+    /** Once, in a static block: somebody else decides where they come out (the Permission of Space). Asked last, when they would really go. */
+    public static void addTurn(Turn rule) { TURNS.add(rule); }
 
     public static boolean isStopped(LivingEntity entity) {
         for (Predicate<LivingEntity> rule : PASSES) if (rule.test(entity)) return false;

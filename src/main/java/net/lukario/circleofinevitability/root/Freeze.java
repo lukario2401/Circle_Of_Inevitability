@@ -81,6 +81,8 @@ public final class Freeze {
     public static void apply(LivingEntity target, int ticks) {
         if (ticks <= 0 || !target.isAlive() || !(target.level() instanceof ServerLevel sl) || isImmune(target)) return;
 
+        int asked = ticks;
+        ticks = Root.scaledTicks(target, RootRestriction.MOVE, ticks);          // Root.addDurationScale counts for ice as well
         CompoundTag tag = freezeTag(target);
         int left = tag == null ? 0 : tag.getIntOr(TICKS, 0);
         if (ticks <= left) return; // already frozen for at least that long
@@ -97,7 +99,7 @@ public final class Freeze {
         }
         tag.putInt(TICKS, ticks);
         hold(target);
-        if (!(target instanceof Mob)) Root.apply(target, ticks, RootRestriction.EVERYTHING);
+        if (!(target instanceof Mob)) Root.apply(target, asked, RootRestriction.EVERYTHING);
     }
 
     private static final List<Predicate<LivingEntity>> IMMUNE = new ArrayList<>();

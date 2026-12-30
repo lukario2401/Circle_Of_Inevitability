@@ -225,6 +225,20 @@ final class Travels {
         return AbilityWheel.Result.DONE;
     }
 
+    /** Somebody a Door of yours leads to for a while: a pin of theirs in the list of the Traveler's Door. */
+    /** A Traveler's Door of theirs leads to this one now. */
+    static boolean leadsTo(ServerPlayer player, net.minecraft.world.entity.Entity one) {
+        long now = player.level().getServer().overworld().getGameTime();
+        return PINS_OF.getOrDefault(player.getUUID(), List.of()).stream().anyMatch(pin -> pin.who.equals(one.getUUID()) && pin.until > now);
+    }
+
+    static void pins(ServerPlayer player, net.minecraft.world.entity.Entity one, String name, int ticks) {
+        List<Pin> all = PINS_OF.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+        long until = player.level().getServer().overworld().getGameTime() + ticks;
+        all.removeIf(pin -> pin.who.equals(one.getUUID()) && pin.until < until);
+        if (all.stream().noneMatch(pin -> pin.who.equals(one.getUUID()))) all.add(new Pin(one.getUUID(), name, until));
+    }
+
     // ---------- Coordinate ----------
 
     static AbilityWheel.Result writes(ServerPlayer player, ServerLevel sl) {

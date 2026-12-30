@@ -1,0 +1,22 @@
+{
+  "pathway": "Door",
+  "sequence": 6,
+  "ingredients": [
+    {
+      "item": "minecraft:writable_book",
+      "count": 1
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 3
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:blue_ice",
+      "count": 1
+    }
+  ]
+}

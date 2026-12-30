@@ -157,6 +157,8 @@ public final class Spells {
     private static final java.util.List<java.util.function.BiPredicate<LivingEntity,LivingEntity>> SEPARATIONS=new java.util.ArrayList<>();
     /** Sealed spaces make bodies inaccessible without treating enemies as allies. */
     public static void addSeparationCheck(java.util.function.BiPredicate<LivingEntity,LivingEntity> check){SEPARATIONS.add(check);}
+    /** Two who cannot reach each other for any reason a check names. */
+    public static boolean areSeparated(LivingEntity one, LivingEntity other) { for (var check : SEPARATIONS) if (check.test(one, other)) return true; return false; }
     private static final List<Predicate<LivingEntity>> SIDELESS = new ArrayList<>();
     /** Where nobody has a side (the Chaos Mist Pathway's Deconstruct: friend and foe): two for whom this holds are never friends. */
     public static void addSidelessCheck(Predicate<LivingEntity> check) { SIDELESS.add(check); }

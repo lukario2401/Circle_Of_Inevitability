@@ -79,6 +79,7 @@ final class Times {
         if (then == null) then = History.asFarAs(one, BACK - 10);
         Rewind.Moment how = Rewind.moment(one, 10);
         if (then == null || how == null) return DoorPathway.refuse(player, "You have not known it for long enough.");
+        if (one != player && net.lukario.circleofinevitability.combat.Rewind.isImmune(one)) return DoorPathway.refuse(player, "Time does not find it.");
         Vec3 place = then.position();
         PositionFx.whereItWas(Eyes.all(sl), one, place, PositionFx.Stance.STANDS);
         boolean foe = Spells.isEnemy(player, one);

@@ -67,6 +67,18 @@ public final class Suppression {
         EXEMPT.add(rule);
     }
 
+    private static final List<java.util.function.ToDoubleFunction<Player>> OUTBREAKS = new ArrayList<>();
+
+    /** The opposite: while this answers more than 1, nothing holds this bearer's downsides back, and what grows or costs does so that many times as fast. */
+    public static void addOutbreak(java.util.function.ToDoubleFunction<Player> times) { OUTBREAKS.add(times); }
+
+    /** How far the downsides of what they carry have broken out: 1 is as always. */
+    public static double outbreak(Player player) {
+        double most = 1;
+        for (java.util.function.ToDoubleFunction<Player> one : OUTBREAKS) most = Math.max(most, one.applyAsDouble(player));
+        return most;
+    }
+
     private record Cached(long time, double value) {}
 
     private static final Map<UUID, Map<String, Cached>> CACHE = PlayerMap.untilLogout();
@@ -91,6 +103,7 @@ public final class Suppression {
      * check) before it bites, and each of those asks this too, so a new artifact that follows them is covered.
      */
     public static boolean complete(Player player) {
+        if (outbreak(player) > 1) return false;
         for (java.util.function.Predicate<Player> rule : EXEMPT) if (rule.test(player)) return true;
         return net.lukario.circleofinevitability.item.armor.UnshadowedArmor.wearing(player, net.minecraft.world.entity.EquipmentSlot.HEAD);
     }
@@ -104,14 +117,14 @@ public final class Suppression {
         if (cached != null && cached.time == now) return cached.value;
         double kept = 1 - fromPathway(sp);
         for (Source source : SOURCES) kept *= 1 - Math.clamp(source.share(sp, artifactId), 0, 1);
-        double value = Math.clamp(1 - kept, 0, MAX);
+        double value = outbreak(sp) > 1 ? 0 : Math.clamp(1 - kept, 0, MAX);
         mine.put(artifactId, new Cached(now, value));
         return value;
     }
 
     /** What still gets through: 1 - of(). */
     public static double remaining(Player player, String artifactId) {
-        return 1 - of(player, artifactId);
+        return (1 - of(player, artifactId)) * outbreak(player);
     }
 
     /** A cost or growth after suppression: amount x remaining. */

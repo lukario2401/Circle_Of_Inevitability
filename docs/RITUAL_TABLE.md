@@ -64,6 +64,10 @@ After the third heart sacrifice, report tasks at a rank-three sanctuary to fill 
 
 At 100 favour, a Lord of the Mysteries worshipper can select **Higher favour → Invoke miracle** at a complete sanctuary. The original three sacrificed hearts qualify. The armed miracle lasts while favour remains and rescues its worshipper once from an eligible lethal hit, restoring half of current maximum health. It consumes the remaining favour and starts a two-hour real-time cooldown. The mod’s prohibitions on resurrection and ward-piercing damage still apply. Refill the pool and invoke the miracle again for a later rescue.
 
+## Pathways with a gift for rituals
+
+For a Door Beyonder every table counts as one rank higher, 3 at most, and from Sequence 4 on the open sky is altar enough. In code, once: `RitualAltar.addRank(player -> 1)` and `RitualAltar.addOpenSky(player -> true)`. Ask `RitualAltar.rank(player, table)`, not the blocks, so that it counts.
+
 ## Operators and data packs
 
 Operators can use `/favour add <player> <amount>` with 1–100 points. Before the third heart, the command grants friendship up to the next heart gate. After it, the command grants replenishable favour. The player confirms each heart sacrifice at a suitable altar.

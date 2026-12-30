@@ -1,0 +1,18 @@
+{
+  "pathway": "Door",
+  "sequence": 3,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "visited",
+      "structures": [
+        "minecraft:end_city",
+        "minecraft:ancient_city",
+        "minecraft:trial_chambers"
+      ]
+    }
+  ]
+}

@@ -142,7 +142,7 @@ public final class Worship {
     }
 
     boolean offer(BlockPos pos, RitualDeity.Offering offering) {
-        int room = room(RitualAltar.inspect(player.level(), pos), false);
+        int room = room(RitualAltar.inspect(player, pos), false);
         boolean heldVial = player.getOffhandItem().is(ModItems.RITUAL_BLOOD_VIAL.get());
         if (room <= 0 || waitSeconds("offering_ready") > 0 || !deity.offerings().contains(offering)
                 || !RitualDeity.pay(player, offering.item(), offering.count())) return false;
@@ -157,7 +157,7 @@ public final class Worship {
     }
 
     boolean donateBlood(BlockPos pos) {
-        int room = room(RitualAltar.inspect(player.level(), pos), false);
+        int room = room(RitualAltar.inspect(player, pos), false);
         float before = player.getHealth();
         var knife = player.getMainHandItem();
         if (!knife.is(ModItems.SACRIFICIAL_KNIFE.get()) || room <= 0 || waitSeconds("blood_ready") > 0
@@ -171,7 +171,7 @@ public final class Worship {
     }
 
     boolean pray(BlockPos pos) {
-        int room = room(RitualAltar.inspect(player.level(), pos), false);
+        int room = room(RitualAltar.inspect(player, pos), false);
         if (room <= 0 || waitSeconds("prayer_ready") > 0 || player.experienceLevel < 1) return false;
         player.giveExperienceLevels(-1);
         data.putLong("prayer_ready", time() + 20 * 300);
@@ -225,7 +225,7 @@ public final class Worship {
     public static boolean prayFree(ServerPlayer player, BlockPos table) {
         Worship worship = new Worship(player);
         if (worship.deity == null) return false;
-        int room = worship.room(RitualAltar.inspect(player.level(), table), false);
+        int room = worship.room(RitualAltar.inspect(player, table), false);
         if (room <= 0 || worship.waitSeconds("prayer_ready") > 0) return false;
         worship.data.putLong("prayer_ready", worship.time() + 20 * 300);
         worship.earn(6, room);
@@ -258,7 +258,7 @@ public final class Worship {
     }
 
     boolean claimTask(BlockPos pos) {
-        int room = room(RitualAltar.inspect(player.level(), pos), true);
+        int room = room(RitualAltar.inspect(player, pos), true);
         if (room <= 0 || taskProgress(pos) < task().count()) return false;
         RitualTask done = task();
         if (done.kind() == RitualTask.Kind.DELIVERY && !RitualDeity.pay(player, done.item().orElseThrow(), done.count())) return false;
@@ -308,7 +308,7 @@ public final class Worship {
     }
 
     boolean sacrifice(BlockPos pos) {
-        if (!canSacrifice(RitualAltar.inspect(player.level(), pos))) return false;
+        if (!canSacrifice(RitualAltar.inspect(player, pos))) return false;
         data.putInt("hearts", hearts() + 1);
         save();
         applyBlessing();
@@ -321,7 +321,7 @@ public final class Worship {
     }
 
     boolean arm(BlockPos pos) {
-        if (!canArm(RitualAltar.inspect(player.level(), pos)) || Decree.violate(player, Decree.Rule.RESURRECTION)) return false;
+        if (!canArm(RitualAltar.inspect(player, pos)) || Decree.violate(player, Decree.Rule.RESURRECTION)) return false;
         data.putBoolean("miracle", true);
         save();
         return true;

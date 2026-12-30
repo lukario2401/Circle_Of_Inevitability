@@ -1,0 +1,19 @@
+{
+  "pathway": "Door",
+  "sequence": 4,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "present",
+      "entities": [
+        "minecraft:warden",
+        "minecraft:wither"
+      ],
+      "count": 1,
+      "radius": 16
+    }
+  ]
+}

@@ -276,7 +276,22 @@ public final class Passages {
         door.touching.addAll(now);
     }
 
+    private static @Nullable Passage passing;
+
+    /** The one somebody is stepping through at this moment, or null: so a rule about teleports can tell whose Door it is. */
+    public static @Nullable Passage now() { return passing; }
+
     private static void walks(Passage door, LivingEntity who) {
+        Passage before = passing;
+        passing = door;
+        try {
+            goes(door, who);
+        } finally {
+            passing = before;
+        }
+    }
+
+    private static void goes(Passage door, LivingEntity who) {
         if (!door.kind.carries.test(door, who) || net.lukario.circleofinevitability.status.Construct.isBuilt(who)) return;     // what is only a thing that somebody conjured stays where it is
         if (door.to != null && door.toLevel != null) {
             door.kind.look.swings(door);

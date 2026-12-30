@@ -57,6 +57,7 @@ final class Nameless {
             target.setCustomName(Component.literal(" "));                                // a boss bar takes its title from here
         }
         DoorLocks.open(player, target, Authority.CONCEALMENT);
+        net.lukario.circleofinevitability.advancing.Acting.did(player, "enemy_hidden");
         Later.run(sl, ticks, () -> { if (!is(target)) named(target); });
     }
 

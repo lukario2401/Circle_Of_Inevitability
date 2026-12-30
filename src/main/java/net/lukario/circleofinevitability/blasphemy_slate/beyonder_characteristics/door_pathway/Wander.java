@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway;
 
+import org.jspecify.annotations.Nullable;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.SpaceFx.Way;
 import net.lukario.circleofinevitability.combat.AirSwings;
@@ -76,11 +77,25 @@ final class Wander {
         String now = Kept.chosen(player, CHOSEN);
         AbilityList list = AbilityList.create("door_wander").title("Where does the Door lead?");
         for (Way way : Way.values()) list.row(DoorPathway.icon("wander_" + way.id), way.title, DoorPathway.isDoor(player, opens(way)) ? "" : "Sequence " + opens(way)).description(says(way)).locked(!DoorPathway.isDoor(player, opens(way))).marked(now.equals(way.id));
-        list.onPick((you, picks) -> { if (!picks.isEmpty()) Kept.choose(you, CHOSEN, Way.values()[picks.getFirst()].id); }).open(player);
+        boolean knows = history(player) != null;
+        list.row(DoorPathway.icon("wander"), "The Historical Void", knows ? "a page of your book" : "shut").description("It is not yours to enter. It opens if you have recorded the power of somebody who can: the page is read, and there it is.").locked(!knows).marked(now.equals(HISTORY));
+        list.onPick((you, picks) -> { if (!picks.isEmpty()) Kept.choose(you, CHOSEN, picks.getFirst() < Way.values().length ? Way.values()[picks.getFirst()].id : HISTORY); }).open(player);
+    }
+
+    private static final String HISTORY = "history", HISTORICAL = "Historical Void";
+
+    /** The page that opens the Historical Void, or null. */
+    private static @Nullable String history(ServerPlayer player) {
+        for (Book.Leaf leaf : Book.leaves(player)) if (Book.what(leaf.what()) instanceof Book.What what && what.name().contains(HISTORICAL)) return leaf.what();
+        return null;
     }
 
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {
         if (isInMirror(player)) return comesOut(player, sl);
+        if (Kept.chosen(player, CHOSEN).equals(HISTORY) && history(player) instanceof String page) {
+            Kept.chooseAll(player, "page", List.of(page));
+            return Reading.cast(player, sl);
+        }
         for (Way way : Way.values()) if (way.id.equals(Kept.chosen(player, CHOSEN)) && DoorPathway.isDoor(player, opens(way))) return goes(player, sl, way);
         choose(player);
         return AbilityWheel.Result.FREE;

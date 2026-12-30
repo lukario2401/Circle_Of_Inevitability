@@ -552,7 +552,7 @@ public final class DoorSpaceGameTests {
         for (var one : MobAbilities.of(DoorPathway.PATHWAY)) if (one.name().equals("Blink")) h.assertTrue(one.cast().run(husk, p, h.getLevel()), "it Blinks");
         h.assertTrue(husk.getZ() < p.getZ() && husk.distanceTo(p) < 3, "behind you: " + husk.position().subtract(p.position()));
         h.assertTrue(StandingDoors.of(husk).size() == 1, "and leaves its Door");
-        h.assertTrue(DoorMobs.pearl(p, h.getLevel(), at(h, 1.5, 1, 9.5)) instanceof Vec3 lands && lands.distanceTo(husk.position()) < 4, "your pearl lands in front of it");
+        h.assertTrue(DoorPermissions.lands(p, h.getLevel(), at(h, 1.5, 1, 9.5)) instanceof Vec3 lands && lands.distanceTo(husk.position()) < 4, "your pearl lands in front of it");
         h.succeed();
     }
 
@@ -572,6 +572,7 @@ public final class DoorSpaceGameTests {
         ServerPlayer p = player(h, 9);
         Mob husk = mob(h, EntityTypes.HUSK, 1.5, 9.5);
         BeyonderMobs.make(husk, DoorPathway.PATHWAY, 1);
+        husk.setNoAi(true);                                                    // (or it Blinks away now and then)
         husk.setTarget(p);
         for (var one : MobAbilities.of(DoorPathway.PATHWAY)) if (one.name().equals("Nine Planets")) h.assertTrue(one.cast().run(husk, p, h.getLevel()), "nine of it");
         h.runAfterDelay(10, () -> {

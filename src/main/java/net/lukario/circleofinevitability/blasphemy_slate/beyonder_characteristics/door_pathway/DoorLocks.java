@@ -64,6 +64,8 @@ public final class DoorLocks {
 
     private static @Nullable LivingEntity moved;
 
+    static boolean isMoved(LivingEntity who) { return who == moved; }
+
     /** You move them, not they themselves: their open Space lock does not stop that. */
     static void moves(LivingEntity who, Runnable action) {
         LivingEntity before = moved;
@@ -129,6 +131,9 @@ public final class DoorLocks {
     /** Milk. */
     static void clean(LivingEntity who) {
         if (LOCKS.open(who).isEmpty()) return;
+        // what a god has opened no milk shuts
+        if (who.level().getServer() != null) for (Locks.Pair<Authority> pair : LOCKS.pairs(who.level().getServer()))
+            if (pair.who().equals(who.getUUID()) && find(who.level().getServer(), pair.opener()) instanceof LivingEntity you && DoorPermissions.keepsSeals(you) && you != who) return;
         LOCKS.shut(who);
         if (who.level() instanceof ServerLevel sl) LocksFx.bangShut(Eyes.all(sl), who, who);
         Root.removeOwned(who, "door_space_lock");
@@ -180,6 +185,7 @@ public final class DoorLocks {
                 if (you.distanceTo(who) <= SEEN && who.isAlive()) {
                     LocksFx.row(you, who, pair.open());
                     if (pair.open().size() >= 3) LocksFx.control(you, who);
+                    if (pair.open().contains(Authority.DOOR) && DoorPathway.isDoor(you, 0)) DoorsFx.keyholeMark(Eyes.only(you), who, you, LocksFx.ROW_EVERY + 1, "door_keyhole_mark");
                 }
                 if (now % 20 == 0 && pair.open().contains(Authority.POSITION)) PositionFx.pin(you, who);
             }

@@ -53,6 +53,11 @@ public final class DoorGuide {
         passive(cards, 5, "coordinate", "Never lost", "Your Coordinates stand on the horizon as small stars. Stepping out of a Door never hurts, however deep you were falling.", "never_lost");
         passive(cards, 4, "ask_what_next", "Starry eyes", "Blindness, darkness, nausea and illusions break after 1 second, and what is invisible glimmers.", "starry_eyes");
         passive(cards, 4, "star_charm", "Worms of Star", "Your body is made of them. Only a quarter of an attack on your mind is left. A blow that would kill you scatters them, and they gather at your nearest standing Door with 30% of your health. Without a Door there is no return. Then they rest for 10 minutes.", "worms_of_star");
+        passive(cards, 9, "door_opening", "Ritualistic Magic", "A Ritual Table counts as one rank higher for you, 3 at most.", "ritualistic_magic");
+        passive(cards, 3, "travelers_door", "At home anywhere", "Water, cold, hot ground, thin air and the void do nothing to you. If you fall out of the world, you step out of a Door above it. Stand still for 2 seconds, and creatures do not see you.", "at_home");
+        passive(cards, 3, "coordinate", "Prayers", "You hear a friend within 128 blocks who has less than 30% health, and for 10 seconds your Traveler's Door leads to them.", "prayers");
+        for (Authority one : Authority.values()) if (DoorPermissions.of(one) != null) cards.add(card("The Permissions", "The Permission of " + one.title, "permission_" + one.id, DoorPermissions.of(one).text(),
+                "It reaches 32 blocks at Sequence 2, 64 at 1 and 128 at 0. /beyonder permission switches it off and on.", one.heldFrom));
         return new AbilityGuide("Door", cards);
     }
 

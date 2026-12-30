@@ -1,0 +1,22 @@
+{
+  "pathway": "Door",
+  "sequence": 4,
+  "ingredients": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 2
+    },
+    {
+      "item": "minecraft:water_bucket",
+      "count": 1
+    }
+  ]
+}

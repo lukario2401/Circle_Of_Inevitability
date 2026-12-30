@@ -4,7 +4,7 @@ Every living thing is shut with seven locks. You open them one after the other, 
 
 Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DoorGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built so far: all seven keys**, the Mythical Forms, the locks, the standing Doors and what works by itself at those Sequences. The Permissions, the potions, the ritual and the Uniqueness follow.
+**Built:** all seven keys, the Mythical Forms, the locks, the standing Doors, the Permissions, what works by itself, the potions, rituals and acting, and the creatures. The design has a list of further ideas; none of them is built.
 
 ## Built
 
@@ -21,8 +21,10 @@ Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 5, Space (5): Blink, Traveler's Door, Coordinate, Invisible Hand (5), Exile (4), Space Tearing, Wander (3), Make Them Wander (2), Nine Planets (1), Collapse, Another World, Everywhere (0) | `Space`, `Blink`, `Travels`, `Hands`, `ExileDoors`, `Rifts`, `Wander`, `Crowds`, `Planets`, `AnotherWorld`, `Everywhere` |
 | Key 6, Concealment and Conceptualization (4): Conceal a Place, Concealed Room, Keep a Secret, Transfiguration, Star Charm, Mythical Form (4), Turn into a Toy, Symbolization (2), Strike Out a Name, Conceptualize (0) | `Secrets`, `Concealing`, `Rooms`, `KeptSecrets`, `Nameless`, `Changes`, `Charms`, `MythicalForms`, `Toys`, `Globes` |
 | Key 7, Seals (3): Spatial Cage (3), Starlight Seal (2), Space-Time Labyrinth, Starry Sky, Seal Away (1), Dark Sphere (0) | `Seals`, `Cages`, `BodySeals`, `Labyrinth`, `StarrySky`, `SealAway`, `Laws`, `DarkSphere` |
+| The seven Permissions, from Sequence 2 on | `DoorPermissions` (on `combat/Permissions`) |
+| Potions, rituals and acting | [below](#becoming-stronger), the files named `door_*.json` and `acting/door.json`, `Ascension` |
 | Coordinates: places with a name, from Sequence 5 on: 4, 8, 16, 32 and any number from 1 on | `Coordinates` |
-| By itself: Hard to keep, Audience, Premonition, Reader's eye, Never lost, Starry eyes, Worms of Star | `DoorPassives`, `Readers`, `Travels`, `Worms` |
+| By itself: Hard to keep, Ritualistic Magic, Audience, Premonition, Reader's eye, Never lost, Starry eyes, Worms of Star, At home anywhere, Prayers | `DoorPassives`, `Readers`, `Travels`, `Worms`, `Home` |
 | Beyonder mobs | `DoorMobs` |
 | The page in the guide | `DoorGuide` |
 
@@ -138,6 +140,8 @@ With the potion of a Scribe fully digested there is a second brown page.
 | Iron Golem | You take half the damage, nothing pushes you, and your fist throws things 6 blocks up. You are slow. |
 | Shulker | You take 80% less damage while you do not move. |
 | Warden | You see nothing, but you feel everything that moves within 24 blocks, and you can shout once for 30 damage: strike at the air. |
+| Spider | You climb every wall, and no web holds you. |
+| Phantom | You glide while you hold the jump key. |
 | Guardian | You breathe water and swim three times as fast, and whoever strikes you takes 4 damage. |
 | Mythical | One arm of theirs: your blows do 60% more, and enemies within 8 blocks go mad and attack whoever is nearest, sometimes you. |
 
@@ -183,7 +187,7 @@ With the potion of a Scribe fully digested there is a second brown page.
 | The Cosmos | Two Doors: the enemy goes in at one and comes out of the other 40 blocks up, burning. 60 damage where it lands, to every enemy within 4 blocks. |
 | A higher dimension | For 10 seconds you see everything within 48 blocks and strike through every wall. Whoever flees finds one Door after another in the way. |
 
-The Historical Void stays shut.
+The Historical Void is not yours to enter. Record that power from somebody who can (the Fool), and the row in the list opens: choosing it reads the page.
 
 **Rules for Another World**
 
@@ -281,7 +285,65 @@ The Historical Void stays shut.
 
 A law is gone within 48 blocks for 30 seconds, and for everybody, you included. Only players in creative and spectator mode are spared. Corruption cannot be sealed.
 
-**Creatures of this Pathway** put you in a Spatial Cage from Sequence 3 on: walk out of the open side. From Sequence 1 on they seal the last ability you used: cast something you do not need just before.
+## The Permissions
+
+They work by themselves and cost nothing: 32 blocks at Sequence 2, 64 at 1, 128 at 0. They bind enemies: hostile creatures, whatever hunts you, other Beyonders and players who are no friends. Never your friends, and nobody of a stronger Sequence. Two who hold the same authority at the same Sequence do not bind each other. Creatures from Sequence 2 on hold Space too: your pearl lands in front of them.
+
+| Permission | From | Nobody near you ... unless you let them |
+|---|---|---|
+| Space | 2 | **teleports**: they come out in front of you with their Space lock open. Nobody teleports you. Your hand and your weapon reach 16 blocks, 24 at Sequence 1 and 48 at 0. At 0 shots from more than 8 blocks away hang in the air and drop |
+| Replication | 2 | **uses a power** without a free page of your book writing it down. Nobody copies, steals or sends back what you do |
+| Position | 1 | **finds you**: 3 seconds after your last touch they lose you, and no sense, map or homing shot helps. Nothing pushes, pulls or swaps you, and you see every enemy in reach through walls. At 0 slowing, rewinding, bad luck, charm, fear and sleep pass you by |
+| Seals | 1 | **holds you**: every hold on you and your friends ends after 1 second, and yours and anybody's on enemies lasts half as long again. The artifacts you carry have no downsides. At 0 nothing holds you at all, and nobody breaks a seal of yours |
+| Door | 0 | **goes through a door**: doors, chests and portals stay shut for them and open by themselves for your side. Spawners are silent, no enemy can summon, and no wall or ban stops you or your friends |
+| Concealment | 0 | **writes your name**: in chat, on signs, in the player list and in messages it turns into small stars, and you see whoever tried for 30 seconds. Nothing in reach is hidden from you |
+| Conceptualization | 0 | **says what you are**: poison, curses, marks and transformations have nothing to take hold of. Blows, shots, fire and falls do 60% less |
+
+`/beyonder permission` lists yours; a click switches one off or on, and so does `/beyonder permission space off`. A server switches one off for everybody with `doorPermissionSpace` and so on in the config. `doorHidesNames` off: names stay readable.
+
+## Becoming stronger
+
+How potions, rituals and acting work: [ADVANCING.md](../../ADVANCING.md). `/beyonder advance` shows what you need.
+
+| To | Ritual (from 5 on, with the potion in hand at a Ritual Table) |
+|---|---|
+| 5 | Altar rank 2. Four lodestones that you set down yourself and that still stand, 500 blocks from each other |
+| 4 | Altar rank 3. A Warden or a Wither within 16 blocks |
+| 3 | Altar rank 3. Since the last potion you have stood in an End city, an ancient city and trial chambers |
+| 2 | Altar rank 3. Nine books that you signed, on lecterns in the Nether or the End, 200 blocks from each other |
+| 1 | Altar rank 3. In the End, 1500 blocks from the middle, with a lit beacon within 8 blocks |
+| 0 | Altar rank 3. At night in a thunderstorm, in a closed room of obsidian |
+
+Whoever becomes the Door is noticed: for one minute every door, hatch and gate near every player in every world swings open, and all holds are half as long.
+
+| Sequence | Acting |
+|---|---|
+| 9 | Open a kind of door, lid or gate for the first time. Enchant something |
+| 8 | An Act that a villager or a player sees. An enemy strikes your image |
+| 7 | Walk to what the Crystal Ball showed you. Step out of the way of a blow you felt coming |
+| 6 | Write a page you never had. See a kind of village for the first time |
+| 5 | Enter a biome for the first time |
+| 4 | Somebody looks for you and finds nothing. Hide an enemy from its friends |
+| 3 | Enter a kind of structure for the first time |
+| 2 | Somebody reads a book you signed. Bring a scene somewhere else |
+| 1 | Pick up what another player threw away, or open a chest that nobody has opened |
+
+## Creatures of this Pathway
+
+Each can be beaten by noticing one thing.
+
+| Sequence | What it does | What helps |
+|---|---|---|
+| 9 | Walks through the wall you hide behind and sends a ray every 3 seconds | A wall is no cover |
+| 8 | Fog, a bang on one side, a shock from the other. After an Act it bows for 1.5 seconds | The bang is never where it is. Strike while it bows |
+| 7 | A Door slams where you stand | Keep moving |
+| 6 | Reads back to you what you did last | Do not open with your best |
+| 5 | Blinks behind you, and its Doors stay | Break them, or wait beside one |
+| 4 | Exiles you once three of your locks are open | Watch your seven stars, carry milk |
+| 3 | Puts you in a cage with one open side. When it is hurt it shows its Mythical Form for 30 seconds | Walk out of the open side. Do not look at the form |
+| 2 | Your pearl lands in front of it. It seals your feet or your eyes for a while | Walk, do not teleport |
+| 1 | Nine of it with nine planets, and your last ability is gone | The real one's planet has a ring. Cast something you do not need just before |
+| 0 | Shuts every door: next to nothing reaches it. Then it opens one for each of five blows | Strike into the open one, while it stands there: half as much again |
 
 ## How each ability grows
 
@@ -407,6 +469,12 @@ A law is gone within 48 blocks for 30 seconds, and for everybody, you included. 
 
 **Seal Away.** *0:* A whole key of a Beyonder instead of one ability, and two laws at once.
 
+**Ritualistic Magic.** *4:* You can hold a ritual under the open sky, without a table.
+
+**At home anywhere.** *2:* Lava too. *1:* Friends within 8 blocks as well.
+
+**Prayers.** *2:* Anywhere in this world. *0:* In every world.
+
 ## Two presses
 
 Exchange, Same Place and Where It Will Be take two presses: the first marks (free), the second acts and is paid. At Sequence 0 Same Place marks up to six: press at nobody, or at a wall, to bring them together. The Star Key is paid when the stars have found the thing, and the next press opens the Door there. Gas Transfer takes a cloud with the first press and puts it down with the second. Pressing Peephole, Dimension Sight or your own mind again always ends them, and that is free.
@@ -418,6 +486,14 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 `doorScenesMoveBlocks` in the config, off: Replicate a Scene can take you to a place, but not bring one here, no place goes into a snow globe, and Another World does not bring out your room.
 
 ## Add your own
+
+**One more thing a Permission does:** in `DoorPermissions` ask `SPACE.over(them)` (whose permission does this one need? null: nobody's), `SPACE.underOf(friend)` (who shelters them?) or `SPACE.holds(player)`, and show `refused(them, Authority.SPACE)` when you stop something. A Permission for another Pathway is five lines: [SPELL_KIT.md](../../SPELL_KIT.md#permissions-not-unless-you-let-them).
+
+**One more passive:** its words in `DoorGuide.guide()`, its steps in `DoorGrowth`, what it does in `Home` or `DoorPassives`.
+
+**Another potion, ritual or way to act:** only the JSON files. A new deed: `Acting.did(player, "my_deed")` where it happens, and a rule that names it.
+
+**One more power for a creature:** one `MobAbilities.register(...)` in `DoorMobs`, with an `.entry("id")` of its own.
 
 **One more step for an ability** ("from Sequence 6 on it also ..."): one `.at(6, "...")` in its line of `DoorGrowth`. The hover text, the guide and the message on advancing have it at once. What it does goes into the ability: `if (sequence <= 6) ...`.
 
@@ -461,4 +537,4 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests`, `DoorSpaceGameTests`, `DoorSecretsGameTests` and `DoorSealsGameTests` play keys 4 to 7, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.
+`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests`, `DoorSpaceGameTests`, `DoorSecretsGameTests` and `DoorSealsGameTests` play keys 4 to 7, `DoorPermissionGameTests` the Permissions, the last passives, acting and the creatures, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.

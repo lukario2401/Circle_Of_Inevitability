@@ -1,0 +1,16 @@
+{
+  "pathway": "Door",
+  "sequence": 1,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "place",
+      "dimension": "minecraft:the_end",
+      "from_middle": 1500,
+      "lit_beacon": 8
+    }
+  ]
+}

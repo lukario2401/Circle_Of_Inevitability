@@ -84,6 +84,8 @@ public final class Slumber {
         if (target.level().isClientSide() || ticks <= 0 || !target.isAlive()) return false;
         if (isImmune(target)) return false;
 
+        int asked = ticks;
+        ticks = Root.scaledTicks(target, RootRestriction.MOVE, ticks);              // Root.addDurationScale counts for sleep as well
         long now = target.level().getGameTime();
         CompoundTag tag = target.getPersistentData().getCompoundOrEmpty(TAG);
         long until = Math.max(now + ticks, tag.getLongOr(UNTIL, 0L));
@@ -93,16 +95,16 @@ public final class Slumber {
         tag.putString("owner", owner);
         target.getPersistentData().put(TAG, tag);
 
-        int left = (int) (until - now);
+        int left = (int) (until - now), root = (int) Math.clamp(Math.round((double) left * asked / ticks), 1, Integer.MAX_VALUE);       // the root scales itself
         if (kind == Kind.LIMP) {
             Root.removeOwned(target, TAG);
-            Root.applyOwned(target, TAG, left, java.util.EnumSet.of(RootRestriction.ATTACK,
+            Root.applyOwned(target, TAG, root, java.util.EnumSet.of(RootRestriction.ATTACK,
                     RootRestriction.ABILITIES, RootRestriction.JUMP, RootRestriction.USE_ITEMS));
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, left, 3, false, false));
             target.setSprinting(false);
         } else {
             Root.removeOwned(target, TAG);
-            Root.applyOwned(target, TAG, left, RootRestriction.EVERYTHING);
+            Root.applyOwned(target, TAG, root, RootRestriction.EVERYTHING);
             if (target instanceof Player) Blind.apply(target, left);
             if (target instanceof Mob mob) {
                 mob.setTarget(null);

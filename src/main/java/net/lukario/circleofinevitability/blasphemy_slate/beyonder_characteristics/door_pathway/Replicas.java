@@ -293,6 +293,7 @@ final class Replicas {
                 (you, level) -> Beyonder.castAs(you, 0, () -> Echo.weaker(you, BORROWED, () -> Casts.recast(you, one.cast()))) ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED));
         AUTHORITY_OF.put(player.getUUID(), new Lent(pathway, sl.getGameTime() + AUTHORITY, entries));
         ReplicationFx.authority(Eyes.all(sl), player, AUTHORITY, "door_crown_" + player.getId());
+        DoorsFx.emblem(Eyes.all(sl), pathway.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'), player.position().subtract(Spells.flatLook(player).scale(1.2)), player.getYRot() + 180, 100, "door_emblem_" + player.getId());
         Later.run(sl, 2, () -> { if (Spells.casterStillHere(player, sl)) DoorPathway.REPLICATION_KEY.open(player); });
         return AbilityWheel.Result.DONE;
     }

@@ -47,6 +47,8 @@ final class Everything {
             Spells.tell(player, Component.literal(wanted.name() + " is shut away."));
             return null;
         });
+        // Open: the downsides of what enemies carry break out
+        net.lukario.circleofinevitability.item.artifacts.Suppression.addOutbreak(player -> at(player.level()) instanceof State state && state.open && Spells.isEnemy(state.owner, player) ? 2 : 1);
         Teleport.addStop(one -> {
             State state = at(one.level());
             return state != null && !state.open && !isSide(state, one);
@@ -140,7 +142,7 @@ final class Everything {
     }
 
     /** Doors, hatches and gates near here swing open or shut. */
-    private static void around(ServerLevel sl, BlockPos middle, int wide, int high, boolean open) {
+    static void around(ServerLevel sl, BlockPos middle, int wide, int high, boolean open) {
         for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-wide, -high, -wide), middle.offset(wide, high, wide))) {
             if (!sl.isLoaded(pos) || !sl.getBlockState(pos).hasProperty(BlockStateProperties.OPEN)) continue;
             Openables.Thing thing = Openables.at(sl, pos, 9);

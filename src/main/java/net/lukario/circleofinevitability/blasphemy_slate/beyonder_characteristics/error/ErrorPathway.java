@@ -251,6 +251,7 @@ public class ErrorPathway {
     /** What the theft takes from this target, or null if there is nothing to take right now. */
     private static PathwayAbilities.Ability pickToSteal(Player thief, LivingEntity target, Set<PathwayAbilities.Ability> excluded) {
         List<PathwayAbilities.Ability> choices = new ArrayList<>();
+        if (Casts.isSecretive(target)) return null;
         if (hasPathway(target)) {
             Player victim = (Player) target;
             // what their Sequence gives them, and what nobody holds already

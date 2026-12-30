@@ -103,6 +103,7 @@ final class KeptSecrets {
     /** From Sequence 1 on whoever tries to find out goes blind, and you know who it was. */
     private static void asks(LivingEntity reader, LivingEntity one) {
         Secret secret = PEOPLE.get(one.getUUID());
+        if (one.level().getServer().getPlayerList().getPlayer(secret.owner) instanceof ServerPlayer keeper && Spells.isEnemy(keeper, reader)) net.lukario.circleofinevitability.advancing.Acting.did(keeper, "not_found");
         if (!(one.level().getServer().getPlayerList().getPlayer(secret.owner) instanceof ServerPlayer owner) || !DoorPathway.isDoor(owner, 1) || !Spells.isEnemy(owner, reader)) return;
         if (BLINDED.getOrDefault(reader.getUUID(), 0L) > now(one)) return;
         BLINDED.put(reader.getUUID(), now(one) + AGAIN);
@@ -122,10 +123,18 @@ final class KeptSecrets {
 
     /** True: it has been said already, to those near enough, and to everybody else as small stars. */
     static boolean says(ServerPlayer speaker, Component message) {
-        if (PEOPLE.isEmpty()) return false;
+        String written = DoorPermissions.written(message.getString(), speaker, speaker.level().getServer());
+        boolean named = !written.equals(message.getString());
+        if (named) message = Component.literal(written);
+        if (PEOPLE.isEmpty() && !named) return false;
         boolean near = false;
         for (LivingEntity one : speaker.level().getEntitiesOfClass(LivingEntity.class, speaker.getBoundingBox().inflate(HEARD), one -> one.isAlive() && one.distanceTo(speaker) <= HEARD)) near |= isSecret(one);
-        if (!near) return false;
+        if (!near && !named) return false;
+        if (!near) {
+            Component starred = Component.translatable("chat.type.text", speaker.getDisplayName(), message);
+            for (ServerPlayer one : speaker.level().getServer().getPlayerList().getPlayers()) one.sendSystemMessage(starred);
+            return true;
+        }
         Component said = Component.translatable("chat.type.text", speaker.getDisplayName(), message), stars = Component.translatable("chat.type.text", speaker.getDisplayName(), stars(message.getString()));
         for (ServerPlayer one : speaker.level().getServer().getPlayerList().getPlayers()) one.sendSystemMessage(one == speaker || one.level() == speaker.level() && one.distanceTo(speaker) <= HEARD ? said : stars);
         return true;

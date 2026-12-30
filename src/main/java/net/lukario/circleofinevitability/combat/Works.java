@@ -148,6 +148,21 @@ public final class Works {
         }
     }
 
+    // ---------- who is never kept out ----------
+
+    private static final List<java.util.function.BiPredicate<LivingEntity, LivingEntity>> PASSES = new ArrayList<>();
+
+    /** Once, in a static block: (owner, one) no Dome and no Wall of this owner stops this one, and no zone, decree or cage (Zone.addEscape) either. */
+    public static void addPass(java.util.function.BiPredicate<LivingEntity, LivingEntity> rule) {
+        PASSES.add(rule);
+        Zone.addEscape(rule);
+    }
+
+    public static boolean passes(LivingEntity owner, LivingEntity one) {
+        for (var rule : PASSES) if (rule.test(owner, one)) return true;
+        return false;
+    }
+
     // ---------- finding them ----------
 
     public static List<Work> all(ServerLevel sl, Predicate<LivingEntity> whose) {

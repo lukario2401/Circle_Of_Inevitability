@@ -50,7 +50,7 @@ public final class Toy {
 
     /** A toy for 'ticks'. False for the dead. Made again: its time starts over. */
     public static boolean make(LivingEntity target, int ticks) {
-        if (target.level().isClientSide() || ticks <= 0 || !target.isAlive()) return false;
+        if (target.level().isClientSide() || ticks <= 0 || !target.isAlive() || Transformed.isImmune(target)) return false;
         target.getPersistentData().putInt(TAG, ticks);
         GiantForm.of(SIZE).lasts(ticks).onEnd((who, why) -> {
             if (why != GiantForm.Ending.TIME && why != GiantForm.Ending.DIED) end(who);   // grown into something else

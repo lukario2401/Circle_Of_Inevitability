@@ -1,5 +1,17 @@
 package net.lukario.circleofinevitability.advancing;
 
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -29,12 +41,17 @@ import java.util.Map;
  */
 public interface RitualCondition {
 
-    Map<String, MapCodec<? extends RitualCondition>> TYPES = Map.of(
-            "altar_rank", AltarRank.CODEC,
-            "time", Time.CODEC,
-            "weather", Weather.CODEC,
-            "present", Present.CODEC,
-            "offering", Offering.CODEC);
+    Map<String, MapCodec<? extends RitualCondition>> TYPES = Map.ofEntries(
+            Map.entry("altar_rank", AltarRank.CODEC),
+            Map.entry("time", Time.CODEC),
+            Map.entry("weather", Weather.CODEC),
+            Map.entry("present", Present.CODEC),
+            Map.entry("offering", Offering.CODEC),
+            Map.entry("coordinates", Coordinates.CODEC),
+            Map.entry("visited", Visited.CODEC),
+            Map.entry("legends", Legends.CODEC),
+            Map.entry("place", Place.CODEC),
+            Map.entry("sealed_in", SealedIn.CODEC));
 
     Codec<RitualCondition> CODEC = Codec.STRING.validate(type -> TYPES.containsKey(type) ? DataResult.success(type)
             : DataResult.error(() -> "Unknown condition \"" + type + "\", use one of " + TYPES.keySet()))
@@ -61,7 +78,7 @@ public interface RitualCondition {
         static final MapCodec<AltarRank> CODEC = Codec.intRange(1, 3).fieldOf("rank").xmap(AltarRank::new, AltarRank::rank);
         public String type() { return "altar_rank"; }
         public boolean isMet(ServerPlayer player, @Nullable BlockPos table) {
-            return table != null && RitualAltar.inspect(player.level(), table).rank() >= rank;
+            return RitualAltar.rank(player, table) >= rank;
         }
         public Component text() { return say("altar_rank", rank); }
     }
@@ -131,5 +148,84 @@ public interface RitualCondition {
         public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return RitualDeity.stock(player, item) >= count; }
         public Component text() { return say("offering", count, item.value().getDefaultInstance().getHoverName()); }
         @Override public void spend(ServerPlayer player) { RitualDeity.pay(player, item, count); }
+    }
+
+    /** {"type": "coordinates", "block": "minecraft:lodestone", "count": 4, "apart": 500}: blocks you have placed yourself and that still stand, that far from each other */
+    record Coordinates(Holder<Block> block, int count, int apart) implements RitualCondition {
+        static final MapCodec<Coordinates> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                BuiltInRegistries.BLOCK.holderByNameCodec().optionalFieldOf("block", Blocks.LODESTONE.builtInRegistryHolder()).forGetter(Coordinates::block),
+                Codec.intRange(1, 16).optionalFieldOf("count", 4).forGetter(Coordinates::count),
+                Codec.intRange(0, 100000).optionalFieldOf("apart", 500).forGetter(Coordinates::apart)
+        ).apply(i, Coordinates::new));
+        public String type() { return "coordinates"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) {
+            return Milestones.farApart(Milestones.standing(player, Milestones.PLACED, at -> at.level().getBlockState(at.pos()).is(block)), apart) >= count;
+        }
+        public Component text() { return say("coordinates", count, block.value().getName(), apart); }
+    }
+
+    /** {"type": "visited", "structures": ["minecraft:end_city"]}: stood in each of them since the last potion */
+    record Visited(List<Identifier> structures) implements RitualCondition {
+        static final MapCodec<Visited> CODEC = Identifier.CODEC.listOf(1, 32).fieldOf("structures").xmap(Visited::new, Visited::structures);
+        public String type() { return "visited"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return structures.stream().allMatch(one -> Milestones.visited(player, one.toString())); }
+        public Component text() {
+            List<String> names = structures.stream().map(one -> one.getPath().replace('_', ' ')).toList();
+            return say("visited", String.join(", ", names));
+        }
+    }
+
+    /** {"type": "legends", "count": 9, "apart": 200, "dimensions": ["minecraft:the_nether"]}: books you signed, on lecterns there */
+    record Legends(int count, int apart, List<ResourceKey<Level>> dimensions) implements RitualCondition {
+        static final MapCodec<Legends> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.intRange(1, 16).optionalFieldOf("count", 9).forGetter(Legends::count),
+                Codec.intRange(0, 100000).optionalFieldOf("apart", 200).forGetter(Legends::apart),
+                ResourceKey.codec(Registries.DIMENSION).listOf().optionalFieldOf("dimensions", List.of()).forGetter(Legends::dimensions)
+        ).apply(i, Legends::new));
+        public String type() { return "legends"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) {
+            return Milestones.farApart(Milestones.standing(player, Milestones.BOOKS, at -> (dimensions.isEmpty() || dimensions.contains(at.level().dimension())) && Milestones.isYourBook(player, at.level(), at.pos())), apart) >= count;
+        }
+        public Component text() { return say("legends", count, dimensions.isEmpty() ? "any world" : String.join(" / ", dimensions.stream().map(one -> one.identifier().getPath().replace('_', ' ')).toList()), apart); }
+    }
+
+    /** {"type": "place", "dimension": "minecraft:the_end", "from_middle": 1500, "lit_beacon": 16}: far enough from 0, 0 there, and a lit beacon within so many blocks (0: none needed) */
+    record Place(ResourceKey<Level> dimension, int fromMiddle, int litBeacon) implements RitualCondition {
+        static final MapCodec<Place> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(Place::dimension),
+                Codec.intRange(0, 30000000).optionalFieldOf("from_middle", 0).forGetter(Place::fromMiddle),
+                Codec.intRange(0, 32).optionalFieldOf("lit_beacon", 0).forGetter(Place::litBeacon)
+        ).apply(i, Place::new));
+        public String type() { return "place"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) {
+            return player.level().dimension() == dimension && player.position().horizontalDistance() >= fromMiddle && (litBeacon == 0 || BlockPos.findClosestMatch(player.blockPosition(), litBeacon, litBeacon,
+                    pos -> player.level().getBlockEntity(pos) instanceof BeaconBlockEntity beacon && !beacon.getBeamSections().isEmpty()).isPresent());
+        }
+        public Component text() { return say(litBeacon == 0 ? "place" : "place.beacon", dimension.identifier().getPath().replace('_', ' '), fromMiddle, litBeacon); }
+    }
+
+    /** {"type": "sealed_in", "blocks": ["minecraft:obsidian"], "most": 6000}: a closed box of these round you, with no more room than that */
+    record SealedIn(List<Holder<Block>> blocks, int most) implements RitualCondition {
+        static final MapCodec<SealedIn> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                BuiltInRegistries.BLOCK.holderByNameCodec().listOf(1, 16).fieldOf("blocks").forGetter(SealedIn::blocks),
+                Codec.intRange(1, 32768).optionalFieldOf("most", 6000).forGetter(SealedIn::most)
+        ).apply(i, SealedIn::new));
+        public String type() { return "sealed_in"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) {
+            Set<BlockPos> room = new HashSet<>(Set.of(player.blockPosition()));
+            ArrayDeque<BlockPos> next = new ArrayDeque<>(room);
+            while (!next.isEmpty()) {
+                BlockPos at = next.poll();
+                for (Direction way : Direction.values()) {
+                    BlockPos to = at.relative(way);
+                    if (room.contains(to) || blocks.stream().anyMatch(player.level().getBlockState(to)::is)) continue;
+                    if (room.size() >= most || !player.level().isInWorldBounds(to)) return false;
+                    room.add(to);
+                    next.add(to);
+                }
+            }
+            return true;
+        }
+        public Component text() { return say("sealed_in", blocks.getFirst().value().getName()); }
     }
 }

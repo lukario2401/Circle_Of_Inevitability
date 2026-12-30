@@ -174,6 +174,11 @@ final class WoodenDoors {
     private static void leads(MinecraftServer server, Made door, LivingEntity who) {
         ServerPlayer owner = server.getPlayerList().getPlayer(door.owner), friend = door.friend == null ? null : server.getPlayerList().getPlayer(door.friend);
         PASSED.put(who.getUUID(), (long) server.getTickCount() + 60);
+        if (owner != null && DoorPermissions.SPACE.holds(owner)) DoorLocks.moves(who, () -> leads(server, door, who, owner, friend));       // it is their own door: nobody is held back by them
+        else leads(server, door, who, owner, friend);
+    }
+
+    private static void leads(MinecraftServer server, Made door, LivingEntity who, @Nullable ServerPlayer owner, @Nullable ServerPlayer friend) {
         Coordinates.Coordinate to = door.enemies != null && owner != null && Spells.isEnemy(owner, who) ? door.enemies : door.to;
         if (to == door.to && door.friend != null) {
             if (friend == null) {

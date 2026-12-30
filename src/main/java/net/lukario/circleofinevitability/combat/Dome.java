@@ -401,7 +401,7 @@ public final class Dome implements Works.Work {
 
     private boolean isOutsider(LivingEntity entity) {
         if (reading.isTurned()) return !reading.spares(entity) && reading.during(owner, () -> Spells.isEnemy(owner, entity) || entity == owner);
-        if (isOwner(entity) || reading.spares(entity)) return false;
+        if (isOwner(entity) || reading.spares(entity) || Works.passes(owner, entity)) return false;
         return outsiders != null ? outsiders.test(entity) : Spells.isEnemy(owner, entity);
     }
 

@@ -50,6 +50,11 @@ The characteristic is always needed and is not listed. Any item id works as an i
 | `weather` | `is`: `clear`, `rain` or `thunder` |
 | `present` | `entities`, `count` (1), `radius` in blocks around the table (16) |
 | `offering` | `item`, `count` (1); taken when the player advances |
+| `coordinates` | `count` (4), `apart` in blocks (500), `block` (`minecraft:lodestone`): blocks the player set down and that still stand. Another block than a lodestone also goes into `Milestones.TRACKED` |
+| `visited` | `structures`: the player has stood in each of them since the last potion |
+| `legends` | `count` (9), `apart` (200), `dimensions` (any): books the player signed, on lecterns there |
+| `place` | `dimension`, `from_middle` in blocks (0), `lit_beacon` within so many blocks (0: none needed) |
+| `sealed_in` | `blocks`, `most` (6000): a closed room of these, no larger than so many blocks |
 
 An empty `conditions` list frees that Pathway from the shared ritual.
 
@@ -66,12 +71,28 @@ An empty `conditions` list frees that Pathway from the shared ritual.
 
 A rule counts a Minecraft statistic (the names `/scoreboard objectives add` suggests, such as `minecraft.killed:minecraft.zombie` or `minecraft.crafted:minecraft.book`). Every `count` of it gives `percent` digestion, then the rule rests for `cooldown_seconds` (60). An optional `while` takes conditions like a ritual's, for example only at night. Distances count in centimetres, time in ticks, damage in tenths.
 
+Some things no statistic counts. A rule can name a `deed` instead of a `statistic`, and a `sequence` when it is only for that one:
+
+```json
+{ "description": "enter a biome you have never been to", "sequence": 5, "deed": "new_biome", "percent": 2, "cooldown_seconds": 0 }
+```
+
+| Deed | Counted when |
+| --- | --- |
+| `new_biome`, `new_structure`, `new_village` | for the first time ever they stand in one of that kind |
+| `book_read` | somebody else reads a book they signed |
+| `lost_found` | they pick up what another player threw away, or open a loot chest nobody has opened |
+| `new_door`, `act_seen`, `image_struck`, `ball_found`, `blow_avoided`, `new_page`, `not_found`, `enemy_hidden`, `scene_brought` | said by the abilities of the [Door](pathways/door_pathway/DOOR.md#becoming-stronger) |
+
 Rules exist for Fool, Door, Error, Red Priest, Tyrant, Sun, Darkness, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
 
 ### In code
 
 - A new kind of condition: a record in `advancing/RitualCondition`, one line in its `TYPES`, its text in `en_us.json`.
 - A new kind of requirement: one entry in `AdvancementRequirement.ALL`.
-- Acting that no statistic counts: `Digestion.add(player, percent)`.
+- A new deed: `Acting.did(player, "my_deed")` from the code that sees it happen, whoever the player is; `Acting.first(player, "my_deed", what)` when it counts once for each `what`. Then any acting file can name it.
+- Where players have been, what they set down and which books they signed: `advancing/Milestones`.
+- Something that happens when somebody advances: `Digestion.addListener((player, sequence) -> ...)`.
+- Acting without a rule: `Digestion.add(player, percent)`.
 
 Tests: `./gradlew runGameTestServer -PadvancingTests`.

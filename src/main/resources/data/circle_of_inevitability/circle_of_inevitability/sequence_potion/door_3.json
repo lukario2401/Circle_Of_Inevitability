@@ -1,0 +1,18 @@
+{
+  "pathway": "Door",
+  "sequence": 3,
+  "ingredients": [
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 4
+    },
+    {
+      "item": "minecraft:heart_of_the_sea",
+      "count": 1
+    },
+    {
+      "item": "minecraft:dragon_breath",
+      "count": 1
+    }
+  ]
+}
