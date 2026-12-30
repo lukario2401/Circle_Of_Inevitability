@@ -53,6 +53,7 @@ public final class GearGameTests {
         FUNCTIONS.register("gear_bullets", () -> GearGameTests::bullets);
         FUNCTIONS.register("gear_bullet_child", () -> GearGameTests::bulletChild);
         FUNCTIONS.register("gear_headshot", () -> GearGameTests::headshot);
+        FUNCTIONS.register("gear_cylinder", () -> GearGameTests::cylinder);
         FUNCTIONS.register("gear_reload", () -> GearGameTests::reload);
     }
 
@@ -295,6 +296,61 @@ public final class GearGameTests {
                     + ChaosMistPathwayBullets.children(p).size() + ", " + pillager.getHealth());
             h.succeed();
         });
+    }
+
+    /** The cylinder, loaded by hand: any order, gaps skipped, the gun locked in its place, and a bullet from the cursor behind the rest. */
+    private static void cylinder(GameTestHelper h) {
+        ServerPlayer p = TestKit.player(h, "gear-cylinder");
+        var plain = ModItems.REVOLVER_BULLET.get();
+        var drink = ModItems.LIFE_DRINKING_BULLET.get();
+        var burst = ModItems.IMPLOSION_BULLET.get();
+        RevolverItem item = (RevolverItem) RevolverItem.ITEMS.get(0).get();
+        ItemStack gun = new ItemStack(item);
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);                     // hotbar slot 0 = menu slot 6 + 27
+        p.getInventory().setItem(9, new ItemStack(burst, 2));                // menu slot 6
+        p.getInventory().setItem(10, new ItemStack(plain, 10));
+        p.getInventory().setItem(11, new ItemStack(drink, 1));
+        p.getInventory().setItem(12, new ItemStack(Items.DIRT, 1));
+        RevolverItem.openCylinder(p, 12);
+        h.assertTrue(p.containerMenu == p.inventoryMenu, "Dirt has no cylinder");
+        RevolverItem.openCylinder(p, p.getInventory().getSelectedSlot());
+        var menu = p.containerMenu;
+        h.assertTrue(menu instanceof net.lukario.circleofinevitability.item.revolver.CylinderMenu, "It opens");
+        menu.clicked(6, 0, ContainerInput.PICKUP, p);
+        menu.clicked(3, 0, ContainerInput.PICKUP, p);
+        h.assertTrue(menu.getCarried().getCount() == 1 && menu.getSlot(3).getItem().getCount() == 1, "One bullet for a chamber");
+        menu.clicked(6, 0, ContainerInput.PICKUP, p);
+        menu.clicked(8, 0, ContainerInput.PICKUP, p);
+        menu.clicked(1, 0, ContainerInput.PICKUP, p);
+        h.assertTrue(RevolverItem.loaded(gun).equals(List.of(drink, burst)), "By chamber, not by when it went in: " + RevolverItem.loaded(gun));
+        menu.clicked(9, 0, ContainerInput.QUICK_MOVE, p);
+        h.assertTrue(menu.getSlot(9).getItem().is(Items.DIRT), "Only bullets");
+        menu.clicked(33, 0, ContainerInput.PICKUP, p);
+        menu.clicked(0, p.getInventory().getSelectedSlot(), ContainerInput.SWAP, p);
+        item.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem() == gun && menu.getCarried().isEmpty() && RevolverItem.rounds(gun) == 2, "The open gun stays where it is and does not fire");
+        menu.clicked(7, 0, ContainerInput.QUICK_MOVE, p);
+        h.assertTrue(RevolverItem.loaded(gun).equals(List.of(plain, drink, plain, burst, plain, plain)) && p.getInventory().getItem(10).getCount() == 6,
+                "Shift click fills the rest: " + RevolverItem.loaded(gun));
+        menu.clicked(1, 0, ContainerInput.QUICK_MOVE, p);
+        h.assertTrue(RevolverItem.rounds(gun) == 5 && p.getInventory().countItem(drink) == 1, "Taken out again");
+        p.closeContainer();
+
+        p.inventoryMenu.setCarried(new ItemStack(drink, 3));
+        p.inventoryMenu.clicked(36, 1, ContainerInput.PICKUP, p);
+        p.inventoryMenu.clicked(36, 1, ContainerInput.PICKUP, p);
+        h.assertTrue(RevolverItem.loaded(gun).equals(List.of(plain, plain, burst, plain, plain, drink)) && p.inventoryMenu.getCarried().getCount() == 2,
+                "From the cursor it goes in last, and no more than fit");
+        p.inventoryMenu.setCarried(ItemStack.EMPTY);
+        item.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        item.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(RevolverItem.loaded(gun).equals(List.of(burst, plain, plain, drink)), "Fired from the first on: " + RevolverItem.loaded(gun));
+
+        RevolverItem.openCylinder(p, p.getInventory().getSelectedSlot());
+        p.getInventory().setItem(p.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+        p.containerMenu.clicked(0, 0, ContainerInput.QUICK_MOVE, p);
+        h.assertTrue(p.getInventory().countItem(burst) == 1 && !p.containerMenu.stillValid(p), "Gone from its place: it shuts, and gives nothing");
+        h.succeed();
     }
 
     /** Bullets come out of the inventory first, then out of the worn backpack; the reload stops when there are no more. */

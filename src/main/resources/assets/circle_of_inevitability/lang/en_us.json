@@ -2844,6 +2844,7 @@
   "tooltip.circle_of_inevitability.revolver.rounds": "Loaded: %s / %s",
   "tooltip.circle_of_inevitability.revolver.stats": "%s damage, %s blocks range",
   "tooltip.circle_of_inevitability.revolver.headshot": "Headshots deal %sx damage",
+  "tooltip.circle_of_inevitability.revolver.load": "Right click it in the inventory to load it by hand. The order is the order it fires.",
   "tooltip.circle_of_inevitability.revolver.use": "Right click to fire. Sneak + right click to reload. Bullets in the off hand are loaded first.",
   "message.circle_of_inevitability.revolver.no_ammo": "No bullets left",
   "death.attack.circle_of_inevitability.bullet": "%1$s was shot by %2$s",
