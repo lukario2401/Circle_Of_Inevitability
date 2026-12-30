@@ -41,7 +41,7 @@ Blockbench usually writes this for you if the PNG is saved in that folder. Subfo
 
 A model can use several textures (`"1"`, `"2"`, `"3"`...); each one just needs its PNG in `textures/model_fx/` (or a folder inside it). A face whose texture is not found there is not drawn. The PNG can have any size. Animated textures work like on blocks: stack the frames vertically in the PNG and put a `<name>.png.mcmeta` next to it, e.g. `{"animation":{"frametime":3}}`.
 
-Every model in `models/model_fx/` is loaded automatically when the game starts, and again whenever the resources are reloaded (F3+T). So a changed model or texture can be looked at without restarting; in the dev client, build the project first so the changed file reaches the running game.
+Every model in `models/model_fx/` is loaded automatically when the game starts, and again whenever the resources are reloaded (F3+T). So a changed model or texture can be looked at without restarting; in the dev client, build the project first so the changed file reaches the running game. The mod has several thousand of them: they are kept packed (whole numbers instead of objects, a seventh of the memory), so another few hundred frames cost next to nothing.
 
 **Quick check in game** (shows it at your feet for 5 seconds):
 
@@ -83,6 +83,7 @@ private static final ModelFx RUNE = ModelFx.of("rune")      // models/model_fx/r
 | `.rotated(yaw, pitch, roll)` | Turns a copy further: added to the orientation it already has |
 | `.color(argb)` | Tint and opacity. `0x80FFFFFF` = half see-through |
 | `.glow()` | Full bright: not darkened by night or caves |
+| `.glow(8)` | A faint light of its own, 0 to 15: a dark thing (black water, a shadow, a wolf) can still be made out at night, by day it looks the same. In a command: `least_light:8` |
 | `.unshaded()` | Every face equally bright, whichever way it points. For fire, light and energy (see below) |
 | `.seeThrough()` | For textures with transparent pixels (ice, glass, energy). Drawn last so things inside stay visible |
 | `.aura(argb, blocks, layers)` | Glow around it. Alpha of the color = strength. 1 layer = hard edge, 3-4 = soft |
@@ -378,12 +379,44 @@ hiddenDoor(Eyes.only(player, friend), at, yaw, 60, tag); // only these two
 | `at(fx, spot, yaw)`, `facing(fx, spot, direction)` | Stands somewhere; or has its front along a direction, tipped with it |
 | `on(fx, one, offset, yaw)`, `worn(fx, one, above)`, `held(fx, one, above)`, `onHead(fx, one, above)` | Stuck to a body; round it and turning with it (whoever wears it does not have it in their face); the same for something small in their hands (they see it too); on the head |
 | `over(fx, one, above, viewer)` | Over the head, its front to `viewer` |
+| `beside(fx, one, viewer, gap, above)` | Beside a body as `viewer` sees it, its front to them: a gauge, a name plate |
+| `homing(fx, from, target, above, ticks)` | Thrown, and it cannot miss: it is stuck to its target and only its way in is animated, so it arrives after `ticks` however they run |
 | `circling(fx, one, middle, begins, far, degrees, ticks)` | Round and round a body: a planet, a guard, a moth |
 | `between(ray, from, to)` | A model one block long that points to its front, stretched from here to there: rays, ropes, threads |
 | `along(piece, length, from, to)`, `ringOf(wall, centre, radius, width)` | Pieces end to end (a trail), or side by side in a ring (the edge of a field) |
 | `clear(spot or one, tag)`, `move(tag, to, direction)` | Takes tagged models away early; moves them |
 | `burst`, `cone`, `about`, `ring`, `line`, `particle` | Dust: outward, into a direction, strewn about, a ring, a line, one |
 | `sound(at, ...)`, `soundInTheirEars(...)`, `later(ticks, action)` | A sound there; beside the ears of everybody who is to see it; the same moment a little later |
+
+### FxPlaces: where to hang it
+
+Chests, hands and spots beside somebody are needed in every display. `FxPlaces` (`particles/fx/`) has them; import it statically in your `...Fx` class:
+
+```java
+import static net.lukario.circleofinevitability.particles.fx.FxPlaces.*;
+
+eyes.at(SHELF.run("cut", 9).scale(bodySize(target)), chest(target), yaw(from, target.position()));   // as large as the body needs it
+eyes.at(SHELF.run("chaser", 40), beside(target, yaw, -2, 1), yaw);                                   // two blocks behind them, one to the right
+eyes.at(widened(SHELF.run("wave", 16), radius / 3), ground, 0);                                      // twenty times as wide, not twenty times as high
+```
+
+`chest`, `top`, `brow`, `mouth`, `hand` are places on a body, `bodySize` and `wideSize` how much larger than a person it is, `ahead`, `beside`, `yaw`, `side` directions (`side` says at which edge of somebody's view a spot lies), `tag("my_cage")` a tag nobody else has.
+
+### Gait: a form that stands, walks and strikes
+
+A model that is worn plays its frames whatever its wearer does. `Gait` (`particles/fx/`) looks whether they move and swaps the model: a wolf that breathes while they stand and gallops when they run.
+
+```java
+Gait.of(ticks -> SHELF.living("wolf", ticks, 12))              // while they stand, made for so many ticks
+        .moves(ticks -> SHELF.turning("wolf_runs", ticks, 1.5f))   // while they move
+        .step(5, wolf -> paws(wolf))                               // every 5 ticks of moving: a sound, a print on the ground
+        .wear(eyes, who, 800, tag);
+
+Gait.once(who, tag, SHELF.run("wolf_bites", 10), 10);          // this instead for 10 ticks, then on as before
+Gait.end(eyes, who, tag);                                      // before its time is over
+```
+
+It is worn like `Eyes.worn` (its wearer does not have it in their face), `.above(blocks)` lifts it, `.fadeIn(ticks)` brings it in softly. Size, speed and hiding the real body are `status/GiantForm`. The Mythical Forms of the new Darkness pathway (`FormsFx.form`) and the limbs on a Nightmare's back (`DreamsFx.limbs`) use it.
 
 ### Doing something when the animation reaches a point
 
@@ -688,6 +721,12 @@ Statuses: `DarknessPathwayFx.status(player, Status.MANTLE, ticks)` shows the pic
 
 Useful for other Pathways as they are: the standing Doors (`DoorsFx.stands`), the locks over a head (`LocksFx`), a cage, a dome and a labyrinth (`SealsFx`), gates to other places (`SpaceFx.wander`), a padlock that falls over a sign (`SealsFx.sealAway`).
 
+### Darkness (new): models, displays, sounds
+
+357 models, 198 icons and 170 sounds for the new Darkness pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/darkness_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/darkness_pathway/MODELS.md) (every single model, and how to add one). `/darknesspathwayfx` shows them in game.
+
+Useful for other Pathways as they are: black water that stands on a body at five heights (`TideFx.stands`), thirteen creatures out of somebody's nightmares (`HorrorFx.fearComes`), jaws out of the ground (`NightFx.jaws`), the disasters (`MisfortuneFx.flood`, `quake`, `drought`, `stormCloud`, `fallingMoon`), a pencil line through whatever you like (`ConcealmentFx.crossedOut`), sleep and dreams over a head (`DreamsFx.fallsAsleep`, `dreamLight`).
+
 ### Black Emperor (new): models
 
 222 models for the new Black Emperor pathway, made before its abilities: [the list, the worn forms and how to add one](pathways/black_emperor/MODELS.md). `BlackEmperorModels.of("throne")` gives one of them ready to play, `/blackemperorfx` shows them in game.
@@ -941,7 +980,7 @@ Each model's JSON `"credit"` says what it is, how big it is at scale 1, its pivo
 
 ## A whole Pathway of models: ModelShelf, FxGallery, ShelfCheck
 
-Three helpers for whoever makes the looks of a Pathway. The new Door pathway uses all of them.
+Three helpers for whoever makes the looks of a Pathway. The new Door and the new Darkness pathway use all of them.
 
 **`ModelShelf`** reads the catalogue that a generator writes (`assets/circle_of_inevitability/<pathway>_models.txt`, one line for each model: name, shelf, frames, size, look). From then on a model is only its name, with the right frames, smoothing and light already set:
 
@@ -1046,6 +1085,17 @@ Freeze.thaw(target);          // break the ice early (with the shatter effect)
 
 ---
 
+### The kits that make them
+
+Nothing of the new Door and Darkness was built by hand in Blockbench: Python scripts write the models, the pictures, the icons and the sounds, and what they share is there for the next Pathway. They live in `tools/model_gen/`, each explains itself in its first lines, and `darkness_pathway/` shows a whole Pathway made with them (start at its `kit.py`, `generate.py`, `icons.py` and `sounds.py`).
+
+| Kit | What it gives |
+|---|---|
+| `pathway_kit.py`, `pathway_look.py` | Shapes, frames, materials and picture pages; writes the models and the catalogue for `ModelShelf`. `look` draws any model as a picture without the game. For a dark Pathway, `setup(..., dim=True)` gives whatever does not glow a faint light, so it can be made out at night |
+| `creature_kit.py` | Beasts: fur, a wolf's head, legs, tails, a horse, wings, long hair, bones, in any pose |
+| `icon_kit.py` | Icons of 32 x 32 from shapes, glows and small signs, and a sheet to look at them all |
+| `sound_kit.py` | Bells, breath, water, wood, voices, howls, rooms; writes the `.ogg` files, `sounds.json`, the subtitles and the table in the docs, all evenly loud |
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -1072,4 +1122,4 @@ Freeze.thaw(target);          // break the ice early (with the shatter effect)
 | Not visible from far away | Models are sent within 512 blocks, but 2D particles and trails only within 32 |
 | Ending one effect removes another effect's model from the same mob | Give each its own `.tag(...)` and use `clearModels(sl, mob, "tag")` |
 
-The code lives in `src/main/java/net/lukario/circleofinevitability/particles/fx/`: `ModelFx` (the options and the animation), `ModelFxModels` (reads the model files), `ModelFxRenderer` (draws them) and `ModelFxParticle` (keeps one alive and in place). A new option goes into `ModelFx`, and into `ModelFxRenderer` when it changes what is drawn. `src/main/resources/assets/minecraft/atlases/particles.json` is what makes the game load the PNGs in `textures/model_fx/`.
+The code lives in `src/main/java/net/lukario/circleofinevitability/particles/fx/`: `ModelFx` (the options and the animation), `ModelFxModels` (reads the model files and keeps them packed), `ModelFxRenderer` (draws them) and `ModelFxParticle` (keeps one alive and in place). A new option goes into `ModelFx`, and into `ModelFxRenderer` when it changes what is drawn. `src/main/resources/assets/minecraft/atlases/particles.json` is what makes the game load the PNGs in `textures/model_fx/`.

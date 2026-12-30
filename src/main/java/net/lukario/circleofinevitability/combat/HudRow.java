@@ -17,6 +17,7 @@ import java.util.List;
  * </pre>
  * The first text is its name: showing a row of that name again replaces it, so call show whenever one of the pictures changes. The number
  * is how large each is drawn, in screen pixels (the hearts are 9). The pictures are under textures/gui/, without .png; "" leaves a gap.
+ * "darkness_pathway/moon_7@16" is drawn 16 large whatever the size of the row: one great sign among small ones, all on one middle line.
  * Several rows stand one above the other, the oldest lowest. Only that player sees it; it stays until it is hidden or they log out.
  */
 public final class HudRow {

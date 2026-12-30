@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The ModelFx models: every models/model_fx/**.json (any namespace), read again on every resource reload.
@@ -36,11 +37,73 @@ import java.util.Map;
  */
 final class ModelFxModels {
 
-    /** One face: 4 corners in blocks (0..1 = one block), texture spots 0..1 inside its texture, the side it faces. */
-    record Quad(float[] x, float[] y, float[] z, float[] u, float[] v, Identifier texture, Direction direction) {}
+    /**
+     * The faces of one model, element by element, in the order DOWN, UP, NORTH, SOUTH, WEST, EAST within an element, packed: all models of
+     * the mod together have millions of faces, and as an object each they would fill the memory of the game (that was 370 bytes a face, this is 55).
+     * A face of a cube is a parallelogram, so three corners say where the fourth is.
+     */
+    static final class Model {
+        private static final int FLOATS = 13;       // three corners (x, y, z in blocks, 0..1 = one block), then the texture's u0, v0, u1, v1 (0..1 in it)
+        private static final Direction[] SIDES = Direction.values();
 
-    /** The faces of one model, element by element, in the order DOWN, UP, NORTH, SOUTH, WEST, EAST within an element. */
-    record Model(List<Quad> quads) {}
+        private final float[] numbers;
+        private final byte[] sides;                 // the side it faces, + 8 for each quarter turn of its texture
+        private final short[] paints;               // which of 'textures' it is painted with
+        private final Identifier[] textures;
+
+        private Model(List<float[]> numbers, List<Byte> sides, List<Short> paints, List<Identifier> textures) {
+            int size = sides.size();
+            this.numbers = new float[size * FLOATS];
+            this.sides = new byte[size];
+            this.paints = new short[size];
+            for (int i = 0; i < size; i++) {
+                System.arraycopy(numbers.get(i), 0, this.numbers, i * FLOATS, FLOATS);
+                this.sides[i] = sides.get(i);
+                this.paints[i] = paints.get(i);
+            }
+            this.textures = textures.toArray(Identifier[]::new);
+        }
+
+        /** How many faces it has. */
+        int size() {
+            return sides.length;
+        }
+
+        /** The side this face looks to before its cube is turned. */
+        Direction direction(int face) {
+            return SIDES[sides[face] & 7];
+        }
+
+        /** Its texture. The same object for every face of this model that is painted with the same one. */
+        Identifier texture(int face) {
+            return textures[paints[face]];
+        }
+
+        /** Fills in the 4 corners of a face, in blocks. */
+        void corners(int face, float[] x, float[] y, float[] z) {
+            int at = face * FLOATS;
+            for (int i = 0; i < 3; i++, at += 3) {
+                x[i] = numbers[at];
+                y[i] = numbers[at + 1];
+                z[i] = numbers[at + 2];
+            }
+            x[3] = x[0] + x[2] - x[1];
+            y[3] = y[0] + y[2] - y[1];
+            z[3] = z[0] + z[2] - z[1];
+        }
+
+        /** Where on its texture (0..1) corner 'corner' is, across. */
+        float u(int face, int corner) {
+            int spot = (corner + (sides[face] >> 3)) & 3; // the face's own rotation turns the texture, not the corners
+            return numbers[face * FLOATS + (spot < 2 ? 9 : 11)];
+        }
+
+        /** The same, down. */
+        float v(int face, int corner) {
+            int spot = (corner + (sides[face] >> 3)) & 3;
+            return numbers[face * FLOATS + (spot == 0 || spot == 3 ? 10 : 12)];
+        }
+    }
 
     private static final String FOLDER = "models/" + ModelFx.FOLDER;
 
@@ -67,7 +130,7 @@ final class ModelFxModels {
     };
 
     static Map<Identifier, Model> load(ResourceManager resources) {
-        Map<Identifier, Model> loaded = new HashMap<>();
+        Map<Identifier, Model> loaded = new ConcurrentHashMap<>();
         Map<Identifier, Resource> files;
         try {
             files = resources.listResources(FOLDER, file -> file.getPath().endsWith(".json"));
@@ -75,16 +138,17 @@ final class ModelFxModels {
             CircleOfInevitability.LOGGER.error("Could not list the model_fx models", e);
             return Map.of();
         }
-        for (Map.Entry<Identifier, Resource> file : files.entrySet()) {
+        Map<Identifier, Identifier> textures = new ConcurrentHashMap<>();   // one object for each texture, however many models are painted with it
+        files.entrySet().parallelStream().forEach(file -> {
             String path = file.getKey().getPath(); // models/model_fx/order_hammer.json
             Identifier id = Identifier.fromNamespaceAndPath(file.getKey().getNamespace(),
                     path.substring("models/".length(), path.length() - ".json".length()));
             try (Reader reader = file.getValue().openAsReader()) {
-                loaded.put(id, read(JsonParser.parseReader(reader).getAsJsonObject()));
+                loaded.put(id, read(JsonParser.parseReader(reader).getAsJsonObject(), textures));
             } catch (Exception e) {
                 CircleOfInevitability.LOGGER.error("Could not read the model_fx model {}: {}", file.getKey(), e.toString());
             }
-        }
+        });
         return Map.copyOf(loaded);
     }
 
@@ -92,24 +156,34 @@ final class ModelFxModels {
     // Reading one file
     // =========================
 
-    static Model read(JsonObject root) {
+    /** What has been read of a file so far. */
+    private static final class Pile {
+        final List<float[]> numbers = new ArrayList<>();
+        final List<Byte> sides = new ArrayList<>();
+        final List<Short> paints = new ArrayList<>();
+        final List<Identifier> textures = new ArrayList<>();
+        final Map<String, Short> byReference = new HashMap<>();
+    }
+
+    private static Model read(JsonObject root, Map<Identifier, Identifier> known) {
         Map<String, String> textures = new HashMap<>();
         if (root.has("textures")) {
             for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("textures").entrySet()) {
                 textures.put(entry.getKey(), entry.getValue().getAsString());
             }
         }
-        List<Quad> quads = new ArrayList<>();
+        Pile pile = new Pile();
         float enlarge = root.has("enlarge") ? root.get("enlarge").getAsFloat() : 1f;
         if (root.has("elements")) {
             for (JsonElement element : root.getAsJsonArray("elements")) {
-                readElement(element.getAsJsonObject(), textures, enlarge, quads);
+                readElement(element.getAsJsonObject(), textures, enlarge, pile, known);
             }
         }
-        return new Model(List.copyOf(quads));
+        return new Model(pile.numbers, pile.sides, pile.paints, pile.textures);
     }
 
-    private static void readElement(JsonObject element, Map<String, String> textures, float enlarge, List<Quad> quads) {
+    private static void readElement(JsonObject element, Map<String, String> textures, float enlarge, Pile pile,
+                                    Map<Identifier, Identifier> known) {
         Vector3f from = enlarged(vector(element.getAsJsonArray("from")), enlarge);
         Vector3f to = enlarged(vector(element.getAsJsonArray("to")), enlarge);
 
@@ -144,25 +218,32 @@ final class ModelFxModels {
 
             float[] uv = face.has("uv") ? uvs(face.getAsJsonArray("uv")) : defaultUv(from, to, direction);
             int shift = quarterTurns(face.has("rotation") ? face.get("rotation").getAsInt() : 0);
-            Identifier texture = texture(face.get("texture").getAsString(), textures);
+            String reference = face.get("texture").getAsString();
+            Short paint = pile.byReference.get(reference);
+            if (paint == null) {
+                paint = (short) pile.textures.size();
+                pile.byReference.put(reference, paint);
+                Identifier texture = texture(reference, textures);
+                pile.textures.add(known.computeIfAbsent(texture, same -> same));
+            }
 
-            float[] x = new float[4], y = new float[4], z = new float[4], u = new float[4], v = new float[4];
+            float[] numbers = new float[Model.FLOATS];
             FaceInfo info = FaceInfo.fromFacing(direction);
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 3; i++) {
                 Vector3f corner = info.getVertexInfo(i).select(from, to).div(16f);
                 if (rotation != null) {
                     corner.sub(origin);
                     rotation.transformPosition(corner);
                     corner.add(origin);
                 }
-                x[i] = corner.x();
-                y[i] = corner.y();
-                z[i] = corner.z();
-                int spot = (i + shift) % 4; // the face's own rotation turns the texture, not the corners
-                u[i] = (spot == 0 || spot == 1 ? uv[0] : uv[2]) / 16f;
-                v[i] = (spot == 0 || spot == 3 ? uv[1] : uv[3]) / 16f;
+                numbers[i * 3] = corner.x();
+                numbers[i * 3 + 1] = corner.y();
+                numbers[i * 3 + 2] = corner.z();
             }
-            quads.add(new Quad(x, y, z, u, v, texture, direction));
+            for (int i = 0; i < 4; i++) numbers[9 + i] = uv[i] / 16f;
+            pile.numbers.add(numbers);
+            pile.sides.add((byte) (direction.ordinal() + 8 * shift));
+            pile.paints.add(paint);
         }
     }
 

@@ -31,6 +31,7 @@ import math
 import multiprocessing
 import os
 import sys
+import zlib
 from contextlib import contextmanager
 
 import numpy as np
@@ -74,14 +75,16 @@ def front_to(at, normal, up=(0, 1, 0)):
 
 
 class _Shop:
-    folder, title, shelves, tool = '', '', {}, ''
+    folder, title, shelves, tool, dim = '', '', {}, '', False
 
 
 SHOP = _Shop()
 
 
-def setup(folder, title, shelves):
-    """folder: under model_fx/, and the generator's own. title: for the credit line of every file. shelves: {name of the shelf and its script: its heading}, in order."""
+def setup(folder, title, shelves, dim=False):
+    """folder: under model_fx/, and the generator's own. title: for the credit line of every file. shelves: {name of the shelf and its script: its heading}, in order.
+    dim: for a dark Pathway: whatever does not glow has a faint light of its own (ModelShelf.DIM), so it can be made out at night."""
+    SHOP.dim = dim
     SHOP.folder, SHOP.title, SHOP.shelves = folder, title, dict(shelves)
     SHOP.catalog = folder + '_models.txt'
     SHOP.home = os.path.join(TOOLS, folder)
@@ -262,7 +265,7 @@ def shining(fn):
 
 
 def looks(how):
-    """Over a model, where the kit would guess wrong: 'g' glows, 'u' unshaded, 's' see-through; '-' none of them."""
+    """Over a model, where the kit would guess wrong: 'g' glows, 'd' has a faint light of its own, 'u' unshaded, 's' see-through; '-' none of them."""
     def mark(fn):
         LOOKS[fn.__name__.rstrip('_')] = how
         return fn
@@ -282,8 +285,11 @@ def _is_soft(name):
 
 
 def look_of(title, steps):
-    if title in LOOKS:
-        return LOOKS[title]
+    look = LOOKS.get(title) or _guess(steps)
+    return look if not SHOP.dim or 'g' in look or LOOKS.get(title) == '-' else 'd' + look.strip('-')
+
+
+def _guess(steps):
     used, light, every = set(), 0, 0
     for m in steps:
         for e in m.elements:
@@ -380,6 +386,23 @@ def _short(v):
     return v
 
 
+def _mark(cells, size, many=None):
+    """The places of the first 'many' materials on their shared picture, as one number."""
+    places = sorted(cells.items(), key=lambda kv: (kv[1][1], kv[1][0]))[:many]
+    return zlib.crc32(repr((size, places)).encode())
+
+
+def _in_place(assets, cells, size):
+    """Every model knows the places of its materials on materials.png. A new material in the middle of textures.py moves all that come after it, and the models that are
+    not written this time would show the wrong ones: so writing only some models is refused then."""
+    path = os.path.join(assets, SHOP.catalog)
+    if os.path.exists(path):
+        with open(path) as f:
+            for row in (line.split() for line in f):
+                if row[:2] == ['#', 'materials'] and _mark(cells, size, int(row[2])) != int(row[3]):
+                    raise SystemExit('The materials have moved on materials.png (a new one, or one less): run it once without --models, for all models. New materials at the end of textures.py move nothing.')
+
+
 def write(assets, name, only=()):
     """A shelf: every model (or those whose name begins with one of 'only', =name: only that) with its plates. The pictures of all shelves lie
     together in textures/model_fx/<folder>, the materials in one of them, materials.png."""
@@ -428,7 +451,8 @@ def write(assets, name, only=()):
     order = list(SHOP.shelves)
     with open(os.path.join(assets, SHOP.catalog), 'w') as f:
         f.write(f'# Made by tools/model_gen/{SHOP.folder}, read by particles/fx/ModelShelf.java.\n')
-        f.write('# name shelf frames smooth width height depth bottom (blocks) look (g glows, u unshaded, s see-through)\n')
+        f.write(f'# materials {len(cells)} {_mark(cells, img.size)} (where they lie on materials.png)\n')
+        f.write('# name shelf frames smooth width height depth bottom (blocks) look (g glows, d dim light, u unshaded, s see-through)\n')
         for title, line in sorted(listed.items(), key=lambda kv: (order.index(kv[1][0]), kv[0])):
             f.write(' '.join(str(v) for v in (title, *line)) + '\n')
         f.write('# set name scale model:frame ...   (models played over each other: the same place, turn and scale)\n')
@@ -477,6 +501,9 @@ def main(doc=''):
     args = parser.parse_args()
     only, count = args.models.split(), 0
     scripts()
+    if only:
+        img, cells = _kit.atlas()
+        _in_place(args.assets, cells, img.size)
     for name in SHOP.shelves:
         wanted = [o.partition('/')[2] for o in only if o.partition('/')[0] == name]
         if (wanted or not only) and SHELVES.get(name):

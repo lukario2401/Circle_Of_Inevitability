@@ -1440,6 +1440,50 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /**
+     * The new Darkness Pathway's (tools/model_gen/darkness_pathway/sounds.py): darknessPathway("knell"). The first five are the voices of the authorities. The great
+     * ones are sent as far as their entry in sounds.json lets them be heard.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> DARKNESS_PATHWAY = group("darkness_pathway", ModSounds::darknessCarries,
+            "a_darkness", "a_spirit", "a_concealment", "a_misfortune", "a_horror", "tide_rises", "goes_under", "melts", "wakes", "calm", "horror",
+            "crescent", "crescent_hit", "crescent_back", "wound_opens", "lights_out", "light_returns", "ask_the_night", "hair_grows", "hair_holds",
+            "jaws_open", "jaws_shut", "jaws_eat", "wolf_howl", "domain_opens", "domain_turns", "domain_ends", "sword_drawn", "sword_wave",
+            "sword_ring", "despair", "nightfall", "night_ends", "eternal_rest", "reap_windup", "reap", "destination", "destination_ends", "word",
+            "word_hit", "cry_for_all", "verse", "last_line", "single_line", "breaks_off", "resists", "true_shape", "goes_limp", "soul_cracks",
+            "quarrel", "elegy", "dead_rise", "evensong", "dusk_shield", "grows_old", "undertow", "undertow_shuts", "limbs_grow", "limb_strikes",
+            "limb_tears", "falls_asleep", "dream_begins", "dream_shaped", "chased", "falling", "confesses", "home", "old_friend", "sleepwalks",
+            "own_death", "no_morning", "soul_leaves", "soul_returns", "nightmare_world", "world_unfolds", "only_a_dream", "requiem",
+            "point_goes_out", "knell", "knell_answers", "spirit_sealed", "tooth_taps", "tooth_breaks", "spirit_fades", "hunt", "rider",
+            "severed_hands", "mud_spirit", "feather_spirit", "shapeshifting_spirit", "terror_banshee", "shadow", "wraith", "lamplighter",
+            "lamps_thrown", "evil_spirit", "intangible_spirit", "blood", "blood_beam", "blood_bolt", "blood_roots", "commander", "spirit_out",
+            "mist", "mist_strikes", "ties_cut", "pencil_line", "crossed_out", "erased", "erased_back", "part_erased", "ground_gone", "unwritten",
+            "reveal", "characteristic", "scene", "world_opens", "world_ends", "well", "symbols", "heaven", "curse", "hand_closes", "star_falls",
+            "goes_wrong", "ill_ground", "charge_rumble", "charge", "ridden_down", "becomes_misfortune", "steps_out", "nation", "flood", "quake",
+            "drought", "winter", "storm", "bolt", "catastrophe", "maw", "black_flood", "moon_falls", "moon_strikes", "aura", "look", "fear_comes",
+            "fear_strikes", "seen_through", "unseen_step", "unseen_touch", "carried_off", "heart_stops", "sky_opens", "gaze", "sky_shuts", "change",
+            "form_4", "form_3", "form_2", "form_1", "form_0", "form_ends", "paws", "heavy_step", "ascension", "returns", "danger", "prayer",
+            "permission", "refused");
+
+    /** How many blocks far (0: as far as it is loud). The third column of SOUNDS in the script. */
+    private static float darknessCarries(String name) {
+        return switch (name) {
+            case "goes_under", "lights_out", "hair_grows", "single_line", "requiem", "lamps_thrown", "spirit_out", "crossed_out", "unwritten", "star_falls", "steps_out", "look", "fear_comes", "fear_strikes", "carried_off" -> 24f;
+            case "jaws_shut", "domain_ends", "eternal_rest", "destination_ends", "word", "verse", "last_line", "undertow", "point_goes_out", "tooth_breaks", "terror_banshee", "blood_beam", "blood_bolt", "reveal", "world_opens", "ill_ground", "becomes_misfortune", "drought", "winter", "gaze", "change", "form_4", "form_ends", "heavy_step", "permission" -> 32f;
+            case "undertow_shuts", "only_a_dream", "knell", "symbols", "charge_rumble", "form_3" -> 48f;
+            case "domain_opens", "sword_drawn", "sword_wave", "reap_windup", "elegy", "evensong", "hunt", "commander", "charge", "flood", "quake", "maw", "form_2" -> 64f;
+            case "wolf_howl", "sword_ring", "destination", "cry_for_all", "storm", "bolt", "form_1" -> 96f;
+            case "reap", "black_flood", "form_0" -> 128f;
+            default -> 0;
+        };
+    }
+
+    /** One of the new Darkness Pathway's sounds (see DARKNESS_PATHWAY). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent darknessPathway(String name) {
+        RegistryObject<SoundEvent> sound = DARKNESS_PATHWAY.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Darkness sound called " + name);
+        return sound.get();
+    }
+
     // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/JUSTICIAR.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");

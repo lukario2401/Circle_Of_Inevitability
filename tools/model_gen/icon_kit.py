@@ -1,7 +1,7 @@
 """Draws wheel icons (32x32), Pathway icons (16x16) and small pictures for the screen as pixel art, for any Pathway. Each icon is one function;
 the kit gives it light from the upper left and a dark rim in the colour of its family, so that a whole key reads as one set.
 
-    from icon_kit import Icons, star, door, person ...
+    from icon_kit import Icons, star, door, person, moon, wolf, bell ...      (everything there is: the functions below, by theme)
 
     icons = Icons('door_pathway', {'space': 'space colour RRGGBB', ...})
 
@@ -379,3 +379,151 @@ def hand(p, x, y, r, fill, fingers=4, fist=False, turn=0.0):
         t = -.42 + i * .28
         p.line([at(t, 0), at(t * 1.35, (-.86, -1.02, -.98, -.76)[i % 4])], fill, r * .25)
     p.line([at(-.45, .45), at(-.98, -.08)], fill, r * .26)
+
+
+# ------------------------------------------------------------------ the night: moons, water, beasts, bones, blades (first used by the Darkness pathway)
+
+def crescent(p, x, y, r, fill, bite=.5, inner=.82, turn=0.0, edge=None, width=1.0):
+    """A crescent moon. bite: how far the disc that cuts it out stands off (of r), inner: how large that disc is. turn: which way its points look, as on a clock (0.25 right, 0.75 left)."""
+    d, k = bite, inner
+    c = (1 + d * d - k * k) / (2 * d)                                  # where the two circles meet
+    if not -1 < c < 1:
+        p.oval(x, y, r, fill=fill)
+        return
+    a = math.acos(c)
+    b = math.acos((d * d + k * k - 1) / (2 * d * k))
+    out = [(math.cos(t), math.sin(t)) for t in np.linspace(a, math.tau - a, 30)]
+    back = [(d - math.cos(t) * k, math.sin(t) * k) for t in np.linspace(-b, b, 22)]
+    s = math.tau * (turn - .25)
+    at = lambda q: (x + (q[0] * math.cos(s) - q[1] * math.sin(s)) * r, y + (q[0] * math.sin(s) + q[1] * math.cos(s)) * r)
+    p.poly([at(q) for q in out + back], fill, edge, width)
+
+
+def moon(p, x, y, r, fill, shade=None):
+    """A full moon with its seas."""
+    p.oval(x, y, r, fill=fill)
+    shade = shade or mix(fill, INK, .28)
+    for dx, dy, k in ((-.3, -.25, .3), (.35, .15, .22), (-.1, .45, .2), (.3, -.45, .13)):
+        p.oval(x + dx * r, y + dy * r, k * r, k * r * .8, fill=shade)
+
+
+def drop(p, x, y, h, fill):
+    """A drop, its middle at (x, y), h high."""
+    pts = [(x, y - h * .55)] + [(x + math.sin(a) * h * .34, y + h * .14 - math.cos(a) * h * .34) for a in np.linspace(math.tau * .17, math.tau * .83, 14)]
+    p.poly(pts, fill)
+
+
+def water(p, x0, x1, y, y1, fill, foam=None, waves=2.0, high=1.6, phase=0.0):
+    """Water from its waving surface at y down to y1."""
+    top = [(x0 + (x1 - x0) * i / 24, y + math.sin(math.tau * (waves * i / 24 + phase)) * high) for i in range(25)]
+    p.poly(top + [(x1, y1), (x0, y1)], fill)
+    if foam:
+        p.line(top, foam, 1.4)
+
+
+def closed_eye(p, x, y, r, fill, width=2.0, lashes=5):
+    p.arc(x, y - r * .5, r, .3, .7, fill, width, r * .85)
+    for i in range(lashes):
+        a = math.tau * (.36 + .28 * i / max(1, lashes - 1))
+        a0 = (x + math.sin(a) * r, y - r * .5 - math.cos(a) * r * .85)
+        p.line([a0, (a0[0] + math.sin(a) * r * .42, a0[1] - math.cos(a) * r * .42)], fill, width * .8)
+
+
+def bell(p, x, y, h, fill, dark=None, lean=0.0):
+    """Its middle at (x, y), h high. lean: in turns."""
+    s = math.tau * lean
+    at = lambda a, b: (x + (a * math.cos(s) - b * math.sin(s)) * h, y + (a * math.sin(s) + b * math.cos(s)) * h)
+    p.oval(*at(.06, .47), h * .11, fill=dark or mix(fill, INK, .4))
+    p.poly([at(a, b) for a, b in ((-.08, -.5), (.08, -.5), (.24, -.36), (.29, -.02), (.33, .2), (.46, .38), (-.46, .38), (-.33, .2), (-.29, -.02), (-.24, -.36))], fill)
+    p.line([at(-.3, .12), at(.3, .12)], dark or mix(fill, INK, .4), h * .05)
+    p.line([at(-.46, .38), at(.46, .38)], mix(fill, WHITE, .3), h * .08)
+
+
+def ghost(p, x, y, h, fill, eyes=INK, core=None, tail=3, lean=0.0):
+    """A spirit, its middle at (x, y): a head, a body that ends in tatters."""
+    w = h * .3
+    pts = [(x + math.sin(a) * w + lean * h * .1, y - h * .2 - math.cos(a) * w) for a in np.linspace(-math.tau * .25, math.tau * .25, 14)]
+    foot = []
+    for i in range(tail * 2 + 1):
+        t = 1 - i / (tail * 2)
+        foot.append((x - w * 1.1 + w * 2.2 * t - lean * h * .25, y + h * (.5 if i % 2 == 0 else .3)))
+    p.poly(pts + foot, fill)
+    if core:
+        p.oval(x, y + h * .06, h * .1, fill=core)
+    for s in (-1, 1):
+        p.oval(x + s * w * .42 + lean * h * .1, y - h * .2, h * .062, h * .09, fill=eyes)
+
+
+def wolf(p, x, y, r, fill, eye=None, teeth='F4F0E4', open_=.5, mouth='8E1526', turn=1):
+    """A wolf's head from the side, its muzzle to the right (turn -1: to the left). open_: how far its jaws are."""
+    at = lambda a, b: (x + a * r * turn, y + b * r)
+    j = open_ * .5
+    p.poly([at(-.2, .05), at(.85, -.02), at(.62, .3 + j), at(.1, .5 + j * .5), at(-.3, .4)], mouth)
+    p.poly([at(-1, .8), at(-.95, .0), at(-.62, -.5), at(-.52, -1.05), at(-.14, -.6), at(.22, -.42), at(.98, -.16), at(1.0, .06), at(.3, .16), at(-.1, .3), at(-.3, .55), at(-.36, .95)], fill)
+    p.poly([at(-.4, .28), at(-.06, .34), at(.72, .32 + j), at(.66, .5 + j), at(.05, .62 + j * .7), at(-.36, .95)], fill)
+    if teeth:
+        for a, h in ((.84, .3), (.58, .18), (.38, .16)):
+            p.poly([at(a - .08, .06), at(a + .08, .04), at(a, .06 + h)], teeth)
+        for a, h in ((.62, .24), (.36, .16)):
+            p.poly([at(a - .08, .36 + j), at(a + .08, .36 + j), at(a, .36 + j - h)], teeth)
+    if eye:
+        p.poly([at(-.06, -.3), at(.24, -.2), at(.02, -.12)], eye)
+
+
+def skull(p, x, y, r, fill='E9E4D8', dark=INK):
+    p.oval(x, y - r * .2, r * .86, r * .8, fill=fill)
+    p.box(x - r * .5, y + r * .2, x + r * .5, y + r * .9, fill)
+    for s in (-1, 1):
+        p.oval(x + s * r * .36, y - r * .05, r * .23, r * .27, fill=dark)
+        p.line([(x + s * r * .17, y + r * .62), (x + s * r * .17, y + r * .9)], dark, r * .1)
+    p.poly([(x, y + r * .18), (x + r * .1, y + r * .42), (x - r * .1, y + r * .42)], dark)
+
+
+def blade(p, x0, y0, x1, y1, w, fill, guard, grip, edge=None):
+    """A sword from its pommel (x0, y0) to its point (x1, y1)."""
+    far = math.hypot(x1 - x0, y1 - y0)
+    dx, dy = (x1 - x0) / far, (y1 - y0) / far
+    at = lambda a, b: (x0 + dx * a - dy * b, y0 + dy * a + dx * b)
+    g = far * .24
+    p.poly([at(g, -w), at(far * .82, -w * .8), (x1, y1), at(far * .82, w * .8), at(g, w)], fill)
+    p.line([at(g, 0), at(far * .86, 0)], edge or mix(fill, INK, .3), w * .4)
+    p.line([(x0, y0), at(g, 0)], grip, w * 1.0)
+    p.line([at(g, -w * 2.1), at(g, w * 2.1)], guard, w * .9)
+
+
+def scythe(p, x0, y0, x1, y1, r, fill, shaft, edge=None):
+    """A scythe: its shaft from (x0, y0) up to (x1, y1), its blade r long, to the left."""
+    p.line([(x0, y0), (x1, y1)], shaft, 2.2)
+    a = [(x1 + 1.5, y1 - .6), (x1 - r * .4, y1 - r * .22), (x1 - r * .85, y1 + r * .12), (x1 - r, y1 + r * .62)]
+    b = [(x1 - r * .78, y1 + r * .3), (x1 - r * .38, y1 + r * .1), (x1 + .6, y1 + r * .2)]
+    p.poly(a + b, fill)
+    if edge:
+        p.line([a[-1]] + b, edge, 1.2)
+
+
+def tooth(p, x, y, h, fill='F4EEDF', root=None):
+    """A molar: its crown up, its two roots down."""
+    at = lambda a, b: (x + a * h, y + b * h)
+    p.poly([at(-.36, -.38), at(-.18, -.5), at(0, -.42), at(.18, -.5), at(.36, -.38), at(.36, -.02), at(.24, .5), at(.1, .44), at(.04, .12), at(-.04, .12), at(-.1, .44), at(-.24, .5), at(-.36, -.02)], fill)
+    if root:
+        p.line([at(-.3, .02), at(.3, .02)], root, h * .07)
+
+
+def pencil(p, x0, y0, x1, y1, w=4.0, wood='E3B878', paint='2B2B33', band='E61D37'):
+    """A pencil from its end (x0, y0) to its point (x1, y1)."""
+    far = math.hypot(x1 - x0, y1 - y0)
+    dx, dy = (x1 - x0) / far, (y1 - y0) / far
+    at = lambda a, b: (x0 + dx * a - dy * b, y0 + dy * a + dx * b)
+    h = w / 2
+    n = far - w * 1.5
+    p.poly([at(0, -h), at(n, -h), at(n, h), at(0, h)], paint)
+    p.poly([at(0, -h), at(w * .8, -h), at(w * .8, h), at(0, h)], band)
+    p.poly([at(n, -h), (x1, y1), at(n, h)], wood)
+    p.poly([at(far - w * .55, -h * .4), (x1, y1), at(far - w * .55, h * .4)], INK)
+
+
+def tree(p, x, y, h, fill, bare=True):
+    """A bare tree, its foot at (x, y)."""
+    p.line([(x, y), (x, y - h * .55)], fill, h * .12)
+    for a, b in (((0, -.4), (-.32, -.75)), ((0, -.5), (.3, -.85)), ((0, -.55), (-.05, -1)), ((-.2, -.62), (-.42, -.62)), ((.18, -.7), (.42, -.7))):
+        p.line([(x + a[0] * h, y + a[1] * h), (x + b[0] * h, y + b[1] * h)], fill, h * .07)

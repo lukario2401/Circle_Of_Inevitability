@@ -242,6 +242,7 @@ public final class ModelFx implements ParticleOptions {
     private Identifier model;
     private int color;
     private boolean glow;
+    private int leastLight;                 // 0-15: as bright as beside such a light, however dark it is there
     private boolean seeThrough;
     private boolean unshaded;
     private int auraColor;
@@ -282,7 +283,7 @@ public final class ModelFx implements ParticleOptions {
 
     private ModelFx copy() {
         ModelFx c = new ModelFx();
-        c.model = model; c.color = color; c.glow = glow; c.seeThrough = seeThrough; c.unshaded = unshaded;
+        c.model = model; c.color = color; c.glow = glow; c.leastLight = leastLight; c.seeThrough = seeThrough; c.unshaded = unshaded;
         c.auraColor = auraColor; c.auraSize = auraSize; c.auraLayers = auraLayers;
         c.scaleX = scaleX; c.scaleY = scaleY; c.scaleZ = scaleZ;
         c.pivotX = pivotX; c.pivotY = pivotY; c.pivotZ = pivotZ;
@@ -366,6 +367,12 @@ public final class ModelFx implements ParticleOptions {
 
     /** Full brightness: visible in the dark, not affected by the world's light. */
     public ModelFx glow() { ModelFx c = copy(); c.glow = true; return c; }
+
+    /**
+     * A faint light of its own, 0 to 15: in the dark it looks as if a block of that light stood beside it, by day nothing changes. For dark
+     * things that have to be seen at night too: black water, a shadow, a wolf. 7 or 8 is enough to make out a shape.
+     */
+    public ModelFx glow(int light) { ModelFx c = copy(); c.leastLight = Mth.clamp(light, 0, 15); return c; }
 
     /**
      * For textures with see-through pixels (ice, glass, energy shells): drawn after the other models
@@ -676,6 +683,7 @@ public final class ModelFx implements ParticleOptions {
     public Identifier model() { return model; }
     public int tintColor() { return color; }
     public boolean glows() { return glow; }
+    public int leastLight() { return leastLight; }
     public boolean isSeeThrough() { return seeThrough; }
     public boolean isUnshaded() { return unshaded; }
     public int auraColor() { return auraColor; }
@@ -795,7 +803,7 @@ public final class ModelFx implements ParticleOptions {
 
     // The command/NBT format is split into groups only because a codec can hold at most 16 fields;
     // the fields themselves are all at the same level: {model:"...", glow:1b, lifetime:40, ...}
-    private record Look(Identifier model, int color, boolean glow, boolean seeThrough, boolean unshaded,
+    private record Look(Identifier model, int color, boolean glow, int leastLight, boolean seeThrough, boolean unshaded,
                         int auraColor, float auraSize, int auraLayers) {}
     private record Shape(Vec3 scale, Vec3 pivot, Vec3 rotation) {}
     private record Timing(int lifetime, int delay, int fadeIn, int fadeOut, float spin, int frames, boolean smooth, Loop loop) {}
@@ -810,6 +818,7 @@ public final class ModelFx implements ParticleOptions {
             Identifier.CODEC.optionalFieldOf("model", DEFAULT_MODEL).forGetter(Look::model),
             ParticleFx.COLOR_CODEC.optionalFieldOf("color", 0xFFFFFFFF).forGetter(Look::color),
             Codec.BOOL.optionalFieldOf("glow", false).forGetter(Look::glow),
+            Codec.INT.optionalFieldOf("least_light", 0).forGetter(Look::leastLight),
             Codec.BOOL.optionalFieldOf("see_through", false).forGetter(Look::seeThrough),
             Codec.BOOL.optionalFieldOf("unshaded", false).forGetter(Look::unshaded),
             ParticleFx.COLOR_CODEC.optionalFieldOf("aura_color", 0).forGetter(Look::auraColor),
@@ -859,7 +868,7 @@ public final class ModelFx implements ParticleOptions {
 
     private static ModelFx fromParts(Look look, Shape shape, Timing timing, Link link, List<Key> keys) {
         ModelFx fx = new ModelFx();
-        fx.model = look.model(); fx.color = look.color(); fx.glow = look.glow(); fx.seeThrough = look.seeThrough();
+        fx.model = look.model(); fx.color = look.color(); fx.glow = look.glow(); fx.leastLight = Mth.clamp(look.leastLight(), 0, 15); fx.seeThrough = look.seeThrough();
         fx.unshaded = look.unshaded();
         fx.auraColor = look.auraColor(); fx.auraSize = look.auraSize(); fx.auraLayers = Mth.clamp(look.auraLayers(), 1, 6);
         fx.scaleX = (float) shape.scale().x; fx.scaleY = (float) shape.scale().y; fx.scaleZ = (float) shape.scale().z;
@@ -887,7 +896,7 @@ public final class ModelFx implements ParticleOptions {
     }
 
     public static final MapCodec<ModelFx> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            LOOK_CODEC.forGetter((ModelFx fx) -> new Look(fx.model, fx.color, fx.glow, fx.seeThrough, fx.unshaded,
+            LOOK_CODEC.forGetter((ModelFx fx) -> new Look(fx.model, fx.color, fx.glow, fx.leastLight, fx.seeThrough, fx.unshaded,
                     fx.auraColor, fx.auraSize, fx.auraLayers)),
             SHAPE_CODEC.forGetter((ModelFx fx) -> new Shape(new Vec3(fx.scaleX, fx.scaleY, fx.scaleZ),
                     new Vec3(fx.pivotX, fx.pivotY, fx.pivotZ), new Vec3(fx.yaw, fx.pitch, fx.roll))),
@@ -905,6 +914,7 @@ public final class ModelFx implements ParticleOptions {
         buffer.writeIdentifier(model);
         buffer.writeInt(color);
         buffer.writeBoolean(glow);
+        buffer.writeByte(leastLight);
         buffer.writeBoolean(seeThrough);
         buffer.writeBoolean(unshaded);
         buffer.writeInt(auraColor);
@@ -967,6 +977,7 @@ public final class ModelFx implements ParticleOptions {
         fx.model = buffer.readIdentifier();
         fx.color = buffer.readInt();
         fx.glow = buffer.readBoolean();
+        fx.leastLight = Mth.clamp(buffer.readByte(), 0, 15);
         fx.seeThrough = buffer.readBoolean();
         fx.unshaded = buffer.readBoolean();
         fx.auraColor = buffer.readInt();
