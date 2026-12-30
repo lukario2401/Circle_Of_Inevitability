@@ -59,6 +59,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A player looks and casts from another place or world while their body stays behind | [`Elsewhere`](#elsewhere-eyes-in-another-place) | `combat/` |
 | Find the nearest of whatever somebody typed: a player, creature, thing, block, biome or structure | [`Whereabouts`](#whereabouts-find-it-by-its-name) | `combat/` |
 | A display that only some players see | [`Eyes`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
+| Chests, hands, spots beside somebody, and how large a model has to be for a body | [`FxPlaces`](MODEL_FX.md#fxplaces-where-to-hang-it) | `particles/fx/` |
+| Somebody wears the shape of a beast that gallops when they run and breathes when they stand | [`Gait`](MODEL_FX.md#gait-a-form-that-stands-walks-and-strikes) | `particles/fx/` |
+| A thrown model that cannot miss | [`Eyes.homing`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
 | A command that shows every look of a Pathway | [`FxGallery`](MODEL_FX.md#a-whole-pathway-of-models-modelshelf-fxgallery-shelfcheck) | `particles/fx/` |
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | A hidden spot that springs once when an enemy steps on it (a snare, a mine, a rune) | [`Trap`](#trap-a-hidden-spot-that-springs-once) | `combat/` |
@@ -787,7 +790,8 @@ HudRow.hide(player, "my_pathway_chains");
 
 - The first text is its **name**: showing it again replaces it, so call `show` whenever one of the pictures changes. Several rows stand above one another, the oldest lowest.
 - The number is how large each picture is drawn, in screen pixels (the hearts are 9). 32 pictures at most.
-- It stays until you `hide` it or the player logs out. The seven stars of the Door pathway (`DoorHud.stars`) are one of these.
+- One picture can be larger or smaller than the others: `"my_pathway/moon_7@16"` is drawn 16 pixels wide, the row is as high as its largest and the others stand in its middle.
+- It stays until you `hide` it or the player logs out. The seven stars of the Door pathway (`DoorHud.stars`) and the moon with its five points of the new Darkness (`DarknessHud.emblem`) are of these.
 
 ---
 

@@ -99,13 +99,13 @@ public final class NightFx {
     public static void hiddenWound(ServerPlayer you, LivingEntity target, int wounds, int ticks, String tag) {
         Eyes only = Eyes.only(you);
         only.clear(target, tag);
-        only.on(SHELF.still("hidden_wound", 0, ticks).scale(.5f * bodySize(target) * (1 + .15f * wounds)).tag(tag), target, new Vec3(0, target.getBbHeight() * .6, 0), Eyes.facingYaw(target, you));
+        only.on(SHELF.still("hidden_wound", 1, ticks).scale(.5f * bodySize(target) * (1 + .15f * wounds)).tag(tag).key(0, pose().forward(target.getBbWidth() * .6f)), target, new Vec3(0, target.getBbHeight() * .6, 0), Eyes.facingYaw(target, you));
     }
 
     /** ...and all of them open together. */
     public static void woundsOpen(Eyes eyes, LivingEntity target, LivingEntity you, int wounds) {
         for (int i = 0; i < Math.clamp(wounds, 1, 6); i++) {
-            eyes.on(SHELF.run("hidden_wound", 10).scale(bodySize(target)).delay(i), target, new Vec3(0, target.getBbHeight() * (.35 + .12 * i), 0), Eyes.facingYaw(target, you) + (i % 2 == 0 ? 20 : -20) * i);
+            eyes.on(SHELF.run("hidden_wound", 10).scale(bodySize(target)).delay(i).key(0, pose().forward(target.getBbWidth() * .4f)), target, new Vec3(0, target.getBbHeight() * (.35 + .12 * i), 0), Eyes.facingYaw(target, you) + (i % 2 == 0 ? 20 : -20) * i);
         }
         eyes.burst(DROP, chest(target), 6 + 4 * wounds, .06, .22);
         eyes.burst(GLEAM, chest(target), 6 + 3 * wounds, .04, .18);

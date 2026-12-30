@@ -22,7 +22,8 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Paragon | [Design / gameplay](PARAGON.md) |
 | Door (new) | [Design / gameplay](door_pathway/DOOR.md), [Effects](door_pathway/EFFECTS.md), [Models](door_pathway/MODELS.md). Keys 1 to 5 are built, the others follow |
 | Planeswalker (the old Door) | [Design / gameplay](PLANESWALKER.md) |
-| Darkness | [Design / gameplay](DARKNESS.md) |
+| Darkness | [Design / gameplay](DARKNESS.md). The first version; it becomes Servant Of Concealment when the new one is playable |
+| Darkness (new) | [Effects](darkness_pathway/EFFECTS.md), [Models](darkness_pathway/MODELS.md). Models, icons, sounds and effects are there (`/darknesspathwayfx`), the abilities follow |
 | Hermit | [Design / gameplay](HERMIT.md) |
 | Mother | [Design / gameplay](mother/MOTHER.md), [Assets](mother/MOTHER_ASSETS.md), [Extension Guide](mother/MOTHER_EXTENSION_GUIDE.md), [Gameplay](mother/MOTHER_GAMEPLAY.md) |
 | White Tower | [Design / gameplay](white_tower/WHITE_TOWER.md), [Assets](white_tower/WHITE_TOWER_ASSETS.md) |

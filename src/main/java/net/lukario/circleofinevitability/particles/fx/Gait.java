@@ -23,7 +23,7 @@ import java.util.function.IntFunction;
  *         .step(5, wolf -&gt; paws(wolf))                                  // every 5 ticks of moving
  *         .wear(eyes, who, 800, tag);
  *
- * Gait.once(eyes, who, tag, SHELF.run("form_1_swings", 14), 14);        // this instead for 14 ticks, then on as before
+ * Gait.once(who, tag, SHELF.run("form_1_swings", 14), 14);        // this instead for 14 ticks, then on as before
  * Gait.end(eyes, who, tag);
  * </pre>
  * It only swaps models (worn like {@link Eyes#worn}, true to size); how fast or how large the wearer is, is somebody else's business (status/GiantForm).
