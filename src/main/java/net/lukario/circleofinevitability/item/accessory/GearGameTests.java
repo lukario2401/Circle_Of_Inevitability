@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.accessory;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Headshot;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.backpack.BackpackItem;
@@ -40,6 +41,7 @@ public final class GearGameTests {
         FUNCTIONS.register("gear_upgrade", () -> GearGameTests::upgrade);
         FUNCTIONS.register("gear_revolver", () -> GearGameTests::revolver);
         FUNCTIONS.register("gear_special", () -> GearGameTests::special);
+        FUNCTIONS.register("gear_headshot", () -> GearGameTests::headshot);
         FUNCTIONS.register("gear_reload", () -> GearGameTests::reload);
     }
 
@@ -156,6 +158,30 @@ public final class GearGameTests {
             item.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
             h.assertTrue(RevolverItem.rounds(gun) == 0 && !RevolverItem.reloading(gun), "Empty and no bullets: nothing");
         }
+        h.succeed();
+    }
+
+    private static void headshot(GameTestHelper h) {
+        ServerPlayer p = TestKit.player(h).name("gear-headshot").at(new net.minecraft.world.phys.Vec3(1.5, 1, 0.2)).spawn();
+        Mob husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 2), 100, 20);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
+        ItemStack gun = new ItemStack(RevolverItem.ITEMS.get(0).get());
+        gun.set(net.lukario.circleofinevitability.item.ModDataComponents.REVOLVER_ROUNDS.get(), 2);
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        float[] took = new float[2];
+        for (int i = 0; i < 2; i++) {
+            husk.setHealth(100);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, i == 0 ? husk.getBoundingBox().getCenter() : husk.getEyePosition());
+            gun.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+            took[i] = 100 - husk.getHealth();
+        }
+        var eyes = p.getEyePosition();
+        var head = husk.getEyePosition();
+        var middle = husk.getBoundingBox().getCenter();
+        h.assertTrue(Headshot.isHead(husk, eyes, head.subtract(eyes)) && !Headshot.isHead(husk, eyes, middle.subtract(eyes))
+                && !Headshot.isHead(husk, eyes, eyes.subtract(head)), "By line: the head, not the body, not a miss");
+        h.assertTrue(Headshot.damage(p, husk, head, 10, 2) == 20 && Headshot.damage(p, husk, middle, 10, 2) == 10, "The one-line form");
+        h.assertTrue(took[0] > 0 && Math.abs(took[1] / took[0] - RevolverItem.HEADSHOT) < 0.01, "The head takes 1.5 times the body: " + took[0] + " / " + took[1]);
         h.succeed();
     }
 
