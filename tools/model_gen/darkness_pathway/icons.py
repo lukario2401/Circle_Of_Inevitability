@@ -1259,17 +1259,18 @@ def moon_state(k):
 for _k in range(11):
     moon_state(_k)
 
-POINT = {'dark': (0, '4A4654'), 'bright': (1, None), 'full': (2, None), 'held': (3, None)}     # not yours yet, partly yours, yours in full, somebody stronger holds it
+# its key is still shut, it is open, you hold the authority in part, you hold it in full, somebody stronger holds it down
+POINT = {'dark': (0, lambda c: '3A3644'), 'pale': (1, lambda c: mix(c, '8C8796', .72)), 'half': (1, lambda c: c), 'full': (2, lambda c: mix(c, WHITE, .25)), 'held': (3, None)}
 for _name, _c in AUTHORITY.items():
-    for _state, (_n, _grey) in POINT.items():
-        def _point(p, name=_name, c=_c, n=_n, grey=_grey):
+    for _state, (_n, _colour) in POINT.items():
+        def _point(p, name=_name, c=_c, n=_n, colour=_colour):
             if n == 2:
                 p.oval(5, 5, 4.7, fill=mix(c, INK, .55))
             if n == 3:
                 sign(p, name, mix(c, INK, .45), 5, 5, 3.4)
                 p.line([(1.4, 8.6), (8.6, 1.4)], 'C9CEDB', 1.2)
                 return
-            sign(p, name, grey or (mix(c, WHITE, .25) if n == 2 else c), 5, 5, 3.6)
+            sign(p, name, colour(c), 5, 5, 3.6)
         icons.icon(_c, f'point_{_name}_{_state}', 10, SCREEN)(_point)
 
 

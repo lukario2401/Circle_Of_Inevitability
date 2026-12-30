@@ -1,16 +1,13 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway;
 
-import net.lukario.circleofinevitability.combat.SpellFx;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.Eyes;
+import net.lukario.circleofinevitability.particles.fx.FxPlaces;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelShelf;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.UUID;
 
 /**
  * What all displays of the Door Pathway share: its colours, its dust, and a few places on a body. Everything is a model, particles are only dust round it.
@@ -60,43 +57,24 @@ final class DoorLook {
         return DUST.color(authority.argb()).endColor(authority.rgb);
     }
 
-    static ModelFx.Pose pose() {
-        return ModelFx.pose();
-    }
+    // the places on a body: particles/fx/FxPlaces, which every Pathway shares
 
-    static Vec3 chest(Entity one) {
-        return one.position().add(0, one.getBbHeight() * .6, 0);
-    }
+    static ModelFx.Pose pose() { return FxPlaces.pose(); }
 
-    static Vec3 top(Entity one) {
-        return one.position().add(0, one.getBbHeight(), 0);
-    }
+    static Vec3 chest(Entity one) { return FxPlaces.chest(one); }
 
-    static Vec3 hand(LivingEntity one, Eyes eyes) {
-        Vec3 hand = SpellFx.handOf(one, eyes.level());
-        return hand == null ? chest(one) : hand;
-    }
+    static Vec3 top(Entity one) { return FxPlaces.top(one); }
 
-    /** What is built for a person (1.8 high) grows and shrinks with a body: a little more than half for a chicken, five times for a giant. */
-    static float bodySize(Entity one) {
-        return Math.clamp(Math.max(one.getBbHeight() / 1.8f, one.getBbWidth() / .75f), .5f, 6f);
-    }
+    static Vec3 hand(LivingEntity one, Eyes eyes) { return FxPlaces.hand(one, eyes); }
 
-    /** The same for what lies on the ground round a body or hangs over it. */
-    static float wideSize(Entity one) {
-        return Math.clamp(one.getBbWidth() / .6f, .7f, 6f);
-    }
+    static float bodySize(Entity one) { return FxPlaces.bodySize(one); }
 
-    static Vec3 ahead(float yaw, double far) {
-        return Vec3.directionFromRotation(0f, yaw).scale(far);
-    }
+    static float wideSize(Entity one) { return FxPlaces.wideSize(one); }
 
-    static float yaw(Vec3 from, Vec3 to) {
-        return Spells.yawOf(to.subtract(from));
-    }
+    static Vec3 ahead(float yaw, double far) { return FxPlaces.ahead(yaw, far); }
+
+    static float yaw(Vec3 from, Vec3 to) { return FxPlaces.yaw(from, to); }
 
     /** A name for models that have to be taken away again. */
-    static String tag(String what) {
-        return "door_" + what + "_" + UUID.randomUUID();
-    }
+    static String tag(String what) { return FxPlaces.tag("door_" + what); }
 }

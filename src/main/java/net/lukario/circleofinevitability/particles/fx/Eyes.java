@@ -152,6 +152,24 @@ public final class Eyes {
         send(fx.following(one, new Vec3(0, above, 0)).turningWithHead(), one.position().add(0, one.getBbHeight() + above, 0), Vec3.ZERO, true);
     }
 
+    /** Beside somebody as 'viewer' sees them, to the right of the body, 'above' blocks over their feet, its front towards the viewer: a gauge, a name plate. */
+    public void beside(ModelFx fx, Entity one, Entity viewer, double gap, double above) {
+        float yaw = facingYaw(one, viewer);
+        Vec3 aside = Vec3.directionFromRotation(0f, yaw - 90f).scale(one.getBbWidth() / 2 + gap);
+        on(fx, one, new Vec3(aside.x, above, aside.z), yaw);
+    }
+
+    /**
+     * A thrown model that cannot miss: it is stuck to its target and only its keys bring it in, so its whole way moves along when they run. It ends 'above'
+     * blocks over their feet after 'ticks', do the hit then. Give it frames and a lifetime a little longer than 'ticks', no movement of its own.
+     */
+    public void homing(ModelFx fx, Vec3 from, Entity target, double above, int ticks) {
+        Vec3 way = target.position().add(0, above, 0).subtract(from);
+        float yaw = way.horizontalDistance() < .1 ? target.getYRot() : Spells.yawOf(way);
+        on(fx.during(0, 0, ModelFx.pose().forward((float) -way.horizontalDistance()).up((float) -way.y))
+                .during(0, Math.max(1, ticks), ModelFx.pose().forward(0f).up(0f), ModelFx.Ease.IN), target, new Vec3(0, above, 0), yaw);
+    }
+
     /** A model that is one block long and points to its front (a ray, a rope, a thread), stretched from here to there. */
     public void between(ModelFx fx, Vec3 from, Vec3 to) {
         Vec3 way = to.subtract(from);
