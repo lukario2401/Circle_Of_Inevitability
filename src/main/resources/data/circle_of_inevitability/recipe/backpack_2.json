@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "circle_of_inevitability:backpack_1",
+  "addition": "minecraft:diamond",
+  "result": {
+    "id": "circle_of_inevitability:backpack_2"
+  }
+}

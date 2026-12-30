@@ -236,6 +236,15 @@ public final class ModItems {
         net.lukario.circleofinevitability.item.spirit.SpiritBoost.register(ITEMS, ModItems::properties);
     }
 
+    /** What a revolver is loaded with. Anything in the item tag revolver_ammo works. */
+    public static final RegistryObject<Item> REVOLVER_BULLET = ITEMS.register("revolver_bullet", () -> new Item(properties("revolver_bullet")));
+
+    // revolver_1.. and backpack_1.., one item per tier (item/revolver/RevolverItem.TIERS, item/backpack/BackpackItem.ROWS)
+    static {
+        net.lukario.circleofinevitability.item.revolver.RevolverItem.register(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.backpack.BackpackItem.register(ITEMS, ModItems::properties);
+    }
+
     private ModItems() {}
 
     /** Properties with the item's id already set (the name is the one given to ITEMS.register). */

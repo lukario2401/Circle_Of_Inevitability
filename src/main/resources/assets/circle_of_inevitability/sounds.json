@@ -17828,5 +17828,131 @@
         "name": "circle_of_inevitability:door_pathway/refused"
       }
     ]
+  },
+  "revolver.fire_1": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.fire_1",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.fire_2": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.fire_2",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.fire_3": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.fire_3",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.empty": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.empty",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.fail",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.reload_open": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.reload_open",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_start",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.reload_round": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.reload_round",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.reload_close": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.reload_close",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.spin": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.spin",
+    "sounds": [
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event"
+      }
+    ]
+  },
+  "revolver.hit": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.hit",
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "backpack.open": {
+    "subtitle": "subtitles.circle_of_inevitability.backpack.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.insert",
+        "type": "event"
+      }
+    ]
+  },
+  "backpack.close": {
+    "subtitle": "subtitles.circle_of_inevitability.backpack.close",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.remove_one",
+        "type": "event"
+      }
+    ]
+  },
+  "backpack.equip": {
+    "subtitle": "subtitles.circle_of_inevitability.backpack.equip",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event"
+      }
+    ]
+  },
+  "accessories.open": {
+    "subtitle": "subtitles.circle_of_inevitability.accessories.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_gold",
+        "type": "event"
+      }
+    ]
+  },
+  "accessories.close": {
+    "subtitle": "subtitles.circle_of_inevitability.accessories.close",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event"
+      }
+    ]
   }
 }

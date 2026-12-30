@@ -61,6 +61,22 @@ public final class ModDataComponents {
             DATA_COMPONENTS.register("primogenitor_egg", () -> DataComponentType.<net.minecraft.world.item.component.CustomData>builder()
                     .persistent(net.minecraft.world.item.component.CustomData.CODEC).networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC).build());
 
+    /** Rounds in a revolver's cylinder, whether it is being reloaded, and the game time its next round goes in (item/revolver/RevolverItem). */
+    public static final RegistryObject<DataComponentType<Integer>> REVOLVER_ROUNDS =
+            DATA_COMPONENTS.register("revolver_rounds", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** Which bullets those rounds are, the next one first. Rounds it does not name are plain bullets. */
+    public static final RegistryObject<DataComponentType<List<net.minecraft.world.item.Item>>> REVOLVER_LOADED =
+            DATA_COMPONENTS.register("revolver_loaded", () -> DataComponentType.<List<net.minecraft.world.item.Item>>builder()
+                    .persistent(net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec().listOf())
+                    .networkSynchronized(ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM).apply(ByteBufCodecs.list())).build());
+    public static final RegistryObject<DataComponentType<Boolean>> REVOLVER_RELOADING =
+            DATA_COMPONENTS.register("revolver_reloading", () -> DataComponentType.<Boolean>builder()
+                    .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    public static final RegistryObject<DataComponentType<Long>> REVOLVER_NEXT_ROUND =
+            DATA_COMPONENTS.register("revolver_next_round", () -> DataComponentType.<Long>builder()
+                    .persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
+
     private ModDataComponents() {}
 
     public static void register(BusGroup eventBus) {

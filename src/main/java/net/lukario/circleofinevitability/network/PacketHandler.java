@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(17)
+            .networkProtocolVersion(18)
             .simpleChannel();
 
     public static void register() {
@@ -401,6 +401,18 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CHudRowPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CHudRowPacket::encode).decoder(CHudRowPacket::new)
                 .consumerMainThread(CHudRowPacket::handle).add();
+        // Server -> Client: what a player in view wears in the accessory slots (item/accessory/Accessories)
+        INSTANCE.messageBuilder(CAccessoriesPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CAccessoriesPacket::encode).decoder(CAccessoriesPacket::new)
+                .consumerMainThread(CAccessoriesPacket::handle).add();
+        // Client -> Server: use a worn accessory (open the backpack)
+        INSTANCE.messageBuilder(SUseAccessoryPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SUseAccessoryPacket::encode).decoder(SUseAccessoryPacket::new)
+                .consumerMainThread(SUseAccessoryPacket::handle).add();
+        // Server -> Client: a revolver was fired (item/revolver/RevolverItem)
+        INSTANCE.messageBuilder(CRevolverShotPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CRevolverShotPacket::encode).decoder(CRevolverShotPacket::new)
+                .consumerMainThread(CRevolverShotPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

@@ -6,6 +6,8 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorHerbItem;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
+import net.lukario.circleofinevitability.item.backpack.BackpackItem;
+import net.lukario.circleofinevitability.item.revolver.RevolverItem;
 import net.lukario.circleofinevitability.item.spirit.SpiritBoost;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -88,6 +90,18 @@ public final class ModCreativeTabs {
                         for (var entry : ModItems.ITEMS.getEntries())
                             if (entry.get() instanceof SealedArtifactItem)
                                 output.accept(entry.get());
+                    })
+                    .build());
+
+    /** Things anyone can carry: guns, bullets, and what goes in the accessory slots. */
+    public static final RegistryObject<CreativeModeTab> GEAR = CREATIVE_TABS.register("gear",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("creativetab.circle_of_inevitability.gear"))
+                    .icon(() -> new ItemStack(BackpackItem.ITEMS.get(0).get()))
+                    .displayItems((parameters, output) -> {
+                        RevolverItem.ITEMS.forEach(gun -> output.accept(gun.get()));
+                        output.accept(ModItems.REVOLVER_BULLET.get());
+                        BackpackItem.ITEMS.forEach(pack -> output.accept(pack.get()));
                     })
                     .build());
 

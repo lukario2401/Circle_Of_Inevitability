@@ -33,6 +33,22 @@ public final class ModSounds {
 
     private ModSounds() {}
 
+    /** The revolvers, tier 1 first (item/revolver/RevolverItem). */
+    public static final java.util.List<RegistryObject<SoundEvent>> REVOLVER_FIRE = java.util.List.of(
+            sound("revolver.fire_1"), sound("revolver.fire_2"), sound("revolver.fire_3"));
+    public static final RegistryObject<SoundEvent> REVOLVER_EMPTY = sound("revolver.empty");
+    public static final RegistryObject<SoundEvent> REVOLVER_RELOAD_OPEN = sound("revolver.reload_open");
+    public static final RegistryObject<SoundEvent> REVOLVER_RELOAD_ROUND = sound("revolver.reload_round");
+    public static final RegistryObject<SoundEvent> REVOLVER_RELOAD_CLOSE = sound("revolver.reload_close");
+    public static final RegistryObject<SoundEvent> REVOLVER_SPIN = sound("revolver.spin");
+    public static final RegistryObject<SoundEvent> REVOLVER_HIT = sound("revolver.hit");
+    /** The backpacks, and the gold ring of the inventory (client/accessory/AccessoryPanel). */
+    public static final RegistryObject<SoundEvent> BACKPACK_OPEN = sound("backpack.open");
+    public static final RegistryObject<SoundEvent> BACKPACK_CLOSE = sound("backpack.close");
+    public static final RegistryObject<SoundEvent> BACKPACK_EQUIP = sound("backpack.equip");
+    public static final RegistryObject<SoundEvent> ACCESSORIES_OPEN = sound("accessories.open");
+    public static final RegistryObject<SoundEvent> ACCESSORIES_CLOSE = sound("accessories.close");
+
     /** Abyss presentation cues; no gameplay registration implied. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> FILTHY_MONARCH = java.util.Map.ofEntries(
             java.util.Map.entry("lawless_lunge", sound("filthy_monarch.lawless_lunge")),
