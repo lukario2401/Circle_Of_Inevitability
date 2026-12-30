@@ -289,7 +289,7 @@ public final class Tide {
         LivingEntity who = water.who, you = water.by;
         double flow = 0;
         for (var rule : FLOWS) flow += rule.applyAsDouble(who);
-        if (NightDomain.holds(you, who)) return Math.max(0, flow);
+        if (NightDomain.holds(you, who) || ConcealedWorld.holds(who)) return Math.max(0, flow);
         if ("Sun".equals(DarknessPathway.pathwayOf(who))) return flow - 1;
         boolean noShore = DarknessPathway.isDarkness(you, 0) && you.level() == sl && you.distanceTo(who) <= 48;
         if (!noShore) {

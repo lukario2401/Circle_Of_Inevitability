@@ -35,6 +35,14 @@ final class DarknessGrowth {
             UNDERTOW_COST = from(7, 260, 800, 2200, 5000, 9000, 14000, 19000, 26000),
             LIMBS = from(7, 3, 4, 5, 7, 9, 12, 16, 21),
             LIMBS_COST = from(7, 240, 500, 900, 2400, 3400, 5000, 6500, 8000),
+            KNELL = from(6, 14, 19, 26, 35, 47, 62, 82),
+            KNELL_COST = from(6, 650, 1500, 3200, 5800, 8500, 11500, 15000),
+            HUNT_RIDERS = from(5, 5, 8, 10, 12, 14, 16),
+            HUNT = from(5, 6, 6, 7, 8, 9, 11),
+            HUNT_COST = from(5, 2200, 5000, 9000, 14000, 19000, 26000),
+            TOOTH = from(4, 30, 40, 54, 73, 98),
+            CROSS = from(2, 48, 65, 88),
+            CROSS_COST = from(2, 13000, 18000, 24000),
             PULL = from(7, 16, 24, 32, 40, 48, 56, 64, 100000),
             PULL_SLOWLY = from(7, 48, 72, 96, 160, 192, 224, 256, 100000),
             SOUL = from(7, 96, 128, 160, 512, 640, 768, 1000, 1000),
@@ -214,6 +222,79 @@ final class DarknessGrowth {
                 .at(2, "64 blocks. What you chose in Shape the Dream happens to everybody in it: The Chase, The Fall or Home.")
                 .at(1, "96 blocks. What goes wrong in it goes wrong outside too: everybody leaves it with 2 Misfortune.")
                 .at(0, "128 blocks, and it stays until you end it.");
+        // key 4
+        GROWTH.grow("requiem", "Requiem")
+                .at(5, "Your spirits hum along: 1 more second for each that is out.")
+                .at(4, "You put out a point of light, and for 8 seconds a ball of the deepest darkness stands there, 8 blocks around, in which voices recite. Whoever is in it gets 1 Tide a second. Spirits are at peace for good.")
+                .at(3, "16 blocks.")
+                .at(2, "Your presence is enough: whoever comes within 8 blocks and has not struck you is laid to rest.")
+                .at(1, "Their bad luck stays awake: 1 Misfortune for every second they rest, 4 at most.")
+                .at(0, "48 blocks around you, at a glance.");
+        GROWTH.grow("knell", "Knell")
+                .at(5, "Whoever dies of it leaves its spirit standing there for 10 seconds, and you can seal it.")
+                .at(4, "It puts out the light of the soul: the strongest good effect on them ends.")
+                .at(3, "Whoever survives it is in Horror for 3 seconds.")
+                .at(2, "It hits what nobody can hit: the invisible, people of mist, and those in other worlds next to this one.")
+                .at(1, "It rings 10% harder for each spirit and undead that serves you, up to 50%.")
+                .at(0, "It rings for everybody within 48 blocks who is Calm, in Horror or asleep.");
+        GROWTH.grow("seal_a_spirit", "Seal a Spirit")
+                .at(4, "One spirit for every tooth you have, and that is 32.")
+                .at(3, "No limit any more, and half of its health left is enough.")
+                .at(2, "You pull spirits out of others: look at a friend who is controlled and they are free, look at a master of servants and it loses one.")
+                .at(1, "The undead count as spirits.")
+                .at(0, "Any spirit that is not above you comes when you call it, from 48 blocks.");
+        GROWTH.grow("tap_a_tooth", "Tap a Tooth")
+                .at(4, "Three can be out at once, and each stays half as long again.")
+                .at(3, "Four at once. A second tap while it is out makes it do it again, for half the price.")
+                .at(2, "Six at once, and nobody sees them but you.")
+                .at(1, "Eight at once. They come by themselves when you need them.")
+                .at(0, "All at once. What is in your teeth works without a tap: with a Feather Spirit you fly, with a Mud Spirit you sink into the ground when you sneak and look down, and with a Shapeshifting Spirit no creature strikes you first.");
+        GROWTH.grow("wild_hunt", "Wild Hunt")
+                .at(4, "24 blocks and 8 riders. You ride along if you like: you cross the whole lane, and nothing can hit you until you arrive.")
+                .at(3, "28 blocks and 10 riders. They ride through walls, and whoever runs away from them is struck twice.")
+                .at(2, "32 blocks and 12 riders. Nobody sees it coming, it is only a cold wind.")
+                .at(1, "36 blocks and 14 riders. Spirits that wander near by join in, and at the end it turns around and comes back for half.")
+                .at(0, "40 blocks and 16 riders. It hunts by itself for 20 seconds: every 5 seconds it rides to the next enemy within 48 blocks.");
+        GROWTH.grow("break_a_tooth", "Break a Tooth")
+                .at(3, "They are in Horror for 3 seconds as well.")
+                .at(2, "The spirit is not lost: at the next dusk it is back.")
+                .at(1, "Two teeth at once.")
+                .at(0, "Four teeth at once.");
+        GROWTH.grow("bloodline", "Bloodline")
+                .at(3, "Half as strong and half as long again.")
+                .at(2, "It also works on people who have turned into mist, shadow or light.")
+                .at(1, "It works on everybody who has a spirit, at half strength.")
+                .at(0, "It works on everybody.");
+        GROWTH.grow("commander_of_spirits", "Commander of Spirits").at(0, "128 blocks, bosses sleep for 60 seconds, and what serves you stays with you.");
+        // key 5
+        GROWTH.grow("dark_mist", "Dark Mist")
+                .at(3, "Whoever walks into it is in Horror.")
+                .at(2, "You are not in the mist any more: it stays behind as a lure, you are erased, and the blow out of it does three times as much.")
+                .at(1, "Whoever strikes at the mist gets 2 Misfortune.")
+                .at(0, "For you and all friends within 32 blocks.");
+        GROWTH.grow("cut_the_ties", "Cut the Ties")
+                .at(3, "Whoever held the other end is in Horror for 4 seconds.")
+                .at(2, "You follow the tie back and see who held it, and where.")
+                .at(1, "Whoever tries to find you gets 2 Misfortune each time.")
+                .at(0, "Nothing can be tied to you any more.");
+        GROWTH.grow("cross_out", "Cross Out")
+                .at(1, "Wards, barriers and domes on the line are gone, and cannot be put up again for 30 seconds.")
+                .at(0, "Draw a second line within 3 seconds: whoever both have crossed takes three times as much.");
+        GROWTH.grow("erase", "Erase")
+                .at(1, "They come back where you look at that moment, up to 32 blocks away, and bring 3 Misfortune with them.")
+                .at(0, "Everybody your eyes meet for one second. Creatures do not come back at all if you do not want them to.");
+        GROWTH.grow("erase_a_part", "Erase a Part")
+                .at(1, "Two parts at once, and 128 blocks of a wall.")
+                .at(0, "A whole house, 32 blocks of ground, or one effect: cross out Regeneration, and nobody near you regenerates for a minute.");
+        GROWTH.grow("unwritten", "Unwritten")
+                .at(1, "The next two abilities, and whoever tried pays double.")
+                .at(0, "For 30 seconds more, nothing it has already used in this fight works a second time.");
+        GROWTH.grow("reveal", "Reveal")
+                .at(1, "What happened here goes back a whole day, and everybody near you sees it.")
+                .at(0, "128 blocks, and what you revealed cannot be hidden again for 5 minutes.");
+        GROWTH.grow("concealed_world", "Concealed World")
+                .at(1, "They are sealed twice as long, and the well moves once.")
+                .at(0, "All enemies you see within 48 blocks.");
         // passives
         GROWTH.grow("sleepless", "Sleepless")
                 .at(6, "A nap fills half of your bar, once a night.")
@@ -224,6 +305,9 @@ final class DarknessGrowth {
                 .at(8, "24 blocks.")
                 .at(4, "You smell danger: 1.5 seconds before a blast, a shot or an ability hits you.")
                 .at(0, "128 blocks, in the light too.");
+        GROWTH.grow("you_see_spirits", "You see spirits")
+                .at(4, "They tell you when something lies hidden near by.")
+                .at(1, "They bow before you.");
         GROWTH.grow("trained_by_night", "Trained by night")
                 .at(7, "One more heart, and 5% stronger.").at(6, "One more heart, and 5% stronger.").at(5, "One more heart, and 5% stronger.");
     }

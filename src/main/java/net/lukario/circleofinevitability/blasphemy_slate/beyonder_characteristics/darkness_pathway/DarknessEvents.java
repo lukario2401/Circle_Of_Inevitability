@@ -53,17 +53,28 @@ final class DarknessEvents {
         NightmareLimbs.tick(server);
         Poems.tick(server);
         BlackCrescent.tick();
+        Spirits.tick(server);
+        WildSpirits.tick(server);
+        Commander.tick();
+        DarkMist.tick(server.getTickCount());
+        CrossOut.tick();
+        ConcealedWorld.tick(server);
+        Symbols.tick();
+        TenebrousHeaven.tick(server);
         for (ServerLevel sl : server.getAllLevels()) Endings.tick(sl);
         if (server.getTickCount() % 200 != 0) return;
         long now = server.overworld().getGameTime();
         Night.sweep();
         DreamShapes.sweep(now);
         OnlyADream.sweep(now);
+        Bloodlines.sweep(now);
+        CutTheTies.sweep();
     }
 
     @SubscribeEvent
     public static void onDarknessPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+        TenebrousHeaven.doorway(player, sl);
         if (!DarknessPathway.isDarkness(player, 9)) {
             if (player.tickCount % 20 == 0) DarknessPassives.left(player);
             return;
@@ -72,11 +83,19 @@ final class DarknessEvents {
         AskTheNight.tick(player, sl);
         DreamWalk.tick(player, sl);
         DemonicWolf.tick(player);
+        ErasePart.tick(player, sl);
         if (player.tickCount % 5 == 0) Tide.gauge(player, sl);
         if (player.tickCount % 20 != 0) return;
         SwordOfDarkness.second(player);
         SingleLine.second(player, sl);
         Poems.presence(player, sl);
+        Requiem.presence(player, sl);
+        Teeth.second(player);
+        Spirits.second(player, sl);
+        Erase.second(player);
+        CutTheTies.second(player);
+        TenebrousHeaven.second(player);
+        if (player.tickCount % 100 == 0) ErasePart.outlines(player);
     }
 
     // ---------- a blow ----------
@@ -104,8 +123,9 @@ final class DarknessEvents {
         if (attacker != null) {
             if (!ours && !Spells.isSpellHit(victim)) amount = DarknessPassives.strikes(attacker, amount);
             if (!DarknessPathway.quiet) amount = Sleepers.strikes(victim, amount);
+            amount = DarkMist.strikes(attacker, victim, Bloodlines.strikes(victim, attacker, amount, ours));
         }
-        amount = Poems.strikes(victim, attacker, amount);
+        amount = Commander.strikes(victim, Poems.strikes(victim, attacker, amount));
         if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount = DemonicWolf.softens(victim, NightDomain.softens(victim, amount));
             int night = Night.of(victim);
@@ -126,6 +146,7 @@ final class DarknessEvents {
         CrimsonCry.struck(victim);
         Poems.struck(victim);
         if (attacker == null) return;
+        DarkMist.struck(victim, attacker);
         NightmareLimbs.struck(victim, event.getAmount());
         if (DarknessPathway.striker != attacker && event.getSource().getDirectEntity() == attacker) DemonicWolf.bites(attacker, victim);
     }
@@ -151,7 +172,7 @@ final class DarknessEvents {
         if (target == null || mob.level().isClientSide()) return false;
         if (Moods.isCalm(mob) && !Moods.isInHorror(mob) && !DarknessPathway.great(mob)) return true;
         if (mob.getType() == EntityTypes.PHANTOM && DarknessPathway.isDarkness(target, 9) && !Provoked.within(mob, target, 600)) return true;
-        return Endings.leavesAlone(mob, target) || mob instanceof Mob one && nobodyMisses(one, target);
+        return Requiem.atPeace(mob, target) || Spirits.nobodyBegins(mob, target) || Endings.leavesAlone(mob, target) || mob instanceof Mob one && nobodyMisses(one, target);
     }
 
     /** From Sequence 2 on the friends of whoever went under do not react: they forget that they were there. */
@@ -169,6 +190,7 @@ final class DarknessEvents {
         if (victim.level().isClientSide()) return false;
         if (DemonicWolf.saves(victim, event.getSource()) || NightmareWorld.saves(victim) || Poems.saves(victim, event.getSource())) return true;
         Poems.dies(victim);
+        Commander.dies(victim);
         return false;
     }
 
@@ -184,12 +206,42 @@ final class DarknessEvents {
     @SubscribeEvent
     public static void onDarknessBroken(PlayerDestroyItemEvent event) { if (!event.getEntity().level().isClientSide()) OnlyADream.uses(event.getEntity(), event.getOriginal()); }
 
+    // ---------- doors, portals and spirits ----------
+
+    /** Pale hands hold it shut. */
+    @SubscribeEvent
+    public static boolean onDarknessOpens(PlayerInteractEvent.RightClickBlock event) { return !event.getLevel().isClientSide() && Spirits.holdsShut(event.getEntity(), event.getPos()); }
+
+    @SubscribeEvent
+    public static boolean onDarknessTravels(net.minecraftforge.event.entity.EntityTravelToDimensionEvent event) { return !event.getEntity().level().isClientSide() && Spirits.holdsPortal(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void onDarknessSpiritTicks(LivingEvent.LivingTickEvent event) { if (event.getEntity().tickCount % 100 == 6 && !event.getEntity().level().isClientSide()) WildSpirits.loaded(event.getEntity()); }
+
     // ---------- the end ----------
+
+    /** Before anything is saved, everybody is back in the world. */
+    @SubscribeEvent
+    public static void onDarknessStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+        ConcealedWorld.stopping();
+        WildSpirits.stops();
+        Commander.stops();
+    }
 
     @SubscribeEvent
     public static void onDarknessLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var who = player.getUUID();
+        ConcealedWorld.forget(player);
+        Symbols.forget(player);
+        TenebrousHeaven.forget(player);
+        Spirits.forget(player);
+        DarkMist.lifts(player);
+        CrossOut.forget(player);
+        ErasePart.forget(who);
+        WildSpirits.forget(who);
+        Teeth.forget(who);
+        Bloodlines.forget(who);
         NightDomain.forget(player);
         NightmareWorld.forget(player);
         NightmareLimbs.ends(player);
@@ -231,5 +283,18 @@ final class DarknessEvents {
         DreamWalk.stops();
         OnlyADream.stops();
         DarknessPassives.stops();
+        Spirits.stops();
+        WildSpirits.stops();
+        Teeth.stops();
+        Bloodlines.stops();
+        Commander.stops();
+        DarkMist.stops();
+        CutTheTies.stops();
+        CrossOut.stops();
+        Erase.stops();
+        ErasePart.stops();
+        ConcealedWorld.stops();
+        Symbols.stops();
+        TenebrousHeaven.stops();
     }
 }

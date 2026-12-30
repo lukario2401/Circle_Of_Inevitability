@@ -21,7 +21,7 @@ import java.util.UUID;
 
 /**
  * The Darkness Pathway: the Night is yours and the Tide is theirs. Not the Servant Of Concealment, which is the old Pathway of that name. Here are key 1
- * Night (Sequence 9), key 2 Midnight Poems (8) and key 3 Dreams (7). The book: docs/pathways/darkness_pathway/DARKNESS.md.
+ * Night (Sequence 9), key 2 Midnight Poems (8), key 3 Dreams (7), key 4 Spirits (6) and key 5 Concealment (4). The book: docs/pathways/darkness_pathway/DARKNESS.md.
  *
  *   Night                          how deep the night is for you, 0 to 10, and what that gives
  *   Tide, Moods, Sleepers          the water in an enemy, Calm and Horror, whoever sleeps because of you
@@ -29,6 +29,8 @@ import java.util.UUID;
  *   BlackCrescent, Lamps, AskTheNight, BlackHair, WolfsJaws, NightDomain, DemonicWolf, SwordOfDarkness, Endings       key 1
  *   Poems, CrimsonCry, SingleLine                                                       key 2 (one more poem: one block in Poems)
  *   Undertow, NightmareLimbs, Dreaming, DreamShapes, DreamWalk, NightmareWorld, OnlyADream      key 3 (one more dream: one line in DreamShapes)
+ *   Spirits, Teeth, WildSpirits, TapTooth, Requiem, Knell, WildHunt, Bloodlines, Commander      key 4 (one more spirit or blood: one block)
+ *   DarkMist, CutTheTies, CrossOut, Erase, ErasePart, Unwritten, Reveal, ConcealedWorld, Symbols, TenebrousHeaven      key 5
  *   DarknessPassives, DarknessEvents       what one has without doing anything, and everything that listens to the world
  *   DarknessMobs, DarknessGuide    the creatures of this Pathway; what /beyonder guide says
  *
@@ -51,6 +53,8 @@ public final class DarknessPathway {
     static final AbilityWheel NIGHT_KEY = nightKey();
     static final AbilityWheel POEMS_KEY = poemsKey();
     static final AbilityWheel DREAMS_KEY = dreamsKey();
+    static final AbilityWheel SPIRITS_KEY = spiritsKey();
+    static final AbilityWheel CONCEALMENT_KEY = concealmentKey();
 
     static {
         Moods.init();
@@ -59,6 +63,10 @@ public final class DarknessPathway {
         DreamWalk.init();
         DarknessPassives.init();
         DemonicWolf.init();
+        WildSpirits.init();
+        CutTheTies.init();
+        Erase.init();
+        net.lukario.circleofinevitability.combat.Unspoken.init();
     }
 
     private DarknessPathway() {}
@@ -126,6 +134,58 @@ public final class DarknessPathway {
         return key;
     }
 
+    private static AbilityWheel spiritsKey() {
+        AbilityWheel key = wheel("darkness_spirits", "Spirits");
+        add(key, "requiem", "Requiem", 6, 700, Requiem::cast,
+                "You hum. The enemy you look at within 24 blocks and everybody within 3 blocks of it are laid to rest for 4 seconds: they stand still, are Calm and sense nothing. Undead and spirits rest for 8 seconds, and afterwards they leave you alone until you strike them. On a friend it ends fear, rage and madness and heals 1 a second for 10 seconds.");
+        attack(key, "knell", "Knell", 6, player -> DarknessGrowth.KNELL_COST.at(sequenceOf(player)), Knell::cast,
+                "A bell nobody can see rings once beside the enemy you look at. It strikes the soul: armour and shields do not matter, and spirits and undead take double. It goes on to everybody within 4 blocks who is Calm, in Horror or asleep. What dies of it rests: it does not rise again, does not split and does not burst.");
+        add(key, "seal_a_spirit", "Seal a Spirit", 5, 1500, TapTooth::seal,
+                "A spirit that has less than a quarter of its health left, or that sleeps, goes into one of your teeth when you look at it. You have room for four, and for five once the potion is digested. A spirit above your own level breaks out again.");
+        add(key, "tap_a_tooth", "Tap a Tooth", 5, 500, TapTooth::cast,
+                "Tap a tooth, and its spirit comes out and does what it does. Two can be out at once. Sneak or choose it here to pick the tooth; each spirit has its own price.").opens(TapTooth::choose).costBy(TapTooth::price).free(TapTooth::comesBack);
+        attack(key, "wild_hunt", "Wild Hunt", 5, player -> DarknessGrowth.HUNT_COST.at(sequenceOf(player)), WildHunt::cast,
+                "All your spirits break out together, and two shades of your own with them. They ride down a lane 5 blocks wide and 20 long. Each strikes everybody in it once and leaves its own mark.").opens(WildHunt::choose);
+        add(key, "break_a_tooth", "Break a Tooth", 4, 6000, TapTooth::breaks,
+                "The spirit bursts where you look, up to 24 blocks away: 30 damage to everybody within 8 blocks, and all of them get its mark. The spirit is gone, and the tooth grows back empty.").opens(TapTooth::chooseBreak);
+        add(key, "bloodline", "Bloodline", 4, 5000, Bloodlines::cast,
+                "The power that came with the blood you advanced with. It works on spirits, on the undead and on everything without a body.").opens(Bloodlines::choose);
+        add(key, "commander_of_spirits", "Commander of Spirits", 1, 36000, Commander::commands,
+                "All natural spirits and undead within 64 blocks fall asleep on the spot. After 2 seconds they open their eyes and are yours for 5 minutes. Wandering spirits go into your teeth. Bosses among them only sleep for 6 seconds.").notCopyable();
+        add(key, "call_the_spirit_out", "Call the Spirit Out", 0, 60000, Commander::callsOut,
+                "You pull the Spirit Body out of one enemy within 32 blocks. For 6 seconds there are two of them: a body with nobody in it, which takes three times the damage, and a spirit beside it that can do nothing. If the body dies first, the spirit goes into your tooth. Players and bosses are only pulled out for 3 seconds.").notCopyable();
+        return key;
+    }
+
+    private static AbilityWheel concealmentKey() {
+        AbilityWheel key = wheel("darkness_concealment", "Concealment");
+        add(key, "dark_mist", "Dark Mist", 4, 5000, DarkMist::cast,
+                "A dreamy dark mist hides who you are and what you look like, for 12 seconds. No name, no outline, and creatures lose you. The first blow you strike out of the mist does double, gives 2 Tide and ends it. Look at a friend to put it around them.");
+        add(key, "cut_the_ties", "Cut the Ties", 4, 6000, CutTheTies::cast,
+                "You wrap yourself or the friend you look at in darkness, and every mystical tie to them breaks: curses that work from afar, marks, threads, control, trackers. For 2 minutes nobody can find or divine them, and no homing shot follows them.");
+        attack(key, "cross_out", "Cross Out", 2, player -> DarknessGrowth.CROSS_COST.at(sequenceOf(player)), CrossOut::cast,
+                "For one second a pencil follows your eyes. Everything the line crosses within 24 blocks is crossed out: armour does not help, and the pieces it crossed do not protect for 5 seconds. Blocks on the line are gone for 5 seconds.");
+        add(key, "erase", "Erase", 2, 20000, Erase::cast,
+                "You rub an enemy within 24 blocks out of the world for 8 seconds, players and bosses for 4. It cannot touch anything, and nothing touches it. Without anybody in front of you, you erase yourself: it costs 900 a second, and the first thing you do ends it.")
+                .opens(Erase::choose).free(Erase::isErased).notCopyable();
+        add(key, "erase_a_part", "Erase a Part", 2, 14000, ErasePart::cast,
+                "You only rub out what you are aiming at, for 8 seconds, on players and bosses 4. The head: it sees and hears nothing. The arms: it cannot strike or use anything. The legs: it cannot move. The body: armour protects nothing. A shot never existed; if you look at nothing, that is the next one at you. The ground: a hole of 8 by 8 blocks, 12 deep. A chest, a door or a wall: hidden from everybody but you and your friends until you take it back.")
+                .opens(ErasePart::choose).free(ErasePart::takesBack).notCopyable();
+        add(key, "unwritten", "Unwritten", 2, 18000, Unwritten::cast,
+                "You put your finger on whatever an enemy within 32 blocks is about to do. The next ability it uses within 10 seconds is rubbed out before it takes effect, and the price is gone. Laws and edicts count too.").notCopyable();
+        add(key, "reveal", "Reveal", 2, 12000, Reveal::cast,
+                "Within 48 blocks everything hidden comes out. Look down at the ground, and you see what happened here in the last 10 minutes. Look at a Beyonder creature with less than a fifth of its health, and its characteristic comes out of it, clean.").notCopyable();
+        add(key, "concealed_world", "Concealed World", 2, 28000, ConcealedWorld::cast,
+                "You pull all enemies within 8 blocks of the spot you look at into a monastery under a crimson moon, and go along if you like. Your Night is 10 there and the Tide does not fall. The key brings you back, and they stay sealed for 5 minutes, players and bosses for 60 seconds. There is a way out: the moon is reflected in the well.")
+                .opens(ConcealedWorld::choose).free(ConcealedWorld::isOpen).notCopyable();
+        add(key, "symbols_of_concealment_and_terror", "Symbols of Concealment and Terror", 0, 60000, Symbols::cast,
+                "For 10 seconds you are hundreds of crimson signs in the dark, 48 blocks around. Nothing can hit a sign. Whoever is among them is silent and in Horror and sees neither the exit nor their friends. You drift among the signs, and where you are at the end you stand.").free(Symbols::is).notCopyable();
+        add(key, "tenebrous_heaven", "Tenebrous Heaven", 0, 78000, TenebrousHeaven::cast,
+                "Your Divine Kingdom. 128 blocks around you are not in the world any more: nobody finds them, no map shows them, and whoever walks in by chance comes out on the other side. Friends come in through any dark doorway. Whoever you throw in stays.")
+                .opens(TenebrousHeaven::choose).costBy(TenebrousHeaven::price).free(TenebrousHeaven::isFree).notCopyable();
+        return key;
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next, and its price follows the bar and the Night. */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -142,6 +202,9 @@ public final class DarknessPathway {
             case "wolfs_jaws" -> DarknessGrowth.JAWS_COST.at(4);
             case "crimson_cry" -> DarknessGrowth.CRY_COST.at(8);
             case "undertow" -> DarknessGrowth.UNDERTOW_COST.at(7);
+            case "knell" -> DarknessGrowth.KNELL_COST.at(6);
+            case "wild_hunt" -> DarknessGrowth.HUNT_COST.at(5);
+            case "cross_out" -> DarknessGrowth.CROSS_COST.at(2);
             default -> DarknessGrowth.LIMBS_COST.at(7);
         };
         return add(wheel, id, name, sequence, first, cast, does).costBy((player, now) -> (int) Math.round(cost.applyAsDouble(player) * now / first * cheaper(player)));
@@ -167,7 +230,13 @@ public final class DarknessPathway {
     /** Key 3: Dreams. */
     public static void darknessKeyThree(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 7)) DREAMS_KEY.press(player); }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY}; }
+    /** Key 4: Spirits. */
+    public static void darknessKeyFour(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 6)) SPIRITS_KEY.press(player); }
+
+    /** Key 5: Concealment. */
+    public static void darknessKeyFive(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 4)) CONCEALMENT_KEY.press(player); }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY, SPIRITS_KEY, CONCEALMENT_KEY}; }
 
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {

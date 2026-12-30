@@ -108,6 +108,11 @@ public final class Seeker {
     private Hit onHit = null;
     private End onEnd = null;
 
+    private static final List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> LOST = new java.util.ArrayList<>();
+
+    /** Once, in a static block: no Seeker follows whoever this names (its mystical ties are cut). It flies on, or looks for another. */
+    public static void addLost(java.util.function.Predicate<net.minecraft.world.entity.Entity> rule) { LOST.add(rule); }
+
     private Seeker() {}
 
     private Seeker copy() {
@@ -331,6 +336,7 @@ public final class Seeker {
         private boolean stillPrey(LivingEntity enemy) {
             if (enemy == null || !enemy.isAlive() || enemy.isRemoved() || enemy.level() != sl) return false;
             if (!Spells.isEnemy(owner, enemy)) return false;
+            for (var rule : LOST) if (rule.test(enemy)) return false;
             return Spells.distanceToBody(enemy, at) <= kind.seek * TOO_FAR;
         }
 

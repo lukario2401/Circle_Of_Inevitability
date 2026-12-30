@@ -95,6 +95,14 @@ public class Config
             .comment("Darkness Pathway: the screen turns black for a moment when a player goes under. false: it only gets darker.")
             .define("darknessBlackScreen", true);
 
+    private static final ForgeConfigSpec.BooleanValue DARKNESS_SPIRITS_WANDER = BUILDER
+            .comment("Darkness Pathway: natural spirits wander at night near Darkness Beyonders of Sequence 6 and stronger, one or two at a time. false: none come by themselves.")
+            .define("darknessSpiritsWander", true);
+
+    private static final ForgeConfigSpec.BooleanValue DARKNESS_ERASES_BLOCKS = BUILDER
+            .comment("Darkness Pathway: Erase a Part and Cross Out may take blocks out of the world for a few seconds; they come back by themselves. false: the ground and all buildings stay.")
+            .define("darknessErasesBlocks", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -108,6 +116,8 @@ public class Config
     public static boolean darknessPutsOutLights = true;
     public static boolean darknessWaterOnScreen = true;
     public static boolean darknessBlackScreen = true;
+    public static boolean darknessSpiritsWander = true;
+    public static boolean darknessErasesBlocks = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -143,6 +153,8 @@ public class Config
         darknessPutsOutLights = DARKNESS_PUTS_OUT_LIGHTS.get();
         darknessWaterOnScreen = DARKNESS_WATER_ON_SCREEN.get();
         darknessBlackScreen = DARKNESS_BLACK_SCREEN.get();
+        darknessSpiritsWander = DARKNESS_SPIRITS_WANDER.get();
+        darknessErasesBlocks = DARKNESS_ERASES_BLOCKS.get();
         DOOR_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();

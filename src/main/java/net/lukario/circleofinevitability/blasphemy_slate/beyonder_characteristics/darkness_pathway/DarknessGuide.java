@@ -25,15 +25,18 @@ public final class DarknessGuide {
                 "Light, fire and milk make it fall. " + DarknessGrowth.GROWTH.all("the_tide"), 9));
         cards.add(card("The Night and the Tide", "Calm and Horror", "passive_calm", "Calm: creatures do not attack, players strike 30% weaker, and the water rises while they rest. A blow ends it. Horror: they tremble and run, and the water rises while they struggle. Standing still for 3 seconds ends it.",
                 "Each takes the place of the other. From Sequence 3 on some abilities give both at once.", 8));
-        for (Key key : List.of(new Key("Night", 1, DarknessPathway.NIGHT_KEY), new Key("Midnight Poems", 2, DarknessPathway.POEMS_KEY), new Key("Dreams", 3, DarknessPathway.DREAMS_KEY)))
+        for (Key key : List.of(new Key("Night", 1, DarknessPathway.NIGHT_KEY), new Key("Midnight Poems", 2, DarknessPathway.POEMS_KEY), new Key("Dreams", 3, DarknessPathway.DREAMS_KEY), new Key("Spirits", 4, DarknessPathway.SPIRITS_KEY), new Key("Concealment", 5, DarknessPathway.CONCEALMENT_KEY)))
             for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, DarknessPathway.DOES.getOrDefault(entry.key(), ""), DarknessGrowth.GROWTH.all(entry.key())));
         cards.add(card("Midnight Poems", "How a poem works", "lullaby", "Four lines, one a second. Each works at once on everybody in reach. Press the key again when they have heard enough: lines you do not speak are paid back.",
                 "They can resist: 20% for each Sequence above yours, 40% more for whoever crouches or has a honeycomb in the ear. Each line they resist makes the next 20% surer. " + DarknessGrowth.GROWTH.all("poems"), 8));
         for (DreamsFx.Dream dream : DreamsFx.Dream.values()) cards.add(card("Shape the Dream", dream.title, dream.id, DreamShapes.says(dream), "", dream.from));
+        for (Spirits.One one : Spirits.ALL.values()) cards.add(card("The ten spirits", one.look.title, one.look.id, one.does + " It costs " + one.cost + ".", "It wanders in " + one.where + (one.always ? "." : ", at night.") + " Its mark in the Wild Hunt: " + one.marks, one.look.from));
+        for (Bloodlines.One one : Bloodlines.ALL.values()) cards.add(card("Bloodline", one.blood().title, "blood_" + one.blood().id, one.does(), "It comes with the characteristic of the " + one.pathway() + " Pathway.", 4));
         passive(cards, 9, "passive_sleepless", "Sleepless", "You never have to sleep, and Phantoms leave you alone. If you lie down anyway, 3 seconds count as a whole night.", "sleepless");
         passive(cards, 9, "passive_eyes_of_the_night", "Eyes of the night", "You see in the dark as if it were day.", "eyes_of_the_night");
         passive(cards, 9, "passive_feeling_for_danger", "Feeling for danger", "When something in the dark is hunting you, the edge of your screen turns crimson on that side, 16 blocks far.", "feeling_for_danger");
         passive(cards, 8, "passive_trained_by_night", "Trained by night", "Two more hearts, blows and shots 15% stronger, and you climb walls. In the deep night one blow breaks a door.", "trained_by_night");
+        passive(cards, 6, "passive_you_see_spirits", "You see spirits", "The spirits that wander at night are there for you and for nobody else. They leave you alone if you leave them alone.", "you_see_spirits");
         return new AbilityGuide(DarknessPathway.PATHWAY, cards);
     }
 

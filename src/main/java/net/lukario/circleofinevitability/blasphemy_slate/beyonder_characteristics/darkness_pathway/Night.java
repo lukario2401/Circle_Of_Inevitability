@@ -32,12 +32,12 @@ public final class Night {
     private record Deep(ServerLevel level, Vec3 at, double radius, long until, LivingEntity whose) {}
 
     private static final List<Deep> DEEP = new ArrayList<>();
-    private static final Map<UUID, Long> FOR = new HashMap<>();
+    private static final Map<UUID, Long> FOR = new HashMap<>(), LIGHT = new HashMap<>();
 
     private Night() {}
 
     public static int of(LivingEntity who) {
-        if (!DarknessPathway.isDarkness(who, 9)) return 0;
+        if (!DarknessPathway.isDarkness(who, 9) || LIGHT.getOrDefault(who.getUUID(), 0L) > who.level().getGameTime()) return 0;
         int sequence = DarknessPathway.sequenceOf(who);
         if (sequence == 0 || isDeep(who)) return MOST;
         Level level = who.level();
@@ -79,6 +79,9 @@ public final class Night {
 
     public static void deepFor(LivingEntity who, int ticks) { FOR.merge(who.getUUID(), who.level().getGameTime() + ticks, Math::max); }
 
+    /** 0 wherever they go: they have clean light in their own blood. */
+    static void lightFor(LivingEntity who, int ticks) { LIGHT.merge(who.getUUID(), who.level().getGameTime() + ticks, Math::max); }
+
     static boolean isDeep(LivingEntity who) {
         long now = who.level().getGameTime();
         if (FOR.getOrDefault(who.getUUID(), 0L) > now) return true;
@@ -89,11 +92,13 @@ public final class Night {
 
     static void sweep() {
         DEEP.removeIf(one -> one.until <= one.level.getGameTime());
+        if (LIGHT.size() > 64) LIGHT.clear();
         if (FOR.size() > 64) FOR.clear();                                      // whoever still holds it says so again within a second
     }
 
     static void stops() {
         DEEP.clear();
         FOR.clear();
+        LIGHT.clear();
     }
 }

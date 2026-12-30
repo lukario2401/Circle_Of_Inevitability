@@ -128,6 +128,13 @@ public final class EatenBlocks {
         return begin(cause, sl, blocks, ground, ticks);
     }
 
+    /** Exactly these blocks, from the middle outward: a shaft, a wall, whatever shape you work out. How many go. */
+    public static int these(@Nullable LivingEntity cause, ServerLevel sl, java.util.Collection<BlockPos> which, Vec3 middle, int ticks) {
+        List<BlockPos> blocks = new ArrayList<>();
+        for (BlockPos pos : which) if (isEdible(cause, sl, pos)) blocks.add(pos.immutable());
+        return begin(cause, sl, blocks, middle, ticks);
+    }
+
     /** One block, now. False: it may not go, or there is nothing. */
     public static boolean eat(@Nullable LivingEntity cause, ServerLevel sl, BlockPos pos, int ticks) {
         if (!BlockAging.mayAge(cause, sl) || hangs(sl, List.of(pos)).contains(pos)) return false;
