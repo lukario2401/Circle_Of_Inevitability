@@ -17828,5 +17828,184 @@
         "name": "circle_of_inevitability:door_pathway/refused"
       }
     ]
+  },
+  "revolver.fire_1": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.fire_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_1_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_1_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_1_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "revolver.fire_2": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.fire_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_2_1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_2_2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_2_3",
+        "attenuation_distance": 72
+      }
+    ]
+  },
+  "revolver.fire_3": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.fire_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_3_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_3_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_fire_3_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "revolver.empty": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.empty",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_empty_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_empty_2"
+      }
+    ]
+  },
+  "revolver.reload_open": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.reload_open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_open_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_open_2"
+      }
+    ]
+  },
+  "revolver.reload_round": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.reload_round",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_round_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_round_2"
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_round_3"
+      }
+    ]
+  },
+  "revolver.reload_close": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.reload_close",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_close_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_reload_close_2"
+      }
+    ]
+  },
+  "revolver.spin": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.spin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_spin_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_spin_2"
+      }
+    ]
+  },
+  "revolver.hit": {
+    "subtitle": "subtitles.circle_of_inevitability.revolver.hit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/revolver_hit_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_hit_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_hit_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:gear/revolver_hit_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "backpack.open": {
+    "subtitle": "subtitles.circle_of_inevitability.backpack.open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/backpack_open_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/backpack_open_2"
+      }
+    ]
+  },
+  "backpack.close": {
+    "subtitle": "subtitles.circle_of_inevitability.backpack.close",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/backpack_close_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/backpack_close_2"
+      }
+    ]
+  },
+  "backpack.equip": {
+    "subtitle": "subtitles.circle_of_inevitability.backpack.equip",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/backpack_equip_1"
+      },
+      {
+        "name": "circle_of_inevitability:gear/backpack_equip_2"
+      }
+    ]
+  },
+  "accessories.open": {
+    "subtitle": "subtitles.circle_of_inevitability.accessories.open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/accessories_open"
+      }
+    ]
+  },
+  "accessories.close": {
+    "subtitle": "subtitles.circle_of_inevitability.accessories.close",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:gear/accessories_close"
+      }
+    ]
   }
 }

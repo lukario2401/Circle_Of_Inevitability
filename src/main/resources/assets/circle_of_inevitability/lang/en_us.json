@@ -2810,5 +2810,19 @@
   "subtitles.circle_of_inevitability.door_pathway.ascension": "Every door in the world opens",
   "subtitles.circle_of_inevitability.door_pathway.prayer": "A friend calls",
   "subtitles.circle_of_inevitability.door_pathway.permission": "An authority is held",
-  "subtitles.circle_of_inevitability.door_pathway.refused": "A door is locked"
+  "subtitles.circle_of_inevitability.door_pathway.refused": "A door is locked",
+  "subtitles.circle_of_inevitability.revolver.fire_1": "Revolver fires",
+  "subtitles.circle_of_inevitability.revolver.fire_2": "Silver revolver fires",
+  "subtitles.circle_of_inevitability.revolver.fire_3": "Death Knell tolls",
+  "subtitles.circle_of_inevitability.revolver.empty": "Hammer clicks",
+  "subtitles.circle_of_inevitability.revolver.reload_open": "Cylinder swings out",
+  "subtitles.circle_of_inevitability.revolver.reload_round": "Round loaded",
+  "subtitles.circle_of_inevitability.revolver.reload_close": "Cylinder snaps shut",
+  "subtitles.circle_of_inevitability.revolver.spin": "Cylinder spins",
+  "subtitles.circle_of_inevitability.revolver.hit": "Bullet strikes",
+  "subtitles.circle_of_inevitability.backpack.open": "Backpack opens",
+  "subtitles.circle_of_inevitability.backpack.close": "Backpack closes",
+  "subtitles.circle_of_inevitability.backpack.equip": "Backpack is put on",
+  "subtitles.circle_of_inevitability.accessories.open": "Ring chimes",
+  "subtitles.circle_of_inevitability.accessories.close": "Ring chimes"
 }
