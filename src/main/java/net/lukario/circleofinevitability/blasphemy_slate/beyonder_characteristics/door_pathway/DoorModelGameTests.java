@@ -150,12 +150,13 @@ public final class DoorModelGameTests {
         frames(h, "laps", model.laps(10), new float[][]{{0, 0}, {25, 2.5f}, {30, 0}, {45, 1.5f}});
         frames(h, "opens, then stirs", model.key(8, ModelFx.pose().frame(2)).swings(6).loopFrom(8, 2, 3), new float[][]{{0, 0}, {4, 1}, {8, 2}, {14, 3}, {20, 2}, {26, 3}});
         h.assertTrue(model.loops(10).frameAfter(3, 35) == 0 && model.laps(10).frameAfter(3, 35) == 3 && model.loops(10).frameAfter(1, 15) == 2, "the frame after the last");
-        for (ModelFx fx : List.of(model.swings(7), model.loops(7), model.laps(7), model.loops(5).loopFrom(9, 1, 3))) {
+        for (ModelFx fx : List.of(model.swings(7), model.loops(7), model.laps(7), model.loops(5).loopFrom(9, 1, 3).glow(8))) {
             FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
             ModelFx.STREAM_CODEC.encode(buffer, fx);
             ModelFx sent = ModelFx.STREAM_CODEC.decode(buffer);
             var written = ModelFx.CODEC.codec().encodeStart(com.mojang.serialization.JsonOps.INSTANCE, fx).getOrThrow();
             ModelFx read = ModelFx.CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, written).getOrThrow();
+            h.assertTrue(sent.leastLight() == fx.leastLight() && read.leastLight() == fx.leastLight() && sent.glows() == fx.glows(), "its light got lost");
             for (int t = 0; t < 60; t += 3) {
                 float wanted = fx.poseAt(t).frame();
                 h.assertTrue(Math.abs(sent.poseAt(t).frame() - wanted) < .001f, "sent over the network it shows another frame at " + t);
