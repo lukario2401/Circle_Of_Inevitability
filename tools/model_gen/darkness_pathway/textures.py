@@ -122,6 +122,8 @@ for _a, _h in AUTHORITIES:                                             # five lo
     clear(_a + '_thin', _h, tint(_h, .35), tint(_h, .75), a=(.2, .38), light=True)
     simple(_a + '_off', tint(_h, -.9), tint(_h, -.82), tint(_h, -.72), scale=6)
 
+simple('misfortune_light', '8E3A5C', 'A84A6E', 'C0698A', 'D9A0B4', scale=6, light=True)   # duller than the others: bad luck has no glamour
+
 # ------------------------------------------------------------------ metal, bone, stone, wood
 
 metal('silver', '3C3F49', '7A7E8B', SILVER, 'E9ECF2', 'FFFFFF')
@@ -306,12 +308,27 @@ def _woven(name, *colors, folds=2.5):
 
 
 _woven('gown', '040406', '0A090D', '16131B', '2C2734', folds=3)
+
+
+@material
+def gown_stars(seed):
+    """The gown of Darkness: folds of black, stars like dust on them, a few of them crimson."""
+    g = np.array(_cloth(seed, '040406', '0A090D', '16131B', '2C2734', folds=3))
+    rnd = np.random.RandomState(seed + 40)
+    for i in range(26):
+        y, x = rnd.randint(0, CELL, 2)
+        k = rnd.rand()
+        g[y, x, :3] = (230, 29, 55) if k < .2 else (201, 196, 214) if k < .6 else (96, 90, 108)
+    return Image.fromarray(g)
+
+
 _woven('gown_in', '26060D', '4C0B18', '7E1427', 'B42439')
 _woven('robe', '08070A', '141218', '26222C', '3F3948')
 _woven('robe_grey', '25232A', '3D3A44', '5B5763', '7C7786')
 _woven('shroud', '4A4750', '736F7A', '9D99A4', 'C6C2CB')
 clear('veil', '070609', '15121A', '2C2734', a=(.34, .4), scale=4)
 simple('leather', '0C090A', '1D1617', '332729', '4D3D40', scale=4)
+clear('veil_thin', '070609', '15121A', '2C2734', a=(.2, .24), scale=4)
 simple('stardust', '08070B', '17141C', '3A3542', 'D9D4DE', scale=2, k=.3)
 simple('lily', 'B9B3BE', 'DDD8E1', 'F8F5F9', scale=6)
 simple('petal', '7E0F22', 'BE1A31', 'EC4357', scale=6)

@@ -14,17 +14,19 @@ concealment = shelf('concealment')
 
 # ------------------------------------------------------------------ Dark Mist
 
-def _mist(m, name, k, t, count=16, wide=1.0):
-    """Dark mist round somebody: lumps and long rags that turn round them. k: how much of it is there."""
+def _mist(m, name, k, t, count=26, wide=1.0):
+    """Dark mist round somebody: soft clouds that overlap, and long rags that turn round them. k: how much of it is there."""
     for i in range(count):
         a = i * 2.39996 + t * .25
-        y = 2 + 32 * ((i * 7) % count) / count
-        r = (6.5 + 3.5 * math.sin(i * 1.7)) * wide * (.4 + .6 * k)
+        y = 1 + 34 * ((i * 7) % count) / count
+        r = (4.5 + 4.5 * abs(math.sin(i * 1.7))) * wide * (.4 + .6 * k)
         c = V((math.sin(a) * r, y + 1.2 * math.sin(t + i), -math.cos(a) * r))
-        s = (3.6 + 1.6 * math.sin(i * 2.3)) * k + .1
-        ball(m, f'{name}b{i}', tuple(c), s, 'shadow_thin' if i % 2 else 'shadow_veil', 6, 4)
-        side = V((math.cos(a), .15 * math.sin(t + i), math.sin(a)))
-        m.ray(f'{name}r{i}', c, c + side * (8 + 3 * math.sin(t + i * 2)) * k + V((0, .2, 0)), 3.4 * k + .05, 'mist_thick', .5 * k + .03, unit(c * (1, 0, 1) + V((0, .01, .01))), parts=2)
+        out = unit(c * (1, 0, 1) + V((.01, .25 * math.sin(i * 2.7) * r, .01)))
+        s = (17 + 6 * math.sin(i * 2.3)) * k + .1
+        m.panel(f'{name}b{i}', tuple(c), unit(V((.3 * math.sin(i), 1, .3 * math.cos(i * 1.3))) - out * .2), out, s, s, '@dark_glow', '@dark_glow')
+        if i % 2:
+            side = V((math.cos(a), .15 * math.sin(t + i), math.sin(a)))
+            m.ray(f'{name}r{i}', c + out * 2, c + out * 2 + side * (12 + 4 * math.sin(t + i * 2)) * k + V((0, .2, 0)), 2.6 * k + .05, 'mist_thick' if i % 4 == 1 else 'shadow_thin', .4 * k + .03, out, parts=3)
 
 
 @concealment
@@ -262,18 +264,14 @@ def unwritten():
     """Unwritten: three lines of writing appear in front of somebody, what they are about to do; the middle one is crossed out and rubbed away. Frames 0 to 8; at 4 it is crossed out."""
     def build(m, f):
         t = f / 8
-        rnd = np.random.RandomState(5)
-        for row in range(3):
+        for row, text in enumerate(('I SHALL', 'STRIKE THEE', 'NOW AND HERE')):
             on = ease(row * .08, .2 + row * .08, t)
-            off = ease(.62, .98, t) if row == 1 else 0
-            x = 10.5
-            for i in range(6):
-                w = 1.6 + 2.4 * rnd.rand()
-                k = on * (1 - (off if (i / 6) < off * 1.4 else 0) * .98) + .02
-                y = 5.4 - row * 5.4 + .4 * math.sin(i * 2 + row)
-                m.slab(f'w{row}{i}', (x, y, 0), (x - w, y + .3 * math.sin(i), 0), .85 * k, .35, (0, 0, -1), 'letter' if row == 1 else 'letter_dim')
-                m.slab(f'v{row}{i}', (x - w * .4, y - 1.0 * k, 0), (x - w * .5, y + 1.3 * k + .02, 0), .5 * k, .35, (0, 0, -1), 'letter' if row == 1 else 'letter_dim')
-                x -= w + 1.1
+            letters = [c for c in text if c != ' ']
+            for i, c in enumerate(letters):
+                u = i / (len(letters) - 1)
+                off = ease(.6 + u * .25, .72 + u * .25, t) if row == 1 else 0
+                k = max(.03, on * (1 - off))
+                m.words(f'w{row}{i}', c, ((.5 - u) * (29 if row == 1 else 25), 5.4 - row * 5.4 + .5 * math.sin(i * 2 + row), 0), 3.0 * k, 'letter' if row == 1 else 'letter_dim', .4 * k)
         q = ease(.36, .55, t)
         _scrawl(m, 's', (12, .6, -.8), lerp(V((12, .6, -.8)), V((-12, -.6, -.8)), q + .01), 1.7 * (1 - .9 * ease(.7, 1, t)) + .04, 33)
         crumbs(m, 'c', 14, (0, -2, -1), (10, 1.5, 1), 6, fall=8 * ease(.6, 1, t), size=.55 * ease(.55, .7, t) + .03)
@@ -349,11 +347,12 @@ def characteristic_drawn():
         c = V((0, 2 * math.sin(t * math.pi), z))
         k = .35 + .65 * ease(0, .5, t)
         with m.turned(place(tuple(c), y=40 * t, z=12)):
-            for i in range(6):
-                a = i / 6
-                for s in (-1, 1):
-                    m.fang(f'g{i}{s}', tuple(polar(a, 1.1 * k)), unit(polar(a, .55, s)), 5.6 * k, 3.4 * k, 'shadow' if i % 2 else 'shadow_edge', parts=1)
-            ball(m, 'h', (0, 0, 0), 2.5 * k, 'crimson_light', 7, 4)
+            for s in (-1, 1):
+                m.fang(f'g{s}', (0, -s * .6, 0), (0, s, 0), 9 * k, 6.4 * k, 'shadow', parts=2)
+                m.fang(f'q{s}', (s * 1.6 * k, -s, .6), (s * .5, s, .1), 6.4 * k, 3.8 * k, 'shadow_edge', parts=2)
+                m.fang(f'x{s}', (-s * 1.5 * k, 0, -.8), (-s * .7, s * .8, -.3), 5.2 * k, 3.2 * k, 'shadow_edge', parts=2)
+            crescent(m, 'mo', (0, .3, -3.3 * k), 2.0 * k, 1.2 * k, 'crimson_light', None, .5, up=(-1, .2, 0), span=.58, n=8)
+            ball(m, 'h', (0, 0, 0), 2.7 * k, 'crimson_glow', 7, 4)
         for i in range(8):
             p = V((2.6 * math.cos(i / 8 * TAU), 2.6 * math.sin(i / 8 * TAU), 0))
             go = ease(.35 + .05 * i, .75 + .03 * i, t)
@@ -747,7 +746,7 @@ def heaven_gate():
 def heaven_palace():
     """The Tenebrous Heaven from afar: a black palace of thin towers on a rock that floats in nothing, the crimson moon behind it. 12 blocks wide; hang it large in the sky of your Kingdom."""
     m = Thing('the Tenebrous Heaven')
-    m.disc('m', (0, 74, 34), 62, '@moon', segs=24)
+    m.panel('m', (0, 74, 34), (0, 1, 0), (0, 0, -1), 124, 124, '@moon', '@moon')
     m.panel('g', (0, 74, 36), (0, 1, 0), (0, 0, -1), 230, 230, '@moon_glow', '@moon_glow')
     rnd = np.random.RandomState(21)
     for i, (x, z, w, h) in enumerate(((0, 0, 14, 62), (-24, 4, 9, 44), (25, 2, 10, 50), (-42, 8, 7, 30), (44, 9, 7, 34), (-12, -12, 7, 34), (13, -13, 7, 30), (-60, 12, 5, 18), (61, 13, 5, 20))):
