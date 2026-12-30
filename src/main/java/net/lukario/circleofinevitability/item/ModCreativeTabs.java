@@ -101,6 +101,7 @@ public final class ModCreativeTabs {
                 add(out, List.of(ModItems.REVOLVER_BULLET));
                 registered(out, item -> item instanceof SpecialBullet);
                 add(out, BackpackItem.ITEMS);
+                add(out, List.of(ModItems.WARDEN_CANDLE, ModItems.RUMOR));
                 add(out, Mounts.breeds().stream().map(Mounts.Breed::whistle).toList());
             });
 

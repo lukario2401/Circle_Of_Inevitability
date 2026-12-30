@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:gold_ingot",
+    "count": 3
+  },
+  "gives": {
+    "id": "circle_of_inevitability:mob_blood_vial",
+    "count": 1
+  },
+  "max_uses": 8,
+  "xp": 0,
+  "reputation_discount": 0
+}

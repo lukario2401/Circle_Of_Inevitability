@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "rumor.circle_of_inevitability.mansion"
+  },
+  "text": {
+    "translate": "rumor.circle_of_inevitability.mansion.text"
+  },
+  "structures": [
+    "minecraft:mansion"
+  ]
+}

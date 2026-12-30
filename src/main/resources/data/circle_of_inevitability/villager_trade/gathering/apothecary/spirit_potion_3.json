@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:gold_ingot",
+    "count": 18
+  },
+  "gives": {
+    "id": "circle_of_inevitability:spirit_potion_3",
+    "count": 1
+  },
+  "max_uses": 2,
+  "xp": 0,
+  "reputation_discount": 0
+}

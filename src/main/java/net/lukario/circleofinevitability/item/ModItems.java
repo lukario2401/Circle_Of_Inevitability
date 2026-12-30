@@ -257,6 +257,12 @@ public final class ModItems {
         net.lukario.circleofinevitability.item.backpack.BackpackItem.register(ITEMS, ModItems::properties);
     }
 
+    // For the structures in the world (structure/ModStructures)
+    public static final RegistryObject<Item> WARDEN_CANDLE = ITEMS.register("warden_candle",
+            () -> new net.lukario.circleofinevitability.structure.CandleItem(properties("warden_candle")));
+    public static final RegistryObject<Item> RUMOR = ITEMS.register("rumor",
+            () -> new net.lukario.circleofinevitability.structure.RumorItem(properties("rumor").stacksTo(16).rarity(Rarity.UNCOMMON)));
+
     private ModItems() {}
 
     /** Properties with the item's id already set (the name is the one given to ITEMS.register). */

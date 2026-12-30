@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "rumor.circle_of_inevitability.ritual_site"
+  },
+  "text": {
+    "translate": "rumor.circle_of_inevitability.ritual_site.text"
+  },
+  "structures": [
+    "circle_of_inevitability:ritual_site"
+  ]
+}

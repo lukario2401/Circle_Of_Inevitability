@@ -1,0 +1,68 @@
+{
+  "type": "circle_of_inevitability:maze",
+  "biomes": "#circle_of_inevitability:has_structure/catacombs_of_trier",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "entrance": "circle_of_inevitability:catacombs_of_trier/entrance",
+  "shaft": "circle_of_inevitability:catacombs_of_trier/shaft",
+  "shafts": 3,
+  "hub": "circle_of_inevitability:catacombs_of_trier/hub",
+  "stairs": "circle_of_inevitability:catacombs_of_trier/stairs",
+  "last": "circle_of_inevitability:catacombs_of_trier/tomb",
+  "last_door": 6,
+  "floors": [
+    {
+      "size": 7,
+      "dead_end": [
+        "circle_of_inevitability:catacombs_of_trier/upper/dead_end_ossuary",
+        "circle_of_inevitability:catacombs_of_trier/upper/dead_end_shrine",
+        "circle_of_inevitability:catacombs_of_trier/upper/dead_end_crypt",
+        "circle_of_inevitability:catacombs_of_trier/upper/dead_end_fallen"
+      ],
+      "straight": [
+        "circle_of_inevitability:catacombs_of_trier/upper/straight_niches",
+        "circle_of_inevitability:catacombs_of_trier/upper/straight_coffins",
+        "circle_of_inevitability:catacombs_of_trier/upper/straight_arches"
+      ],
+      "corner": [
+        "circle_of_inevitability:catacombs_of_trier/upper/corner_ossuary",
+        "circle_of_inevitability:catacombs_of_trier/upper/corner_flooded"
+      ],
+      "tee": [
+        "circle_of_inevitability:catacombs_of_trier/upper/tee_statue",
+        "circle_of_inevitability:catacombs_of_trier/upper/tee_plain"
+      ],
+      "cross": [
+        "circle_of_inevitability:catacombs_of_trier/upper/cross_rotunda",
+        "circle_of_inevitability:catacombs_of_trier/upper/cross_plain"
+      ]
+    },
+    {
+      "size": 5,
+      "dead_end": [
+        "circle_of_inevitability:catacombs_of_trier/lower/dead_end_ossuary",
+        "circle_of_inevitability:catacombs_of_trier/lower/dead_end_shrine",
+        "circle_of_inevitability:catacombs_of_trier/lower/dead_end_crypt",
+        "circle_of_inevitability:catacombs_of_trier/lower/dead_end_fallen"
+      ],
+      "straight": [
+        "circle_of_inevitability:catacombs_of_trier/lower/straight_niches",
+        "circle_of_inevitability:catacombs_of_trier/lower/straight_coffins",
+        "circle_of_inevitability:catacombs_of_trier/lower/straight_arches"
+      ],
+      "corner": [
+        "circle_of_inevitability:catacombs_of_trier/lower/corner_ossuary",
+        "circle_of_inevitability:catacombs_of_trier/lower/corner_flooded"
+      ],
+      "tee": [
+        "circle_of_inevitability:catacombs_of_trier/lower/tee_statue",
+        "circle_of_inevitability:catacombs_of_trier/lower/tee_plain"
+      ],
+      "cross": [
+        "circle_of_inevitability:catacombs_of_trier/lower/cross_rotunda",
+        "circle_of_inevitability:catacombs_of_trier/lower/cross_plain"
+      ]
+    }
+  ]
+}

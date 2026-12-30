@@ -1,0 +1,14 @@
+{
+  "type": "circle_of_inevitability:site",
+  "biomes": "#circle_of_inevitability:has_structure/pirate_ship",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "stands_on": "sea",
+  "templates": [
+    {
+      "template": "circle_of_inevitability:pirate_ship/on_the_reef",
+      "weight": 1,
+      "sink": 27
+    }
+  ]
+}

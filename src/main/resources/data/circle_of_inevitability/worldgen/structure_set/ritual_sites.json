@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "circle_of_inevitability:ritual_site",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 8,
+    "salt": 713045201,
+    "exclusion_zone": {
+      "other_set": "circle_of_inevitability:catacombs_of_trier",
+      "chunk_count": 6
+    }
+  }
+}

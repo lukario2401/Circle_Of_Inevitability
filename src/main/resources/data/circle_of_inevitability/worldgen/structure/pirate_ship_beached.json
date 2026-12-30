@@ -1,0 +1,16 @@
+{
+  "type": "circle_of_inevitability:site",
+  "biomes": "#circle_of_inevitability:has_structure/pirate_ship_beached",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "stands_on": "shore",
+  "max_slope": 8,
+  "templates": [
+    {
+      "template": "circle_of_inevitability:pirate_ship/beached",
+      "weight": 1,
+      "sink": 5
+    }
+  ]
+}
