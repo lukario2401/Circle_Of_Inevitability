@@ -17828,5 +17828,1518 @@
         "name": "circle_of_inevitability:door_pathway/refused"
       }
     ]
+  },
+  "darkness_pathway.a_darkness": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.a_darkness",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/a_darkness"
+      }
+    ]
+  },
+  "darkness_pathway.a_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.a_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/a_spirit"
+      }
+    ]
+  },
+  "darkness_pathway.a_concealment": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.a_concealment",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/a_concealment"
+      }
+    ]
+  },
+  "darkness_pathway.a_misfortune": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.a_misfortune",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/a_misfortune"
+      }
+    ]
+  },
+  "darkness_pathway.a_horror": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.a_horror",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/a_horror"
+      }
+    ]
+  },
+  "darkness_pathway.tide_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.tide_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/tide_rises_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/tide_rises_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/tide_rises_3"
+      }
+    ]
+  },
+  "darkness_pathway.goes_under": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.goes_under",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/goes_under",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.melts": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.melts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/melts"
+      }
+    ]
+  },
+  "darkness_pathway.wakes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.wakes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/wakes"
+      }
+    ]
+  },
+  "darkness_pathway.calm": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.calm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/calm"
+      }
+    ]
+  },
+  "darkness_pathway.horror": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.horror",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/horror"
+      }
+    ]
+  },
+  "darkness_pathway.crescent": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.crescent",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crescent_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crescent_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crescent_3"
+      }
+    ]
+  },
+  "darkness_pathway.crescent_hit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.crescent_hit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crescent_hit_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crescent_hit_2"
+      }
+    ]
+  },
+  "darkness_pathway.crescent_back": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.crescent_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crescent_back"
+      }
+    ]
+  },
+  "darkness_pathway.wound_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.wound_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/wound_opens"
+      }
+    ]
+  },
+  "darkness_pathway.lights_out": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.lights_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/lights_out",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.light_returns": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.light_returns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/light_returns"
+      }
+    ]
+  },
+  "darkness_pathway.ask_the_night": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.ask_the_night",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/ask_the_night"
+      }
+    ]
+  },
+  "darkness_pathway.hair_grows": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.hair_grows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/hair_grows",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.hair_holds": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.hair_holds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/hair_holds"
+      }
+    ]
+  },
+  "darkness_pathway.jaws_open": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.jaws_open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/jaws_open"
+      }
+    ]
+  },
+  "darkness_pathway.jaws_shut": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.jaws_shut",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/jaws_shut",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.jaws_eat": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.jaws_eat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/jaws_eat"
+      }
+    ]
+  },
+  "darkness_pathway.wolf_howl": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.wolf_howl",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/wolf_howl",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.domain_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.domain_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/domain_opens",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.domain_turns": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.domain_turns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/domain_turns"
+      }
+    ]
+  },
+  "darkness_pathway.domain_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.domain_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/domain_ends",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.sword_drawn": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.sword_drawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sword_drawn",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.sword_wave": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.sword_wave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sword_wave_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sword_wave_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.sword_ring": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.sword_ring",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sword_ring",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.despair": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.despair",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/despair"
+      }
+    ]
+  },
+  "darkness_pathway.nightfall": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.nightfall",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/nightfall"
+      }
+    ]
+  },
+  "darkness_pathway.night_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.night_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/night_ends"
+      }
+    ]
+  },
+  "darkness_pathway.eternal_rest": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.eternal_rest",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/eternal_rest",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.reap_windup": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.reap_windup",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/reap_windup",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.reap": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.reap",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/reap",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "darkness_pathway.destination": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.destination",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/destination",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.destination_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.destination_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/destination_ends",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.word": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.word",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/word_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/word_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/word_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/word_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.word_hit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.word_hit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/word_hit_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/word_hit_2"
+      }
+    ]
+  },
+  "darkness_pathway.cry_for_all": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.cry_for_all",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/cry_for_all",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.verse": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.verse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/verse_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/verse_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/verse_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/verse_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.last_line": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.last_line",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/last_line",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.single_line": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.single_line",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/single_line",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.breaks_off": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.breaks_off",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/breaks_off"
+      }
+    ]
+  },
+  "darkness_pathway.resists": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.resists",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/resists"
+      }
+    ]
+  },
+  "darkness_pathway.true_shape": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.true_shape",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/true_shape"
+      }
+    ]
+  },
+  "darkness_pathway.goes_limp": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.goes_limp",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/goes_limp"
+      }
+    ]
+  },
+  "darkness_pathway.soul_cracks": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.soul_cracks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/soul_cracks"
+      }
+    ]
+  },
+  "darkness_pathway.quarrel": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.quarrel",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/quarrel"
+      }
+    ]
+  },
+  "darkness_pathway.elegy": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.elegy",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/elegy",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.dead_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.dead_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/dead_rise"
+      }
+    ]
+  },
+  "darkness_pathway.evensong": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.evensong",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/evensong",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.dusk_shield": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.dusk_shield",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/dusk_shield"
+      }
+    ]
+  },
+  "darkness_pathway.grows_old": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.grows_old",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/grows_old"
+      }
+    ]
+  },
+  "darkness_pathway.undertow": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.undertow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/undertow",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.undertow_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.undertow_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/undertow_shuts",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "darkness_pathway.limbs_grow": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.limbs_grow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/limbs_grow"
+      }
+    ]
+  },
+  "darkness_pathway.limb_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.limb_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/limb_strikes_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/limb_strikes_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/limb_strikes_3"
+      }
+    ]
+  },
+  "darkness_pathway.limb_tears": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.limb_tears",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/limb_tears"
+      }
+    ]
+  },
+  "darkness_pathway.falls_asleep": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.falls_asleep",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/falls_asleep"
+      }
+    ]
+  },
+  "darkness_pathway.dream_begins": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.dream_begins",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/dream_begins"
+      }
+    ]
+  },
+  "darkness_pathway.dream_shaped": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.dream_shaped",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/dream_shaped"
+      }
+    ]
+  },
+  "darkness_pathway.chased": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.chased",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/chased"
+      }
+    ]
+  },
+  "darkness_pathway.falling": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.falling",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/falling"
+      }
+    ]
+  },
+  "darkness_pathway.confesses": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.confesses",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/confesses"
+      }
+    ]
+  },
+  "darkness_pathway.home": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.home",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/home"
+      }
+    ]
+  },
+  "darkness_pathway.old_friend": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.old_friend",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/old_friend"
+      }
+    ]
+  },
+  "darkness_pathway.sleepwalks": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.sleepwalks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sleepwalks"
+      }
+    ]
+  },
+  "darkness_pathway.own_death": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.own_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/own_death"
+      }
+    ]
+  },
+  "darkness_pathway.no_morning": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.no_morning",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/no_morning"
+      }
+    ]
+  },
+  "darkness_pathway.soul_leaves": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.soul_leaves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/soul_leaves"
+      }
+    ]
+  },
+  "darkness_pathway.soul_returns": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.soul_returns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/soul_returns"
+      }
+    ]
+  },
+  "darkness_pathway.nightmare_world": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.nightmare_world",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/nightmare_world"
+      }
+    ]
+  },
+  "darkness_pathway.world_unfolds": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.world_unfolds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/world_unfolds"
+      }
+    ]
+  },
+  "darkness_pathway.only_a_dream": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.only_a_dream",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/only_a_dream",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "darkness_pathway.requiem": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.requiem",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/requiem",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.point_goes_out": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.point_goes_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/point_goes_out",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.knell": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.knell",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/knell",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "darkness_pathway.knell_answers": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.knell_answers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/knell_answers"
+      }
+    ]
+  },
+  "darkness_pathway.spirit_sealed": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.spirit_sealed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/spirit_sealed"
+      }
+    ]
+  },
+  "darkness_pathway.tooth_taps": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.tooth_taps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/tooth_taps"
+      }
+    ]
+  },
+  "darkness_pathway.tooth_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.tooth_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/tooth_breaks",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.spirit_fades": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.spirit_fades",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/spirit_fades"
+      }
+    ]
+  },
+  "darkness_pathway.hunt": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.hunt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/hunt",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.rider": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.rider",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/rider_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/rider_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/rider_3"
+      }
+    ]
+  },
+  "darkness_pathway.severed_hands": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.severed_hands",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/severed_hands"
+      }
+    ]
+  },
+  "darkness_pathway.mud_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.mud_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/mud_spirit"
+      }
+    ]
+  },
+  "darkness_pathway.feather_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.feather_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/feather_spirit"
+      }
+    ]
+  },
+  "darkness_pathway.shapeshifting_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.shapeshifting_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/shapeshifting_spirit"
+      }
+    ]
+  },
+  "darkness_pathway.terror_banshee": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.terror_banshee",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/terror_banshee",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.shadow": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.shadow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/shadow"
+      }
+    ]
+  },
+  "darkness_pathway.wraith": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.wraith",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/wraith"
+      }
+    ]
+  },
+  "darkness_pathway.lamplighter": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.lamplighter",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/lamplighter"
+      }
+    ]
+  },
+  "darkness_pathway.lamps_thrown": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.lamps_thrown",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/lamps_thrown",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.evil_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.evil_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/evil_spirit"
+      }
+    ]
+  },
+  "darkness_pathway.intangible_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.intangible_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/intangible_spirit"
+      }
+    ]
+  },
+  "darkness_pathway.blood": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.blood",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/blood"
+      }
+    ]
+  },
+  "darkness_pathway.blood_beam": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.blood_beam",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/blood_beam",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.blood_bolt": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.blood_bolt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/blood_bolt",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.blood_roots": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.blood_roots",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/blood_roots"
+      }
+    ]
+  },
+  "darkness_pathway.commander": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.commander",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/commander",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.spirit_out": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.spirit_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/spirit_out",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.mist": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.mist",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/mist"
+      }
+    ]
+  },
+  "darkness_pathway.mist_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.mist_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/mist_strikes"
+      }
+    ]
+  },
+  "darkness_pathway.ties_cut": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.ties_cut",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/ties_cut"
+      }
+    ]
+  },
+  "darkness_pathway.pencil_line": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.pencil_line",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/pencil_line"
+      }
+    ]
+  },
+  "darkness_pathway.crossed_out": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.crossed_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/crossed_out",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.erased": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.erased",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/erased"
+      }
+    ]
+  },
+  "darkness_pathway.erased_back": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.erased_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/erased_back"
+      }
+    ]
+  },
+  "darkness_pathway.part_erased": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.part_erased",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/part_erased"
+      }
+    ]
+  },
+  "darkness_pathway.ground_gone": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.ground_gone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/ground_gone"
+      }
+    ]
+  },
+  "darkness_pathway.unwritten": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.unwritten",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/unwritten",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.reveal": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.reveal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/reveal",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.characteristic": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.characteristic",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/characteristic"
+      }
+    ]
+  },
+  "darkness_pathway.scene": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.scene",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/scene"
+      }
+    ]
+  },
+  "darkness_pathway.world_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.world_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/world_opens",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.world_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.world_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/world_ends"
+      }
+    ]
+  },
+  "darkness_pathway.well": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.well",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/well"
+      }
+    ]
+  },
+  "darkness_pathway.symbols": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.symbols",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/symbols",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "darkness_pathway.heaven": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.heaven",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/heaven"
+      }
+    ]
+  },
+  "darkness_pathway.curse": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.curse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/curse"
+      }
+    ]
+  },
+  "darkness_pathway.hand_closes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.hand_closes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/hand_closes"
+      }
+    ]
+  },
+  "darkness_pathway.star_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.star_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/star_falls",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.goes_wrong": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.goes_wrong",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/goes_wrong_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/goes_wrong_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/goes_wrong_3"
+      }
+    ]
+  },
+  "darkness_pathway.ill_ground": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.ill_ground",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/ill_ground",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.charge_rumble": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.charge_rumble",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/charge_rumble",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "darkness_pathway.charge": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.charge",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/charge",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.ridden_down": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.ridden_down",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/ridden_down"
+      }
+    ]
+  },
+  "darkness_pathway.becomes_misfortune": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.becomes_misfortune",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/becomes_misfortune",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.steps_out": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.steps_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/steps_out",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.nation": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.nation",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/nation"
+      }
+    ]
+  },
+  "darkness_pathway.flood": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.flood",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/flood",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.quake": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.quake",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/quake",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.drought": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.drought",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/drought",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.winter": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.winter",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/winter",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.storm": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.storm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/storm",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.bolt": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.bolt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/bolt_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/bolt_2",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.catastrophe": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.catastrophe",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/catastrophe"
+      }
+    ]
+  },
+  "darkness_pathway.maw": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.maw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/maw",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.black_flood": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.black_flood",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/black_flood",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "darkness_pathway.moon_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.moon_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/moon_falls"
+      }
+    ]
+  },
+  "darkness_pathway.moon_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.moon_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/moon_strikes"
+      }
+    ]
+  },
+  "darkness_pathway.aura": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.aura",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/aura"
+      }
+    ]
+  },
+  "darkness_pathway.look": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.look",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/look",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.fear_comes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.fear_comes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/fear_comes",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.fear_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.fear_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/fear_strikes",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.seen_through": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.seen_through",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/seen_through"
+      }
+    ]
+  },
+  "darkness_pathway.unseen_step": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.unseen_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/unseen_step_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/unseen_step_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/unseen_step_3"
+      }
+    ]
+  },
+  "darkness_pathway.unseen_touch": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.unseen_touch",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/unseen_touch"
+      }
+    ]
+  },
+  "darkness_pathway.carried_off": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.carried_off",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/carried_off",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "darkness_pathway.heart_stops": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.heart_stops",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/heart_stops"
+      }
+    ]
+  },
+  "darkness_pathway.sky_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.sky_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sky_opens"
+      }
+    ]
+  },
+  "darkness_pathway.gaze": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.gaze",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/gaze",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.sky_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.sky_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/sky_shuts"
+      }
+    ]
+  },
+  "darkness_pathway.change": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.change",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/change",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.form_4": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.form_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/form_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.form_3": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.form_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/form_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "darkness_pathway.form_2": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.form_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/form_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "darkness_pathway.form_1": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.form_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/form_1",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "darkness_pathway.form_0": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.form_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/form_0",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "darkness_pathway.form_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.form_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/form_ends",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.paws": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.paws",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/paws_1"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/paws_2"
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/paws_3"
+      }
+    ]
+  },
+  "darkness_pathway.heavy_step": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.heavy_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/heavy_step_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:darkness_pathway/heavy_step_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.ascension": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.ascension",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/ascension"
+      }
+    ]
+  },
+  "darkness_pathway.returns": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.returns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/returns"
+      }
+    ]
+  },
+  "darkness_pathway.danger": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.danger",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/danger"
+      }
+    ]
+  },
+  "darkness_pathway.prayer": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.prayer",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/prayer"
+      }
+    ]
+  },
+  "darkness_pathway.permission": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.permission",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/permission",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "darkness_pathway.refused": {
+    "subtitle": "subtitles.circle_of_inevitability.darkness_pathway.refused",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:darkness_pathway/refused"
+      }
+    ]
   }
 }
