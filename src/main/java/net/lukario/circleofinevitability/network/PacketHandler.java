@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(18)
+            .networkProtocolVersion(20)
             .simpleChannel();
 
     public static void register() {
@@ -409,6 +409,14 @@ public class PacketHandler {
         INSTANCE.messageBuilder(SUseAccessoryPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SUseAccessoryPacket::encode).decoder(SUseAccessoryPacket::new)
                 .consumerMainThread(SUseAccessoryPacket::handle).add();
+        // Client -> Server: open the cylinder of a revolver in the inventory
+        INSTANCE.messageBuilder(SOpenCylinderPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SOpenCylinderPacket::encode).decoder(SOpenCylinderPacket::new)
+                .consumerMainThread(SOpenCylinderPacket::handle).add();
+        // Client -> Server: the preferred reload order of the open revolver
+        INSTANCE.messageBuilder(SReloadOrderPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SReloadOrderPacket::encode).decoder(SReloadOrderPacket::new)
+                .consumerMainThread(SReloadOrderPacket::handle).add();
         // Server -> Client: a revolver was fired (item/revolver/RevolverItem)
         INSTANCE.messageBuilder(CRevolverShotPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CRevolverShotPacket::encode).decoder(CRevolverShotPacket::new)

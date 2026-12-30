@@ -4,8 +4,10 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.client.backpack.BackpackLayer;
 import net.lukario.circleofinevitability.client.backpack.BackpackScreen;
 import net.lukario.circleofinevitability.client.mixin.WornLookLayerAccess;
+import net.lukario.circleofinevitability.client.revolver.CylinderScreen;
 import net.lukario.circleofinevitability.client.revolver.RevolverClient;
 import net.lukario.circleofinevitability.item.backpack.BackpackMenu;
+import net.lukario.circleofinevitability.item.revolver.CylinderMenu;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -30,6 +32,7 @@ public final class AccessoryClient {
         public static void onAccessorySetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 BackpackMenu.TYPES.forEach(type -> MenuScreens.register(type.get(), BackpackScreen::new));
+                CylinderMenu.TYPES.forEach(type -> MenuScreens.register(type.get(), CylinderScreen::new));
                 RevolverClient.register();
             });
         }

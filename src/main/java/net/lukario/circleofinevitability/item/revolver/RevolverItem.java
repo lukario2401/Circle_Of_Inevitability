@@ -20,14 +20,18 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -53,6 +57,9 @@ import java.util.function.Function;
  * The revolvers: revolver_1, revolver_2, ... Right click fires (the bullet is there at once), sneak + right click or an empty
  * cylinder reloads round by round from bullets (the item tag revolver_ammo) in the inventory or the worn backpack. A reload
  * goes on by itself while the gun is in a hand; firing breaks it off and keeps the rounds already in.
+ *
+ * <p>By hand: right click it in the inventory to open its cylinder (CylinderMenu), or right click it with a bullet on the cursor.
+ * The bullets are fired in the order of the chambers. The order reloads should follow is set there too (ReloadOrder).
  *
  * <p>Any item in the tag is a bullet, and kinds can be mixed. One that does something special implements RevolverRound.
  * <p>To add a tier: a line in TIERS, its name in lang, its item model, a recipe.
@@ -122,7 +129,7 @@ public final class RevolverItem extends Item {
         return all;
     }
 
-    private static void setLoaded(ItemStack gun, List<Item> rounds) {
+    static void setLoaded(ItemStack gun, List<Item> rounds) {
         gun.set(ModDataComponents.REVOLVER_LOADED.get(), List.copyOf(rounds));
         gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), rounds.size());
     }
@@ -143,6 +150,7 @@ public final class RevolverItem extends Item {
         ItemStack gun = player.getItemInHand(hand);
         if (reloading(gun) && rounds(gun) == 0) return InteractionResult.PASS;       // its first round is not in yet: the other hand may act
         if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer shooter)) return InteractionResult.CONSUME;
+        if (shooter.containerMenu instanceof CylinderMenu) return InteractionResult.CONSUME;       // its cylinder is open
         boolean wantsReload = shooter.isSecondaryUseActive() && rounds(gun) < stats().chambers();
         if ((wantsReload || rounds(gun) == 0) && hasAmmo(shooter)) {
             if (!reloading(gun)) startReload(sl, shooter, gun);
@@ -206,22 +214,54 @@ public final class RevolverItem extends Item {
         return player.hasInfiniteMaterials() || player.getInventory().contains(RevolverItem::isAmmo) || BackpackItem.wornHas(player, RevolverItem::isAmmo);
     }
 
-    /**
-     * One bullet: from the off hand (so holding a kind there chooses it), else from the inventory, hotbar first, else from the
-     * backpack on their back. Null: there is none left. In creative nothing is used up, and with no bullets it is a plain one.
-     */
-    private static Item takeAmmo(Player player) {
+    /** Uses up one bullet of this kind: off hand, inventory, worn backpack. In creative nothing is used up. */
+    private static boolean takeAmmo(Player player, Item kind) {
+        if (player.hasInfiniteMaterials()) return true;
         Inventory inventory = player.getInventory();
-        int at = isAmmo(inventory.getItem(Inventory.SLOT_OFFHAND)) ? Inventory.SLOT_OFFHAND : -1;
-        for (int i = 0; i < inventory.getContainerSize() && at < 0; i++) if (isAmmo(inventory.getItem(i))) at = i;
-        if (at >= 0) {
-            Item kind = inventory.getItem(at).getItem();
-            if (!player.hasInfiniteMaterials()) inventory.removeItem(at, 1);
-            return kind;
+        if (inventory.getItem(Inventory.SLOT_OFFHAND).is(kind)) return !inventory.removeItem(Inventory.SLOT_OFFHAND, 1).isEmpty();
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i).is(kind)) return !inventory.removeItem(i, 1).isEmpty();
+        return !BackpackItem.takeOneFromWorn(player, stack -> stack.is(kind)).isEmpty();
+    }
+
+    /** Puts the next round in where the preferred order wants it (ReloadOrder). False: there is none left, or no room. */
+    private static boolean loadNext(Player player, ItemStack gun) {
+        List<Item> rounds = new ArrayList<>();
+        boolean loaded = false;
+        for (ReloadOrder.Round round : ReloadOrder.plan(ReloadOrder.of(gun), loaded(gun), ReloadOrder.carried(player), player.hasInfiniteMaterials())) {
+            if (round == null || round.fresh() && (loaded || !takeAmmo(player, round.kind()))) continue;
+            loaded |= round.fresh();
+            rounds.add(round.kind());
         }
-        if (player.hasInfiniteMaterials()) return ModItems.REVOLVER_BULLET.get();
-        ItemStack one = BackpackItem.takeOneFromWorn(player, RevolverItem::isAmmo);
-        return one.isEmpty() ? null : one.getItem();
+        if (loaded) setLoaded(gun, rounds);
+        return loaded;
+    }
+
+    // ---- loading it by hand
+
+    /** Opens the cylinder of the revolver in this inventory slot. Nothing happens if there is none. */
+    public static void openCylinder(ServerPlayer player, int slot) {
+        Inventory inventory = player.getInventory();
+        if (slot < 0 || slot >= inventory.getContainerSize() || !(inventory.getItem(slot).getItem() instanceof RevolverItem item)) return;
+        ItemStack gun = inventory.getItem(slot);
+        gun.remove(ModDataComponents.REVOLVER_RELOADING.get());
+        gun.remove(ModDataComponents.REVOLVER_NEXT_ROUND.get());
+        player.doCloseContainer();      // what is on the cursor goes back into the inventory
+        player.openMenu(new SimpleMenuProvider((id, own, p) -> new CylinderMenu(id, own, item.tier, slot, gun, () -> own.getItem(slot)), gun.getHoverName()));
+        sound(player.level(), player, ModSounds.REVOLVER_RELOAD_OPEN.get(), 0.7f);
+    }
+
+    /** Right clicked with a bullet on the cursor: that one goes in behind the others. */
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack gun, ItemStack held, Slot slot, ClickAction click, Player player, SlotAccess cursor) {
+        if (click != ClickAction.SECONDARY || !isAmmo(held) || !slot.allowModification(player)) return false;
+        if (rounds(gun) >= stats().chambers()) return true;
+        List<Item> rounds = loaded(gun);
+        rounds.add(held.getItem());
+        setLoaded(gun, rounds);
+        held.shrink(1);
+        slot.setChanged();
+        player.level().playSound(player, player.getX(), player.getEyeY(), player.getZ(), ModSounds.REVOLVER_RELOAD_ROUND.get(), SoundSource.PLAYERS, 0.7f, 1f);
+        return true;
     }
 
     private void startReload(ServerLevel sl, ServerPlayer player, ItemStack gun) {
@@ -238,14 +278,8 @@ public final class RevolverItem extends Item {
             return;
         }
         if (sl.getGameTime() < gun.getOrDefault(ModDataComponents.REVOLVER_NEXT_ROUND.get(), 0L)) return;
-        Item round = rounds(gun) < stats().chambers() ? takeAmmo(player) : null;
-        boolean loaded = round != null;
-        if (loaded) {
-            List<Item> rounds = loaded(gun);
-            rounds.add(round);
-            setLoaded(gun, rounds);
-            sound(sl, player, ModSounds.REVOLVER_RELOAD_ROUND.get(), 0.7f);
-        }
+        boolean loaded = rounds(gun) < stats().chambers() && loadNext(player, gun);
+        if (loaded) sound(sl, player, ModSounds.REVOLVER_RELOAD_ROUND.get(), 0.7f);
         if (loaded && rounds(gun) < stats().chambers() && hasAmmo(player)) {
             gun.set(ModDataComponents.REVOLVER_NEXT_ROUND.get(), sl.getGameTime() + stats().roundTicks());
             return;
@@ -257,7 +291,7 @@ public final class RevolverItem extends Item {
         sound(sl, player, ModSounds.REVOLVER_SPIN.get(), 0.6f);
     }
 
-    private static void sound(ServerLevel sl, Player at, SoundEvent sound, float volume) {
+    static void sound(ServerLevel sl, Player at, SoundEvent sound, float volume) {
         sl.playSound(null, at.getX(), at.getEyeY(), at.getZ(), sound, SoundSource.PLAYERS, volume, 1f);
     }
 
@@ -294,6 +328,8 @@ public final class RevolverItem extends Item {
         }
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.stats", (int) stats().damage(), (int) stats().range()).withStyle(net.minecraft.ChatFormatting.GRAY));
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.headshot", String.valueOf(HEADSHOT)).withStyle(net.minecraft.ChatFormatting.GRAY));
+        if (ReloadOrder.isSet(gun)) builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.order").withStyle(net.minecraft.ChatFormatting.GRAY));
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.use").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.load").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 }

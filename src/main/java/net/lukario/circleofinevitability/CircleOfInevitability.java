@@ -176,6 +176,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.advancing.AdvancingGameTests.FUNCTIONS.register(modEventBus);
         ModItems.register(modEventBus);
         net.lukario.circleofinevitability.item.backpack.BackpackMenu.MENUS.register(modEventBus);
+        net.lukario.circleofinevitability.item.revolver.CylinderMenu.MENUS.register(modEventBus);
         net.lukario.circleofinevitability.item.accessory.GearGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.armor.InevitabilityArmorGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.armor.UnshadowedArmorGameTests.FUNCTIONS.register(modEventBus);
