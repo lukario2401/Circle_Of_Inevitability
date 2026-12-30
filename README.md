@@ -37,6 +37,8 @@ Pathway designs, gameplay guides and asset previews are indexed in [Pathway docu
 
 Craft a whistle to ride an amethyst-winged wyvern or a crested raptor. Recipes, controls and an example for adding another mount are in the [mount guide](docs/MOUNTS.md).
 
+Abandoned ritual sites, secret gathering houses, wrecked pirate ships and the Catacombs of Trier spawn in the world. Commands, and how to add a room, a trade, a rumor or a whole new place, are in the [structure guide](docs/STRUCTURES.md).
+
 ## Ritual Table
 
 Craft the table with an amethyst shard above a book, a copper ingot on either side, and polished deepslate below. Place it and right-click to pledge to God Almighty, Lord of the Mysteries, or The Anarchy.

@@ -24,6 +24,20 @@ public final class ModDataComponents {
                     .networkSynchronized(BeyonderCharacteristic.STREAM_CODEC)
                     .build());
 
+    /** There (true) while a warden's candle burns (structure/CandleItem). */
+    public static final RegistryObject<DataComponentType<Boolean>> CANDLE_LIT =
+            DATA_COMPONENTS.register("candle_lit", () -> DataComponentType.<Boolean>builder()
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL)
+                    .build());
+
+    /** Which rumor a paper carries (structure/Rumor); without it, any. */
+    public static final RegistryObject<DataComponentType<net.minecraft.resources.Identifier>> RUMOR =
+            DATA_COMPONENTS.register("rumor", () -> DataComponentType.<net.minecraft.resources.Identifier>builder()
+                    .persistent(net.minecraft.resources.Identifier.CODEC)
+                    .networkSynchronized(net.minecraft.resources.Identifier.STREAM_CODEC)
+                    .build());
+
     /** The Pathway and Sequence a Sequence potion leads to (advancing/SequencePotionItem). */
     public static final RegistryObject<DataComponentType<BeyonderCharacteristic>> SEQUENCE_POTION =
             DATA_COMPONENTS.register("sequence_potion", () -> DataComponentType.<BeyonderCharacteristic>builder()

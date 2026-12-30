@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "circle_of_inevitability:gathering_house",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 10,
+    "salt": 713045202,
+    "exclusion_zone": {
+      "other_set": "circle_of_inevitability:catacombs_of_trier",
+      "chunk_count": 6
+    }
+  }
+}

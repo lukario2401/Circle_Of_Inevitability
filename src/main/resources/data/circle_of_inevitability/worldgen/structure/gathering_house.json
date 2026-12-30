@@ -1,0 +1,20 @@
+{
+  "type": "circle_of_inevitability:site",
+  "biomes": "#circle_of_inevitability:has_structure/gathering_house",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "max_slope": 6,
+  "templates": [
+    {
+      "template": "circle_of_inevitability:gathering_house/townhouse",
+      "weight": 1,
+      "sink": 10
+    },
+    {
+      "template": "circle_of_inevitability:gathering_house/lodge",
+      "weight": 1,
+      "sink": 10
+    }
+  ]
+}

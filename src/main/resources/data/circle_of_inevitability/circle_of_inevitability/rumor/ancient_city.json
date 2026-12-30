@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "rumor.circle_of_inevitability.ancient_city"
+  },
+  "text": {
+    "translate": "rumor.circle_of_inevitability.ancient_city.text"
+  },
+  "structures": [
+    "minecraft:ancient_city"
+  ]
+}

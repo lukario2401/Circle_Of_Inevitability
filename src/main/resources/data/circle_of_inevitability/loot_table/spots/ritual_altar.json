@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:beyonder_characteristic",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "circle_of_inevitability:random_characteristic",
+              "sequences": {
+                "9": 60,
+                "8": 40
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "circle_of_inevitability:spots/ritual_altar"
+}

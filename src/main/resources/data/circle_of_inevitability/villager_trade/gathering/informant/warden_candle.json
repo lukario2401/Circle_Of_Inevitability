@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:gold_ingot",
+    "count": 3
+  },
+  "gives": {
+    "id": "circle_of_inevitability:warden_candle",
+    "count": 1
+  },
+  "max_uses": 6,
+  "xp": 0,
+  "reputation_discount": 0
+}

@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "rumor.circle_of_inevitability.catacombs"
+  },
+  "text": {
+    "translate": "rumor.circle_of_inevitability.catacombs.text"
+  },
+  "structures": [
+    "circle_of_inevitability:catacombs_of_trier"
+  ]
+}

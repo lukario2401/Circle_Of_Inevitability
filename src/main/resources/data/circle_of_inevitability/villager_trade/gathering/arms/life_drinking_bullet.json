@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:gold_ingot",
+    "count": 14
+  },
+  "gives": {
+    "id": "circle_of_inevitability:life_drinking_bullet",
+    "count": 1
+  },
+  "max_uses": 3,
+  "xp": 0,
+  "reputation_discount": 0
+}

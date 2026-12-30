@@ -49,6 +49,7 @@ public class CircleOfInevitability
 
         net.lukario.circleofinevitability.boss.star_dragon.StarDragonBossRegistry.ENTITIES.register(modEventBus);
         Mounts.ENTITIES.register(modEventBus);
+        net.lukario.circleofinevitability.structure.ModStructures.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldiers.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourt.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.death.DeathServants.ENTITIES.register(modEventBus);
@@ -174,6 +175,7 @@ public class CircleOfInevitability
             event.dataPackRegistry(SequencePotion.REGISTRY, SequencePotion.CODEC);
             event.dataPackRegistry(AdvancementRitual.REGISTRY, AdvancementRitual.CODEC);
             event.dataPackRegistry(Acting.REGISTRY, Acting.CODEC);
+            event.dataPackRegistry(net.lukario.circleofinevitability.structure.Rumor.REGISTRY, net.lukario.circleofinevitability.structure.Rumor.CODEC);
         });
         net.lukario.circleofinevitability.advancing.AdvancingGameTests.FUNCTIONS.register(modEventBus);
         ModItems.register(modEventBus);

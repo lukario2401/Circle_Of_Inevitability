@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:white_candle",
+    "minecraft:honeycomb",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "circle_of_inevitability:warden_candle"
+  }
+}

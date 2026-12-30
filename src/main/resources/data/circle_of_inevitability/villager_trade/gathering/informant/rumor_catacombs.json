@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:gold_ingot",
+    "count": 12
+  },
+  "gives": {
+    "id": "circle_of_inevitability:rumor",
+    "count": 1,
+    "components": {
+      "circle_of_inevitability:rumor": "circle_of_inevitability:catacombs"
+    }
+  },
+  "max_uses": 2,
+  "xp": 0,
+  "reputation_discount": 0
+}
