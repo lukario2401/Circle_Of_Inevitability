@@ -31,6 +31,7 @@ import java.util.function.Predicate;
  *       if (hasAfterimages(caster)) Echo.repeat(caster, cast, spots, 0.6f, i -> showEcho(caster, i));
  *   });
  *   Echo.weaker(player, 0.8f, () -> Casts.recast(player, cast));   // a copy whose hits land at 80%
+ *   Echo.standing(player, spot, look, () -> ...)                    // whatever runs in it is done from another spot, looking another way
  *   Echo.strength(entity)                                           // what its hits land at right now (1 = whole)
  *   Echo.addSkip(cast -> ...)                                       // once, in a static block: never repeated elsewhere
  *
@@ -88,6 +89,33 @@ public final class Echo {
             }
         }
         return wentOff;
+    }
+
+    /**
+     * Runs 'run' as if the caster stood at 'spot' (feet) and looked along 'look' (null: as they do), on the server only: nobody sees them move.
+     * If it moved them itself they are put back. Returns its answer.
+     */
+    public static boolean standing(LivingEntity caster, Vec3 spot, @org.jetbrains.annotations.Nullable Vec3 look, BooleanSupplier run) {
+        Vec3 home = caster.position();
+        var level = caster.level();
+        float yaw = caster.getYRot(), head = caster.getYHeadRot(), pitch = caster.getXRot();
+        caster.setPos(spot.x, spot.y, spot.z);
+        if (look != null) {
+            caster.setYRot(Spells.yawOf(look));
+            caster.setYHeadRot(Spells.yawOf(look));
+            caster.setXRot(Spells.pitchOf(look));
+        }
+        try {
+            return run.getAsBoolean();
+        } finally {
+            if (caster.level() == level) {
+                if (caster.position().distanceToSqr(spot) > 0.01) caster.teleportTo(home.x, home.y, home.z);
+                else caster.setPos(home.x, home.y, home.z);
+                caster.setYRot(yaw);
+                caster.setYHeadRot(head);
+                caster.setXRot(pitch);
+            }
+        }
     }
 
     /** Arm one repeat. A spell opts in after a successful cast by passing its captured effect to repeatNext. */

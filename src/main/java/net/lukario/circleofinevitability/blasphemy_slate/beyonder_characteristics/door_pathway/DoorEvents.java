@@ -68,9 +68,12 @@ final class DoorEvents {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
         Peephole.tick(player);
         Trails.tick(player);
+        Wander.tick(player, sl);
         if (player.tickCount % 20 == 0) {
             Interference.second(player, sl);
             Times.second(player, sl);
+            Recording.second(player);
+            Replicas.second(player);
         }
         if (!DoorPathway.isDoor(player, 9)) {
             if (player.tickCount % 20 == 0) DoorPassives.left(player);
@@ -99,6 +102,7 @@ final class DoorEvents {
             DoorsFx.goesThrough(net.lukario.circleofinevitability.particles.fx.Eyes.all(sl), victim.getBoundingBox().getCenter(), victim.getBoundingBox().getCenter().add(attacker.getLookAngle()));
             return true;
         }
+        if (Planets.takes(victim)) return true;
         return DoorPassives.isNotThere(victim, sl, event.getAmount());
     }
 
@@ -108,8 +112,13 @@ final class DoorEvents {
         if (victim.level().isClientSide() || event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return;
         float amount = DoorLocks.strikes(attacker, victim, event.getSource(), event.getAmount()) * Acts.strikes(attacker, victim);
         if (DoorPathway.striker == attacker) amount = Math.min(amount, DoorPathway.most(attacker, victim));
+        amount = AnotherWorld.unarmed(attacker, event.getSource(), amount);
+        if (Everywhere.is(victim)) amount *= Everywhere.TENTH;
         event.setAmount(amount);
+        if (attacker instanceof ServerPlayer player && Wander.isAmongStars(player)) Wander.lands(player);          // whoever strikes is no longer out of reach
         Acts.struck(attacker);
+        if (victim instanceof ServerPlayer player) Recording.feels(player, attacker);
+        if (attacker.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) Recording.creature(attacker);
     }
 
     /** An open Concealment lock: nobody can heal them... */
@@ -187,7 +196,26 @@ final class DoorEvents {
 
     @SubscribeEvent
     public static void onDoorShot(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Projectile shot && !event.getLevel().isClientSide()) Places.shoots(shot);
+        if (event.getLevel().isClientSide()) return;
+        if (event.getEntity() instanceof Projectile shot) {
+            Places.shoots(shot);
+            if (!event.loadedFromDisk()) Recording.creature(shot.getOwner());
+        } else if (event.getEntity() instanceof net.minecraft.world.entity.projectile.EvokerFangs fangs) Recording.creature(fangs.getOwner());
+    }
+
+    /** A Creeper goes off: that is what it does. */
+    @SubscribeEvent
+    public static void onDoorCreeper(ExplosionEvent.Start event) {
+        if (event.getExplosion().getDirectSourceEntity() instanceof net.minecraft.world.entity.monster.Creeper creeper) Recording.creature(creeper);
+    }
+
+    @SubscribeEvent
+    public static void onDoorPearl(EntityTeleportEvent.EnderPearl event) {
+        Vec3 there = DoorMobs.pearl(event.getPlayer(), event.getPlayer().level(), event.getTarget());
+        if (there == null) return;
+        event.setTargetX(there.x);
+        event.setTargetY(there.y);
+        event.setTargetZ(there.z);
     }
 
     @SubscribeEvent
@@ -203,13 +231,33 @@ final class DoorEvents {
     @SubscribeEvent
     public static void onDoorSound(PlayLevelSoundEvent.AtPosition event) { Peephole.hears(event); }
 
+    @SubscribeEvent
+    public static void onDoorDrops(net.minecraftforge.event.entity.living.LivingDropsEvent event) { ExileDoors.drops(event); }
+
+    /** No weapon: it is not there to be used either. */
+    @SubscribeEvent
+    public static boolean onDoorUsesItem(PlayerInteractEvent.RightClickItem event) { return !event.getLevel().isClientSide() && AnotherWorld.bound(event.getEntity(), SpaceFx.Rule.NO_WEAPON); }
+
     // ---------- the end ----------
 
     @SubscribeEvent
     public static void onDoorLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID who = event.getEntity().getUUID();
         if (event.getEntity() instanceof ServerPlayer player) Peephole.close(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Replicas.forget(player);
+            Wander.forget(player);
+            Planets.forget(player);
+            AnotherWorld.ends(who);
+        }
+        Blink.forget(who);
+        Travels.forget(who);
+        ExileDoors.forget(who);
+        Everywhere.forget(who);
         DoorPathway.forget(who);
+        Recording.forget(who);
+        Readers.forget(who);
+        States.forget(who);
         Keyhole.forget(who);
         DoorOpening.forget(who);
         Tricks.forget(who);
@@ -222,6 +270,16 @@ final class DoorEvents {
     @SubscribeEvent
     public static void onDoorStopped(ServerStoppedEvent event) {
         DoorLocks.stops();
+        Recording.stops();
+        Readers.stops();
+        States.stops();
+        Replicas.stops();
+        Blink.stops();
+        Travels.stops();
+        Wander.stops();
+        Planets.stops();
+        AnotherWorld.stops();
+        Everywhere.stops();
         Openables.stops();
         Peephole.stops();
         Everything.stops();

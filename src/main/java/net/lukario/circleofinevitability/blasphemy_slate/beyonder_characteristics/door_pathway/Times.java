@@ -48,7 +48,7 @@ final class Times {
     /** Every tick for a Door at Sequence 0: what is near may be turned back later. */
     static void remembers(ServerPlayer player, ServerLevel sl) {
         if (player.tickCount % 20 == 0) {
-            KNOWN.removeIf(one -> !one.isAlive() || one.isRemoved() || one.level() == sl && one.distanceTo(player) > KNOWS * 1.5);
+            KNOWN.removeIf(one -> !one.isAlive() || one.isRemoved() || one.level() == sl && sl.players().stream().noneMatch(near -> one.distanceTo(near) <= KNOWS * 1.5 && DoorPathway.isDoor(near, 0)));      // two of them must not forget for each other
             KNOWN.addAll(Spells.livingAround(player, sl, player.position(), KNOWS));
             KNOWN.add(player);
         }

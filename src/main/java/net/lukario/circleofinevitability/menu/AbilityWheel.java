@@ -558,6 +558,12 @@ public final class AbilityWheel {
                 () -> Casts.copied(player, () -> entry.cast.cast(player, sl)));
     }
 
+
+    private static final List<java.util.function.BiFunction<ServerPlayer, Entry, String>> REFUSALS = new ArrayList<>();
+
+    /** Once, in a static block: a reason why this player cannot cast this entry of any wheel now, or null (a world where nothing works twice). */
+    public static void addRefusal(java.util.function.BiFunction<ServerPlayer, Entry, String> rule) { REFUSALS.add(rule); }
+
     private Result castChecked(ServerPlayer player, Entry entry, boolean ignoreCooldown, float costMultiplier) {
         if (!(player.level() instanceof ServerLevel sl)) return Result.REFUSED;
         int cost = entry.costFor(player, costMultiplier);
@@ -569,6 +575,12 @@ public final class AbilityWheel {
         String missing = entry.missing(player);
         if (!missing.isEmpty()) {
             player.sendSystemMessage(Component.literal(missing));
+            return Result.REFUSED;
+        }
+        for (var rule : REFUSALS) {
+            String why = rule.apply(player, entry);
+            if (why == null || why.isEmpty()) continue;
+            player.sendSystemMessage(Component.literal(why));
             return Result.REFUSED;
         }
         boolean free = entry.isFree(player);

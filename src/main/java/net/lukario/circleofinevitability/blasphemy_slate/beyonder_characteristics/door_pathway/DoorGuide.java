@@ -24,22 +24,30 @@ public final class DoorGuide {
         List<Card> cards = new ArrayList<>();
         lock(cards, Authority.DOOR, "Keyhole, Wind, Electric Shock, Ignition", "Armour and shields count a third less against you.");
         lock(cards, Authority.POSITION, "The Crystal Ball, Flash, Loud Noise, Lost, Same Place", "It shows through walls, your Keyhole bends to it, and the Slam goes along with it.");
-        lock(cards, Authority.REPLICATION, "Key 4", "The next power it uses writes itself into your book.");
-        lock(cards, Authority.SPACE, "Gas Transfer, Object Manipulation, or striking an image of you", "It cannot teleport, dash or leap.");
+        lock(cards, Authority.REPLICATION, "Record, reading a page or using a power on it, the people and scenes you bring", "The next power it uses writes itself into your book.");
+        lock(cards, Authority.SPACE, "Gas Transfer, Object Manipulation, the Invisible Hand, most of key 5, or striking an image of you", "It cannot teleport, dash or leap.");
         lock(cards, Authority.CONCEALMENT, "Black Screen, Fog", "Nobody can heal, shield or strengthen it.");
         lock(cards, Authority.CONCEPTUALIZATION, "Key 6", "A fifth of its blows go through you like smoke.");
         lock(cards, Authority.SEALS, "Freezing, Tumble", "It moves and strikes a fifth slower.");
         cards.add(card("The seven locks", "All of them", "slam_the_door", "Each open lock makes everything you do 6% stronger. Three are control. Seven leave it helpless for a moment.",
                 "Slam the Door bangs them all shut at once, and that is where the damage is. On you they work the same way: a bucket of milk shuts them.", 9));
-        for (Key key : List.of(new Key("Door", 1, DoorPathway.DOOR_KEY), new Key("The Magician's tricks", 2, DoorPathway.TRICKS_KEY), new Key("Position", 3, DoorPathway.POSITION_KEY)))
+        for (Key key : List.of(new Key("Door", 1, DoorPathway.DOOR_KEY), new Key("The Magician's tricks", 2, DoorPathway.TRICKS_KEY), new Key("Position", 3, DoorPathway.POSITION_KEY),
+                new Key("Replication", 4, DoorPathway.REPLICATION_KEY), new Key("Space", 5, Space.KEY)))
             for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, DoorPathway.DOES.getOrDefault(entry.key(), ""), DoorGrowth.GROWTH.all(entry.key())));
         for (Acts.Pair pair : Acts.PAIRS)
             cards.add(card("Acts", pair.act().title, "act_" + pair.act().id, Tricks.named(pair.first()).name() + ", then " + Tricks.named(pair.then()).name() + " within 4 seconds. " + pair.text(), "The second one costs half. " + DoorGrowth.GROWTH.all("acts"), 8));
         for (CrystalBall.Ask ask : CrystalBall.ASKS) cards.add(card("Crystal Ball", ask.text(), "ask_" + ask.id(), ask.answer(), "Whoever keeps a secret gives a wrong answer, until you hold Position at Sequence 1.", ask.from()));
+        for (ReplicationFx.Page page : ReplicationFx.Page.values()) cards.add(card("The book", page.title + " page", "read_a_page", Book.says(page), "The Sequences 6 to 0 hold " + Book.holdsHowMany(page) + ".", page == ReplicationFx.Page.BLACK ? 4 : 6));
+        for (States.One one : States.ALL) cards.add(card("States", one.state().title, "state_" + one.state().id, one.text(), "Copy a State, and read the page: for 60 seconds.", 4));
+        for (SpaceFx.ExileDoor door : SpaceFx.ExileDoor.values()) cards.add(card("The Doors of Exile", door.title, "exile_" + door.id, ExileDoors.says(door), "It takes 40 damage behind any of them.", 4));
+        for (SpaceFx.Way way : SpaceFx.Way.values()) cards.add(card("Wander", way.title, "wander_" + way.id, Wander.says(way), "", Wander.opens(way)));
+        for (SpaceFx.Rule rule : SpaceFx.Rule.values()) cards.add(card("Rules for Another World", rule.title, "rule_" + rule.id, AnotherWorld.says(rule), "You choose three.", 0));
         passive(cards, 9, "open_yourself", "Hard to keep", "Webs, roots and every other hold on you end a quarter sooner.", "hard_to_keep");
         passive(cards, 9, "door_opening", "Doors that stay", "Door Opening leaves a Door on each side for 20 seconds. Step into one and you come out of the one you look at. Friends too; an enemy comes out farthest from you, with its Space lock open.", "");
         passive(cards, 8, "act_encore", "Audience", "Every creature within 16 blocks that looks at you makes your tricks 5% cheaper, 40% at most.", "audience");
         passive(cards, 7, "ask_what_next", "Premonition", "A star glints on the side a blow will come from, one second early.", "premonition");
+        passive(cards, 6, "read_a_page", "Reader's eye", "Look at a Beyonder for 2 seconds, and you know their Pathway, their Sequence, how full their bar is, and which of their powers your book lacks.", "readers_eye");
+        passive(cards, 5, "coordinate", "Never lost", "Your Coordinates stand on the horizon as small stars. Stepping out of a Door never hurts, however deep you were falling.", "never_lost");
         return new AbilityGuide("Door", cards);
     }
 

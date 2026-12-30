@@ -78,6 +78,11 @@ public final class Coordinates {
         return true;
     }
 
+    public static @org.jetbrains.annotations.Nullable Coordinate named(Player player, String name) {
+        for (Coordinate one : all(player)) if (one.name().equals(name)) return one;
+        return null;
+    }
+
     public static boolean forget(Player player, String name) {
         List<Coordinate> all = all(player);
         boolean gone = all.removeIf(one -> one.name.equalsIgnoreCase(name));

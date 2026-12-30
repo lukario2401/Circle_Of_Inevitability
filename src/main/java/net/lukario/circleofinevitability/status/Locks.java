@@ -85,6 +85,13 @@ public final class Locks<L extends Enum<L>> {
         return open;
     }
 
+    /** Only this one of theirs shuts. */
+    public void shut(LivingEntity opener, LivingEntity who, L lock) {
+        Map<UUID, EnumMap<L, Long>> all = until.get(who.getUUID());
+        EnumMap<L, Long> locks = all == null ? null : all.get(opener.getUUID());
+        if (locks != null) locks.remove(lock);
+    }
+
     public void shut(LivingEntity who) {
         until.remove(who.getUUID());
     }

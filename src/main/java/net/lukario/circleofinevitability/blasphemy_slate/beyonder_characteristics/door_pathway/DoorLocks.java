@@ -75,6 +75,13 @@ public final class DoorLocks {
         }
     }
 
+    /** Puts them there, through roots and locks and whatever world it is in. False: something else forbids it. */
+    static boolean takes(LivingEntity who, ServerLevel to, Vec3 there, int fallGuard) {
+        boolean[] went = {false};
+        moves(who, () -> went[0] = Teleport.of(who).ignoringTeleportRoots().fallGuard(fallGuard).goTo(to, there));
+        return went[0];
+    }
+
     static boolean great(LivingEntity who) { return who instanceof Player || Spells.isBoss(who); }
 
     /** Opens one lock in an enemy, with its sign and its voice. */

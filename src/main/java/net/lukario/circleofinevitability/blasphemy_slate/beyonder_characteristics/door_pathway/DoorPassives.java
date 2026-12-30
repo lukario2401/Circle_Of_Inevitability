@@ -48,6 +48,11 @@ final class DoorPassives {
                 HELD.remove(player.getUUID());
             }
         }
+        if (sequence <= 5 && player.tickCount % 20 == 0) Travels.horizon(player, sl);
+        if (sequence <= Book.WRITES && player.tickCount % 10 == 0) {
+            Recording.looksAround(player);
+            Readers.looks(player, sl);
+        }
         if (player.tickCount % 10 == 0 && sequence <= 7) premonition(player, sl, sequence);
         if (player.tickCount % 40 == 0) {
             Integer before = SHOWN.put(player.getUUID(), sequence);

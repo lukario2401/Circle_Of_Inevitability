@@ -95,6 +95,11 @@ public final class DoorKeysGameTests {
         test("mobs", DoorKeysGameTests::mobs);
     }
 
+    static {
+        // the tests stand side by side: what reaches far must not reach into the next one
+        Spells.addSeparationCheck((caster, other) -> caster instanceof ServerPlayer && caster.getName().getString().startsWith("door-") && caster.level() == other.level() && caster.position().subtract(other.position()).horizontalDistance() > 28);
+    }
+
     private static void test(String name, Consumer<GameTestHelper> what) { FUNCTIONS.register("door_pathway_keys_" + name, () -> what); }
 
     private DoorKeysGameTests() {}
@@ -144,7 +149,7 @@ public final class DoorKeysGameTests {
     static AbilityWheel.Result cast(ServerPlayer p, String id) {
         DoorPathway.forget(p.getUUID());                                                                       // no pause between two casts
         SoulCore.setSpirituality(p, 1000000);
-        for (AbilityWheel wheel : new AbilityWheel[]{DoorPathway.DOOR_KEY, DoorPathway.TRICKS_KEY, DoorPathway.POSITION_KEY})
+        for (AbilityWheel wheel : DoorPathway.keys())
             if (wheel.entry(id) != null) return wheel.cast(p, wheel.entry(id));
         throw new IllegalArgumentException(id);
     }
@@ -157,15 +162,18 @@ public final class DoorKeysGameTests {
 
     // ---------- all of it, at every Sequence ----------
 
+    /** What would end the test or tear up the one beside it: these have tests of their own. */
+    private static final java.util.Set<String> NOT_HERE = java.util.Set.of("open_everything", "exile", "space_tearing", "collapse");
+
     private static void everything(GameTestHelper h, int sequence) {
         ServerPlayer p = player(h, sequence);
         Mob husk = mob(h, EntityTypes.HUSK, 1.5, 6.5), other = mob(h, EntityTypes.HUSK, 3.5, 7.5);
         int[] at = {0};
         java.util.List<AbilityWheel.Entry> all = new java.util.ArrayList<>();
-        for (AbilityWheel wheel : new AbilityWheel[]{DoorPathway.DOOR_KEY, DoorPathway.TRICKS_KEY, DoorPathway.POSITION_KEY}) for (AbilityWheel.Entry one : wheel.entries()) {
+        for (AbilityWheel wheel : DoorPathway.keys()) for (AbilityWheel.Entry one : wheel.entries()) {
             h.assertTrue(!one.description(p).isBlank(), one.key() + " says what it does");
             h.assertTrue(one.costFor(p, 1) > 0, one.key() + " costs something");
-            if (sequence <= one.sequence() && !one.key().equals("open_everything")) all.add(one);
+            if (sequence <= one.sequence() && !NOT_HERE.contains(one.key())) all.add(one);
         }
         for (AbilityWheel.Entry one : all) h.runAfterDelay(2 + 9 * at[0]++, () -> {
             p.setPos(h.absoluteVec(new Vec3(1.5, 1, 1.5)));

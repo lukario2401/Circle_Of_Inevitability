@@ -295,6 +295,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Take away the one trick of an ordinary creature (a creeper cannot burst, an enderman cannot teleport), and let a player use it | [`MobTricks`](#mobtricks-what-an-ordinary-creature-can-do) | `combat/` |
 | Entries on a wheel that only one player has | [`AbilityWheel.guests`](#guests-entries-for-one-player) | `menu/` |
 | Real blocks gone for a while and then back, thousands at once without a stutter, and never lost, not even in a crash (a place that is eaten, a crater, a door that is not there) | [`EatenBlocks`](#eatenblocks-blocks-that-are-gone-for-a-while) | `combat/` |
+| The blocks of another place, or of another world, stand here for a while (or for good), and then everything is as it was | [`BorrowedBlocks`](#borrowedblocks-another-place-is-here) | `combat/` |
+| Take what somebody holds or wears; a creature loses it, a player has it back in a moment, whatever happens | [`Confiscated`](#confiscated-out-of-their-hands) | `combat/` |
 | Somebody whom chance favours: every roll between them and an enemy is made twice and the better one counts | [`Leaning`](#leaning-chance-is-on-their-side) | `combat/` |
 | Take everything that flies at somebody (arrows, fireballs, blasts, lightning, breath, beams, abilities of any Pathway) for a while, and know what it was, how strong, and whose | [`Maw`](#maw-an-open-mouth) | `combat/` |
 | Ask whether a blow was something thrown from afar or a sword, and which ability it came from | [`Maw.recognise`, `Maw.castOf`](#maw-an-open-mouth) | `combat/` |
@@ -852,6 +854,7 @@ boolean sprang = LOCKS.open(player, target, Authority.DOOR, 300);       // for 1
 LOCKS.isOpen(player, target, Authority.DOOR)                            // opened by this player
 LOCKS.isOpen(target, Authority.SPACE)                                   // opened by anybody
 LOCKS.openedBy(player, target)      LOCKS.open(target)                  // the set of those that are open
+LOCKS.shut(player, target, MyLock.DOOR)                                    // only this one
 LOCKS.shut(player, target)          LOCKS.shut(target)                  // all of them, of one opener or of everybody
 for (Locks.Pair<Authority> one : LOCKS.pairs(server)) ...               // who has what open in whom, for looks and effects
 ```
@@ -2832,6 +2835,26 @@ Mobs do not use the keys. A Beyonder mob that casts in a fight (`beyonder_mobs/M
 
 A mob version of an ability uses `beyonder_mobs/MobSpells` where a player one uses `Spells`: `fightTarget`, `isEnemy`, `enemiesAround`, `enemiesOnLine`, `face`, `toward`, `lineEnd`, `strike`, `hasSequence`, `casterStillHere` (docs/BEYONDER_MOBS.md, "Mobs casting").
 
+## BorrowedBlocks: another place is here
+
+```java
+BorrowedBlocks.lend(player, sl, here, 16, otherLevel, there, 600);      // 16 blocks round 'here' look like 'there' for 30 seconds. Returns how many blocks
+BorrowedBlocks.lend(player, sl, here, 16, otherLevel, there, BorrowedBlocks.FOR_GOOD);
+BorrowedBlocks.isLent(sl, pos);     BorrowedBlocks.giveBack(sl, here);     BorrowedBlocks.giveBackAll(sl);
+```
+
+Real blocks, so water drowns, lava burns and an edge is an edge. They go and come some thousands a tick. A lent block drops nothing, fits in no bucket and is moved by no piston. Chests and whatever else holds something stay as they are. What stood here is saved with the world before the first block changes, so a crash loses nothing. What a player builds in the scene falls as an item when it ends. Who may: as for `EatenBlocks`, which only takes away. Used by the Door Pathway's Replicate a Scene.
+
+## Confiscated: out of their hands
+
+```java
+Confiscated.take(target, Confiscated.HANDS, 100, player.position());      // how many things. A player has them back after 5 seconds
+Confiscated.take(target, Confiscated.EVERYTHING, 200, feet);              // armour too
+Confiscated.giveBack(player);     Confiscated.isMissing(player);
+```
+
+A creature's things lie at the place you name. A player's are never out in the world: they are kept with the player and come back into the same slots when the time is up, when they die (before anything drops), when they leave, and when they join after a crash. `status/Disarm` drops things and forbids picking them up; this one takes them away. Used by the Door Pathway's Invisible Hand, Exile and Make Them Wander.
+
 ## Echo: a cast repeated elsewhere
 
 A cast repeated from other spots, weaker: afterimages that cast what their Beyonder casts (the Door's Omnipresence and
@@ -2842,6 +2865,7 @@ Casts.addListener((caster, sl, cast) -> {
     if (hasAfterimages(caster)) Echo.repeat(caster, cast, spots, 0.6f, i -> showEcho(caster, i));   // from each spot, 60%
 });
 Echo.weaker(player, 0.8f, () -> Casts.recast(player, cast));   // a copy whose hits land at 80%
+Echo.standing(player, spot, look, () -> ...)                    // what runs inside is done as if they stood there and looked that way
 Echo.strength(entity)                                           // what its hits land at right now (1 = whole)
 Echo.addSkip(cast -> ...)                                       // once: never repeated elsewhere (a door that moves you)
 ```
@@ -5285,6 +5309,8 @@ AbilityWheel.guest("copy/fire", otherWheel.entry("fire"), "...", "Copied", cast)
 While there is at least one guest, the wheel opens as a list for that player: its own entries first, then the guests, with the group beside their cost. A guest can be selected, is remembered as the last pick, and can be sealed. It is never copied, and it is in no catalog. When it is gone, a press opens the wheel to choose again. For everyone else the wheel stays as it was.
 
 The rule runs on every press, so keep it cheap. A cast that pays for itself answers `FREE`; the price shown is still asked for before the cast. `guestsOf(player)`, `entriesFor(player)` and `entryFor(player, key)` ask about them.
+
+**A place where some abilities are forbidden:** `AbilityWheel.addRefusal((player, entry) -> "why not", or null)`, once. Every wheel asks it before anything is paid.
 
 ## Another Pathway's abilities: listing, casting and stealing them
 

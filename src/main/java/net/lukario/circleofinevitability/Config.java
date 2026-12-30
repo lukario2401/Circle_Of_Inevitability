@@ -68,6 +68,10 @@ public class Config
             .comment("The Door Pathway's Door Opening gets chests open that somebody has locked, and keeps other players out of what it has shut. false: it does not touch the locks of other players and only keeps creatures out.")
             .define("doorOpensOthers", true);
 
+    private static final ForgeConfigSpec.BooleanValue DOOR_SCENES_MOVE_BLOCKS = BUILDER
+            .comment("The Door Pathway's Replicate a Scene can bring a remembered place here: for a while the blocks around you are the blocks of that place, and then everything is as it was. false: you can only go there.")
+            .define("doorScenesMoveBlocks", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -76,6 +80,7 @@ public class Config
     public static boolean blackEmperorScreenTricks = true;
     public static boolean blackEmperorTwistedChat = true;
     public static boolean doorOpensOthers = true;
+    public static boolean doorScenesMoveBlocks = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -106,6 +111,7 @@ public class Config
         blackEmperorScreenTricks = BLACK_EMPEROR_SCREEN_TRICKS.get();
         blackEmperorTwistedChat = BLACK_EMPEROR_TWISTED_CHAT.get();
         doorOpensOthers = DOOR_OPENS_OTHERS.get();
+        doorScenesMoveBlocks = DOOR_SCENES_MOVE_BLOCKS.get();
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();

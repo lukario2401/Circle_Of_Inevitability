@@ -86,6 +86,11 @@ The abilities mobs have so far:
 | Door | Door Opening | 9 | like the player's | 7 s | its target is more than 8 blocks away, or behind a wall: it comes out of a Door behind it |
 | Door | Flash, Freezing, Electric Shock, Tumble | 8 | like the player's | 10, 6, 8, 13 s | its target is within 8, 10, 4 and 10 blocks and in sight |
 | Door | Slam the Door | 7 | like the player's | 10 s | three of its target's locks are open, or it is nearly dead: a Door slams on it (two blocks aside and it misses) |
+| Door | Read a Page | 6 | like the player's | 12 s | its target has used a power in the last 10 seconds, in sight: it uses the same one |
+| Door | Blink | 5 | like the player's | 5 s | its target is within 24 blocks: it is behind it, and its Door stays |
+| Door | Exile | 4 | like the player's | 20 s | three of its target's locks are open: 4 seconds out of the world |
+| Door | A Warden steps out | 2 | like the player's | 30 s | its target is within 24 blocks: a Warden shouts once. A pearl thrown near it lands in front of it |
+| Door | Nine Planets | 1 | like the player's | 45 s | its target is within 20 blocks: nine of it for 10 seconds, 8 a second within 12 blocks. The real one's planet has the ring |
 | Planeswalker | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
 | Planeswalker | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
 | Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |

@@ -26,6 +26,8 @@ final class DoorGrowth {
             OPEN_BODY = from(9, 20, 20, 20, 20, 30, 30, 30, 30, 50);
 
     static {
+        replication();
+        space();
         // key 1
         GROWTH.grow("keyhole", "Keyhole")
                 .at(8, "A trick from the last 4 seconds rides along: frost slows, fire burns, a shock jumps to one more.")
@@ -135,4 +137,87 @@ final class DoorGrowth {
     }
 
     private DoorGrowth() {}
+
+    private static void replication() {
+        GROWTH.grow("record", "Record")
+                .at(5, "Two powers in one watch.")
+                .at(4, "The powers of angels too, and what was used on you while you were not watching.")
+                .at(3, "It looks back: what somebody used in the last 10 seconds counts.")
+                .at(2, "It always works, and everything used near you writes itself down.");
+        GROWTH.grow("read_a_page", "Read a Page")
+                .at(5, "A demigod's page is nearly as strong as the original.")
+                .at(4, "You can read while you Blink, run or fall, and twice as fast.")
+                .at(3, "Look at one of your standing Doors, and the power comes out of it.")
+                .at(2, "A page can be read three times.")
+                .at(1, "Two different pages at once.")
+                .at(0, "Pages never burn.");
+        GROWTH.grow("copy_a_state", "Copy a State")
+                .at(3, "Look at a friend beside you, and they get the state.")
+                .at(2, "Two states at once.")
+                .at(1, "Read it at an enemy, who gets only its bad side.")
+                .at(0, "Three at once, without any bad side.");
+        GROWTH.grow("replicate_a_power", "Replicate a Power")
+                .at(1, "90% as strong as the original, and seeing it three times is enough.")
+                .at(0, "As strong as the original, and seeing it once is enough.");
+        GROWTH.grow("replicate_a_person", "Replicate a Person")
+                .at(1, "They stay for three deeds.")
+                .at(0, "Five people at once.");
+        GROWTH.grow("replicate_a_scene", "Replicate a Scene")
+                .at(1, "24 blocks for 45 seconds, anywhere you look within 64 blocks.")
+                .at(0, "48 blocks, and you may leave it there for good.");
+        // nothing above these
+        GROWTH.grow("replicate_yourself", "Replicate Yourself");
+        GROWTH.grow("replicate_an_authority", "Replicate an Authority");
+    }
+
+    private static void space() {
+        GROWTH.grow("readers_eye", "Reader's eye").at(4, "At once, and through every disguise.").at(2, "Everybody within reach at the same time.");
+        GROWTH.grow("never_lost", "Never lost").at(3, "Your friends see the stars too.").at(1, "No maze and no darkness confuses you.");
+        GROWTH.grow("blink", "Blink")
+                .at(4, "20 blocks. What you cast within 2 seconds costs a quarter less, and charms and attacks on the mind slip off.")
+                .at(3, "32 blocks, and space tears where you arrive: 10 damage within 3 blocks.")
+                .at(2, "48 blocks. You are in both places: the image fights on for 6 seconds and repeats your last attack at 30%. Three images at most.")
+                .at(1, "96 blocks, and six images.")
+                .at(0, "As far as you see. Twenty-two Doors open and shut at once, and nobody knows which one you took.");
+        GROWTH.grow("travelers_door", "Traveler's Door")
+                .at(4, "Twice as fast, and mounts, boats and animals on a lead come along.")
+                .at(3, "Into other worlds.")
+                .at(2, "At once, and also to anybody you found with the Crystal Ball.")
+                .at(1, "Look at an enemy: it opens under them. They go, and you stay.")
+                .at(0, "To any place you can name, whether you have been there or not.");
+        GROWTH.grow("coordinate", "Coordinate")
+                .at(4, "Eight. Look at a friend or an enemy to pin it on them for a minute: it walks with them.")
+                .at(3, "Sixteen.")
+                .at(2, "Thirty-two.")
+                .at(1, "As many as you like.")
+                .at(0, "It remembers you as you were: go back, and you have the health and effects of that moment.");
+        GROWTH.grow("invisible_hand", "Invisible Hand")
+                .at(4, "Two hands.")
+                .at(3, "They catch shots in the air and throw them back.")
+                .at(2, "They take the weapon and the shield out of somebody's hands. A player has them back after 5 seconds.")
+                .at(1, "They reach through walls and hold on: 10 damage a second for 3 seconds.")
+                .at(0, "A hand as big as a house, for everybody within 6 blocks.");
+        GROWTH.grow("exile", "Exile")
+                .at(3, "You see two Doors and take the one you like.")
+                .at(2, "40 seconds, players and bosses 12, and you choose freely among all six.")
+                .at(1, "Three enemies at once, and they come back where you look.")
+                .at(0, "Ordinary creatures do not come back.");
+        GROWTH.grow("space_tearing", "Space Tearing")
+                .at(2, "Around any target within 32 blocks, 5 blocks wide.")
+                .at(1, "The rift stays for 10 seconds and goes where you look.")
+                .at(0, "A cut of 64 blocks through everything.");
+        GROWTH.grow("wander", "Wander")
+                .at(2, "Four new Doors: the Mirror World, the Underworld, Dreams and the Cosmos.")
+                .at(1, "One more: a higher dimension.")
+                .at(0, "Look at an enemy to send it to another world without going yourself.");
+        GROWTH.grow("make_them_wander", "Make Them Wander")
+                .at(1, "48 blocks, and they lay down what they carry at your feet.")
+                .at(0, "Name a kind of creature, and all of it within 128 blocks sets out.");
+        GROWTH.grow("nine_planets", "Nine Planets")
+                .at(0, "When it ends, one of the planets falls where you look: 200 damage within 12 blocks.");
+        // nothing above these
+        GROWTH.grow("collapse", "Collapse");
+        GROWTH.grow("another_world", "Another World");
+        GROWTH.grow("everywhere", "Everywhere");
+    }
 }

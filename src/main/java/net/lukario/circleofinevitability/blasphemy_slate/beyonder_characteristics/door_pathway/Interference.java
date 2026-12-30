@@ -54,7 +54,7 @@ final class Interference {
         if (sequence <= 5) for (LivingEntity friend : Spells.alliesAround(player, sl, player.position(), FRIENDS)) covers(friend, player, sl, ticks, place);
         if (place != null) {
             PositionFx.signpost(Eyes.only(player), place, player.getYRot(), Math.min(ticks, 1200), "door_signpost_" + player.getId());
-            if (sequence <= 2) FalseBody.leave(player).stands().lasts(ticks).health(20).draws(32).most(6).onDestroyed(killer -> {
+            if (sequence <= 2) FalseBody.leave(player).stands().lasts(ticks).health(20).draws(32).most(24).onDestroyed(killer -> {
                 if (killer != null && Spells.isEnemy(player, killer)) DoorLocks.open(player, killer, Authority.SPACE);
             }).at(sl, place);
         }

@@ -4,7 +4,7 @@ Every living thing is shut with seven locks. You open them one after the other, 
 
 Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DoorGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built so far: keys 1 to 3 (G, H, J)**, the locks, the standing Doors and what works by itself at those Sequences. Keys 4 to 7, the forms, the potions, the ritual and the Uniqueness follow.
+**Built so far: keys 1 to 5**, the locks, the standing Doors and what works by itself at those Sequences. Keys 6 and 7, the forms, the potions, the ritual and the Uniqueness follow.
 
 ## Built
 
@@ -17,8 +17,10 @@ Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 1, Door (9): Keyhole, Door Opening, Open Yourself, Peephole (7), Wooden Door (2), Open or Close Everything (0) | `Keyhole`, `DoorOpening`, `Openables`, `Portals`, `OpenYourself`, `Peephole`, `WoodenDoors`, `Everything` |
 | Key 2, the Magician's tricks (8): twelve tricks and nine Acts | `Tricks`, `Acts` |
 | Key 3, Position (7): Slam the Door, Crystal Ball, Interference, Dimension Sight (2), Star Key, Exchange, Same Place, Lost (1), Where It Was, Where It Will Be, Where Its Mind Is (0) | `Slam`, `CrystalBall`, `Trails`, `Interference`, `Veils`, `StarKey`, `Places`, `Times` |
+| Key 4, Replication (6): Record, Read a Page (6), Copy a State (4), Replicate a Power, a Person, a Scene (2), Yourself, an Authority (0) | `Recording`, `Book`, `Reading`, `Deeds`, `States`, `Replicas`, `Scenes`, `Kept` |
+| Key 5, Space (5): Blink, Traveler's Door, Coordinate, Invisible Hand (5), Exile (4), Space Tearing, Wander (3), Make Them Wander (2), Nine Planets (1), Collapse, Another World, Everywhere (0) | `Space`, `Blink`, `Travels`, `Hands`, `ExileDoors`, `Rifts`, `Wander`, `Crowds`, `Planets`, `AnotherWorld`, `Everywhere` |
 | Coordinates: places with a name, from Sequence 5 on: 4, 8, 16, 32 and any number from 1 on | `Coordinates` |
-| By itself: Hard to keep, Audience, Premonition | `DoorPassives` |
+| By itself: Hard to keep, Audience, Premonition, Reader's eye, Never lost | `DoorPassives`, `Readers`, `Travels` |
 | Beyonder mobs | `DoorMobs` |
 | The page in the guide | `DoorGuide` |
 
@@ -30,10 +32,10 @@ Each opener has locks of their own in a victim. A lock stays open 15 seconds, 10
 |---|---|---|
 | Door | Armour and shields count a third less against you | Keyhole, Wind, Electric Shock, Ignition |
 | Position | They show through walls, the Slam follows them, the Keyhole bends to them | Flash, Loud Noise, Crystal Ball |
-| Space | They cannot teleport | A walk through your Door, Gas Transfer, Object Manipulation, Escape Trick |
-| Concealment | Nobody can heal or strengthen them | Black Screen, Fog |
+| Space | They cannot teleport | A walk through your Door, Gas Transfer, Object Manipulation, Escape Trick, an image of you that is struck, nearly all of key 5 |
+| Concealment | Nobody can heal or strengthen them | Black Screen, Fog, Dreams |
 | Seals | They move and strike a fifth slower | Freezing, Tumble |
-| Replication | Waits for key 4, which reads it | Every Keyhole at Sequence 0 opens the next lock; Open Everything opens all |
+| Replication | The next power they use writes itself into your book, and that one alone | Record, a page or a power used on them, a Person, a Scene. Every Keyhole at Sequence 0 opens the next lock; Open Everything opens all |
 | Conceptualization | A fifth of their blows go through you | The same, until key 6 |
 
 Three are control. Seven, wide open: they are helpless and the Slam does half as much again.
@@ -89,6 +91,112 @@ Two of them within 4 seconds are an **Act**, and the wheel marks the one that wo
 | Grapeshot | Object Manipulation | Wind | Gravel, sand and whatever lies about fly: 10 damage in a line of 12 blocks. |
 | Curtain call | Flash | Black Screen | Creatures within 16 blocks stare at the curtain for 4 seconds, and your blows from behind do half as much again. |
 | Vanishing act | Black Screen | Escape Trick | Nobody sees you for 6 seconds and creatures forget you. Your first blow ends it. |
+
+## Key 4: Replication
+
+`Recording` watches, `Book` holds the pages, `Reading` reads them. Everything any Pathway casts arrives by itself (`combat/Casts`), unless it is marked `notCopyable`. What only a creature can do counts too: those with an entry in `Deeds.ALL`, and everything in the Bestiary (`combat/MobTricks`).
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| Record | 6 | 700 | You watch for 6 seconds, 24 blocks. The first power somebody uses in your sight is written down, if the ink holds. It opens the Replication lock, so the next one is yours as well |
+| Read a Page | 6 | A third of the owner's | Choose a page, and it happens. The key alone reads the next copy. Right-click tears a page out |
+| Copy a State | 4 | 9000 | 3 seconds within 8 blocks of what it is, and a brown page |
+| Replicate a Power | 2 | One and a half times the owner's | No page: anything you have seen five times, read three times or felt twice |
+| Replicate a Person | 2 | 26000 | Somebody you have met does one single thing |
+| Replicate a Scene | 2 | 28000 | You go to a Coordinate with everybody around you, or 16 blocks of it are here for 30 seconds |
+| Replicate Yourself | 0 | 64000 | Three more of you for 40 seconds, each repeats your casts at 40%. Killed, you wake up as one of them |
+| Replicate an Authority | 0 | 78000 | The Sequence 0 abilities of another Pathway are on this key for 30 seconds, at 75% |
+
+**The pages** are saved with the player and survive death. How many of each colour at the Sequences 6 to 0:
+
+| Page | Holds | How strong | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|---|
+| White | What ordinary creatures do, powers of 9 to 7 | 90% | 20 | 24 | 30 | 36 | 44 | 52 | 60 |
+| Yellow | Powers of 6 and 5 | 65% | 8 | 10 | 14 | 18 | 24 | 30 | 36 |
+| Brown | Powers of 4 and 3, states, the Warden, the Wither, the Dragon | 50%, from 5 on 90% | 1 | 4 | 8 | 12 | 16 | 20 | 24 |
+| Black | Powers of 2 to 0 | 35% at 4, then 45, 60, 70, 90% | 0 | 0 | 2 | 4 | 6 | 9 | 12 |
+
+With the potion of a Scribe fully digested there is a second brown page.
+
+**The ink.** How often it holds, and 5 points more for that power each time it does not. From Sequence 2 on it always holds.
+
+| You are | 9 to 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|
+| 6 | 100% | 70% | 10% | 4% | 1% | 1% | never |
+| 5 | 100% | 100% | 50% | 25% | 5% | 2% | 1% |
+| 4 | 100% | 100% | 100% | 70% | 40% | 25% | 10% |
+| 3 | 100% | 100% | 100% | 100% | 60% | 40% | 20% |
+
+**The states**
+
+| Copied from | For 60 seconds |
+|---|---|
+| Blaze | You do not burn, and your blows set things alight. Water hurts you. |
+| Enderman | You are not there when a shot arrives. Rain hurts you. |
+| Iron Golem | You take half the damage, nothing pushes you, and your fist throws things 6 blocks up. You are slow. |
+| Shulker | You take 80% less damage while you do not move. |
+| Warden | You see nothing, but you feel everything that moves within 24 blocks, and you can shout once for 30 damage: strike at the air. |
+| Guardian | You breathe water and swim three times as fast, and whoever strikes you takes 4 damage. |
+| Mythical | One arm of theirs: your blows do 60% more, and enemies within 8 blocks go mad and attack whoever is nearest, sometimes you. |
+
+**Replicate an Authority** offers the Pathways whose Sequence 0 abilities work in other hands. An ability marked `notCopyable` cannot be lent, recorded or repeated.
+
+## Key 5: Space
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| Blink | 5 | 900 | 12, 20, 32, 48, 96 blocks, then as far as you see. Behind an enemy you look at. It leaves a Door and an image. A ban only shortens it to 6 |
+| Traveler's Door | 5 | 3500 | A Door to a Coordinate for 10 seconds, 1 second on the way for every 1,000 blocks, 8 at most. If a ban holds you, you are invisible for 6 seconds |
+| Coordinate | 5 | 500 | Name the place you stand on. Paid when it has a name. Right-click in the list of the Traveler's Door forgets one |
+| Invisible Hand | 5 | 1500 | Fetches a thing, or lifts a creature and throws it where you look: 12 damage where it lands |
+| Exile | 4 | 11000 | Needs control. 20 seconds behind one of six Doors, players and bosses 6. 40 damage |
+| Space Tearing | 3 | 21000 | By touch: 70 past all armour, and a rift for 4 seconds, 8 a second within 4 blocks. The blocks are back after 30 seconds |
+| Wander | 3 | 22000 | Nine other worlds, see below |
+| Make Them Wander | 2 | 26000 | Every enemy within 24 blocks of the spot walks where you point: 12 seconds, players 4 |
+| Nine Planets | 1 | 45000 | 10 seconds: 25 a second within 20 blocks, half speed, shots bend away, and eight of nine blows hit somebody else |
+| Collapse | 0 | 70000 | 250 within 16 blocks, up to 96 away. Below 30% it is the end, not for bosses. The blocks are back after 60 seconds |
+| Another World | 0 | 78400 | 48 blocks, 60 seconds, three rules. The Door out stands where you look |
+| Everywhere | 0 | 72000 | 12 seconds: every ability also strikes each enemy within 96 blocks at half strength, and you take a tenth |
+
+**The Doors of Exile.** At 4 one opens by chance, at 3 you pick one of two, from 2 on you choose.
+
+| Door | How it comes back |
+|---|---|
+| The storm | A storm without ground. It comes back with 40 more damage. |
+| The frozen sea | A frozen sea. It comes back frozen for 4 seconds, players and bosses 2. |
+| The war | A war of another age. Its weapon and armour lie at your feet. A player has them back after 10 seconds. |
+| The darkness | Nothing, for a very long time. It comes back with all seven locks open. |
+| The meadow | A quiet meadow. It is healed by a fifth, but it has forgotten why it fought. |
+| The treasury | A treasury. When it dies it drops twice as much and something rare. |
+
+**Where a Door can lead (Wander)**
+
+| Door to | What happens |
+|---|---|
+| The Nether, The End, The Overworld | You arrive at one of your Coordinates there, or at a safe spot. From Sequence 0 on: look at an enemy, and it goes alone. |
+| The Astral World | For 20 seconds you fly above the world among the stars, nothing touches you, and you come down wherever you like within 1,000 blocks. |
+| The Mirror World | Stand near glass, water or ice. For 20 seconds you walk behind every pane, unseen. Press again, looking at a pane within 64 blocks, and you come out of it. |
+| The Underworld | The dead go home: the undead within 16 blocks sink away, bosses among them take 80 damage. What you dropped at your last death lies there for you. |
+| Dreams | Whoever you look at sleeps for 8 seconds, players 3, with the Position and Concealment locks open. With nobody in sight you and your friends sleep through the night. |
+| The Cosmos | Two Doors: the enemy goes in at one and comes out of the other 40 blocks up, burning. 60 damage where it lands, to every enemy within 4 blocks. |
+| A higher dimension | For 10 seconds you see everything within 48 blocks and strike through every wall. Whoever flees finds one Door after another in the way. |
+
+The Historical Void stays shut.
+
+**Rules for Another World**
+
+| Rule | Inside |
+|---|---|
+| No way out | Whoever crosses the edge comes in on the other side. |
+| No distance | Your blows and rays reach everybody, wherever they stand. |
+| No names | Enemies cannot tell each other from you and strike whoever is nearest. |
+| No ground | Every 10 seconds everybody but your side falls upward and comes down again. |
+| No healing | Nobody heals, except your side. |
+| No second time | Nobody but you can use the same ability twice. |
+| No light | Enemies see 4 blocks far. |
+| No weapon | What enemies hold in their hands is not there. |
+| No hurry | Enemies move and cast at half speed. |
+| No end | What you do happens twice. |
 
 ## How each ability grows
 
@@ -150,6 +258,40 @@ Two of them within 4 seconds are an **Act**, and the wheel marks the one that wo
 
 **Premonition.** *4:* 1.5 seconds early. *2:* A line shows how the blow will go. *1:* Once every 30 seconds you are simply not there.
 
+**Record.** *5:* Two powers in one watch. *4:* The powers of angels too, and what was used on you while you were not watching. *3:* It looks back: what somebody used in the last 10 seconds counts. *2:* It always works, and everything used near you writes itself down.
+
+**Read a Page.** *5:* A demigod's page is nearly as strong as the original. *4:* You can read while you Blink, run or fall, and twice as fast. *3:* Look at one of your standing Doors, and the power comes out of it. *2:* A page can be read three times. *1:* Two different pages at once. *0:* Pages never burn.
+
+**Copy a State.** *3:* Look at a friend beside you, and they get the state. *2:* Two states at once. *1:* Read it at an enemy, who gets only its bad side. *0:* Three at once, without any bad side.
+
+**Replicate a Power.** *1:* 90% as strong as the original, and seeing it three times is enough. *0:* As strong as the original, and seeing it once is enough.
+
+**Replicate a Person.** *1:* They stay for three deeds. *0:* Five people at once.
+
+**Replicate a Scene.** *1:* 24 blocks for 45 seconds, anywhere you look within 64 blocks. *0:* 48 blocks, and you may leave it there for good.
+
+**Reader's eye.** *4:* At once, and through every disguise. *2:* Everybody within reach at the same time.
+
+**Blink.** *4:* 20 blocks. What you cast within 2 seconds costs a quarter less, and charms and attacks on the mind slip off. *3:* 32 blocks, and space tears where you arrive: 10 damage within 3 blocks. *2:* 48 blocks. You are in both places: the image fights on for 6 seconds and repeats your last attack at 30%. Three images at most. *1:* 96 blocks, and six images. *0:* As far as you see. Twenty-two Doors open and shut at once, and nobody knows which one you took.
+
+**Traveler's Door.** *4:* Twice as fast, and mounts, boats and animals on a lead come along. *3:* Into other worlds. *2:* At once, and also to anybody you found with the Crystal Ball. *1:* Look at an enemy: it opens under them. They go, and you stay. *0:* To any place you can name, whether you have been there or not.
+
+**Coordinate.** *4:* Eight. Look at a friend or an enemy to pin it on them for a minute: it walks with them. *3:* Sixteen. *2:* Thirty-two. *1:* As many as you like. *0:* It remembers you as you were: go back, and you have the health and effects of that moment.
+
+**Invisible Hand.** *4:* Two hands. *3:* They catch shots in the air and throw them back. *2:* They take the weapon and the shield out of somebody's hands. A player has them back after 5 seconds. *1:* They reach through walls and hold on: 10 damage a second for 3 seconds. *0:* A hand as big as a house, for everybody within 6 blocks.
+
+**Exile.** *3:* You see two Doors and take the one you like. *2:* 40 seconds, players and bosses 12, and you choose freely among all six. *1:* Three enemies at once, and they come back where you look. *0:* Ordinary creatures do not come back.
+
+**Space Tearing.** *2:* Around any target within 32 blocks, 5 blocks wide. *1:* The rift stays for 10 seconds and goes where you look. *0:* A cut of 64 blocks through everything.
+
+**Wander.** *2:* Four new Doors: the Mirror World, the Underworld, Dreams and the Cosmos. *1:* One more: a higher dimension. *0:* Look at an enemy to send it to another world without going yourself.
+
+**Make Them Wander.** *1:* 48 blocks, and they lay down what they carry at your feet. *0:* Name a kind of creature, and all of it within 128 blocks sets out.
+
+**Nine Planets.** *0:* When it ends, one of the planets falls where you look: 200 damage within 12 blocks.
+
+**Never lost.** *3:* Your friends see the stars too. *1:* No maze and no darkness confuses you.
+
 ## Two presses
 
 Exchange, Same Place and Where It Will Be take two presses: the first marks (free), the second acts and is paid. At Sequence 0 Same Place marks up to six: press at nobody, or at a wall, to bring them together. The Star Key is paid when the stars have found the thing, and the next press opens the Door there. Gas Transfer takes a cloud with the first press and puts it down with the second. Pressing Peephole, Dimension Sight or your own mind again always ends them, and that is free.
@@ -157,6 +299,8 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 ## A server that wants chests left alone
 
 `doorOpensOthers` in the config, off: Door Opening does not touch the locks of other players and only keeps creatures out.
+
+`doorScenesMoveBlocks` in the config, off: Replicate a Scene can take you to a place, but not bring one here.
 
 ## Add your own
 
@@ -168,14 +312,26 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 **One more question for the Crystal Ball:** a line in `CrystalBall.ASKS`. The icon is `ask_<id>.png`.
 
-**One more ability on a key:** `add(key, id, name, sequence, price, method, text)` in `DoorPathway`. For creatures: a line in `DoorMobs.register`.
+**One more creature whose power can be written down:** a line in `Deeds.ALL`: its type, a name, whether it takes a brown page, and what it does. Its spawn egg is the icon.
+
+**One more state:** a line in `States.ALL` (and in `ReplicationFx.State`): what it is copied from, the words, a good side and a bad one (`status/Traits`).
+
+**One more Door of Exile, way of Wander or rule of Another World:** a constant in `SpaceFx.ExileDoor`, `Way` or `Rule`, its words in `says(...)`, and one case in `ExileDoors.comes`, `Wander.goes` or `AnotherWorld.beat`. The list and the guide have it at once. Icons: `exile_<id>.png`, `wander_<id>.png`, `rule_<id>.png`.
+
+**More rare things out of the treasury:** `ExileDoors.RARE`.
+
+**One more ability on a key:** `add(key, id, name, sequence, price, method, text)` in `DoorPathway` (key 5: `Space`). For creatures: a line in `DoorMobs.register`.
 
 **Strike with it:** `DoorPathway.strike(you, target, damage, through)` or `strikeTrue`, never `Spells.strike`, so that the cap on a player's health holds. **Hold with it:** `DoorPathway.hold(...)` gives the ticks (0: they fell for it a moment ago), half on players and bosses. **Open a lock:** `DoorLocks.open(you, target, Authority.SPACE)`, after the damage.
 
-**Cast from somewhere else** (a mirror, a familiar): `Eye.addFrom(player -> ...)` once, and every ability of the three keys begins there.
+**Cast from somewhere else** (a mirror, a familiar): `Eye.addFrom(player -> ...)` once, and every ability that aims begins there.
 
 **Something when a Slam kills:** `Slam.addKilled((you, victim) -> ...)`. The page that key 4 collects hangs there.
 
+**Remember a choice, a list or a count for a player:** `Kept.choose`, `Kept.chooseAll`, `Kept.count`: saved, and kept through death.
+
+**Put somebody somewhere** although their Space lock is open: `DoorLocks.takes(who, world, there, fallGuard)`.
+
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.
+`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests` and `DoorSpaceGameTests` play keys 4 and 5, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.

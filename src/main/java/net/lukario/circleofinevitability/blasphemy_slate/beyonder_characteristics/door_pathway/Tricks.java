@@ -526,8 +526,10 @@ final class Tricks {
     }
 
     /** An image of you that opens a lock in whoever strikes it. 'runs': the way it runs off, or -1. */
-    static @Nullable LivingEntity image(ServerPlayer you, ServerLevel sl, Vec3 at, int runs) {
-        LivingEntity image = FalseBody.leave(you).stands().lasts(time(you, 60)).health(1).draws(24).most(6).onDestroyed(killer -> {
+    static @Nullable LivingEntity image(ServerPlayer you, ServerLevel sl, Vec3 at, int runs) { return image(you, sl, at, runs, time(you, 60)); }
+
+    static @Nullable LivingEntity image(ServerPlayer you, ServerLevel sl, Vec3 at, int runs, int lasts) {
+        LivingEntity image = FalseBody.leave(you).stands().lasts(lasts).health(1).draws(24).most(24).onDestroyed(killer -> {
             if (killer != null && Spells.isEnemy(you, killer)) DoorLocks.open(you, killer, Authority.SPACE);
         }).onEnd((one, why) -> { if (why == FalseBody.End.DESTROYED) TricksFx.imageStruck(Eyes.all(sl), one.position()); }).at(sl, at);
         if (image != null && runs >= 0) {

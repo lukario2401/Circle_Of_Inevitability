@@ -22,8 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Door Pathway: everything is a door, and you hold the key. Not the Planeswalker, which is the old Pathway of that name. Keys 1 to 3 are
- * here (Door 9, the Magician's tricks 8, Position 7); 4 to 7 are still to come. The book: docs/pathways/door_pathway/DOOR.md.
+ * The Door Pathway: everything is a door, and you hold the key. Not the Planeswalker, which is the old Pathway of that name. Keys 1 to 5 are
+ * here (Door 9, the Magician's tricks 8, Position 7, Replication 6, Space 5); 6 and 7 are still to come. The book: docs/pathways/door_pathway/DOOR.md.
  *
  *   DoorLocks, Authority           the seven locks in every enemy (status/Locks)
  *   StandingDoors                  Doors that stay (combat/Passages)
@@ -34,6 +34,9 @@ import java.util.UUID;
  *   Tricks, Acts                   key 2 (one more trick: Tricks.TRICKS; one more Act: Acts.PAIRS)
  *   Slam, CrystalBall, Interference, Veils, StarKey, Places, Times                 key 3 (one more question: CrystalBall.ask)
  *   Coordinates, Portals           places one knows
+ *   Kept                           what one has chosen, counted and written, saved with the player
+ *   Book, Recording, Reading, Readers, Deeds, States, Replicas, Scenes      key 4 (one more creature: Deeds.ALL; one more state: States.ALL)
+ *   Space, Blink, Travels, Hands, ExileDoors, Rifts, Wander, Crowds, Planets, AnotherWorld, Everywhere                                key 5
  *   DoorPassives, DoorEvents       what one has without doing anything, and everything that listens to the world
  *   DoorMobs, DoorGuide            the creatures of this Pathway; what /beyonder guide says
  *
@@ -54,6 +57,7 @@ public final class DoorPathway {
     static final AbilityWheel DOOR_KEY = doorKey();
     static final AbilityWheel TRICKS_KEY = Tricks.key(wheel("door_tricks", "The Magician's tricks"));
     static final AbilityWheel POSITION_KEY = positionKey();
+    static final AbilityWheel REPLICATION_KEY = replicationKey();
 
     static {
         DoorLocks.init();
@@ -62,6 +66,10 @@ public final class DoorPathway {
         Everything.init();
         Interference.init();
         DoorPassives.init();
+        Recording.init();
+        States.init();
+        Replicas.init();
+        Space.init();
     }
 
     private DoorPathway() {}
@@ -101,6 +109,27 @@ public final class DoorPathway {
         return key;
     }
 
+    private static AbilityWheel replicationKey() {
+        AbilityWheel key = wheel("door_replication", "Replication");
+        add(key, "record", "Record", 6, 700, Recording::cast,
+                "For 6 seconds you watch. The first power that anybody in sight within 24 blocks uses is written into your book, if the ink holds. What only a creature can do counts too: a Creeper's blast, a Ghast's fireball.").notCopyable();
+        add(key, "read_a_page", "Read a Page", 6, 100, Reading::cast,
+                "Choose a page, and it happens the way its owner would have done it, for a third of what it cost them. Then the page burns. The key alone reads the next copy.").opens(Reading::choose).costBy(Reading::price).notCopyable();
+        add(key, "copy_a_state", "Copy a State", 4, States.COST, States::cast,
+                "You write down what something is instead of what it does: 3 seconds within 8 blocks of it, and a brown page. Reading it makes you that for 60 seconds.").notCopyable();
+        add(key, "replicate_a_power", "Replicate a Power", 2, 9000, Replicas::power,
+                "No page needed. You use any power you understand: seen five times, read three times, or felt on your own skin twice. It costs one and a half times what it costs its owner.").opens(Replicas::choosePower).costBy(Replicas::powerPrice).notCopyable();
+        add(key, "replicate_a_person", "Replicate a Person", 2, Replicas.PERSON_PRICE, Replicas::person,
+                "Somebody you have met steps out of a Door, does one single thing and is gone. A player uses the strongest power you have seen from them. A creature does its worst, twice as hard.").opens(Replicas::choosePerson).notCopyable();
+        add(key, "replicate_a_scene", "Replicate a Scene", 2, 28000, Scenes::cast,
+                "Choose a Coordinate. Go there with everybody within 8 blocks, through every ban and wall. Or bring it here: for 30 seconds 16 blocks around you are that place, and only your enemies drown and burn in it.").opens(Scenes::choose).notCopyable();
+        add(key, "replicate_yourself", "Replicate Yourself", 0, 64000, Replicas::yourself,
+                "Three more of you for 40 seconds. Each repeats what you cast a second later at 40%. Nobody can tell which one is real, and if you are killed, one of the others was you.").notCopyable();
+        add(key, "replicate_an_authority", "Replicate an Authority", 0, 78000, Replicas::authority,
+                "Name another Pathway. For 30 seconds this key holds its Sequence 0 abilities as well, and you use them as its god would, at three quarters of the strength.").opens(Replicas::chooseAuthority).notCopyable();
+        return key.guests(Replicas::lent);
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next, and its price follows the bar. */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -129,6 +158,19 @@ public final class DoorPathway {
     /** Key 3: Position. */
     public static void doorKeyThree(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 7)) POSITION_KEY.press(player); }
 
+    /** Key 4: Replication. */
+    public static void doorKeyFour(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 6)) REPLICATION_KEY.press(player); }
+
+    /** Key 5: Space. */
+    public static void doorKeyFive(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 5)) Space.KEY.press(player); }
+
+    /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
+    static void fire(ServerPlayer player, String id) {
+        for (AbilityWheel wheel : keys()) if (wheel.entry(id) != null) wheel.cast(player, wheel.entry(id));
+    }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{DOOR_KEY, TRICKS_KEY, POSITION_KEY, REPLICATION_KEY, Space.KEY}; }
+
     /** A cast takes about half a second: a key held down does not fire faster than that. */
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
         if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY) || !Beyonder.hasSequence(player, sequence)) return false;
@@ -142,7 +184,7 @@ public final class DoorPathway {
     private static AbilityWheel wheel(String id, String title) { return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns().selectThenFire(); }
 
     static @Nullable AbilityWheel.Entry entry(String id) {
-        for (AbilityWheel wheel : new AbilityWheel[]{DOOR_KEY, TRICKS_KEY, POSITION_KEY}) {
+        for (AbilityWheel wheel : keys()) {
             AbilityWheel.Entry one = wheel.entry(id);
             if (one != null) return one;
         }

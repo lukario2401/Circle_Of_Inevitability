@@ -93,7 +93,8 @@ record Eye(ServerLevel level, Vec3 at, Vec3 look, boolean away) {
             LivingEntity aimed = Spells.aimEnemy(who, level, range);
             if (aimed != null) return aimed;
         }
-        return first(who, range, grow, one -> Spells.isEnemy(who, one) && Spells.canBeChosen(who, one));
+        LivingEntity first = first(who, range, grow, one -> Spells.isEnemy(who, one) && Spells.canBeChosen(who, one));
+        return first == null ? AnotherWorld.reaches(who) : first;                           // in a world of one's own there may be no distance
     }
 
     /** Whoever is looked at, friend or enemy. */
