@@ -121,6 +121,12 @@ public final class GearGameTests {
         p.containerMenu.clicked(0, p.getInventory().getSelectedSlot(), ContainerInput.SWAP, p);
         h.assertTrue(p.getMainHandItem() == held && inside(held, Items.DIRT) == 3, "Nor swapped into itself");
         p.closeContainer();
+
+        Accessories.wear(p, Accessories.BACK, pack(2));
+        p.setShiftKeyDown(true);
+        held.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(((BackpackItem) p.getMainHandItem().getItem()).tier == 2 && inside(Accessories.worn(p, Accessories.BACK), Items.DIRT) == 3,
+                "Sneak + right click changes places with the worn one");
         h.succeed();
     }
 

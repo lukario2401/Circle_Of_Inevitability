@@ -73,9 +73,10 @@ public final class BackpackItem extends Item implements Accessory {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer user)) return InteractionResult.CONSUME;
         ItemStack stack = user.getItemInHand(hand);
-        if (user.isSecondaryUseActive() && Accessories.worn(user, Accessories.BACK).isEmpty()) {
+        if (user.isSecondaryUseActive()) {
+            ItemStack before = Accessories.worn(user, Accessories.BACK).copy(); // a pack already worn comes into the hand
             Accessories.wear(user, Accessories.BACK, stack.copy());
-            user.setItemInHand(hand, ItemStack.EMPTY);
+            user.setItemInHand(hand, before);
             return InteractionResult.CONSUME;
         }
         open(user, stack, () -> user.getItemInHand(hand), hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : user.getInventory().getSelectedSlot());
