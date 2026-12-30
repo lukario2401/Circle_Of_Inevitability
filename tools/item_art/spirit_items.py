@@ -16,7 +16,7 @@ JAVA = (MAIN / 'java/net/lukario/circleofinevitability/item/spirit/SpiritBoost.j
 
 
 def tiers(name):
-    body = re.search(name + r'\s*=\s*\{([^}]*)\}', JAVA).group(1)
+    body = re.search(r'\b' + name + r'\s*=\s*\{([^}]*)\}', JAVA).group(1)
     return len([x for x in body.split(',') if x.strip()])
 
 
@@ -89,26 +89,27 @@ POTION_PALETTES = [  # liquid, metal, gem
 ]
 
 
-def potion_texture(tier):
-    liquid, metal, gem = (rgb(c) for c in POTION_PALETTES[min(tier, len(POTION_PALETTES)) - 1])
+def potion_texture(tier, palettes=POTION_PALETTES, surface=9):
+    """surface: the row (16 - y) of the liquid's surface."""
+    liquid, metal, gem = (rgb(c) for c in palettes[min(tier, len(palettes)) - 1])
     img = Image.new('RGBA', (64, 64))
     d = ImageDraw.Draw(img)
     rnd = random.Random(tier)
-    # the flask: empty glass above the liquid's surface (row 8), the liquid darkening to the bottom
+    # the flask: empty glass above the liquid's surface, the liquid darkening to the bottom
     ox, oy = origin('body')
     for y in range(16):
         for x in range(16):
-            if y < 9:
+            if y < surface:
                 c = mix((200, 228, 236), liquid, 0.18)
-            elif y == 9:
+            elif y == surface:
                 c = mix(liquid, (255, 255, 255), 0.6)
             else:
-                c = mix(liquid, (10, 6, 40), (y - 9) / 11)
-            c = mix(c, (255, 255, 255), 0.35) if x in (5, 6) and y > 7 else c
+                c = mix(liquid, (10, 6, 40), (y - surface) / 11)
+            c = mix(c, (255, 255, 255), 0.35) if x in (5, 6) and y > surface - 2 else c
             c = mix(c, (0, 0, 0), 0.18) if x in (11, 12) else c
             img.putpixel((ox + x, oy + y), c + (255,))
     for _ in range(3 + tier * 2):  # bubbles and motes
-        img.putpixel((ox + rnd.randint(4, 11), oy + rnd.randint(10, 14)), mix(liquid, (255, 255, 255), 0.75) + (255,))
+        img.putpixel((ox + rnd.randint(4, 11), oy + rnd.randint(surface + 1, 14)), mix(liquid, (255, 255, 255), 0.75) + (255,))
     paint(img, 'glass', (190, 222, 232), tier, 0.05)
     paint(img, 'cork', (156, 112, 70), tier, 0.16, True)
     paint(img, 'metal', metal, tier + 10, 0.07)
@@ -137,6 +138,38 @@ def potion_model(tier):
                box('gem', (7, 13.75, 7), (9, 16, 9), (45, 'y', (8, 15, 8)))]
         el += pair('spark', (1.5, 10, 7.5), (2.5, 13.5, 8.5), 22.5, (2, 12, 8))
         el += pair('gem', (3, 14, 7.5), (4, 15, 8.5))
+    return el
+
+
+MAX_POTION_PALETTES = [  # liquid, metal, gem
+    ('#a5d86a', '#8d8f99', '#f0ffd0'),
+    ('#4fcf6e', '#b08d6a', '#d6ffd9'),
+    ('#12b48c', '#c9a24a', '#c4fff0'),
+    ('#0c8f74', '#e2bd55', '#ffb0dc'),
+    ('#ff6fae', '#f1e6c4', '#8dffcf'),
+]
+
+
+def max_potion_model(tier):
+    # a wide jar, fuller and wider than the recovery flask, that grows with the tier: more room for spirituality
+    top = 7 + min(tier, 5) * 0.5
+    el = [box('body', (3.5, 1, 3.5), (12.5, top, 12.5)), box('body', (2.5, 2, 4.5), (13.5, top - 1, 11.5)),
+          box('body', (4.5, 2, 2.5), (11.5, top - 1, 13.5)),
+          box('glass', (5.5, top, 5.5), (10.5, top + 1, 10.5)), box('glass', (5, top + 1, 5), (11, top + 2, 11))]
+    if tier < 5:
+        el.append(box('cork', (6, top + 2, 6), (10, top + 3, 10)))
+    if tier >= 2:  # a band round the neck
+        el.append(box('metal', (5.25, top + 0.25, 5.25), (10.75, top + 0.9, 10.75)))
+    if tier >= 3:  # a foot and a gem on the front and back
+        el += [box('metal', (3, 0, 3), (13, 1.25, 13)),
+               box('gem', (6.75, 3.5, 2), (9.25, 6, 2.5)), box('gem', (6.75, 3.5, 13.5), (9.25, 6, 14))]
+    if tier >= 4:  # ring handles
+        el += pair('metal', (1, 7, 7.25), (2.5, 7.75, 8.75)) + pair('metal', (1, 4, 7.25), (2.5, 4.75, 8.75))
+        el += pair('metal', (0.5, 4, 7.25), (1.25, 7.75, 8.75))
+    if tier >= 5:  # a lid with a crystal, and shards rising round it
+        el += [box('metal', (4.75, top + 2, 4.75), (11.25, top + 2.75, 11.25)),
+               box('gem', (6.75, top + 2.75, 6.75), (9.25, top + 5.5, 9.25), (45, 'y', (8, 14, 8)))]
+        el += pair('spark', (2, 11, 7.5), (3, 14, 8.5), 22.5, (2.5, 12.5, 8)) + pair('gem', (3.75, 14.5, 7.5), (4.75, 15.5, 8.5))
     return el
 
 
@@ -203,9 +236,9 @@ def write(path, data):
     path.write_text(json.dumps(data, separators=(',', ':')) + '\n')
 
 
-def display():
+def display(first_scale=0.4):
     hand = {'rotation': [0, 180, 0], 'translation': [0, 3, 1], 'scale': [0.5, 0.5, 0.5]}
-    first = {'rotation': [0, 205, 0], 'translation': [1.5, 3.5, 0], 'scale': [0.4, 0.4, 0.4]}
+    first = {'rotation': [0, 205, 0], 'translation': [1.5, 3.5, 0], 'scale': [first_scale] * 3}
     return {
         'gui': {'rotation': [20, 200, 0], 'translation': [0, -0.25, 0], 'scale': [0.9, 0.9, 0.9]},
         'ground': {'translation': [0, 3, 0], 'scale': [0.4, 0.4, 0.4]},
@@ -216,9 +249,9 @@ def display():
     }
 
 
-def model(kind, name, elements):
+def model(kind, name, elements, first_scale=0.4):
     return {'gui_light': 'front', 'textures': {'0': f'{NS}:{kind}/{name}', 'particle': f'{NS}:{kind}/{name}'},
-            'elements': elements, 'display': display()}
+            'elements': elements, 'display': display(first_scale)}
 
 
 def save(kind, name, texture):
@@ -235,6 +268,13 @@ def potion(tier):
     name = f'spirit_potion_{tier}'
     save('item', name, potion_texture(tier))
     write(ASSETS / f'models/item/{name}.json', model('item', name, potion_model(tier)))
+    item_definition(name, f'item/{name}')
+
+
+def max_potion(tier):
+    name = f'max_spirit_potion_{tier}'
+    save('item', name, potion_texture(tier, MAX_POTION_PALETTES, 8))
+    write(ASSETS / f'models/item/{name}.json', model('item', name, max_potion_model(tier), 0.27))
     item_definition(name, f'item/{name}')
 
 
@@ -266,7 +306,10 @@ def effect_icon(name, outline, fill, core):
 if __name__ == '__main__':
     for t in range(1, tiers('POTION_MULTIPLIERS') + 1):
         potion(t)
+    for t in range(1, tiers('MAX_POTION_MULTIPLIERS') + 1):
+        max_potion(t)
     for t in range(1, tiers('TOTEM_MULTIPLIERS') + 1):
         totem(t)
     effect_icon('spiritual_surge', '#0f3f66', '#2f9fd0', '#8ef0f6')
+    effect_icon('spiritual_vessel', '#0b4a30', '#25a866', '#ffc0dd')
     effect_icon('totem_blessing', '#5e3d0c', '#d49a2a', '#ffe9a0')

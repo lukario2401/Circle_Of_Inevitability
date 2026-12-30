@@ -39,7 +39,7 @@ public final class Digestion {
 
     /** Called by SoulCore.setSpirituality whenever spirituality goes down. */
     public static void onSpiritualitySpent(Player player, float amount) {
-        float max = Beyonder.maxSpirituality(player);
+        float max = Beyonder.maxSpirituality(SoulCore.getSequence(player));   // the Sequence's own bar: a max potion must not slow digestion
         if (max <= 0 || amount <= 0) return;
         add(player, Math.min(DigestionRates.MAX_PERCENT_PER_SPEND, DigestionRates.PERCENT_PER_FULL_BAR_SPENT * amount / max));
     }

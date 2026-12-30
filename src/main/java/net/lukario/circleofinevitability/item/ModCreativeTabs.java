@@ -37,6 +37,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.MOB_BLOOD_VIAL.get());
                         output.accept(ModItems.RITUAL_BLOOD_VIAL.get());
                         SpiritBoost.POTIONS.forEach(potion -> output.accept(potion.get()));
+                        SpiritBoost.MAX_POTIONS.forEach(potion -> output.accept(potion.get()));
                         SpiritBoost.TOTEMS.forEach(totem -> output.accept(totem.get()));
                         output.accept(ModItems.LIFE_DRINKING_BULLET.get());
                         output.accept(ModItems.IMPLOSION_BULLET.get());

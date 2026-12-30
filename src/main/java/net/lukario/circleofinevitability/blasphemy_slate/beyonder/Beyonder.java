@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
+import net.lukario.circleofinevitability.item.spirit.SpiritBoost;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -190,10 +191,12 @@ public final class Beyonder {
     // Spirituality
     // =========================
 
+    /** The size of this player's bar right now: its Sequence's, times a max spirituality potion at work (item/spirit/SpiritBoost). */
     public static float maxSpirituality(Player player) {
-        return maxSpirituality(SoulCore.getSequence(player));
+        return maxSpirituality(SoulCore.getSequence(player)) * SpiritBoost.maxMultiplier(player);
     }
 
+    /** The size of a Sequence's own bar, without any boost. */
     public static float maxSpirituality(int sequence) {
         return stats(sequence).maxSpirituality();
     }

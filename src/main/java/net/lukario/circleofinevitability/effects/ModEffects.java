@@ -20,6 +20,10 @@ public class ModEffects {
     public static final RegistryObject<MobEffect> SPIRITUAL_SURGE = MOB_EFFECTS.register("spiritual_surge",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x55D8E8) {});
 
+    /** A max spirituality potion at work: a bigger bar; the amplifier is its tier - 1 (item/spirit/SpiritBoost). */
+    public static final RegistryObject<MobEffect> SPIRITUAL_VESSEL = MOB_EFFECTS.register("spiritual_vessel",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x35C46A) {});
+
     /** A spirituality totem nearby; the amplifier is its tier - 1 (item/spirit/SpiritTotemBlock). */
     public static final RegistryObject<MobEffect> TOTEM_BLESSING = MOB_EFFECTS.register("totem_blessing",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xE7B93F) {});

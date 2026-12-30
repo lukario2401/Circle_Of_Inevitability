@@ -94,6 +94,10 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('creeping-hunger-gametest')
                 args '--tests', 'circle_of_inevitability:creeping_hunger_*'
             }
+            if (providers.gradleProperty('spiritBoostTests').isPresent()) {
+                workingDir = layout.buildDirectory.dir('spirit-boost-gametest')
+                args '--tests', 'circle_of_inevitability:spirit_boost_*'
+            }
             if (providers.gradleProperty('monocleTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('monocle-gametest')
                 args '--tests', 'circle_of_inevitability:monocle_*'

@@ -101,7 +101,8 @@ public class SoulCore {
             tag.putFloat("spirituality", 0);
         }
 
-        return tag.getFloatOr("spirituality", 0f);
+        // never above the maximum: when a max potion runs out, what no longer fits is gone, and nobody counts it as spent
+        return Math.min(tag.getFloatOr("spirituality", 0f), Beyonder.maxSpirituality(player));
     }
 
     /** Sets spirituality (clamped to 0..max). A decrease counts as spirituality spent on an ability and feeds digestion. */
