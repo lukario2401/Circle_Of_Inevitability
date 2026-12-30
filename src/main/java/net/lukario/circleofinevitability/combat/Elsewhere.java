@@ -114,7 +114,7 @@ public final class Elsewhere {
     public boolean go() {
         if (isAway(player) || !player.isAlive() || player.isPassenger() || player.isSleeping() || !(player.level() instanceof ServerLevel home)) return false;
         SafeSpots.load(to, there);
-        Vec3 spot = Teleport.standNear(player, to, there, 4);
+        Vec3 spot = roams > 0 ? there : Teleport.standNear(player, to, there, 4);                 // a soul needs no ground
         if (spot == null) spot = there;
         Away away = new Away();
         away.player = player;

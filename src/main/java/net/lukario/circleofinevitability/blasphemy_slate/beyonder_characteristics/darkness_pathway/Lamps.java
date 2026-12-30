@@ -111,6 +111,7 @@ final class Lamps {
             Tide.raise(you, one, 1);
             if (sequence <= 1) Misfortune.add(one, you, Math.min(3, many), Misfortune.MAX_LEVEL, 600);
         });
+        if (middle.equals(you.position())) return;                                                                  // a whole town at once: no patch and no watch at your own feet
         if (sequence <= 6) {
             int dark = DarknessPathway.grownTime(you, 6, DARK);
             NightFx.darkPatch(eyes, middle, dark, "darkness_patch_" + BlockPos.containing(middle).asLong());

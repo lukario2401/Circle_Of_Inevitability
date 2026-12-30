@@ -35,7 +35,10 @@ final class WolfsJaws {
         if (aimed != null) targets.add(aimed);
         if (sequence == 0) for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), PACK)) if (Moods.isInHorror(one) || Tide.of(one) >= DEEP) targets.add(one);
         if (targets.isEmpty()) return DarknessPathway.refuse(player, "Look at an enemy within " + (int) DarknessPathway.grownReach(player, 4, REACH) + " blocks.");
-        if (sequence <= 2 && targets.size() == 1) Spells.enemiesAround(player, sl, aimed.position(), SECOND).stream().filter(one -> one != aimed && one.distanceTo(aimed) > WIDE).findFirst().ifPresent(targets::add);
+        if (sequence <= 2 && targets.size() == 1) {
+            LivingEntity first = targets.iterator().next();
+            Spells.enemiesAround(player, sl, first.position(), SECOND).stream().filter(one -> one != first && one.distanceTo(first) > WIDE).findFirst().ifPresent(targets::add);
+        }
         Set<UUID> bitten = new HashSet<>();
         for (LivingEntity one : targets) bites(player, sl, one, DarknessGrowth.JAWS.floatAt(sequence), 1, bitten);
         return AbilityWheel.Result.DONE;

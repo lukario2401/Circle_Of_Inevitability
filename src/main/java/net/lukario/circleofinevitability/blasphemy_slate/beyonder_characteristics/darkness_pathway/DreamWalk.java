@@ -50,7 +50,8 @@ final class DreamWalk {
             return AbilityWheel.Result.FREE;
         }
         String tag = DarknessPathway.tag("soul", player);
-        Vec3 at = player.position();
+        Vec3 at = player.position(), over = at.subtract(Vec3.directionFromRotation(0, player.getYRot()).scale(1.8)).add(0, 1.3, 0);
+        if (sl.noCollision(player, player.getBoundingBox().move(over.subtract(at)))) at = over;                         // it rises out of the body and sees it lie there
         Elsewhere walk = Elsewhere.look(player, sl, at).roams(DarknessGrowth.SOUL.at(sequence)).lasts(LONGEST).endsOn(one -> one.tickCount % 20 == 0 && !Spells.paySpirituality(one, EACH_SECOND))
                 .onBack(() -> {
                     DreamsFx.soulReturns(Eyes.all(sl), player, tag);

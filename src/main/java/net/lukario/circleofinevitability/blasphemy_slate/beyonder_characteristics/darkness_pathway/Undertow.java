@@ -31,7 +31,9 @@ final class Undertow {
     private Undertow() {}
 
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {
-        Vec3 spot = Spells.groundAt(player, sl, Spells.aimPoint(player, sl, DarknessPathway.grownReach(player, 7, LOOKS)));
+        double reach = DarknessPathway.grownReach(player, 7, LOOKS);
+        LivingEntity aimed = Spells.aimEnemy(player, sl, reach);                                                        // looking at somebody means the ground under them
+        Vec3 spot = Spells.groundAt(player, sl, aimed != null ? aimed.position() : Spells.aimPoint(player, sl, reach));
         pulls(player, sl, spot);
         return AbilityWheel.Result.DONE;
     }
