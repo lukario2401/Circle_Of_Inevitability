@@ -52,6 +52,10 @@ final class DoorEvents {
         WoodenDoors.tick(server);
         Times.tick(server.getTickCount());
         KeptSecrets.tick(server);
+        Cages.tick();
+        Labyrinth.tick();
+        StarrySky.tick();
+        BodySeals.tick(server.getTickCount());
         for (ServerLevel sl : server.getAllLevels()) {
             Openables.tick(sl);
             Everything.tick(sl);
@@ -99,11 +103,15 @@ final class DoorEvents {
     public static boolean onDoorAttacked(LivingAttackEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl)) return false;
+        if (BodySeals.unheard(victim, event.getSource())) return true;
         LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity one && one != victim ? one : null;
         if (attacker == null) return false;
+        if (Cages.blocks(attacker, victim) || Labyrinth.blocks(attacker, victim)) return true;
         if (OpenYourself.cannotStrike(attacker) || Changes.cannotStrike(attacker, victim, event.getSource())) return true;
         if (Changes.untouched(victim, attacker, event.getSource())) return true;
         if (Spells.isPiercing(victim)) return false;
+        if (StarrySky.swallows(victim, attacker, event.getAmount())) return true;
+        if (Cages.sure(victim, attacker)) return false;
         if (Changes.breaks(victim, attacker, event.getSource(), sl) || !MythicalForms.finds(victim)) return true;
         if (Times.isSafe(victim) || OpenYourself.goesThrough(victim, event.getSource(), sl)) return true;
         if (DoorLocks.misses(victim, attacker)) {
@@ -119,6 +127,7 @@ final class DoorEvents {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide() || event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return;
         float amount = DoorLocks.strikes(attacker, victim, event.getSource(), event.getAmount()) * Acts.strikes(attacker, victim);
+        amount = StarrySky.softens(victim, Cages.strikes(victim, attacker, amount));
         if (DoorPathway.striker == attacker) amount = Math.min(amount, DoorPathway.most(attacker, victim));
         amount = AnotherWorld.unarmed(attacker, event.getSource(), amount);
         if (Everywhere.is(victim)) amount *= Everywhere.TENTH;
@@ -144,6 +153,7 @@ final class DoorEvents {
     public static void onDoorEffect(MobEffectEvent.Applicable event) {
         if (event.getEntity().level().isClientSide() || event.getEffectInstance() == null) return;
         MobEffectCategory kind = event.getEffectInstance().getEffect().value().getCategory();
+        if (BodySeals.denies(event.getEntity(), event.getEffectInstance().getEffect())) event.setResult(Result.DENY);
         if (kind == MobEffectCategory.HARMFUL && KeptSecrets.inDome(event.getEntity())) event.setResult(Result.DENY);
         if (kind == MobEffectCategory.BENEFICIAL && DoorLocks.cannotBeHelped(event.getEntity())) event.setResult(Result.DENY);
     }
@@ -223,6 +233,14 @@ final class DoorEvents {
         } else if (event.getEntity() instanceof net.minecraft.world.entity.projectile.EvokerFangs fangs) Recording.creature(fangs.getOwner());
     }
 
+    /** Shut hands shoot nothing. */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onDoorSealedHands(EntityJoinLevelEvent event) { return !event.getLevel().isClientSide() && !event.loadedFromDisk() && BodySeals.handsAreShut(event.getEntity()); }
+
+    /** Sealed feet stand where they stand. */
+    @SubscribeEvent
+    public static boolean onDoorKnocked(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) { return !event.getEntity().level().isClientSide() && BodySeals.stands(event.getEntity()); }
+
     /** A Creeper goes off: that is what it does. */
     @SubscribeEvent
     public static void onDoorCreeper(ExplosionEvent.Start event) {
@@ -275,6 +293,8 @@ final class DoorEvents {
     public static boolean onDoorDies(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl)) return false;
+        if (BodySeals.saves(victim, event.getSource()) || SealAway.saves(victim, event.getSource(), sl)) return true;
+        BodySeals.dies(victim);
         if (victim instanceof ServerPlayer player && Worms.saves(player, event.getSource(), sl)) return true;
         if (event.getSource().getEntity() instanceof LivingEntity killer && killer != victim && (Nameless.is(victim) || KeptSecrets.quietly(killer))) victim.getCombatTracker().recheckStatus();
         return false;
@@ -293,6 +313,11 @@ final class DoorEvents {
             AnotherWorld.ends(who);
             Concealing.forget(player);
             Changes.forget(player);
+            Cages.forget(player);
+            BodySeals.forget(player);
+            Labyrinth.forget(player);
+            StarrySky.forget(player);
+            DarkSphere.forget(player);
         }
         Blink.forget(who);
         Rooms.forget(who);
@@ -342,6 +367,12 @@ final class DoorEvents {
         Changes.stops();
         MythicalForms.stops();
         Globes.stops();
+        Cages.stops();
+        BodySeals.stops();
+        Labyrinth.stops();
+        StarrySky.stops();
+        SealAway.stops();
+        DarkSphere.stops();
         LEFT.clear();
     }
 }

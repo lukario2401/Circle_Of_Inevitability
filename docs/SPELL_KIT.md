@@ -297,6 +297,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Real blocks gone for a while and then back, thousands at once without a stutter, and never lost, not even in a crash (a place that is eaten, a crater, a door that is not there) | [`EatenBlocks`](#eatenblocks-blocks-that-are-gone-for-a-while) | `combat/` |
 | The blocks of another place, or of another world, stand here for a while (or for good), and then everything is as it was | [`BorrowedBlocks`](#borrowedblocks-another-place-is-here) | `combat/` |
 | Take what somebody holds or wears; a creature loses it, a player has it back in a moment, whatever happens | [`Confiscated`](#confiscated-out-of-their-hands) | `combat/` |
+| Nothing of somebody's can be stolen, swapped, shared or possessed; or somebody is cut off from master, servants and pack | [`Ties`](#ties-what-binds-somebody) | `status/` |
 | Somebody whom chance favours: every roll between them and an enemy is made twice and the better one counts | [`Leaning`](#leaning-chance-is-on-their-side) | `combat/` |
 | Take everything that flies at somebody (arrows, fireballs, blasts, lightning, breath, beams, abilities of any Pathway) for a while, and know what it was, how strong, and whose | [`Maw`](#maw-an-open-mouth) | `combat/` |
 | Ask whether a blow was something thrown from afar or a sword, and which ability it came from | [`Maw.recognise`, `Maw.castOf`](#maw-an-open-mouth) | `combat/` |
@@ -1076,6 +1077,8 @@ Dome.at(ground, 6)                                       // a half sphere on the
 | `.outsiders(entity -> ...)` | Who is kept out or in, instead of the owner's enemies. `entity -> !Spells.isFriend(player, entity)` also keeps out concealed enemies |
 | `.keepWhile(() -> ...)` | Checked every tick: it falls the moment this is false (the owner walked away) |
 | `.onBlock(at -> ...)` | Runs with the spot on the shell where a projectile was stopped or someone was put back |
+| `.follows(entity)` | It goes where that one goes (the owner, or anybody). Gone or in another world: it stays where it was |
+| `.onStopped((thing, at) -> ...)` | Like `onBlock`, and says what was stopped: the projectile or the creature. For a dome that wears out or answers |
 | `.onEnd(() -> ...)` | It fell, however it ended |
 | `.raise(player, sl, name)` | Raises it. One of the same name and player falls first |
 
@@ -1614,6 +1617,7 @@ Absence gone = Absence.of(EDGES, caster, target, 2400);           // for this on
 |---|---|
 | `.weighs((gone, blow) -> 0.25f)` | multiplies the damage of every blow that has to do with it. 0: it does not land at all, and uses up no ward |
 | `.bares((gone, blow) -> true)` | armour, shields, wards and stand-ins do nothing against this blow |
+| `.forEverybody()` | it holds for all who are there, the taker and their friends too, and for shots that nobody owns. Only creative and spectating players are spared |
 | `.noHealing()` | nothing heals whoever is held, not even an ability that sets their health |
 | `.denies((gone, one, effect) -> true)` | this potion effect does not take. Asked for the taker's friends too |
 | `.forgets((gone, mob, target) -> true)` | this mob may not pick this target |
@@ -1672,6 +1676,8 @@ Used by the Tail Devourer's Eat a Rule and Eat a Concept (`tail_devourer/EatenRu
 ```java
 Nocturnality.addSkyRule((level, spot, entity) -> ...);   // once. Sky.DARK: night. Sky.NEITHER: no day and no night. null: as it is
 Nocturnality.isNight(entity);                            // use this, not level.isDarkOutside(), when something feeds on the night
+Nocturnality.showNight(player);                          // what this player sees, nothing else: a night sky. Again now and then, the server sends the true time
+Nocturnality.showTrueSky(player);                        // and back
 ```
 
 `entity` is null when somebody asks about a place.
@@ -2856,7 +2862,19 @@ Confiscated.take(target, Confiscated.EVERYTHING, 200, feet);              // arm
 Confiscated.giveBack(player);     Confiscated.isMissing(player);
 ```
 
-A creature's things lie at the place you name. A player's are never out in the world: they are kept with the player and come back into the same slots when the time is up, when they die (before anything drops), when they leave, and when they join after a crash. `status/Disarm` drops things and forbids picking them up; this one takes them away. Used by the Door Pathway's Invisible Hand, Exile and Make Them Wander.
+A creature's things lie at the place you name. A player's are never out in the world: they are kept with the player and come back into the same slots when the time is up, when they die (before anything drops), when they leave, and when they join after a crash. `status/Disarm` drops things and forbids picking them up; this one takes them away. Somebody whose hands are safe: `Confiscated.addImmunity(one -> ...)` and `Disarm.addImmunity(one -> ...)`, once each; `isImmune(one)` asks. Used by the Door Pathway's Invisible Hand, Exile and Make Them Wander.
+
+## Ties: what binds somebody
+
+```java
+Ties.keep(friend, 2400);          // nothing of theirs can be stolen, taken out of their hands, swapped, shared or possessed
+Ties.cut(caster, enemy, 600);     // no master, no servants, no pack: nobody helps it, and nobody fights because of it
+Ties.isKept(one);   Ties.isCut(one);   Ties.keepTicksLeft(one);   Ties.cutTicksLeft(one);
+Ties.mend(one);                   // the cut alone is over        Ties.release(one): both are
+if (Ties.refuses(target, thief)) return refuse(thief, "Nothing of theirs can be taken.");   // in an ability that takes something
+```
+
+`refuses` is never true for a friend of theirs. `StolenAbilities`, `Disarm`, `Confiscated`, `EffectSwap`, `DamageLink`, `Parasite` and the thefts and exchanges of the Error and Door Pathways ask already. Milk mends a cut. Both are saved with the entity. Used by the Door Pathway's Seal Away.
 
 ## Echo: a cast repeated elsewhere
 
@@ -6213,6 +6231,7 @@ For every ability that is heard and not seen. Use it where you would have used `
 for (LivingEntity one : Voice.enemiesHearing(player, sl, 20)) ...      // nearest to a mouth first
 for (LivingEntity one : Voice.alliesHearing(player, sl, 20)) ...       // friends, without the speaker
 Voice.hears(listener, speaker, 20);                                    // is this one reached
+Voice.addDeafToRule((listener, speaker) -> isSealedFrom(listener, speaker));   // once: nothing THIS speaker says reaches them, ears or heart
 Voice.loudness(listener, spot, 20);                                    // 0 (nothing) to 1 (at the mouth), for one sound at one spot
 ```
 

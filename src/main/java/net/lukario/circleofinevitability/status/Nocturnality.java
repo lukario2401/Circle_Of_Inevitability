@@ -2,7 +2,10 @@ package net.lukario.circleofinevitability.status;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.world.clock.ClockNetworkState;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -14,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Nocturnality: how dark it is for an entity, as one number, and night forced on a place or a body. For every
@@ -113,6 +117,20 @@ public final class Nocturnality {
         if (ticks <= 0) return;
         NIGHTS.add(new Night(level, center, radius, level.getGameTime() + ticks));
     }
+
+    /**
+     * This player alone sees the sky of midnight for about a second; what the world counts as night is forceNight. Call it again every second, and
+     * showTrueSky when it is over. Their own time of day comes back by itself with the next one the server sends.
+     */
+    public static void showNight(ServerPlayer player) {
+        ServerLevel level = player.level();
+        level.dimensionType().defaultClock().ifPresent(clock -> {
+            long now = level.clockManager().getTotalTicks(clock), midnight = now - Math.floorMod(now, 24000L) + 18000;
+            player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), Map.of(clock, new ClockNetworkState(midnight, 0, 0))));
+        });
+    }
+
+    public static void showTrueSky(ServerPlayer player) { player.connection.send(player.level().clockManager().createFullSyncPacket()); }
 
     /** Night that goes with this entity for 'ticks' (never shortens one it has). */
     public static void forceNight(Entity entity, int ticks) {

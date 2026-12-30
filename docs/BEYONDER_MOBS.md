@@ -258,6 +258,8 @@ BeyonderMobs.roll(mob)                     // by its Rule
 BeyonderMobs.castOf(mob, sl, random)       // a cast of one of its abilities, for Record
 ```
 
+How strongly a player's own Pathway gathers round them can be changed, once in a static block: `BeyonderMobs.addConvergence(player -> hides(player) ? 0 : 1)` (1: as ever, 2: twice as many, 0: none of it is born near them). `BeyonderMobs.convergenceOf(player)` asks. The Door Pathway's Seal Away uses it.
+
 Use `Beyonders` (not `SoulCore`) in any new ability that reads, steals or judges someone else's powers, so it works on mobs too.
 
 Each mob is rolled for once, on the first tick it is seen (by then a summon is already marked as one). What it is, and that it was rolled, is saved in the mob's persistent data (`circle_of_inevitability_beyonder_mob`, `circle_of_inevitability_beyonder_rolled`). Mobs that were in the world before this existed are rolled the first time they are loaded.

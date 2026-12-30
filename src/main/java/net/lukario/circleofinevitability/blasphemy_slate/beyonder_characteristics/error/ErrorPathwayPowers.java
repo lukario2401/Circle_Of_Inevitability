@@ -274,6 +274,7 @@ public final class ErrorPathwayPowers {
     private static AbilityWheel.Result fate(ServerPlayer p, ServerLevel sl) {
         LivingEntity t = target(p, sl, 32);
         if (t == null) return AbilityWheel.Result.REFUSED;
+        if (net.lukario.circleofinevitability.status.Ties.refuses(t, p)) return refuse(p, "Nothing of theirs can be taken.");
         List<MobEffectInstance> gifts = new ArrayList<>(t.getActiveEffects());
         int stolen = 0;
         for (MobEffectInstance effect : gifts) {
@@ -292,6 +293,7 @@ public final class ErrorPathwayPowers {
     private static AbilityWheel.Result exchange(ServerPlayer p, ServerLevel sl) {
         LivingEntity t = target(p, sl, 32);
         if (t == null) return AbilityWheel.Result.REFUSED;
+        if (net.lukario.circleofinevitability.status.Ties.refuses(t, p)) return refuse(p, "Nothing of theirs can be exchanged.");
         if (Root.has(p, RootRestriction.TELEPORT) || Root.has(t, RootRestriction.TELEPORT) || Spells.cannotBeMoved(t))
             return refuse(p, "One of the positions is bound.");
         Vec3 from = p.position(), to = t.position();

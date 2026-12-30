@@ -61,6 +61,7 @@ final class Places {
         ServerLevel sl = eye.level();
         Entity one = pointed(player, eye);
         if (one == null) one = player;
+        if (one instanceof LivingEntity kept && net.lukario.circleofinevitability.status.Ties.refuses(kept, player)) return DoorPathway.refuse(player, "Nothing of theirs can be exchanged.");
         List<Entity> before = marked(EXCHANGE, player, sl);
         if (before.isEmpty() || before.getFirst() == one) {
             EXCHANGE.put(player.getUUID(), new Marked(List.of(one), sl.getGameTime() + WAITS));

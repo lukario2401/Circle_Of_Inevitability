@@ -58,6 +58,7 @@ public final class EffectSwap {
      */
     public static Swapped swap(LivingEntity first, LivingEntity second, float share) {
         if (first == second || first.level().isClientSide() || !first.isAlive() || !second.isAlive() || share <= 0) return NOTHING;
+        if (net.lukario.circleofinevitability.status.Ties.refuses(first, second) || net.lukario.circleofinevitability.status.Ties.refuses(second, first)) return NOTHING;
         float firstHearts = first.getAbsorptionAmount(), secondHearts = second.getAbsorptionAmount();
         boolean firstSpared = SparingWither.isOn(first), secondSpared = SparingWither.isOn(second);
         List<MobEffectInstance> ofFirst = takeOff(first, share), ofSecond = takeOff(second, share);

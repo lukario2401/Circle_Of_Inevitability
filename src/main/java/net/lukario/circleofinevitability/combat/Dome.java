@@ -44,6 +44,8 @@ import java.util.function.Predicate;
  *           .wardsEffects()                 // ...and no harmful potion effects can be put on them
  *           .holdsOwner()                   // the owner cannot leave it (braced)
  *           .onBlock(at -> ...)             // something was stopped at the shell, at this spot: a ripple, a sound
+ *           .onStopped((thing, at) -> ...)  // the same with what was stopped: for a shell that wears out
+ *           .follows(player)                // it goes where they go
  *           .onEnd(() -> ...)
  *           .raise(player, sl, "my_pathway_dome");
  *
@@ -90,7 +92,7 @@ public final class Dome implements Works.Work {
 
     // ---------- what it is ----------
 
-    private final Vec3 center;              // the ground under a half sphere, the middle of a whole one
+    private Vec3 center;                    // the ground under a half sphere, the middle of a whole one
     private final double radius;
     private final boolean whole;
     private int lasts = 200;
@@ -104,6 +106,8 @@ public final class Dome implements Works.Work {
     private Predicate<LivingEntity> outsiders;
     private BooleanSupplier keepWhile;
     private Consumer<Vec3> onBlock;
+    private java.util.function.BiConsumer<Entity, Vec3> onStopped;
+    private Entity follows;
     private Runnable onEnd;
 
     // ---------- while it stands ----------
@@ -195,6 +199,18 @@ public final class Dome implements Works.Work {
     /** Runs with the spot on the shell where something was stopped: a projectile, someone put back. */
     public Dome onBlock(Consumer<Vec3> action) {
         this.onBlock = action;
+        return this;
+    }
+
+    /** The same, and it says what was stopped: a projectile (already gone) or somebody who was put back. For a shell that wears out. */
+    public Dome onStopped(java.util.function.BiConsumer<Entity, Vec3> action) {
+        this.onStopped = action;
+        return this;
+    }
+
+    /** It goes where this one goes: its middle is at their feet every tick. Whoever stands in its way is put out by the shell. */
+    public Dome follows(Entity one) {
+        this.follows = one;
         return this;
     }
 
@@ -424,6 +440,7 @@ public final class Dome implements Works.Work {
             end();
             return;
         }
+        if (follows != null && !follows.isRemoved() && follows.level() == level) center = whole ? follows.getBoundingBox().getCenter() : follows.position();
         boolean first = age == 0;
         age++;
 
@@ -497,7 +514,9 @@ public final class Dome implements Works.Work {
             boolean comingIn = !in && willBeIn, goingOut = in && !willBeIn;
             if (!comingIn && !(goingOut && keepsIn)) continue;
             projectile.discard();
-            if (onBlock != null) onBlock.accept(crossing(now, next));
+            Vec3 at = crossing(now, next);
+            if (onBlock != null) onBlock.accept(at);
+            if (onStopped != null) onStopped.accept(projectile, at);
         }
     }
 
@@ -513,11 +532,12 @@ public final class Dome implements Works.Work {
     }
 
     private void show(Entity entity, Vec3 at) {
-        if (onBlock == null) return;
+        if (onBlock == null && onStopped == null) return;
         Integer last = lastShown.get(entity.getUUID());
         if (last != null && age - last < BLOCK_SHOW_EVERY) return;
         lastShown.put(entity.getUUID(), age);
-        onBlock.accept(at);
+        if (onBlock != null) onBlock.accept(at);
+        if (onStopped != null) onStopped.accept(entity, at);
     }
 
     private void end() {
@@ -581,7 +601,9 @@ public final class Dome implements Works.Work {
             if (shooter == null || dome.contains(shooter)) continue;
             if (shooter instanceof LivingEntity living && !dome.isOutsider(living)) continue;
             if (source.getDirectEntity() != null) {
-                if (dome.onBlock != null) dome.onBlock.accept(dome.crossing(source.getDirectEntity().position(), entity.getBoundingBox().getCenter()));
+                Vec3 at = dome.crossing(source.getDirectEntity().position(), entity.getBoundingBox().getCenter());
+                if (dome.onBlock != null) dome.onBlock.accept(at);
+                if (dome.onStopped != null) dome.onStopped.accept(source.getDirectEntity(), at);
                 if (source.getDirectEntity() instanceof Projectile projectile) projectile.discard();
             }
             return true;

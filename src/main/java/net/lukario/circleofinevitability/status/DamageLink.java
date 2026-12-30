@@ -122,7 +122,8 @@ public final class DamageLink {
     public static Object redirectWhen(LivingEntity victim, LivingEntity receiver, float fraction, int ticks,
                                       java.util.function.BooleanSupplier condition) {
         if (!(victim.level() instanceof ServerLevel sl) || ticks <= 0 || victim == receiver
-                || receiver == null || receiver.level() != sl || !receiver.isAlive()) return null;
+                || receiver == null || receiver.level() != sl || !receiver.isAlive()
+                || Ties.refuses(victim, receiver) || Ties.refuses(receiver, victim) || Ties.isCut(victim) || Ties.isCut(receiver)) return null;
         float part = Math.max(0f, Math.min(1f, fraction));
         forgetExpired(sl.getGameTime());
         Redirect link = new Redirect(receiver.getUUID(), part, sl.getGameTime() + ticks, java.util.Objects.requireNonNull(condition));
@@ -186,6 +187,8 @@ public final class DamageLink {
      */
     public static void share(Collection<? extends LivingEntity> group, LivingEntity credit, int ticks, ShareRule rule) {
         if (group.size() < 2 || ticks <= 0) return;
+        group = group.stream().filter(member -> !Ties.isCut(member) && !Ties.refuses(member, credit)).toList();
+        if (group.size() < 2) return;
         Bond bond = null;
         for (LivingEntity member : group) {
             if (!(member.level() instanceof ServerLevel sl)) continue;

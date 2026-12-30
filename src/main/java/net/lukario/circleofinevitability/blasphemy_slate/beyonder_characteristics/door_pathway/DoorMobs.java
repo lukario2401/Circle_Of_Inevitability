@@ -21,8 +21,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Creatures of the Door Pathway, as far as keys 1 to 5 go: they open your locks one after the other, shut the Door on you, and from
- * Sequence 4 on throw you out of the world. Each can be beaten by noticing one thing (DOOR.md says which). */
+/** Creatures of the Door Pathway, for keys 1 to 5 and 7: they open your locks one after the other, shut the Door on you, from
+ * Sequence 4 on throw you out of the world, and from 3 on put you in a cage with one open side. Each can be beaten by noticing one thing (DOOR.md says which). */
 public final class DoorMobs {
 
     static final int SLAM_AT = 3, EXILES = 80, NINE = 200, REMEMBERS = 200;
@@ -81,7 +81,23 @@ public final class DoorMobs {
             });
             return true;
         }));
+        // the open side faces it: walk at it and you are out
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 7, false, "Spatial Cage", 3, 400, 24).entry("spatial_cage").sight().when((mob, target, sl) -> Cages.of(target) == null).cast((mob, target, sl) -> Cages.set(mob, sl, target)));
+        // what you used last is gone: do not end on the one you need
+        MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 7, false, "Seal Away", 1, 700, 24).entry("seal_away").sight().when((mob, target, sl) -> lately(target, sl) != null).cast((mob, target, sl) -> {
+            Casts.Cast last = lately(target, sl);
+            int ticks = last == null ? 0 : DoorPathway.holdFor(mob, target, "seal_away", DoorLocks.great(target) ? SealAway.GREAT_ABILITY : SealAway.ABILITY);
+            if (ticks == 0) return false;
+            SealsFx.sealAway(Eyes.all(sl), target, mob, SealsFx.Away.ABILITY);
+            Later.run(sl, SealsFx.LOCKED, () -> { if (mob.isAlive() && target.isAlive()) SealAway.takes(target, last, false, ticks); });
+            return true;
+        }));
         MobAbilities.register(MobKit.ability(DoorPathway.PATHWAY, 5, false, "Nine Planets", 1, 900, 20).entry("nine_planets").cast(DoorMobs::nine));
+    }
+
+    private static Casts.@Nullable Cast lately(LivingEntity target, ServerLevel sl) {
+        Casts.Cast last = Casts.last(target);
+        return last == null || last.age(sl) > REMEMBERS || !net.lukario.circleofinevitability.status.SpellSeal.canSeal(last) ? null : last;
     }
 
     private static @Nullable MobAbility page(Mob mob, LivingEntity target, ServerLevel sl) {

@@ -4,7 +4,7 @@ Every living thing is shut with seven locks. You open them one after the other, 
 
 Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DoorGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built so far: keys 1 to 6**, the Mythical Forms, the locks, the standing Doors and what works by itself at those Sequences. Key 7, the Permissions, the potions, the ritual and the Uniqueness follow.
+**Built so far: all seven keys**, the Mythical Forms, the locks, the standing Doors and what works by itself at those Sequences. The Permissions, the potions, the ritual and the Uniqueness follow.
 
 ## Built
 
@@ -20,6 +20,7 @@ Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 4, Replication (6): Record, Read a Page (6), Copy a State (4), Replicate a Power, a Person, a Scene (2), Yourself, an Authority (0) | `Recording`, `Book`, `Reading`, `Deeds`, `States`, `Replicas`, `Scenes`, `Kept` |
 | Key 5, Space (5): Blink, Traveler's Door, Coordinate, Invisible Hand (5), Exile (4), Space Tearing, Wander (3), Make Them Wander (2), Nine Planets (1), Collapse, Another World, Everywhere (0) | `Space`, `Blink`, `Travels`, `Hands`, `ExileDoors`, `Rifts`, `Wander`, `Crowds`, `Planets`, `AnotherWorld`, `Everywhere` |
 | Key 6, Concealment and Conceptualization (4): Conceal a Place, Concealed Room, Keep a Secret, Transfiguration, Star Charm, Mythical Form (4), Turn into a Toy, Symbolization (2), Strike Out a Name, Conceptualize (0) | `Secrets`, `Concealing`, `Rooms`, `KeptSecrets`, `Nameless`, `Changes`, `Charms`, `MythicalForms`, `Toys`, `Globes` |
+| Key 7, Seals (3): Spatial Cage (3), Starlight Seal (2), Space-Time Labyrinth, Starry Sky, Seal Away (1), Dark Sphere (0) | `Seals`, `Cages`, `BodySeals`, `Labyrinth`, `StarrySky`, `SealAway`, `Laws`, `DarkSphere` |
 | Coordinates: places with a name, from Sequence 5 on: 4, 8, 16, 32 and any number from 1 on | `Coordinates` |
 | By itself: Hard to keep, Audience, Premonition, Reader's eye, Never lost, Starry eyes, Worms of Star | `DoorPassives`, `Readers`, `Travels`, `Worms` |
 | Beyonder mobs | `DoorMobs` |
@@ -35,7 +36,7 @@ Each opener has locks of their own in a victim. A lock stays open 15 seconds, 10
 | Position | They show through walls, the Slam follows them, the Keyhole bends to them | Flash, Loud Noise, Crystal Ball |
 | Space | They cannot teleport | A walk through your Door, Gas Transfer, Object Manipulation, Escape Trick, an image of you that is struck, nearly all of key 5 |
 | Concealment | Nobody can heal or strengthen them | Black Screen, Fog, Dreams, Conceal a Place |
-| Seals | They move and strike a fifth slower | Freezing, Tumble |
+| Seals | They move and strike a fifth slower | Freezing, Tumble, Spatial Cage |
 | Replication | The next power they use writes itself into your book, and that one alone | Record, a page or a power used on them, a Person, a Scene. Every Keyhole at Sequence 0 opens the next lock; Open Everything opens all |
 | Conceptualization | A fifth of their blows go through you | Whoever breaks a Door of your Transfiguration or strikes your Mythical Form by hand, Turn into a Toy, Conceptualize |
 
@@ -240,6 +241,48 @@ The Historical Void stays shut.
 
 **Worms of Star.** A blow that would kill you scatters you, and you gather at your nearest standing Door in this world: 30, 30, 50, 50 and 100% of your health, then 10, 8, 6, 4 and 2 minutes of rest. Without a Door you die. **Starry eyes** end blindness, darkness and nausea after a second, at Sequence 2 at once.
 
+## Key 7: Seals
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| Spatial Cage | 3 | 20000 | An enemy within 24 blocks, 10 seconds, players 5, bosses 4: walls on every side but one. No teleport, and what comes in through the open side cannot be dodged and does 30% more. Whoever walks out of the open side is free. From 2 on you choose the side when you pick it |
+| Starlight Seal | 2 | 25000 | Shuts one thing in a body within 24 blocks: 12 seconds, players and bosses 6. A friend you look at is protected by it for 60 seconds |
+| Space-Time Labyrinth | 1 | 43000 | 24 blocks around the spot you look at become a maze for 20 seconds, players 10, bosses 8. The walls hold only your enemies, a dead end leads back to where they began, time runs at half, and the door out stands in the farthest cell |
+| Starry Sky | 1 | 44000 | A dome of 32 blocks for 30 seconds. No enemy gets in, shots fall as stars (8 damage), and you and your friends take 40% less. It holds 400 damage and mends 20 a second |
+| Seal Away | 1 | 45000 | An ability, a possibility, a connection, a law, or your own convergence: see below |
+| Dark Sphere | 0 | 70000 | Needs control. An enemy, and every other within 4 blocks of it, are a ball in your hand for 3 seconds. The key again throws it, free. It bursts: 300 damage to whoever is inside, 100 to every enemy within 8 blocks |
+
+**What a Starlight Seal shuts**
+
+| What | In an enemy | In a friend |
+|---|---|---|
+| Sight | It sees nothing and loses its target | No blindness, darkness or illusion |
+| Hearing | It hears no ally and no order, and nobody can support it | Voices, ravings and the Warden's boom pass by |
+| Voice | It cannot cast | Nobody can silence them |
+| Hands | It cannot shoot, block or use an item | Nobody can disarm them |
+| Feet | It cannot leave the spot | Nothing pushes, pulls or roots them |
+| Wounds | It cannot heal | They stop bleeding, burning and being poisoned |
+| Soul | When it dies it stays dead: no totem, no splitting, no return | The next blow that would kill them leaves them 2 hearts |
+
+**What Seal Away takes**
+
+| What | How it works |
+|---|---|
+| An ability | Needs control. The last one the enemy used is gone for 60 seconds, players and bosses 20. A creature without a Pathway loses its one trick: a Creeper cannot burst |
+| A possibility | The next deadly blow to you or a friend within 10 minutes does not happen, wherever they are. One at a time, and after it saved somebody it rests for 5 minutes |
+| A connection | On a friend: for 2 minutes nothing of theirs can be stolen, grafted, swapped, shared or possessed. On an enemy: 2 minutes, players and bosses 1, without master, servants and pack |
+| Your own convergence | Beyonder creatures of your Pathway stop gathering near you for one Minecraft day. Turned round: twice as many come |
+| Fire, a law | Nothing burns, and lava only glows |
+| Falling, a law | Whoever steps off an edge hangs there |
+| Healing, a law | Nobody gets health back |
+| Explosions, a law | Every blast only puffs |
+| Flight, a law | Arrows, wings and everything else in the air comes down |
+| Daylight, a law | It is night |
+
+A law is gone within 48 blocks for 30 seconds, and for everybody, you included. Only players in creative and spectator mode are spared. Corruption cannot be sealed.
+
+**Creatures of this Pathway** put you in a Spatial Cage from Sequence 3 on: walk out of the open side. From Sequence 1 on they seal the last ability you used: cast something you do not need just before.
+
 ## How each ability grows
 
 **Keyhole.** *8:* A trick from the last 4 seconds rides along: frost slows, fire burns, a shock jumps to one more. *7:* It bends up to 45 degrees toward whoever's Position lock is open, around a corner too. *6:* Every third ray comes twice. *5:* It also comes out of up to four of your standing Doors near the target, for a third of the damage each. *4:* Nobody sees it coming, no shield goes up, and creatures do not know who it was. *3:* It pins for half a second, once every 3 seconds, and goes through barriers and one wall. *2:* Three at once, each on another enemy. *1:* No aim and no line of sight, anywhere within 64 blocks. *0:* Every ray opens one more of the seven locks.
@@ -354,6 +397,16 @@ The Historical Void stays shut.
 
 **Symbolization.** *1:* Friends you touch come along. *0:* You can cast meanwhile.
 
+**Spatial Cage.** *2:* Three cages at once, and you choose the open side. *1:* The walls close in: 15 damage a second. *0:* Out of thin air around every enemy within 32 blocks, and the way out jumps from wall to wall every second.
+
+**Starlight Seal.** *1:* Two seals at once, and they mend themselves: whatever would lift one has to do it twice. *0:* On every enemy within 24 blocks.
+
+**Space-Time Labyrinth.** *0:* 48 blocks, and whoever gets out has walked for days: half of its health is gone, a quarter for players and bosses.
+
+**Starry Sky.** *0:* 64 blocks, and it goes where you go.
+
+**Seal Away.** *0:* A whole key of a Beyonder instead of one ability, and two laws at once.
+
 ## Two presses
 
 Exchange, Same Place and Where It Will Be take two presses: the first marks (free), the second acts and is paid. At Sequence 0 Same Place marks up to six: press at nobody, or at a wall, to bring them together. The Star Key is paid when the stars have found the thing, and the next press opens the Door there. Gas Transfer takes a cloud with the first press and puts it down with the second. Pressing Peephole, Dimension Sight or your own mind again always ends them, and that is free.
@@ -382,9 +435,15 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 **More rare things out of the treasury:** `ExileDoors.RARE`.
 
-**One more ability on a key:** `add(key, id, name, sequence, price, method, text)` in `DoorPathway` (key 5: `Space`, key 6: `Secrets`). For creatures: a line in `DoorMobs.register`.
+**One more ability on a key:** `add(key, id, name, sequence, price, method, text)` in `DoorPathway` (key 5: `Space`, key 6: `Secrets`, key 7: `Seals`). For creatures: a line in `DoorMobs.register`.
 
 **One more thing a Mythical Form does:** a line in `MythicalForms.second` (each second) or `struck` (a blow at it).
+
+**One more law to seal away:** a constant in `SealsFx.Away` whose id begins with `law_`, and one `put(...)` in `Laws`, written as an [`Absence.Law`](../../SPELL_KIT.md#absence-a-rule-is-missing). It is in the list and the guide at once; its words go into `Laws.says`. Icon: `law_<id>.png`.
+
+**One more thing a Starlight Seal shuts:** a constant in `SealsFx.BodySeal`, its two lines in `BodySeals.says`, and what it does in `works` (all the time), `ends` (what to give back) or `init` (what it keeps away from a friend). Icon: `seal_<id>.png`.
+
+**A cage, a seal or a maze from somewhere else** (a creature, an artifact): `Cages.set(you, sl, them)`, `BodySeals.shut(you, them, BodySeal.VOICE, friend, ticks)`, `Labyrinth.set(...)`.
 
 **Another colour of page for charms:** `Charms.fits`.
 
@@ -402,4 +461,4 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests`, `DoorSpaceGameTests` and `DoorSecretsGameTests` play keys 4 to 6, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.
+`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests`, `DoorSpaceGameTests`, `DoorSecretsGameTests` and `DoorSealsGameTests` play keys 4 to 7, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.

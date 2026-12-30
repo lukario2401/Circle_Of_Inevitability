@@ -119,7 +119,7 @@ SealsFx.cageEnds(everybody, centre, open, 4, tag);                    // broken 
 |---|---|---|
 | Spatial Cage | `SealsFx.cage`, `cageTurns`, `cageCreeps`, `cageExit`, `cageEnds` | `CAGE_STANDS` 8 |
 | Starlight Seal | `starlightSeal`, `sealSinks` (nothing flies), `sealLook`, `sealEnds`. `BodySeal` is the list | `starlightFlies(from, to)` + `SEALED` 10 |
-| Space-Time Labyrinth | `labyrinth`, `mazeWall`, `mazePost`, `mazeDoor`, `loops`, `mazeLeft` | `MAZE_STANDS` 20 |
+| Space-Time Labyrinth | `labyrinth`, `mazeWall` (2 blocks wide, or as wide as you say), `mazePost`, `mazeDoor`, `loops`, `mazeLeft` | `MAZE_STANDS` 20 |
 | Starry Sky | `starrySky`, `skyStruck`, `shotFalls`, `skyTears` | `SKY_STANDS` 16 |
 | Seal Away | `sealAway`, `lawGone`, `lawBack`, `neverHappens`. `Away` is the list, `law()` tells the laws of the world | `LOCKED` 18 |
 | Dark Sphere | `darkSphere`, `sphereHeld`, `sphereThrown`, `sphereBursts` | `IN_THE_BALL` 24, `sphereFlies(from, to)` |

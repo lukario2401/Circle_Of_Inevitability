@@ -215,17 +215,39 @@ public final class BeyonderMobs {
         return make(entity, pathway, sequence);
     }
 
-    /** The Pathway of the nearest player with one, ATTRACTION_CHANCE of the time, if the Rule allows it; else any of the Rule's. */
+    private static final java.util.List<java.util.function.ToDoubleFunction<Player>> CONVERGENCE = new java.util.ArrayList<>();
+
+    /**
+     * Once, in a static block: how strongly this player's own Pathway gathers round them. 1: as ever, 2: twice as many, 0: none of it is born
+     * within ATTRACTION_RADIUS of them at all. All rules together.
+     */
+    public static void addConvergence(java.util.function.ToDoubleFunction<Player> times) { CONVERGENCE.add(times); }
+
+    public static double convergenceOf(Player player) {
+        double times = 1;
+        for (var rule : CONVERGENCE) times *= Math.max(0, rule.applyAsDouble(player));
+        return times;
+    }
+
+    /** The Pathway of the nearest player with one, ATTRACTION_CHANCE of the time (times their convergence), if the Rule allows it; else any of the Rule's. */
     static String pathwayFor(LivingEntity entity, BeyonderMobRules.Rule rule) {
-        if (entity.getRandom().nextDouble() < BeyonderMobRules.ATTRACTION_CHANCE) {
-            double reach = BeyonderMobRules.ATTRACTION_RADIUS * BeyonderMobRules.ATTRACTION_RADIUS;
-            var near = entity.level().players().stream()
-                    .filter(player -> !player.isSpectator() && player.distanceToSqr(entity) <= reach
-                            && rule.pathways().contains(SoulCore.getPathway(player)))
-                    .min(java.util.Comparator.comparingDouble(player -> player.distanceToSqr(entity)));
-            if (near.isPresent()) return SoulCore.getPathway(near.get());
+        double reach = BeyonderMobRules.ATTRACTION_RADIUS * BeyonderMobRules.ATTRACTION_RADIUS;
+        java.util.List<? extends Player> near = entity.level().players().stream()
+                .filter(player -> !player.isSpectator() && player.distanceToSqr(entity) <= reach && rule.pathways().contains(SoulCore.getPathway(player)))
+                .sorted(java.util.Comparator.comparingDouble(player -> player.distanceToSqr(entity))).toList();
+        for (Player player : near) {
+            double times = convergenceOf(player);
+            if (times <= 0) continue;
+            if (entity.getRandom().nextDouble() < BeyonderMobRules.ATTRACTION_CHANCE * times) return SoulCore.getPathway(player);
+            break;
         }
-        return rule.rollPathway(entity.getRandom());
+        java.util.Set<String> shunned = new java.util.HashSet<>();
+        for (Player player : near) if (convergenceOf(player) <= 0) shunned.add(SoulCore.getPathway(player));
+        for (int i = 0; i < 20; i++) {
+            String pathway = rule.rollPathway(entity.getRandom());
+            if (!shunned.contains(pathway)) return pathway;
+        }
+        return null;
     }
 
     /** Clears it and rolls for it again (the command). True if it is a Beyonder now. */

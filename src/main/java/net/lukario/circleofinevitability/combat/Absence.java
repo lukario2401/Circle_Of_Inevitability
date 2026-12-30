@@ -67,6 +67,7 @@ import java.util.function.Supplier;
  *           .noHealing()                                               // nothing heals whoever is held, not even their health put back up
  *           .denies((gone, one, effect) -> ...)                        // this potion effect does not take (asked for friends inside as well)
  *           .forgets((gone, mob, target) -> gone.holds(mob))           // this mob may not pick this target
+ *           .forEverybody()                                            // whoever took it and their side are held too
  *           .binds(RootRestriction.TELEPORT)                           // as a root that lasts as long as it does (TELEPORT: portals too)
  *           .onShot((gone, shot) -> ...)                               // every tick, for each flying shot of someone held
  *           .stopsBlast((gone, explosion) -> true)                     // an explosion that begins inside
@@ -133,7 +134,7 @@ public final class Absence {
         private @Nullable BiConsumer<Absence, LivingEntity> onEnter, onLeave, onTick, onBeat, onOurs;
         private @Nullable Consumer<Absence> onPulse;
         private @Nullable BiConsumer<Absence, Why> onEnd;
-        private boolean noHealing;
+        private boolean noHealing, everybody;
         private final Set<RootRestriction> binds = EnumSet.noneOf(RootRestriction.class);
 
         private Law(String id) { this.id = id; }
@@ -144,6 +145,8 @@ public final class Absence {
         public Law noHealing() { noHealing = true; return this; }
         public Law denies(Denies rule) { denies = rule; return this; }
         public Law forgets(Forgets rule) { forgets = rule; return this; }
+        /** Missing for whoever took it and their side as well: a law of the world, and not a weapon. (onOurs has nobody left then.) */
+        public Law forEverybody() { everybody = true; return this; }
         public Law binds(RootRestriction... restrictions) { binds.addAll(List.of(restrictions)); return this; }
         public Law onShot(BiConsumer<Absence, Projectile> action) { onShot = action; return this; }
         public Law stopsBlast(BiPredicate<Absence, Explosion> rule) { stopsBlast = rule; return this; }
@@ -266,7 +269,7 @@ public final class Absence {
     public boolean holds(@Nullable Entity entity) {
         if (over || !(entity instanceof LivingEntity one) || one.isSpectator() || one instanceof Player player && player.getAbilities().instabuild) return false;
         if (only != null) return one.getUUID().equals(only.getUUID());
-        return covers(one.level(), one.position()) && !(one instanceof ArmorStand) && !isOurs(one);
+        return covers(one.level(), one.position()) && !(one instanceof ArmorStand) && (law.everybody || !isOurs(one));
     }
 
     public boolean covers(Level level, Vec3 spot) {
@@ -357,7 +360,7 @@ public final class Absence {
 
     private List<Projectile> shots() {
         AABB area = only != null ? only.getBoundingBox().inflate(48) : new AABB(centre, centre).inflate(radius);
-        return sl().getEntitiesOfClass(Projectile.class, area, shot -> shot.isAlive() && shot.getOwner() instanceof LivingEntity && holds(shot.getOwner()));
+        return sl().getEntitiesOfClass(Projectile.class, area, shot -> shot.isAlive() && (shot.getOwner() instanceof LivingEntity ? holds(shot.getOwner()) : law.everybody) || shot.isAlive() && law.everybody && covers(shot.level(), shot.position()));
     }
 
     /** Health that somebody puts back up without healing is no way round it. */

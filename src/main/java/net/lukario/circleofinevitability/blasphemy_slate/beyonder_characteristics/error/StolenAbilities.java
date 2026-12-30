@@ -70,7 +70,7 @@ public final class StolenAbilities {
      * steals decides it. Returns what is now held, or null if the holder already holds 'maxHeld' (see isFull).
      */
     public static Held hold(Player holder, PathwayAbilities.Ability ability, boolean sneakForm, Player victim, int ticks, int maxHeld) {
-        if (isFull(holder, maxHeld)) return null;
+        if (isFull(holder, maxHeld) || net.lukario.circleofinevitability.status.Ties.refuses(victim, holder)) return null;
         List<Held> list = HELD.computeIfAbsent(holder.getUUID(), id -> new ArrayList<>());
 
         int slot = 0;

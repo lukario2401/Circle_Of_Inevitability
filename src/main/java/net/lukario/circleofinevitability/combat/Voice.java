@@ -100,6 +100,13 @@ public final class Voice {
     public static void addInner(Predicate<LivingEntity> speaker) { INNER.add(speaker); }
     /** Nothing said aloud reaches this one. */
     public static void addDeafRule(Predicate<LivingEntity> listener) { DEAF.add(listener); }
+    private static final List<java.util.function.BiPredicate<LivingEntity, LivingEntity>> DEAF_TO = new ArrayList<>();
+    /** Nothing this speaker says reaches this listener, neither the ears nor the heart: (listener, speaker). */
+    public static void addDeafToRule(java.util.function.BiPredicate<LivingEntity, LivingEntity> rule) { DEAF_TO.add(rule); }
+    public static boolean isDeafTo(LivingEntity listener, LivingEntity speaker) {
+        for (var rule : DEAF_TO) if (rule.test(listener, speaker)) return true;
+        return false;
+    }
     /** Blocks added to every range of this speaker (all rules together). */
     public static void addReach(ToDoubleFunction<LivingEntity> blocks) { REACH.add(blocks); }
     public static void addMouthListener(MouthListener listener) { LISTENERS.add(listener); }
@@ -177,6 +184,7 @@ public final class Voice {
         for (LivingEntity mouth : mouths(speaker, sl)) {
             Vec3 from = mouth.getEyePosition();
             for (LivingEntity one : who.of(speaker, sl, from, reach)) {
+                if (isDeafTo(one, speaker)) continue;
                 double distance = Spells.distanceToBody(one, from);
                 Double before = found.get(one);
                 if (before != null && before <= distance) continue;
@@ -190,6 +198,7 @@ public final class Voice {
 
     private static boolean hearsAny(LivingEntity listener, LivingEntity speaker, double range, boolean inner) {
         if (!(listener.level() instanceof ServerLevel sl)) return false;
+        if (isDeafTo(listener, speaker)) return false;
         double reach = reach(speaker, range);
         for (LivingEntity mouth : mouths(speaker, sl)) {
             Vec3 from = mouth.getEyePosition();

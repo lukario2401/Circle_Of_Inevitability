@@ -30,9 +30,16 @@ public final class Disarm {
 
     private Disarm() {}
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> IMMUNE = new java.util.ArrayList<>();
+
+    /** Once, in a static block: nobody takes anything out of the hands of these. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { IMMUNE.add(rule); }
+
+    public static boolean isImmune(LivingEntity one) { return IMMUNE.stream().anyMatch(rule -> rule.test(one)); }
+
     /** Drops what 'target' holds, and it cannot pick anything up for 'ticks'. Returns how many stacks fell. */
     public static int apply(LivingEntity target, int ticks) {
-        if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || ticks <= 0) return 0;
+        if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || ticks <= 0 || isImmune(target)) return 0;
         int dropped = 0;
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack held = target.getItemInHand(hand);

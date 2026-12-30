@@ -29,6 +29,7 @@ final class DoorGrowth {
         replication();
         space();
         secrets();
+        seals();
         // key 1
         GROWTH.grow("keyhole", "Keyhole")
                 .at(8, "A trick from the last 4 seconds rides along: frost slows, fire burns, a shock jumps to one more.")
@@ -213,6 +214,21 @@ final class DoorGrowth {
         // nothing above these
         GROWTH.grow("strike_out_a_name", "Strike Out a Name");
         GROWTH.grow("conceptualize", "Conceptualize");
+    }
+
+    private static void seals() {
+        GROWTH.grow("spatial_cage", "Spatial Cage")
+                .at(2, "Three cages at once, and you choose the open side.")
+                .at(1, "The walls close in: 15 damage a second.")
+                .at(0, "Out of thin air around every enemy within 32 blocks, and the way out jumps from wall to wall every second.");
+        GROWTH.grow("starlight_seal", "Starlight Seal")
+                .at(1, "Two seals at once, and they mend themselves: whatever would lift one has to do it twice.")
+                .at(0, "On every enemy within 24 blocks.");
+        GROWTH.grow("labyrinth", "Space-Time Labyrinth").at(0, "48 blocks, and whoever gets out has walked for days: half of its health is gone, a quarter for players and bosses.");
+        GROWTH.grow("starry_sky", "Starry Sky").at(0, "64 blocks, and it goes where you go.");
+        GROWTH.grow("seal_away", "Seal Away").at(0, "A whole key of a Beyonder instead of one ability, and two laws at once.");
+        // nothing above it
+        GROWTH.grow("dark_sphere", "Dark Sphere");
     }
 
     private static void space() {

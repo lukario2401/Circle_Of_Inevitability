@@ -49,8 +49,15 @@ public final class Confiscated {
 
     private Confiscated() {}
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> IMMUNE = new java.util.ArrayList<>();
+
+    /** Once, in a static block: nobody takes anything out of the hands of these. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { IMMUNE.add(rule); }
+
+    public static boolean isImmune(LivingEntity one) { return IMMUNE.stream().anyMatch(rule -> rule.test(one)); }
+
     public static int take(LivingEntity who, Set<EquipmentSlot> slots, int ticks, Vec3 lands) {
-        if (!(who.level() instanceof ServerLevel sl) || !who.isAlive() || FalseBody.isFalse(who)) return 0;
+        if (!(who.level() instanceof ServerLevel sl) || !who.isAlive() || FalseBody.isFalse(who) || isImmune(who)) return 0;
         int taken = 0;
         for (EquipmentSlot slot : slots) {
             ItemStack stack = who.getItemBySlot(slot);

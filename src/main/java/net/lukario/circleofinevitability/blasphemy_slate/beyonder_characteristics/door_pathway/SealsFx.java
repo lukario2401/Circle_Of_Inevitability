@@ -158,6 +158,11 @@ public final class SealsFx {
         eyes.at(SHELF.comes("maze_wall", MAZE_STANDS, ticks).tag(tag), at, yaw);
     }
 
+    /** The same, 'wide' blocks wide. */
+    public static void mazeWall(Eyes eyes, Vec3 at, float yaw, double wide, int ticks, String tag) {
+        eyes.at(SHELF.comes("maze_wall", MAZE_STANDS, ticks).scale((float) wide / 2, 1, 1).tag(tag), at, yaw);
+    }
+
     /** The post where walls meet. */
     public static void mazePost(Eyes eyes, Vec3 at, int ticks, String tag) {
         eyes.at(SHELF.comes("maze_post", MAZE_STANDS, ticks).tag(tag), at, 0);

@@ -201,6 +201,10 @@ public class ErrorPathway {
                     + " stolen abilities. Release one first (sneak)."));
             return;
         }
+        if (net.lukario.circleofinevitability.status.Ties.refuses(target, player)) {
+            player.sendSystemMessage(Component.literal("Nothing of theirs can be taken."));
+            return;
+        }
         PathwayAbilities.Ability ability = pickToSteal(player, target, Set.of());
         if (ability == null) {
             String why;

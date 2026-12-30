@@ -163,7 +163,7 @@ final class DoorOpening {
     private static @Nullable Works.Work closed(ServerPlayer player, ServerLevel sl) {
         Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(DoorGrowth.REACH.at(DoorPathway.sequenceOf(player))));
         for (Works.Work one : Works.all(sl, owner -> owner != player && !Spells.isFriend(player, owner)))
-            if ((one instanceof Dome || one instanceof Wall || one instanceof Enclosure) && (one.covers(player.position()) && !(one instanceof Wall) || one.crossedBy(eye, end))) return one;
+            if ((one instanceof Dome || one instanceof Wall || one instanceof Enclosure || one instanceof Cages || one instanceof Labyrinth) && (one.covers(player.position()) && !(one instanceof Wall) || one.crossedBy(eye, end))) return one;
         return null;
     }
 
