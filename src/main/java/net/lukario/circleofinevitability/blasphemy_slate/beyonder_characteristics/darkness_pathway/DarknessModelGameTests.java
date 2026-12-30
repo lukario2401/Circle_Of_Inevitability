@@ -109,7 +109,12 @@ public final class DarknessModelGameTests {
     private static void sounds(GameTestHelper h) {
         List<String> wrong = new ArrayList<>(PathwaySounds.files("darkness_pathway", ModSounds.DARKNESS_PATHWAY));
         wrong.addAll(PathwaySounds.unheard(ModSounds.DARKNESS_PATHWAY.keySet(), DarknessSounds.class, DarknessFxPreview.class));
-        var played = PathwaySounds.played(DarknessSounds.class, DarknessFxPreview.class).keySet();
+        List<String> played = new ArrayList<>(PathwaySounds.played(DarknessSounds.class, DarknessFxPreview.class).keySet());
+        Stream.of(Arrays.stream(PoemsFx.Wave.values()).map(wave -> wave.sound), Arrays.stream(DreamsFx.Dream.values()).map(dream -> dream.sound), Arrays.stream(NightFx.Meaning.values()).map(meaning -> meaning.sound))
+                .flatMap(names -> names).distinct().forEach(name -> {                               // names that stand in a table, which the look into the classes does not see
+                    if (!ModSounds.DARKNESS_PATHWAY.containsKey(name)) wrong.add(name + " stands in a table and is not registered");
+                    played.add(name);
+                });
         ModSounds.DARKNESS_PATHWAY.keySet().stream().filter(name -> played.stream().noneMatch(name::matches)).forEach(name -> wrong.add(name + " is never played"));
         nothing(h, wrong);
         h.succeed();
