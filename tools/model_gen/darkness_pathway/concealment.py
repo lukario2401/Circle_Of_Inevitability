@@ -6,7 +6,7 @@ import numpy as np
 
 import textures  # noqa: F401  (first: the pictures need it)
 from common import PERSON, crescent, crooked_star, crumbs, dark_cloth, eye, rays, scatter, shards, sketch_box, sketch_line, sketch_person
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, pose, shelf, shining, states, through, together, unit  # noqa: F401
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, looks, place, polar, pose, shelf, shining, states, through, together, unit  # noqa: F401
 from pictures import GLYPHS
 
 concealment = shelf('concealment')
@@ -296,6 +296,7 @@ def reveal_sweep():
 
 
 @concealment
+@looks('gs')
 def reveal_eye():
     """The eye of Reveal: grey as a pencil drawing, over your hand; it opens and looks at the ground. Frames 0 to 6."""
     def build(m, f):
@@ -704,6 +705,7 @@ def symbols_gather():
 
 
 @concealment
+@looks('gs')
 def symbols_ground():
     """A ring of the signs on the ground, 6 blocks wide: where they begin, and where they end."""
     m = Thing('a ring of crimson signs')

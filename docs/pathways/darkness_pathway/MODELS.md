@@ -429,7 +429,7 @@ Sizes are for scale 1.
 | `sky_eye` | 15 | 20.6 x 4.1 x 14.4 | The Night Looks Back: the sky opens one eye. 12 blocks wide, it looks straight down: hang it high and larger. Frames 0 to 6 it opens, 7 to 10 it looks about, 11 to 14 it closes. |
 | `sky_gaze` | 6 | 4.5 x 16.2 x 4.5 | The gaze of the eye in the sky that strikes whoever does anything: a shaft of red dark straight down, 16 blocks high, a slit pupil on the ground. Frames 0 to 5; at 1 it strikes. |
 | `keep_still` | 4 | 1.9 x 2.8 x 1.9 | Whoever keeps still under the eye: black water runs up them from the ground, a closed eye over their head. Worn, frames glide. |
-| `edge_figure` | 1 | 0.9 x 3.0 x 0.9 | At the edge of what can be seen a tall thin figure stands and is gone when one looks: no face, arms to its knees. 3 blocks high. One still; turn it to whoever sees it. |
+| `edge_figure` | 1 | 0.9 x 2.9 x 0.9 | At the edge of what can be seen a tall thin figure stands and is gone when one looks: no face, arms to its knees. 3 blocks high. One still; turn it to whoever sees it. |
 
 ### Key 7: what steps out of the dark (`fears`)
 

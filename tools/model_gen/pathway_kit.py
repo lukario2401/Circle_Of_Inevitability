@@ -75,14 +75,16 @@ def front_to(at, normal, up=(0, 1, 0)):
 
 
 class _Shop:
-    folder, title, shelves, tool = '', '', {}, ''
+    folder, title, shelves, tool, dim = '', '', {}, '', False
 
 
 SHOP = _Shop()
 
 
-def setup(folder, title, shelves):
-    """folder: under model_fx/, and the generator's own. title: for the credit line of every file. shelves: {name of the shelf and its script: its heading}, in order."""
+def setup(folder, title, shelves, dim=False):
+    """folder: under model_fx/, and the generator's own. title: for the credit line of every file. shelves: {name of the shelf and its script: its heading}, in order.
+    dim: for a dark Pathway: whatever does not glow has a faint light of its own (ModelShelf.DIM), so it can be made out at night."""
+    SHOP.dim = dim
     SHOP.folder, SHOP.title, SHOP.shelves = folder, title, dict(shelves)
     SHOP.catalog = folder + '_models.txt'
     SHOP.home = os.path.join(TOOLS, folder)
@@ -263,7 +265,7 @@ def shining(fn):
 
 
 def looks(how):
-    """Over a model, where the kit would guess wrong: 'g' glows, 'u' unshaded, 's' see-through; '-' none of them."""
+    """Over a model, where the kit would guess wrong: 'g' glows, 'd' has a faint light of its own, 'u' unshaded, 's' see-through; '-' none of them."""
     def mark(fn):
         LOOKS[fn.__name__.rstrip('_')] = how
         return fn
@@ -283,8 +285,11 @@ def _is_soft(name):
 
 
 def look_of(title, steps):
-    if title in LOOKS:
-        return LOOKS[title]
+    look = LOOKS.get(title) or _guess(steps)
+    return look if not SHOP.dim or 'g' in look or LOOKS.get(title) == '-' else 'd' + look.strip('-')
+
+
+def _guess(steps):
     used, light, every = set(), 0, 0
     for m in steps:
         for e in m.elements:
@@ -447,7 +452,7 @@ def write(assets, name, only=()):
     with open(os.path.join(assets, SHOP.catalog), 'w') as f:
         f.write(f'# Made by tools/model_gen/{SHOP.folder}, read by particles/fx/ModelShelf.java.\n')
         f.write(f'# materials {len(cells)} {_mark(cells, img.size)} (where they lie on materials.png)\n')
-        f.write('# name shelf frames smooth width height depth bottom (blocks) look (g glows, u unshaded, s see-through)\n')
+        f.write('# name shelf frames smooth width height depth bottom (blocks) look (g glows, d dim light, u unshaded, s see-through)\n')
         for title, line in sorted(listed.items(), key=lambda kv: (order.index(kv[1][0]), kv[0])):
             f.write(' '.join(str(v) for v in (title, *line)) + '\n')
         f.write('# set name scale model:frame ...   (models played over each other: the same place, turn and scale)\n')

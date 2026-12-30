@@ -5,7 +5,7 @@ import numpy as np
 
 import textures  # noqa: F401  (first: the pictures need it)
 from common import HORSE_RED, bone_sword, crescent, crooked_star, dark_cloth, drops, horse, pool, rays, rider, scatter, shards, splash, water_arm
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, pose, shelf, states, through, unit  # noqa: F401
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, looks, place, polar, pose, shelf, states, through, unit  # noqa: F401
 
 misfortune = shelf('misfortune')
 
@@ -13,6 +13,7 @@ misfortune = shelf('misfortune')
 # ------------------------------------------------------------------ the black star
 
 @misfortune
+@looks('gs')
 def black_star():
     """Curse of Misfortune: a small crooked black star over somebody's head, crimson along its edges, that turns a little and drips bad luck. Frames glide."""
     def build(m, f):
@@ -27,6 +28,7 @@ def black_star():
 
 
 @misfortune
+@looks('g')
 def star_comes():
     """The black star appears: a hairline crack in the air, out of which it unfolds. Frames 0 to 5, then black_star."""
     def build(m, f):

@@ -5,7 +5,7 @@ import numpy as np
 
 import textures  # noqa: F401  (first: the pictures need it)
 from common import crescent, dark_cloth, eye, rays, scatter, shards
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, pose, shelf, states, through, unit  # noqa: F401
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, looks, place, polar, pose, shelf, states, through, unit  # noqa: F401
 
 horror = shelf('horror')
 
@@ -13,6 +13,7 @@ horror = shelf('horror')
 # ------------------------------------------------------------------ the aura
 
 @horror
+@looks('gs')
 def aura():
     """Horror Aura: long shadows that lie on the ground round you and point away from you although no light throws them, eyes that open in them now and then. 6 blocks wide, frames waver."""
     def build(m, f):
@@ -31,6 +32,7 @@ def aura():
 
 
 @horror
+@looks('g')
 def aura_opens():
     """The aura is switched on, or somebody begins a fight before you: a wave of dark fingers over the ground. Frames 0 to 6, 4 blocks at the end; the game plays it larger."""
     def build(m, f):
@@ -65,6 +67,7 @@ def trembling():
 # ------------------------------------------------------------------ The Look
 
 @horror
+@looks('gs')
 def look_eyes():
     """The Look: your eyes, larger than your face, that open in the dark before it: calm as a lake and terrible. Worn in front of your head: frames 0 to 6; at 3 they are wide open."""
     def build(m, f):
@@ -77,6 +80,7 @@ def look_eyes():
 
 
 @horror
+@looks('gs')
 def look_line():
     """From your eyes into theirs: a dark gaze with a red thread in it, 1 block long to the front. Frames glide."""
     def build(m, f):
@@ -90,6 +94,7 @@ def look_line():
 
 
 @horror
+@looks('g')
 def looked_at():
     """Whoever is looked at: iris upon iris closes round them, slit pupils toward them. Worn, frames 0 to 6."""
     def build(m, f):
@@ -160,6 +165,7 @@ def unseen_carries():
 
 
 @horror
+@looks('g')
 def unseen_eyes():
     """Two eyes that open somewhere in the dark, look, and shut again: for the edge of a lit place. Frames 0 to 7."""
     def build(m, f):
@@ -172,6 +178,7 @@ def unseen_eyes():
 # ------------------------------------------------------------------ Dead of Fright
 
 @horror
+@looks('g')
 def heart():
     """Dead of Fright: the heart of whoever is afraid, seen through their breast: it beats, faster, and stops, cracked and grey. Frames 0 to 9; at 6 it stops."""
     def build(m, f):
@@ -212,6 +219,7 @@ def dies_of_fright():
 # ------------------------------------------------------------------ The Night Looks Back
 
 @horror
+@looks('gs')
 def sky_eye():
     """The Night Looks Back: the sky opens one eye. 12 blocks wide, it looks straight down: hang it high and larger. Frames 0 to 6 it opens, 7 to 10 it looks about, 11 to 14 it closes."""
     def build(m, f):
@@ -228,6 +236,7 @@ def sky_eye():
 
 
 @horror
+@looks('gs')
 def sky_gaze():
     """The gaze of the eye in the sky that strikes whoever does anything: a shaft of red dark straight down, 16 blocks high, a slit pupil on the ground. Frames 0 to 5; at 1 it strikes."""
     def build(m, f):
@@ -262,8 +271,9 @@ def edge_figure():
     """At the edge of what can be seen a tall thin figure stands and is gone when one looks: no face, arms to its knees. 3 blocks high. One still; turn it to whoever sees it."""
     m = Thing('somebody at the edge')
     j = pose('stands', elbow_l=(5.4, 13, .4), hand_l=(5.0, 3.6, -.6), elbow_r=(-5.4, 13, .4), hand_r=(-5.0, 3.6, -.6), head=(.8, 28.2, -.6))
-    with m.turned(place((0, 0, 0), size=(1.0, 1.5, 1.0))):
-        m.doll('d', j, 'shadow', 'shadow', None, 1.0, segs=6, thin=.72)
+    j = {q: V(p) * V((1, 1.5, 1)) for q, p in j.items()}                  # the joints are stretched, not the finished doll: stretching that tears its rings apart
+    m.doll('d', j, 'shadow', 'shadow', None, 1.0, segs=6, thin=.72)
+    ball(m, 'h', tuple(j['head'] - V((0, .6, 0))), 3.4, 'shadow', 8, 6, tall=1.6)
     for i in range(8):
         a = i / 8
         m.ray(f'r{i}', polar(a, 3, 4), polar(a, 7, 0), 3, 'shadow_thin', .4, polar(a, 1), parts=2)

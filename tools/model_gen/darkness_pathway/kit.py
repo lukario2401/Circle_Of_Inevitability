@@ -21,7 +21,7 @@ setup('darkness_pathway', 'Darkness pathway', {
     'horror': 'Key 7: Horror',
     'fears': 'Key 7: what steps out of the dark',
     'forms': 'The Mythical Forms',
-})
+}, dim=True)
 
 # the five authorities: (name, colour), in the order of the keys. The game's copy is Authority.java.
 AUTHORITIES = (('darkness', 'E61D37'), ('spirit', 'E4DCEB'), ('concealment', '8B8E98'), ('misfortune', '8E3A5C'), ('horror', 'FF6B5E'))

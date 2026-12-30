@@ -83,6 +83,7 @@ private static final ModelFx RUNE = ModelFx.of("rune")      // models/model_fx/r
 | `.rotated(yaw, pitch, roll)` | Turns a copy further: added to the orientation it already has |
 | `.color(argb)` | Tint and opacity. `0x80FFFFFF` = half see-through |
 | `.glow()` | Full bright: not darkened by night or caves |
+| `.glow(8)` | A faint light of its own, 0 to 15: a dark thing (black water, a shadow, a wolf) can still be made out at night, by day it looks the same. In a command: `least_light:8` |
 | `.unshaded()` | Every face equally bright, whichever way it points. For fire, light and energy (see below) |
 | `.seeThrough()` | For textures with transparent pixels (ice, glass, energy). Drawn last so things inside stay visible |
 | `.aura(argb, blocks, layers)` | Glow around it. Alpha of the color = strength. 1 layer = hard edge, 3-4 = soft |
@@ -722,7 +723,7 @@ Useful for other Pathways as they are: the standing Doors (`DoorsFx.stands`), th
 
 ### Darkness (new): models, displays, sounds
 
-350 models, 198 icons and 170 sounds for the new Darkness pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/darkness_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/darkness_pathway/MODELS.md) (every single model, and how to add one). `/darknesspathwayfx` shows them in game.
+357 models, 198 icons and 170 sounds for the new Darkness pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/darkness_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/darkness_pathway/MODELS.md) (every single model, and how to add one). `/darknesspathwayfx` shows them in game.
 
 Useful for other Pathways as they are: black water that stands on a body at five heights (`TideFx.stands`), thirteen creatures out of somebody's nightmares (`HorrorFx.fearComes`), jaws out of the ground (`NightFx.jaws`), the disasters (`MisfortuneFx.flood`, `quake`, `drought`, `stormCloud`, `fallingMoon`), a pencil line through whatever you like (`ConcealmentFx.crossedOut`), sleep and dreams over a head (`DreamsFx.fallsAsleep`, `dreamLight`).
 
@@ -1090,7 +1091,7 @@ Nothing of the new Door and Darkness was built by hand in Blockbench: Python scr
 
 | Kit | What it gives |
 |---|---|
-| `pathway_kit.py`, `pathway_look.py` | Shapes, frames, materials and picture pages; writes the models and the catalogue for `ModelShelf`. `look` draws any model as a picture without the game |
+| `pathway_kit.py`, `pathway_look.py` | Shapes, frames, materials and picture pages; writes the models and the catalogue for `ModelShelf`. `look` draws any model as a picture without the game. For a dark Pathway, `setup(..., dim=True)` gives whatever does not glow a faint light, so it can be made out at night |
 | `creature_kit.py` | Beasts: fur, a wolf's head, legs, tails, a horse, wings, long hair, bones, in any pose |
 | `icon_kit.py` | Icons of 32 x 32 from shapes, glows and small signs, and a sheet to look at them all |
 | `sound_kit.py` | Bells, breath, water, wood, voices, howls, rooms; writes the `.ogg` files, `sounds.json`, the subtitles and the table in the docs, all evenly loud |

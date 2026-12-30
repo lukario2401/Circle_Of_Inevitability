@@ -6,6 +6,8 @@ import net.lukario.circleofinevitability.particles.fx.Eyes;
 import net.lukario.circleofinevitability.particles.fx.FxGallery;
 import net.lukario.circleofinevitability.particles.fx.FxGallery.Scene;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -677,7 +679,7 @@ public final class DarknessFxPreview {
         GALLERY.show("catastrophe", 80, s -> MisfortuneFx.addsUp(s.eyes(), s.you(), all(s)))
                 .show("the_ground_swallows", 90, s -> MisfortuneFx.maw(s.eyes(), s.target(), 70, s.tag()))
                 .show("the_black_flood", 140, s -> MisfortuneFx.blackFlood(s.eyes(), s.near(44, 0), s.back(), 60, 44))
-                .show("the_falling_moon", 150, s -> MisfortuneFx.fallingMoon(s.eyes(), s.near(26, 0), 24));
+                .show("the_falling_moon", 150, s -> MisfortuneFx.fallingMoon(s.eyes(), s.near(26, 0), s.you().position(), 24));
     }
 
     // =========================
@@ -697,7 +699,7 @@ public final class DarknessFxPreview {
             GALLERY.show("fear_" + fear.id, 110, s -> {
                 Vec3 at = HorrorFx.fearSpot(s.target(), fear);
                 HorrorFx.fearComes(s.eyes(), s.target(), fear, 100, s.tag());
-                s.later(44, () -> HorrorFx.fearStrikes(s.eyes(), at, s.target(), fear));
+                s.later(44, () -> HorrorFx.fearStrikes(s.eyes(), at, s.target(), fear, s.tag()));
                 if (fear.ordinal() % 2 == 0) s.later(80, () -> HorrorFx.seenThrough(s.eyes(), at, yaw(at, s.target().position()), fear, s.tag()));
                 else s.later(80, () -> HorrorFx.fearGoes(s.eyes(), at, yaw(at, s.target().position()), fear, s.tag()));
             });
@@ -733,6 +735,7 @@ public final class DarknessFxPreview {
         for (int sequence = 4; sequence >= 0; sequence--) {
             int n = sequence;
             GALLERY.show("form_" + n, 170, s -> {
+                s.later(12, () -> s.target().addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 128, 0, false, false)));      // a form is worn instead of the body
                 FormsFx.form(s.eyes(), s.target(), n, 150, s.tag());
                 if (n == 4 || n == 3) s.later(50, () -> FormsFx.formHowls(s.eyes(), s.target(), 24));
                 if (n == 1) s.later(60, () -> {

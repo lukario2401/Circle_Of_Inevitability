@@ -352,10 +352,10 @@ public final class MisfortuneFx {
     /** The moon strikes the ground at this tick. */
     public static final int MOON_STRIKES = 70;
 
-    /** The Falling Moon: the crimson moon itself comes down where you look, and strikes 'radius' blocks wide. */
-    public static void fallingMoon(Eyes eyes, Vec3 at, double radius) {
+    /** The Falling Moon: the crimson moon itself comes down out of the sky behind 'at', toward whoever stands at 'seenFrom', and strikes 'radius' blocks wide. */
+    public static void fallingMoon(Eyes eyes, Vec3 at, Vec3 seenFrom, double radius) {
         float size = (float) Math.clamp(radius / 14, .8, 2.4);
-        eyes.at(SHELF.living("falling_moon", MOON_STRIKES + 4, 4).scale(size).fade(16, 3).during(0, 0, pose().up(110f).forward(-50f)).during(0, MOON_STRIKES, pose().up(-2f).forward(0f), Ease.IN), at, 0);
+        eyes.at(SHELF.living("falling_moon", MOON_STRIKES + 4, 4).scale(size).fade(16, 3).during(0, 0, pose().up(48f).forward(64f)).during(0, MOON_STRIKES, pose().up(-2f).forward(0f), Ease.IN), at, yaw(seenFrom, at));
         eyes.at(SHELF.still("ring_reach", 0, MOON_STRIKES).scale((float) radius, 1, (float) radius).fade(10, 2), at.add(0, .06, 0), 0);
         eyes.later(MOON_STRIKES, () -> moonStrikes(eyes, at, radius));
         DarknessSounds.playFor(eyes, "moon_falls", 1f, 1f);

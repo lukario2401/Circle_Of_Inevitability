@@ -235,7 +235,7 @@ public final class ModelFxRenderer {
             Matrix3f normal = matrix.normal(new Matrix3f());
 
             int light = fx.glows() ? LightCoordsUtil.FULL_BRIGHT
-                    : LightCoordsUtil.getLightCoords(level, BlockPos.containing(anchor));
+                    : LightCoordsUtil.lightCoordsWithEmission(LightCoordsUtil.getLightCoords(level, BlockPos.containing(anchor)), fx.leastLight());
             float modelScale = (Math.abs(fx.scaleX()) + Math.abs(fx.scaleY()) + Math.abs(fx.scaleZ())) / 3f * Math.abs(scale);
 
             ModelFxModels.Model model;

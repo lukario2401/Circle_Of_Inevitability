@@ -8,7 +8,7 @@ import numpy as np
 import textures  # noqa: F401  (first: the pictures need it)
 from common import WOLF, WOLF_RED, bone_sword, crescent, eye, pool, rays, robe_rows, scatter, scythe, shards, splash
 from creature_kit import along_places, beast_leg, body, paw, round_places, tail, tufts, wolf_head, wolf_run
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, pose, shelf, states, through, together, unit  # noqa: F401
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, looks, place, polar, pose, shelf, states, through, together, unit  # noqa: F401
 
 forms = shelf('forms')
 
@@ -377,6 +377,7 @@ def change():
 
 
 @forms
+@looks('gs')
 def ascension():
     """Somebody becomes Darkness: a crimson moon ten blocks across that is eaten by black until only a ring of it is left. Hang it high over them. Frames 0 full to 8 the ring."""
     def build(m, f):

@@ -34,10 +34,13 @@ import java.util.Map;
  * catalogue. Sizes are as built: 16 units are a block, pivot (8, 0, 8), front at -Z. Show them with {@link Eyes}; see them in the game
  * with a {@link FxGallery}.
  *
- * The catalogue: "name shelf frames smooth(0/1) width height depth bottom look" a line (blocks; look: g glows, u unshaded, s see-through,
- * - none), "set name scale model:frame model:frame ..." after them, # for remarks. tools/model_gen/door_pathway/generate.py writes one.
+ * The catalogue: "name shelf frames smooth(0/1) width height depth bottom look" a line (blocks; look: g glows, d has a faint light of its own (DIM),
+ * u unshaded, s see-through, - none), "set name scale model:frame model:frame ..." after them, # for remarks. tools/model_gen/door_pathway/generate.py writes one.
  */
 public final class ModelShelf {
+
+    /** The light of models with a "d" in the catalogue: enough to make out a dark shape at night. */
+    public static final int DIM = 8;
 
     /** One model: where it lies, how many frames it has, how much room it takes in blocks (bottom: its lowest point from the pivot). */
     public record Entry(String folder, String name, String shelf, int frames, boolean smooth, float width, float height, float depth, float bottom, String look) {
@@ -45,6 +48,7 @@ public final class ModelShelf {
             ModelFx fx = ModelFx.of(folder + "/" + shelf + "/" + name).frames(frames);
             if (smooth) fx = fx.smooth();
             if (look.contains("g")) fx = fx.glow();
+            if (look.contains("d")) fx = fx.glow(DIM);
             if (look.contains("u")) fx = fx.unshaded();
             return look.contains("s") ? fx.seeThrough() : fx;
         }

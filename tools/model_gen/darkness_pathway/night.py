@@ -6,7 +6,7 @@ import numpy as np
 
 from common import WOLF, WOLF_RED, bone_sword, crescent, dark_cloth, drops, eye, phase, rays, scatter, scythe, shards, shore, sketch_line, splash
 from creature_kit import strand, tufts, wolf_head
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, shelf, shining, states, through, unit
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, looks, place, polar, shelf, shining, states, through, unit
 
 night = shelf('night')
 
@@ -110,6 +110,7 @@ def dark_patch():
 
 
 @night
+@looks('gs')
 def light_watch():
     """Sequence 5: the spirit that keeps watch over a light you put out: a small shut eye in a hood of dark that hovers there. Frames glide; frame 3 it looks (a light was lit)."""
     def build(m, f):
@@ -373,6 +374,7 @@ def night_moon():
 
 
 @night
+@looks('g')
 def lamp_spark():
     """What a lamp is while night has fallen: a crimson spark in a cage of shadow. Frames glide."""
     def build(m, f):

@@ -134,7 +134,7 @@ NightFx.hairLetsGo(everybody, target, tag);                            // broken
 | Black Charge | `trembles`, `charge`, `riddenDown` | `CHARGES` 10 + `chargeTicks(blocks)` |
 | Your Misfortune Is Me | `becomesMisfortune`, `stepsOut` | `ARE_GONE` 12, `STEPS_OUT_HITS` 10 |
 | A Nation's Misfortune | `nation`, `withered`, `nationEnds`; the disasters `flood`, `quake`, `drought`, `winterWind` and `freezes`, `stormCloud` and `bolt`. `Disaster` is the list | flood: `FLOOD_SPEED` blocks a tick; `QUAKE_OPEN` 9 |
-| Catastrophe | `addsUp`, then `Catastrophe.of(misfortune)`: `quake`, `maw`, `blackFlood`, `fallingMoon` | `ADDED_UP` 40, `MAW_SHUTS` 14, `floodAt(ticks)`, `MOON_STRIKES` 70 |
+| Catastrophe | `addsUp`, then `Catastrophe.of(misfortune)`: `quake`, `maw`, `blackFlood`, `fallingMoon(eyes, at, seenFrom, radius)` | `ADDED_UP` 40, `MAW_SHUTS` 14, `floodAt(ticks)`, `MOON_STRIKES` 70 |
 
 ## Key 7: Horror (`HorrorFx`)
 
@@ -142,7 +142,7 @@ NightFx.hairLetsGo(everybody, target, tag);                            // broken
 |---|---|---|
 | Horror Aura | `auraOpens`, `aura`, `auraTouches` | |
 | The Look | `look`; `lookOpens` and `lookAt` for many | `LOOKS` 6 |
-| Your Deepest Fear | `Fear` is the list. `fearComes`, `fearStrikes(eyes, fearSpot(target, fear), target, fear)`, `seenThrough`, `fearGoes` | `FEAR_STANDS` 14, `FEAR_STRIKES` 6 |
+| Your Deepest Fear | `Fear` is the list. `fearComes`, `fearStrikes(eyes, fearSpot(target, fear), target, fear, tag)` (the one that stands there strikes), `seenThrough`, `fearGoes` | `FEAR_STANDS` 14, `FEAR_STRIKES` 6 |
 | Something in the Dark | `unseenStep`, `unseenEyes`, `unseenTouch`, `carriesOff` | `CARRIED` 13 |
 | Dead of Fright | `heartStops`, `diesOfFright` | `HEART_STOPS` 20 |
 | The Night Looks Back | `skyLooks`, `gaze`, `keepsStill`, `atTheEdge` | `EYE_OPEN` 22 |

@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from common import crescent, crooked_star, drops, eye, phase, rays, sign, splash
-from kit import AUTHORITIES, TAU, V, add, ball, ease, frames, lerp, moving, polar, shelf, states, through, unit  # noqa: F401
+from kit import AUTHORITIES, LOOKS, TAU, V, add, ball, ease, frames, lerp, looks, moving, polar, shelf, states, through, unit  # noqa: F401
 
 signs = shelf('signs')
 SAYS = {'darkness': 'Darkness, a crescent', 'spirit': 'Spirit Body and Spirituality, a small flame', 'concealment': 'Concealment, a closed eye',
@@ -22,9 +22,11 @@ for _a, _ in AUTHORITIES:
                 m.slab('t', (0, 11, 0), (0, 4.4, 0), .22, .22, (0, 0, -1), 'misfortune_light' if f == 3 else 'misfortune')
         return states('the sign of ' + SAYS[which], 4, build)
     add(signs, 'sign_' + _a, _sign, f'The sign of {SAYS[_a]}. Frames 0 dark (its key is still shut), 1 pale, 2 half bright (held in part), 3 bright (held in full).')
+    LOOKS['sign_' + _a] = 'g'                                            # they are read at night
 
 
 @signs
+@looks('g')
 def emblem_moon():
     """The half moon of the sacred emblem, how deep the Night is. Frame n: n of ten (0 a dark disc, 10 all crimson)."""
     def build(m, f):
@@ -98,6 +100,7 @@ def mark_calm():
 
 
 @signs
+@looks('g')
 def mark_horror():
     """Over whoever is in Horror: an eye that is open too wide and trembles. Frames glide."""
     def build(m, f):
@@ -108,6 +111,7 @@ def mark_horror():
 
 
 @signs
+@looks('g')
 def mark_both():
     """Both at once, from Sequence 3 on: the eye is open and the water lies still."""
     def build(m, f):
@@ -121,6 +125,7 @@ def mark_both():
 
 
 @signs
+@looks('g')
 def tide_gauge():
     """The water level that stands beside the enemy you look at: a crescent of old silver that fills with black water, a crimson line on top. Frame n: Tide n, 0 to 10."""
     def build(m, f):

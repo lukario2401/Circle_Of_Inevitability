@@ -8,7 +8,7 @@ import numpy as np
 import textures  # noqa: F401  (first: the pictures need it)
 from common import WOLF_RED, dark_cloth, eye, ghost, rays, scatter, scythe, shards, splash
 from creature_kit import tufts
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lerp, place, polar, pose, shelf, shining, states, through, unit  # noqa: F401
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lerp, looks, place, polar, pose, shelf, shining, states, through, unit  # noqa: F401
 from scenes import DREAMS
 
 dreams = shelf('dreams')
@@ -468,6 +468,7 @@ def body_left():
 # ------------------------------------------------------------------ Nightmare World
 
 @dreams
+@looks('gs')
 def wrong_sun():
     """The Nightmare World looks like the world, only the light is wrong: a black sun with a thin pale rim, light that runs into it. 7 blocks wide, frames glide."""
     def build(m, f):

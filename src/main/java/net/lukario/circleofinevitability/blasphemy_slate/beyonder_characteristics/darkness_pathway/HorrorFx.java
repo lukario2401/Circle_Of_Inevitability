@@ -95,6 +95,8 @@ public final class HorrorFx {
     public static final int FEAR_STANDS = 14;
     /** ...and strikes so long after it is told to. */
     public static final int FEAR_STRIKES = 6;
+    /** ...and needs so long to step back. */
+    private static final int FEAR_BACK = 9;
 
     /** Where it stands: before them, as far off as it is large. */
     public static Vec3 fearSpot(LivingEntity target, Fear fear) {
@@ -116,9 +118,18 @@ public final class HorrorFx {
         DarknessSounds.play(eyes, at.add(0, 1, 0), "fear_comes", 1.4f, 1f);
     }
 
-    /** It strikes once, from where it stands. */
-    public static void fearStrikes(Eyes eyes, Vec3 at, LivingEntity target, Fear fear) {
-        eyes.at(SHELF.living("fear_" + fear.id, 16, 3).scale(1.15f).fade(2, 10).key(FEAR_STRIKES, pose().forward((float) Math.max(.4, at.distanceTo(target.position()) - .8)), Ease.IN).key(16, pose().forward((float) at.distanceTo(target.position()) + 1.5f)), at, yaw(at, target.position()));
+    /** It strikes once: the one of this tag that stands at 'at' goes through them and is back where it stood. */
+    public static void fearStrikes(Eyes eyes, Vec3 at, LivingEntity target, Fear fear, String tag) {
+        Vec3 way = target.position().subtract(at);
+        Vec3 blow = way.normalize().scale(Math.max(.4, way.length() - .3 * fear.high));
+        for (int t = 1; t <= FEAR_STRIKES; t++) {
+            double part = (double) t / FEAR_STRIKES;
+            eyes.later(t, () -> eyes.move(tag, at.add(blow.scale(part * part)), way));
+        }
+        for (int t = 1; t <= FEAR_BACK; t++) {
+            double part = (double) t / FEAR_BACK;
+            eyes.later(FEAR_STRIKES + 3 + t, () -> eyes.move(tag, at.add(blow.scale((1 - part) * (1 - part))), way));
+        }
         eyes.later(FEAR_STRIKES, () -> {
             eyes.at(SHELF.run("limb_blow", 9).scale(1.6f * bodySize(target)), chest(target), yaw(target.position(), at));
             eyes.burst(GLOOM, chest(target), 10, .06, .24);

@@ -6,7 +6,7 @@ import numpy as np
 import textures  # noqa: F401  (first: the pictures need it)
 from common import HORSE, WOLF, crescent, dark_cloth, drops, eye, ghost, horse, pool, rays, rider, scatter, shards, sign, splash
 from creature_kit import beast_leg, body, skeleton, skull, strand, tail, tufts, wing, wolf_head, wolf_run
-from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, pose, shelf, states, through, unit  # noqa: F401
+from kit import TAU, Thing, V, add, ball, ease, frames, front_to, lathe, lerp, lid, looks, place, polar, pose, shelf, states, through, unit  # noqa: F401
 
 spirits = shelf('spirits')
 
@@ -485,6 +485,7 @@ def soul_struck():
 
 
 @spirits
+@looks('g')
 def soul_light_out():
     """Sequence 4: the Knell puts out a light in the soul: a small lamp over the breast goes dark, its strongest good effect ends. Frames 0 to 5."""
     def build(m, f):
