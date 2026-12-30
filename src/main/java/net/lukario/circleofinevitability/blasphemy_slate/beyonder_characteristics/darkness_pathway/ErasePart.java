@@ -89,6 +89,11 @@ final class ErasePart {
         return aims(player) instanceof BlockHitResult hit && Spells.aimEnemy(player, player.level(), REACH) == null && HiddenBlocks.isHidden(player.level(), hit.getBlockPos()) && HiddenBlocks.of(player).contains(hit.getBlockPos());
     }
 
+    static void waits(ServerPlayer player, ServerLevel sl) {
+        WAITING.put(player.getUUID(), sl.getGameTime() + WAITS);
+        player.sendOverlayMessage(Component.literal("The next shot at you never existed."));
+    }
+
     private static BlockHitResult aims(ServerPlayer player) { return player.pick(REACH, 1, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit : null; }
 
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {
@@ -114,8 +119,7 @@ final class ErasePart {
         }
         BlockHitResult hit = aims(player);
         if (hit == null) {
-            WAITING.put(player.getUUID(), sl.getGameTime() + WAITS);
-            player.sendOverlayMessage(Component.literal("The next shot at you never existed."));
+            waits(player, sl);
             return AbilityWheel.Result.DONE;
         }
         if (takesBack(player)) {

@@ -1,5 +1,13 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway;
 
+import java.util.Set;
+import java.util.List;
+import java.util.ArrayList;
+import net.minecraft.world.entity.player.Player;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.root.Root;
+import net.lukario.circleofinevitability.particles.fx.Eyes;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbilities;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAutoKit;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobKit;
@@ -13,12 +21,16 @@ import net.minecraft.world.entity.Mob;
 import java.util.HashSet;
 
 /**
- * Creatures of the Darkness Pathway, for what keys 1 to 3 can do. Each can be beaten by noticing one thing (DARKNESS.md says which). Another power: one
+ * Creatures of the Darkness Pathway, for what keys 1 to 5 can do. Each can be beaten by noticing one thing (DARKNESS.md says which). Another power: one
  * more register(...) with an .entry of its own.
  */
 public final class DarknessMobs {
 
-    static final int SWINGS = 4, BETWEEN = 50;
+    static final int SWINGS = 4, BETWEEN = 50, BELL = 30;
+    static final float TAP = 6;
+    /** What sits in the teeth of a Spirit Warlock you meet, in the order in which it comes out. */
+    static final SpiritsFx.Spirit[] TEETH = {SpiritsFx.Spirit.MUD_SPIRIT, SpiritsFx.Spirit.LAMPLIGHTER, SpiritsFx.Spirit.SEVERED_HANDS, SpiritsFx.Spirit.TERROR_BANSHEE, SpiritsFx.Spirit.EVIL_SPIRIT};
+    private static final String TAPPED = "darkness_tapped";
 
     private DarknessMobs() {}
 
@@ -68,11 +80,76 @@ public final class DarknessMobs {
         }));
         // everybody hears it: one second for a ward or a lamp
         MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 1, false, "Sword of Darkness", 3, 700, 20).entry("sword_of_darkness").sight().when((mob, target, sl) -> !SwordOfDarkness.holds(mob)).cast(DarknessMobs::draws));
+        // it hums, and your wolves lie down; then a bell rings beside you: do not stay calm, strike something
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 4, false, "Requiem", 6, 320, 16).entry("requiem").sight().cast((mob, target, sl) -> {
+            SpiritsFx.requiem(Eyes.all(sl), mob, target, Requiem.WIDE);
+            for (LivingEntity one : Spells.enemiesAround(mob, sl, target.position(), Requiem.WIDE)) Requiem.rests(mob, sl, one);
+            Later.run(sl, BELL, () -> { if (mob.isAlive() && target.isAlive() && target.level() == sl) Knell.rings(mob, sl, target); });
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 4, false, "Knell", 6, 140, 24).entry("knell").sight().cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            Knell.rings(mob, sl, target);
+            return true;
+        }));
+        // it clicks its teeth, and every time something else comes out: count to five
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 4, false, "Tap a Tooth", 5, 120, 20).entry("tap_a_tooth").sight().when((mob, target, sl) -> teeth(mob) > 0).cast(DarknessMobs::taps));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 4, false, "Wild Hunt", 5, 600, 20).entry("wild_hunt").sight().when((mob, target, sl) -> teeth(mob) > 1).cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            List<SpiritsFx.Spirit> riders = new ArrayList<>(List.of(TEETH).subList(TEETH.length - teeth(mob), TEETH.length));
+            WildHunt.rides(mob, sl, mob.position(), target.position().subtract(mob.position()).multiply(1, 0, 1).normalize(), riders, .5f);
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 5, false, "Dark Mist", 4, 700, 24).entry("dark_mist").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .7f && !DarkMist.isIn(mob)).cast((mob, target, sl) -> {
+            DarkMist.closes(mob, sl, mob, DarknessPathway.sequenceOf(mob));
+            return true;
+        }));
+        // it is not there, then your legs are not there either: look for pencil lines, it stands still while it draws one
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 5, false, "Erase a Part", 2, 500, 20).entry("erase_a_part").sight().cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            return ErasePart.gone(mob, sl, target, ConcealmentFx.Part.LEGS);
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 5, false, "Cross Out", 2, 160, 22).entry("cross_out").sight().cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            Root.applyOwned(mob, "darkness_draws", CrossOut.DRAWS + 5, Set.of(RootRestriction.MOVE, RootRestriction.JUMP));
+            CrossOut.draws(mob, sl);
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 5, false, "Unwritten", 2, 400, 32).entry("unwritten").sight().when((mob, target, sl) -> target instanceof Player).cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            Unwritten.puts(mob, sl, target);
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 5, false, "Reveal", 2, 400, 40).entry("reveal").when((mob, target, sl) -> Reveal.isHidden(target)).cast((mob, target, sl) -> {
+            Reveal.reveals(mob, sl);
+            return true;
+        }));
         MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 1, false, "Reap", 0, 500, 40).entry("reap").sight().cast((mob, target, sl) -> {
             MobSpells.face(mob, target);
             Endings.reaps(mob, sl);
             return true;
         }));
+    }
+
+    /** How many teeth it has left: five, and then it has nothing. */
+    static int teeth(Mob mob) { return TEETH.length - mob.getPersistentData().getIntOr(TAPPED, 0); }
+
+    /** The next spirit in its teeth flies at them, strikes once and leaves its mark. */
+    static boolean taps(Mob mob, LivingEntity target, ServerLevel sl) {
+        SpiritsFx.Spirit spirit = TEETH[TEETH.length - teeth(mob)];
+        mob.getPersistentData().putInt(TAPPED, mob.getPersistentData().getIntOr(TAPPED, 0) + 1);
+        MobSpells.face(mob, target);
+        net.minecraft.world.phys.Vec3 beside = target.position().add(Spells.rightOf(target).scale(1.4));
+        SpiritsFx.taps(Eyes.all(sl), mob, spirit, beside.add(0, 1, 0));
+        Later.run(sl, SpiritsFx.TOOTH_ANSWERS, () -> SpiritsFx.spiritAt(Eyes.all(sl), beside, Spells.yawOf(target.position().subtract(beside)), spirit, 30, DarknessPathway.tag("tooth", mob)));
+        Later.run(sl, SpiritsFx.TOOTH_ANSWERS + 14, () -> {
+            if (!mob.isAlive() || !target.isAlive() || target.level() != sl || target.position().distanceTo(beside) > 4) return;                // it strikes where you stood: step away
+            SpiritsFx.riderStrikes(Eyes.all(sl), target, Spells.yawOf(target.position().subtract(beside)));
+            Spirits.One one = Spirits.ALL.get(spirit);
+            Spirits.strikes(mob, target, TAP * one.blow);
+            if (target.isAlive()) one.mark.on(mob, target, sl);
+        });
+        return true;
     }
 
     private static void poem(String id, int sequence, int cooldown) {

@@ -59,6 +59,7 @@ final class AskTheNight {
         asked.felt.clear();
         if (sequence <= 5 && Spells.aimLiving(player, sl, reach(player), true, one -> one != player) instanceof LivingEntity one) {
             asked.one = one.getUUID();
+            SpiritsFx.spiritAt(Eyes.only(player), one.position().subtract(Spells.flatLook(one)), one.getYRot(), Spirits.helper(player, 0), 30, DarknessPathway.tag("follows", one));
             asked.follows = sl.getGameTime() + DarknessPathway.grownTime(player, 5, FOLLOWS);
         }
         NightFx.asksTheNight(Eyes.all(sl), player);
@@ -84,6 +85,7 @@ final class AskTheNight {
     static boolean shows(ServerPlayer you, LivingEntity one, int sequence) {
         if (sequence > 0 && LightsOut.light(one) >= 8) return false;
         if (sequence > 6 && BodyKind.of(one) == BodyKind.SPIRIT) return false;
+        if (WildSpirits.isWild(one)) return true;
         return sequence <= 2 || !one.isInvisible() && !Concealment.isHidden(one) && !Information.blocked(you, one);
     }
 

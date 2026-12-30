@@ -32,11 +32,13 @@ final class CutTheTies {
 
     private record Free(LivingEntity by, int sequence, long until) {}
     private static final Map<UUID, Free> ALL = new HashMap<>();
+    /** You look for the ties yourself: that finds them, and is nobody's bad luck. */
+    private static boolean looks;
     private static final Map<UUID, Long> SOUGHT = new HashMap<>();
 
     static {
         Information.addMisreading((reader, target) -> {
-            if (!isFree(target)) return false;
+            if (looks || !isFree(target)) return false;
             sought(reader, target);
             return true;
         });
@@ -44,6 +46,15 @@ final class CutTheTies {
     }
 
     private CutTheTies() {}
+
+    private static boolean tied(ServerPlayer other, LivingEntity who) {
+        looks = true;
+        try {
+            return Connection.has(other, who, Connection.KEEP_TICKS);
+        } finally {
+            looks = false;
+        }
+    }
 
     static void init() {}
 
@@ -78,7 +89,7 @@ final class CutTheTies {
             if (!who.isAlive()) return;
             Set<LivingEntity> held = new LinkedHashSet<>();
             for (ServerPlayer other : sl.getServer().getPlayerList().getPlayers()) {
-                if (other == who || Spells.isFriend(you, other) || !Connection.has(other, who, Connection.KEEP_TICKS)) continue;
+                if (other == who || Spells.isFriend(you, other) || !tied(other, who)) continue;
                 held.add(other);
                 Connection.clear(other, who);
                 Marks.clearFrom(who, other);
@@ -100,7 +111,7 @@ final class CutTheTies {
     /** At Sequence 0 nothing can be tied to you any more. */
     static void second(ServerPlayer player) {
         if (player.tickCount % 100 != 0 || !DarknessPathway.isDarkness(player, 0)) return;
-        for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) if (other != player && Connection.has(other, player, Connection.KEEP_TICKS)) Connection.clear(other, player);
+        for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) if (other != player && tied(other, player)) Connection.clear(other, player);
     }
 
     static void sweep() { ALL.values().removeIf(free -> free.until <= now(free.by)); }

@@ -57,6 +57,12 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Doorways that stand for a while and lead into each other, for people, creatures and shots, into other worlds too | [`Passages`](#passages-doorways-that-lead-into-each-other) | `combat/` |
 | Nobody near a holder does something unless they let them: teleport, summon, hide, open doors | [`Permissions`](#permissions-not-unless-you-let-them) | `combat/` |
 | Lights that go out for a while and burn again by themselves (torches, lamps, glowstone, the torch in a hand), and how light it is where somebody stands | [`LightsOut`](#lightsout-lamps-that-go-out-for-a-while) | `combat/` |
+| A creature that only some players see and can touch: wandering spirits, a ghost for its murderer | [`SeenBySome`](#seenbysome-there-for-some-and-for-nobody-else) | `status/` |
+| A line drawn with the eyes, and what it has crossed: a pencil, a cut as long as a glance | [`Stroke`](#stroke-a-line-drawn-with-the-eyes) | `combat/` |
+| The next ability somebody uses comes to nothing, or everything they have used lately | [`Unspoken`](#unspoken-the-next-ability-comes-to-nothing) | `combat/` |
+| Blocks that only some see: a hidden chest, a door that is not there, a whole house | [`HiddenBlocks`](#hiddenblocks-blocks-only-some-can-see) | `combat/` |
+| One effect that nobody has or gets round somebody for a while | [`EffectBan`](#effectban-an-effect-that-does-not-exist-here) | `status/` |
+| What people did in a place, for whoever can look back | [`WhatHappened`](#whathappened-the-ground-remembers) | `combat/` |
 | Water that rises on somebody and takes a sense with every step; Calm and Horror, for any Pathway | [`Tide`, `Moods`](#tide-and-moods-the-water-that-rises) | `darkness_pathway/` |
 | A soul leaves the body and flies through walls; the first blow on the body brings it back | [`Elsewhere.roams`](#elsewhere-eyes-in-another-place) | `combat/` |
 | A player looks and casts from another place or world while their body stays behind | [`Elsewhere`](#elsewhere-eyes-in-another-place) | `combat/` |
@@ -946,6 +952,100 @@ Elsewhere.body(player)                               // what stands or lies for 
 ```
 
 Used by the Darkness Pathway's Walk in Dreams.
+
+## SeenBySome: there for some and for nobody else
+
+SeenBySome: a creature that is there for some players and for nobody else. A wandering spirit, a ghost only its murderer sees, a guide only the lost one follows. For everybody else it has no body, no name and no sound, no ability picks it, and their blows and shots go through it.
+
+```java
+SeenBySome.kind("my_pathway_ghost", 40, player -> isMedium(player), (eyes, ghost) -> MyFx.ghost(eyes, ghost, 44));       // once, in a static block
+        // 40: how often its look is drawn again (ticks); let the look last a little longer. eyes: exactly those who see it now
+SeenBySome.make(mob, "my_pathway_ghost");           // a mob you have just spawned: its own body is hidden, the look is yours
+SeenBySome.sees(player, mob)        // true for whatever is no such creature
+SeenBySome.is(mob)      SeenBySome.seers(mob, 48)
+```
+
+Creatures do not care who sees it: keep them away with a target rule of your own if they should. Saved with the mob.
+
+Used by the Darkness Pathway's wandering spirits.
+
+## Stroke: a line drawn with the eyes
+
+Stroke: a line somebody draws with their eyes. Wherever they look for a moment after the cast, the line goes, and at the end you ask what it has crossed. For a pencil that crosses things out, a cut as long as a glance, a sign written in the air. For players and mobs:
+
+```java
+Stroke.draws(player, sl, 20, 24)                            // for one second, 24 blocks far
+        .each((last, now) -> MyFx.pencil(last, now))        // every tick: from where to where the end of the line has just gone
+        .done(line -> {                                     // once, unless they have died or left
+            for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), 24)) if (line.crosses(one)) ...;
+        });
+line.crosses(entity)     line.crosses(box)     line.crossesPart(entity, .8, 1)      // only that part of its height
+line.blocks()            // the first block behind each point of it
+line.rays()              // where it ran: from the eyes to the end, one for every degree or so
+Stroke.still(entity, look, range)                           // a short level line across that point, without drawing: for a mob
+```
+
+Eyes that do not move draw nothing: a line shorter than SHORT degrees becomes a level one that long.
+
+Used by the Darkness Pathway's Cross Out.
+
+## Unspoken: the next ability comes to nothing
+
+Unspoken: the next ability somebody uses comes to nothing. It is paid for, and nothing happens. For a finger laid on a sentence before it is said, a law struck out before it is read, a spell that fizzles. For players (every entry of every ability wheel that costs something) and Beyonder mobs:
+
+```java
+Unspoken.next(target, 1, 200)                                    // the next one within 10 seconds
+Unspoken.next(target, 2, 200, 2, (who, ability) -> ...)          // the next two, each costs double, and this runs each time
+Unspoken.known(target, 600)                                      // for 30 seconds nothing works that they have used within the last minute
+Unspoken.left(target)      Unspoken.end(target)
+```
+
+A new one takes the place of the old one. What one gets for free (ending something that is on) is never lost. Not saved.
+
+Used by the Darkness Pathway's Unwritten.
+
+## HiddenBlocks: blocks only some can see
+
+HiddenBlocks: these blocks are there only for some. A chest nobody else can find, a door that is not in the wall any more, a whole house. Everybody else sees nothing there, and cannot open, use or break it. No block is touched, so nothing can be lost:
+
+```java
+HiddenBlocks.hide(player, sl, blocks, one -> one == player || Spells.isFriend(player, one))      // who still sees them
+HiddenBlocks.of(player)                             // every block they have hidden in this world
+HiddenBlocks.isHidden(sl, pos)      HiddenBlocks.isHiddenFrom(viewer, pos)
+HiddenBlocks.show(player)                           // all of theirs are back
+HiddenBlocks.showNear(sl, at, 48, owner -> true)    // whoever hid them: how many came back (a power that reveals)
+```
+
+A block still stops whoever walks into it: they feel it and see nothing. For a whole area that looks different: combat/Scenery. They are back when the owner leaves the game or the server stops.
+
+Used by the Darkness Pathway's Erase a Part.
+
+## EffectBan: an effect that does not exist here
+
+EffectBan: one effect does not exist round somebody for a while. Whoever has it loses it, and nobody gets it there: "Regeneration" is crossed out.
+
+```java
+EffectBan.round(player, 24, MobEffects.REGENERATION, 1200)      // 24 blocks round them, wherever they go, for a minute
+EffectBan.isBanned(entity, effect)      EffectBan.end(owner)
+```
+
+It holds for everybody, its owner too. It ends with its owner. Not saved.
+
+Used by the Darkness Pathway's Erase a Part at Sequence 0.
+
+## WhatHappened: the ground remembers
+
+WhatHappened: what people did in a place, for whoever can look back: a medium at a grave, a detective, a scene that stands up out of the ground.
+
+```java
+for (WhatHappened.Deed deed : WhatHappened.near(sl, spot, 16, 12000)) deed.says();       // the last ten minutes, the oldest first
+        // "Klein struck a Zombie (3 times)", "A Creeper died", "Audrey opened a Chest", "Fors used Blink"
+deed.who()   deed.at()   deed.time()   deed.ago(sl)      // "4 minutes ago"
+```
+
+Kept: abilities, blows by or against players, deaths, blocks players broke or placed, and chests, doors and the like they opened. The same deed again in the same place within ten seconds only counts up. A day long, MOST of them, and not saved. Ask Information.blocked(reader, who) before you name somebody. What was cast only: combat/Casts.
+
+Used by the Darkness Pathway's Reveal.
 
 ## LightsOut: lamps that go out for a while
 
@@ -5595,6 +5695,8 @@ ParticleShapes.clearModels(sl, where, tag);
 
 A summoned thing that goes after someone: a raven, a ghost, a wisp, a homing bolt. It flies at its enemy, curves after it when it runs, and hits it on contact. A `Shot` is worked out once and flies straight; a `Seeker` is steered by the server every tick, so its path bends toward wherever its enemy is now.
 
+`Seeker.addLost(entity -> isCutOff(entity))`, once in a static block: no Seeker of anybody follows those (Cut the Ties of the Darkness Pathway).
+
 The one-line version (default speed, turn and life):
 
 ```java
@@ -7041,6 +7143,7 @@ Blocks vanish and come back as they were. For a few blocks or for a whole hill.
 ```java
 EatenBlocks.sphere(player, sl, center, 12, 6000);         // everything within 12 blocks, back after 5 minutes. Returns how many
 EatenBlocks.bowl(player, sl, ground, 24, 6, 8, 6000);     // a hollow: 6 deep in the middle, 2 at the rim, and what stands up to 8 above it
+EatenBlocks.these(player, sl, blocks, middle, 200);        // exactly these: a shaft, a wall, any shape you work out
 EatenBlocks.eat(player, sl, pos, 200);                    // one block, now. False: it stays
 
 EatenBlocks.isEaten(sl, pos);     EatenBlocks.original(sl, pos);     // is it gone, and what stood there

@@ -98,7 +98,10 @@ final class Undertow {
             if (!asleep && !(tide >= Tide.MOUTH && Tide.goesUnder(you, one))) Tide.lower(one, 3);
             if (sequence <= 5) {
                 int ticks = DarknessPathway.holdFor(one, "undertow", DarknessPathway.great(one) ? KEPT / 2 : KEPT);
-                if (ticks > 0) Root.applyOwned(one, "darkness_undertow", ticks, Set.of(RootRestriction.MOVE, RootRestriction.JUMP));
+                if (ticks > 0) {                                                                                  // your spirits keep them down
+                    Root.applyOwned(one, "darkness_undertow", ticks, Set.of(RootRestriction.MOVE, RootRestriction.JUMP));
+                    SpiritsFx.handsHold(sequence <= 2 && you instanceof ServerPlayer player ? Eyes.only(player) : Eyes.all(sl), one, ticks, DarknessPathway.tag("undertow", one));
+                }
             }
             if (out != null && Teleport.of(one).go(sl, out)) DreamsFx.spitsOut(Eyes.all(sl), out);
         }

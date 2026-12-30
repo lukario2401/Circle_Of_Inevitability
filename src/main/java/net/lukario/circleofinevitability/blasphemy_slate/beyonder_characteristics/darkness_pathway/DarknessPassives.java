@@ -63,10 +63,12 @@ final class DarknessPassives {
         }
         player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         if (sequence <= 3) for (LivingEntity one : Spells.alliesAround(player, sl, player.position(), 16)) if (one instanceof ServerPlayer friend) friend.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
-        Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, sequence > 8 ? 0 : 4 + 2 * Math.min(3, 8 - sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8);
+        hearts(player, sequence);
         if (sequence <= 7 && player.tickCount % 100 == 0) Dreaming.meets(player, sl);
         if (sequence == 0) OnlyADream.remembers(player, sl);
     }
+
+    static void hearts(ServerPlayer player, int sequence) { Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, sequence > 8 ? 0 : 4 + 2 * Math.min(3, 8 - sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8); }
 
     /** 3 seconds of sleep count as a whole night, and from Sequence 6 on they fill half of the bar, once a night. */
     private static void naps(ServerPlayer player, ServerLevel sl, int sequence) {
@@ -93,6 +95,8 @@ final class DarknessPassives {
         Mob nearest = null;
         for (Mob mob : sl.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(range), one -> one.getTarget() == player && one.isAlive()))
             if ((sequence == 0 || LightsOut.light(mob) < 8) && (nearest == null || mob.distanceToSqr(player) < nearest.distanceToSqr(player))) nearest = mob;
+        if (nearest == null && sequence <= 6) for (Mob mob : WildSpirits.around(sl, player.position(), range))
+            if (net.lukario.circleofinevitability.combat.Provoked.within(mob, player, 300) && (nearest == null || mob.distanceToSqr(player) < nearest.distanceToSqr(player))) nearest = mob;      // spirits have no target, they have a grudge
         if (nearest != null) DarknessHud.danger(player, nearest.position(), 14);
     }
 

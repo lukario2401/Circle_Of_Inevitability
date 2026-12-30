@@ -477,10 +477,11 @@ final class Spirits {
 
     private static boolean mirror(Out out) {
         ServerPlayer you = out.you;
-        if (!Teleport.canGo(you) || !Phase.enter(you, out.ticks(AWAY), "darkness_mirror")) return false;
+        if (!Teleport.canGo(you) || Phase.isPhased(you)) return false;
         out.stays(AWAY);
+        Later.run(out.sl, SpiritsFx.TOOTH_ANSWERS, () -> { if (!out.over && you.isAlive()) Phase.enter(you, out.left(), "darkness_mirror"); });       // not at once: the cast itself would end it
         SpiritsFx.mirrorOpens(out.eyes(), you.position(), you.getYRot());
-        out.each(2, tick -> Phase.isPhased(you) && "darkness_mirror".equals(Phase.source(you)));
+        out.each(2, tick -> tick <= SpiritsFx.TOOTH_ANSWERS + 2 || Phase.isPhased(you) && "darkness_mirror".equals(Phase.source(you)));
         out.atEnd(() -> {
             BlockPos glass = Spells.reflectionAimed(you, out.sl, MIRROR, MIRROR / 4);
             Vec3 there = glass == null ? null : Teleport.standNear(you, out.sl, Vec3.atBottomCenterOf(glass).add(0, 1, 0), 3);
@@ -497,6 +498,18 @@ final class Spirits {
 
     /** 30% harder against whoever stands in the water, and in your Domain. */
     static float harder(LivingEntity you, LivingEntity target) { return (Tide.of(target) > 0 ? WATER : 1) * (NightDomain.holds(you, you) ? DOMAIN : 1); }
+
+    /** The one that does small things for you without a tap: steers a crescent, keeps watch, says a line. The n-th kind in your teeth, or a Shadow. */
+    static Spirit helper(LivingEntity you, int n) {
+        List<Spirit> all = you instanceof ServerPlayer player ? List.copyOf(Teeth.all(player).keySet()) : List.of();
+        return all.isEmpty() ? Spirit.SHADOW : all.get(n % all.size());
+    }
+
+    /** A blow of a spirit that acts by itself. */
+    static void strikes(LivingEntity you, LivingEntity target, float damage) { DarknessPathway.strike(you, target, DarknessPathway.grown(you, 5, damage) * harder(you, target), DarknessPathway.How.PLAIN); }
+
+    /** The Banshee in your teeth sings along with the Threat of Horror. A creature of this Pathway always has one. */
+    static boolean singsAlong(LivingEntity you) { return DarknessPathway.sequenceOf(you) <= 5 && (!(you instanceof ServerPlayer player) || Teeth.has(player, Spirit.TERROR_BANSHEE)); }
 
     /** How many can be out at once. */
     static int most(int sequence) { return sequence >= 5 ? 2 : sequence == 4 ? 3 : sequence == 3 ? 4 : sequence == 2 ? 6 : sequence == 1 ? 8 : 99; }

@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
+import net.minecraft.world.phys.Vec3;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -82,6 +84,9 @@ final class SingleLine {
             Intentions.Intent begun = Intentions.begunBy(one, sl);
             if (begun == null || !begun.kind().isHarm() || !begun.means(you) || !one.hasLineOfSight(you)) continue;
             SAID.put(you.getUUID(), sl.getGameTime() + BY_ITSELF);
+            Vec3 beside = you.position().add(Spells.rightOf(you));
+            SpiritsFx.spiritAt(Eyes.all(sl), beside, you.getYRot(), Spirits.helper(you, 0), 24, DarknessPathway.tag("says", you));
+            SpiritsFx.spiritSounds(Eyes.all(sl), beside, Spirits.helper(you, 0), .4f);
             says(you, sl, one);
             return;
         }

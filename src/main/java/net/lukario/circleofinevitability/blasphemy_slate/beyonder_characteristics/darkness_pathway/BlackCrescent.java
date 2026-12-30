@@ -103,12 +103,32 @@ final class BlackCrescent {
         if (end.distanceToSqr(at) > .25) path.add(end);
         if (path.size() == 1) path.add(from.add(way.scale(.6)));
         if (path.size() == 2) NightFx.crescent(Eyes.all(sl), from, path.get(1).subtract(from).normalize(), path.get(1).distanceTo(from), night);
-        else NightFx.crescentLed(Eyes.all(sl), path, night);
+        else {
+            NightFx.crescentLed(Eyes.all(sl), path, night);
+            if (you instanceof ServerPlayer player && Teeth.total(player) > 0) led(player, sl, path);
+        }
         int tick = goes(you, sl, path, half, 0, 1);
         if (sequence > 8) return;
         Vec3 turned = path.getLast();
         Later.run(sl, tick, () -> { if (you.isAlive()) NightFx.crescentBack(Eyes.all(sl), turned, from, night); });
         goes(you, sl, List.of(turned, from), half, tick, BACK);
+    }
+
+    /** One of your spirits flies behind it and steers. */
+    private static void led(ServerPlayer you, ServerLevel sl, List<Vec3> path) {
+        String tag = DarknessPathway.tag("leads", you);
+        Eyes eyes = DarknessPathway.sequenceOf(you) <= 2 ? Eyes.only(you) : Eyes.all(sl);
+        SpiritsFx.Spirit spirit = Spirits.helper(you, 0);
+        int tick = 0;
+        for (int i = 1; i < path.size(); i++) {
+            Vec3 to = path.get(i).add(0, -1, 0), way = path.get(i).subtract(path.get(i - 1));
+            if (i == 1) SpiritsFx.spiritAt(eyes, to, Spells.yawOf(way), spirit, 10 + path.size() * 4, tag);
+            else {
+                int at = tick;
+                Later.run(sl, at, () -> eyes.move(tag, to, way));
+            }
+            tick += NightFx.crescentTicks(way.length());
+        }
     }
 
     /** Strikes everybody on the way when it is there. When it arrives. */

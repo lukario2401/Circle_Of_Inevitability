@@ -269,7 +269,10 @@ final class Poems {
         Recital recital = new Recital(you, sl, verse, strength, paid);
         RECITING.computeIfAbsent(you.getUUID(), id -> new ArrayList<>()).add(recital);
         PoemsFx.begins(recital.eyes(), you, verse.look, EVERY, recital.tag());
-        if (strength < 1) PoemsFx.singer(recital.eyes(), you, EVERY * 4 + 10, recital.tag() + "_singer");
+        if (strength < 1) {                                                                                  // one of your spirits recites it
+            PoemsFx.singer(recital.eyes(), you, EVERY * 4 + 10, recital.tag() + "_singer");
+            SpiritsFx.spiritSounds(recital.eyes(), you.position(), Spirits.helper(you, 1), .5f);
+        }
         else if (recital.sequence <= 6) PoemsFx.sings(recital.eyes(), you, EVERY * 4, recital.tag() + "_sings");
         if (verse.look == PoemsFx.Poem.EVENSONG) PoemsFx.evening(recital.eyes(), you, EVERY * 4 + 40, recital.tag() + "_evening");
         return recital;
@@ -433,7 +436,7 @@ final class Poems {
     // ---------- the Threat of Horror ----------
 
     private static void threatens(Recital recital, LivingEntity one, int line) {
-        int ticks = Math.round(((recital.sequence <= 5 ? 80 : 60)) * recital.strength);
+        int ticks = Math.round((Spirits.singsAlong(recital.you) ? 80 : 60) * recital.strength);
         PoemsFx.bloomDies(recital.sequence <= 2 && one instanceof ServerPlayer player ? Eyes.only(player) : recital.eyes(), one);
         boolean moves = one.getKnownMovement().horizontalDistanceSqr() > .0004;
         Moods.horror(recital.you, one, DarknessPathway.grownTime(recital.you, 8, ticks));

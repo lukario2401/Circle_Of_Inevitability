@@ -105,6 +105,8 @@ public final class DarknessKeysGameTests {
         SoulCore.setPathway(p, DarknessPathway.PATHWAY);
         SoulCore.setSequence(p, sequence);
         SoulCore.setSpirituality(p, 1000000);
+        DarknessPassives.hearts(p, sequence);
+        p.setHealth(p.getMaxHealth());
         look(p, 0, 0);
         TestKit.ticking(h, 24);
         p.setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(p.chunkPosition(), 5));
@@ -172,7 +174,7 @@ public final class DarknessKeysGameTests {
     // ---------- all of it, at every Sequence ----------
 
     /** What reaches the tests beside this one. */
-    private static final Set<String> NOT_HERE = Set.of("nightfall", "it_was_only_a_dream");
+    private static final Set<String> NOT_HERE = Set.of("nightfall", "it_was_only_a_dream", "commander_of_spirits", "symbols_of_concealment_and_terror", "tenebrous_heaven", "concealed_world", "reveal");
 
     private static void everything(GameTestHelper h, int sequence) {
         ServerPlayer p = player(h, sequence);

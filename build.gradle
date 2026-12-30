@@ -159,7 +159,8 @@ minecraft {
                 args '--tests', 'circle_of_inevitability:artifact_*'
             }
             if (providers.gradleProperty('onlyTests').isPresent()) {
-                workingDir = layout.buildDirectory.dir('only-gametest')
+                // a folder for each group, so that several groups can run beside each other
+                workingDir = layout.buildDirectory.dir('only-gametest/' + providers.gradleProperty('onlyTests').get().replaceAll('[^a-z0-9_]', ''))
                 args '--tests', 'circle_of_inevitability:' + providers.gradleProperty('onlyTests').get()
                 if (providers.gradleProperty("repeat").isPresent()) args "--repeatCount", providers.gradleProperty("repeat").get()
             }

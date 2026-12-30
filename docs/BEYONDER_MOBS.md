@@ -104,6 +104,15 @@ The abilities mobs have so far:
 | Darkness | Undertow | 7 | like the player's | 8 s | its target has 4 Tide or more. Light keeps it out |
 | Darkness | Nightmare Limbs | 7 | like the player's | 35 s | its target is within 12 blocks: four limbs for 20 seconds, each can be torn off |
 | Darkness | Pacify | 6 | like the player's | 21 s | its target is within 14 blocks and in sight |
+| Darkness | Requiem | 6 | 4 s of standing still, then a Knell | 16 s | its target is within 16 blocks and in sight |
+| Darkness | Knell | 6 | like the player's | 7 s | its target is within 24 blocks and in sight. It goes on to whoever is Calm |
+| Darkness | Tap a Tooth | 5 | 6 and the mark of the spirit | 6 s | its target is within 20 blocks and in sight, five times in all. The spirit strikes where you stood: step away |
+| Darkness | Wild Hunt | 5 | half of the player's | 30 s | two spirits or more are left in its teeth |
+| Darkness | Dark Mist | 4 | like the player's | 35 s | it has less than 70% health |
+| Darkness | Erase a Part | 2 | your legs, 4 s | 25 s | its target is within 20 blocks and in sight |
+| Darkness | Cross Out | 2 | like the player's | 8 s | its target is within 22 blocks and in sight. It stands still while it draws |
+| Darkness | Unwritten | 2 | like the player's | 20 s | its target is a player within 32 blocks and in sight |
+| Darkness | Reveal | 2 | like the player's | 20 s | its target is hidden |
 | Darkness | Wolf's Jaws | 4 | like the player's | 6 s | its target is within 28 blocks and in sight. Keep moving |
 | Darkness | Night Domain | 4 | like the player's | 50 s | its target is within 12 blocks: black water inside. Shoot from outside |
 | Darkness | Demonic Wolf | 4 | like the player's | 2 min | it has less than 60% health |

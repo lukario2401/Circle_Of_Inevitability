@@ -27,7 +27,8 @@ import java.util.UUID;
 final class DreamWalk {
 
     static final int LONGEST = 72000, EACH_SECOND = 45, FALSE = 100, HORROR = 40;
-    static final double SEES = 64, PASSES = 4, FIGHTS = 4;
+    static final double SEES = 64, PASSES = 4, FIGHTS = 4, GUARDS = 6;
+    static final float GUARD = 5;
     private static final Map<UUID, Long> SAVED = new HashMap<>();
     private static final int REST = 6000;
 
@@ -50,7 +51,7 @@ final class DreamWalk {
             return AbilityWheel.Result.FREE;
         }
         String tag = DarknessPathway.tag("soul", player);
-        Vec3 at = player.position(), over = at.subtract(Vec3.directionFromRotation(0, player.getYRot()).scale(1.8)).add(0, 1.3, 0);
+        Vec3 stood = player.position(), at = stood, over = at.subtract(Vec3.directionFromRotation(0, player.getYRot()).scale(1.8)).add(0, 1.3, 0);
         if (sl.noCollision(player, player.getBoundingBox().move(over.subtract(at)))) at = over;                         // it rises out of the body and sees it lie there
         Elsewhere walk = Elsewhere.look(player, sl, at).roams(DarknessGrowth.SOUL.at(sequence)).lasts(LONGEST).endsOn(one -> one.tickCount % 20 == 0 && !Spells.paySpirituality(one, EACH_SECOND))
                 .onBack(() -> {
@@ -62,7 +63,7 @@ final class DreamWalk {
                     SAVED.put(one.getUUID(), sl.getGameTime() + REST);
                     return true;
                 });
-        if (sequence > 0) walk.lies().wakesWhenStruck();
+        if (sequence > 0) walk.lies().wakesWhenStruck().body(kit -> kit.onBeat(body -> guards(player, body, stood)));
         else walk.body(kit -> kit.onBeat(body -> fights(player, body)));                                                 // your body goes on fighting while you walk
         if (!walk.go()) return DarknessPathway.refuse(player, "You cannot leave your body here.");
         if (Elsewhere.body(player) instanceof LivingEntity body) {
@@ -73,6 +74,20 @@ final class DreamWalk {
             }
         }
         return AbilityWheel.Result.DONE;
+    }
+
+    /** From Sequence 5 on two of your spirits stand beside your body and strike whoever comes near it. */
+    private static void guards(ServerPlayer player, LivingEntity body, Vec3 at) {
+        if (DarknessPathway.sequenceOf(player) > 5 || !(body.level() instanceof ServerLevel sl)) return;
+        List<LivingEntity> near = Spells.enemiesAround(player, sl, at, GUARDS).stream().filter(one -> one != body).sorted(Comparator.comparingDouble(body::distanceToSqr)).limit(2).toList();
+        for (int i = 0; i < 2; i++) {
+            Vec3 stands = at.add(Vec3.directionFromRotation(0, body.getYRot() + (i == 0 ? 90 : -90)).scale(1.4));
+            LivingEntity enemy = i < near.size() ? near.get(i) : null;
+            SpiritsFx.spiritAt(DarknessPathway.sequenceOf(player) <= 2 ? Eyes.only(player) : Eyes.all(sl), stands, enemy == null ? body.getYRot() : Spells.yawOf(enemy.position().subtract(stands)), Spirits.helper(player, i), 28, DarknessPathway.tag("guard" + i, player));
+            if (enemy == null) continue;
+            SpiritsFx.riderStrikes(Eyes.all(sl), enemy, Spells.yawOf(enemy.position().subtract(stands)));
+            Spirits.strikes(player, enemy, GUARD);
+        }
     }
 
     private static void fights(ServerPlayer player, LivingEntity body) {

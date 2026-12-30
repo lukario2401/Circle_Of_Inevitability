@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/darkness_pathway/`. Looks and so
 
 Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DarknessGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** keys 1 to 3 with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the passives of Sequences 9 and 8 and what they grow into, and the creatures for these keys. **To come:** keys 4 to 7 (spirits, concealment, misfortune, horror), the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The three keys that are there do not wait for them.
+**Built:** keys 1 to 5 with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the spirits that wander at night, the passives of Sequences 9, 8 and 6 and what they grow into, and the creatures for these keys. **To come:** keys 6 and 7 (misfortune, horror), the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The keys that are there do not wait for them.
 
 ## Built
 
@@ -17,10 +17,15 @@ Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a
 | Calm and Horror | `Moods` |
 | Who sleeps, why, what wakes them and what happens then | `Sleepers` |
 | Every step and every number per Sequence | `DarknessGrowth` (on `menu/GrowthList`) |
-| The three keys, prices, damage and holds | `DarknessPathway` |
+| The keys, prices, damage and holds | `DarknessPathway` |
 | Key 1, Night (9) | `BlackCrescent`, `Lamps` (on `combat/LightsOut`), `AskTheNight`, `BlackHair`, `WolfsJaws`, `NightDomain`, `DemonicWolf`, `SwordOfDarkness`, `Endings` (Nightfall, Eternal Rest, Reap, the Destination) |
 | Key 2, Midnight Poems (8) | `CrimsonCry`, `SingleLine`, `Poems` |
 | Key 3, Dreams (7) | `Undertow`, `NightmareLimbs`, `Dreaming`, `DreamShapes`, `DreamWalk` (on `combat/Elsewhere`), `NightmareWorld`, `OnlyADream` |
+| Key 4, Spirits (6) | `Requiem`, `Knell`, `TapTooth` (sealing, tapping, breaking), `WildHunt`, `Bloodlines`, `Commander` (and Call the Spirit Out) |
+| The ten spirits: where they wander, what they do, their marks | `Spirits` |
+| Which of them sit in your teeth | `Teeth` (saved with the player) |
+| The ones that wander at night | `WildSpirits` (on `status/SeenBySome`) |
+| Key 5, Concealment (4) | `DarkMist`, `CutTheTies`, `CrossOut` (on `combat/Stroke`), `Erase`, `ErasePart` (on `combat/HiddenBlocks`, `EatenBlocks`, `status/EffectBan`), `Unwritten` (on `combat/Unspoken`), `Reveal` (on `combat/WhatHappened`), `ConcealedWorld`, `Symbols`, `TenebrousHeaven` |
 | By itself | `DarknessPassives` |
 | What you chose last, and whom you have met | `Kept` (saved with the player) |
 | Beyonder mobs | `DarknessMobs` |
@@ -114,6 +119,67 @@ Pulling is slow by itself when they are farther away than the fast reach and hav
 | **Their Own Death** | 3 | They dream that they die. A creature with less than a third of its health does. Everybody else takes 50 damage, players and bosses never more than a quarter of their health. |
 | **No Morning** | 0 | The dream has no end. When you or anybody else strikes them, the blow hits and the dream goes on, for 20 seconds. |
 
+## Key 4: Spirits
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Requiem** | 6 | 700 | You hum. The enemy you look at within 24 blocks and everybody within 3 blocks of it are laid to rest for 4 seconds: they stand still, are Calm and sense nothing. Undead and spirits rest for 8 seconds, and afterwards they leave you alone until you strike them. On a friend it ends fear, rage and madness and heals 1 a second for 10 seconds. |
+| **Knell** | 6 | see below | A bell nobody can see rings once beside the enemy you look at. It strikes the soul: armour and shields do not matter, and spirits and undead take double. It goes on to everybody within 4 blocks who is Calm, in Horror or asleep. What dies of it rests: it does not rise again, does not split and does not burst. |
+| **Seal a Spirit** | 5 | 1 500 | A spirit that has less than a quarter of its health left, or that sleeps, goes into one of your teeth when you look at it. You have room for four, and for five once the potion is digested. A spirit above your own level breaks out again. |
+| **Tap a Tooth** | 5 | by spirit | Tap a tooth, and its spirit comes out and does what it does. Two can be out at once. Sneak or choose it here to pick the tooth; each spirit has its own price. |
+| **Wild Hunt** | 5 | see below | All your spirits break out together, and two shades of your own with them. They ride down a lane 5 blocks wide and 20 long. Each strikes everybody in it once and leaves its own mark. |
+| **Break a Tooth** | 4 | 6 000 | The spirit bursts where you look, up to 24 blocks away: 30 damage to everybody within 8 blocks, and all of them get its mark. The spirit is gone, and the tooth grows back empty. |
+| **Bloodline** | 4 | 5 000 | The power that came with the blood you advanced with. It works on spirits, on the undead and on everything without a body. |
+| **Commander of Spirits** | 1 | 36 000 | All natural spirits and undead within 64 blocks fall asleep on the spot. After 2 seconds they open their eyes and are yours for 5 minutes. Wandering spirits go into your teeth. Bosses among them only sleep for 6 seconds. |
+| **Call the Spirit Out** | 0 | 60 000 | You pull the Spirit Body out of one enemy within 32 blocks. For 6 seconds there are two of them: a body with nobody in it, which takes three times the damage, and a spirit beside it that can do nothing. If the body dies first, the spirit goes into your tooth. Players and bosses are only pulled out for 3 seconds. |
+
+**Teeth.** Each holds one spirit: 4 at Sequence 5 (5 once the potion is digested), 32 at 4, no limit from 3 on. A tapped spirit goes back into its tooth. It hits 30% harder whoever stands in the Tide, and 30% harder in your Night Domain.
+
+| Spirit | Where | From | Price | Tapped | Its mark in the Hunt |
+|---|---|---|---|---|---|
+| **Severed Hands** | plains | 5 | 500 | Two pale hands hold something fast for 4 seconds, up to 24 blocks away: an enemy, a door, a portal. Things that lie there or fall, and friends, they bring to you. | They take the weapon out of a hand for 2 seconds. |
+| **Mud Spirit** | swamps | 5 | 600 | It wraps itself around you, you sink into the ground and move through it three times as fast as you run, for 10 seconds. Tap it again to come up. | 2 Tide. |
+| **Feather Spirit** | windswept hills | 5 | 700 | You fly for 20 seconds, and no fall hurts you. | It throws them 5 blocks up. |
+| **Shapeshifting Spirit** | dark forests | 5 | 800 | It takes your shape and your place. The next enemy who strikes you strikes the spirit, and you stand 4 blocks behind them. | They strike each other next. |
+| **Terror Banshee** | high peaks | 5 | 900 | A beautiful face, a rotten body and the wings of an eagle. She drinks an enemy's mind for 6 seconds: 3 damage and a twentieth of its spirituality every second, and Horror. | Horror for 4 seconds. |
+| **Shadow** | deep caves | 5 | 600 | It lies down over your own shadow. As long as you stand in the dark, nobody sees you, for 12 seconds. | It puts out what they carry. |
+| **Wraith** | mansions and other ruins | 5 | 1000 | It goes into an enemy. For 3 seconds, players and bosses 1, you decide where that body walks and whom it strikes: look there. | The blow ignores armour. |
+| **Lamplighter** | villages | 5 | 700 | It collects every light within 16 blocks. Then it throws them all at one enemy: 1 damage for each light, 12 at most. | It blinds for 2 seconds. |
+| **Evil Spirit** | soul sand valleys | 4 | 3000 | It fights for you for 60 seconds, with 60 health and 12 damage. If your Night falls below 3 it turns on you. | Its blow does double. |
+| **Intangible Spirit** | ice spikes | 3 | 6000 | It wraps itself around you and carries you into the Mirror World for 8 seconds. Nobody reaches you there. Tap it again, or wait, and you come out of the glass, ice or still water nearest to where you look, up to 64 blocks away. | It strikes a second time from behind. |
+
+They wander at night, one or two at a time, near whoever can see them (Sequence 6 and stronger), and leave alone whoever leaves them alone. What dies of your Knell leaves its spirit too. Whatever else you seal becomes one of the ten: an Allay a Feather Spirit, the undead Wraiths, most others a Shadow (`WildSpirits.LIKE`).
+
+**Bloodline.** It works on spirits, the undead and what has no body. Until the ritual of Sequence 4 decides it, you choose in the list.
+
+| Blood | What it does |
+|---|---|
+| **Evernight** | Everyone who sees you lies down and sleeps for 3 seconds. |
+| **Death** | One of them serves you for 30 seconds. |
+| **Eternal Blazing Sun** | One beam of clean light, 60 damage. For 5 seconds your own Night is 0. |
+| **Lord of Storms** | Lightning that only strikes what has no body, and jumps between five of them for 25. |
+| **God of Knowledge** | You read its name. For 20 seconds everybody on your side does half as much damage again to it. |
+| **God of Steam** | You nail one into the thing in your hand: for 10 minutes it digs faster, and every 3 seconds a blow with it leaves the mark of that spirit. |
+| **Earth Mother** | Roots hold everything without a body within 8 blocks for 5 seconds. |
+| **God of Combat** | For 30 seconds your hand and your weapon strike spirits as if they were flesh, and a quarter harder. |
+
+## Key 5: Concealment
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Dark Mist** | 4 | 5 000 | A dreamy dark mist hides who you are and what you look like, for 12 seconds. No name, no outline, and creatures lose you. The first blow you strike out of the mist does double, gives 2 Tide and ends it. Look at a friend to put it around them. |
+| **Cut the Ties** | 4 | 6 000 | You wrap yourself or the friend you look at in darkness, and every mystical tie to them breaks: curses that work from afar, marks, threads, control, trackers. For 2 minutes nobody can find or divine them, and no homing shot follows them. |
+| **Cross Out** | 2 | see below | For one second a pencil follows your eyes. Everything the line crosses within 24 blocks is crossed out: armour does not help, and the pieces it crossed do not protect for 5 seconds. Blocks on the line are gone for 5 seconds. |
+| **Erase** | 2 | 20 000 | You rub an enemy within 24 blocks out of the world for 8 seconds, players and bosses for 4. It cannot touch anything, and nothing touches it. Without anybody in front of you, you erase yourself: it costs 900 a second, and the first thing you do ends it. |
+| **Erase a Part** | 2 | 14 000 | You only rub out what you are aiming at, for 8 seconds, on players and bosses 4. The head: it sees and hears nothing. The arms: it cannot strike or use anything. The legs: it cannot move. The body: armour protects nothing. A shot never existed; if you look at nothing, that is the next one at you. The ground: a hole of 8 by 8 blocks, 12 deep. A chest, a door or a wall: hidden from everybody but you and your friends until you take it back. |
+| **Unwritten** | 2 | 18 000 | You put your finger on whatever an enemy within 32 blocks is about to do. The next ability it uses within 10 seconds is rubbed out before it takes effect, and the price is gone. Laws and edicts count too. |
+| **Reveal** | 2 | 12 000 | Within 48 blocks everything hidden comes out. Look down at the ground, and you see what happened here in the last 10 minutes. Look at a Beyonder creature with less than a fifth of its health, and its characteristic comes out of it, clean. |
+| **Concealed World** | 2 | 28 000 | You pull all enemies within 8 blocks of the spot you look at into a monastery under a crimson moon, and go along if you like. Your Night is 10 there and the Tide does not fall. The key brings you back, and they stay sealed for 5 minutes, players and bosses for 60 seconds. There is a way out: the moon is reflected in the well. |
+| **Symbols of Concealment and Terror** | 0 | 60 000 | For 10 seconds you are hundreds of crimson signs in the dark, 48 blocks around. Nothing can hit a sign. Whoever is among them is silent and in Horror and sees neither the exit nor their friends. You drift among the signs, and where you are at the end you stand. |
+| **Tenebrous Heaven** | 0 | 78 000 | Your Divine Kingdom. 128 blocks around you are not in the world any more: nobody finds them, no map shows them, and whoever walks in by chance comes out on the other side. Friends come in through any dark doorway. Whoever you throw in stays. |
+
+**Concealed World**: its list says whether you go along or stay outside. **Erase** at Sequence 0: its list says whether creatures come back. **Erase a Part** at Sequence 0: its list has the effects you can cross out by name. **Tenebrous Heaven**: its list is Take this place, Go there or back, Throw somebody in (39 000), Let them all go, Give the place back.
+
 ## Numbers
 
 | Sequence | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
@@ -138,6 +204,14 @@ Pulling is slow by itself when they are farther away than the fast reach and hav
 | Undertow: price | | | 260 | 800 | 2200 | 5000 | 9000 | 14000 | 19000 | 26000 |
 | Nightmare Limbs: damage of a strike | | | 3 | 4 | 5 | 7 | 9 | 12 | 16 | 21 |
 | Nightmare Limbs: price | | | 240 | 500 | 900 | 2400 | 3400 | 5000 | 6500 | 8000 |
+| Knell: damage | | | | 14 | 19 | 26 | 35 | 47 | 62 | 82 |
+| Knell: price | | | | 650 | 1500 | 3200 | 5800 | 8500 | 11500 | 15000 |
+| Wild Hunt: riders at most | | | | | 5 | 8 | 10 | 12 | 14 | 16 |
+| Wild Hunt: damage of each | | | | | 6 | 6 | 7 | 8 | 9 | 11 |
+| Wild Hunt: price | | | | | 2200 | 5000 | 9000 | 14000 | 19000 | 26000 |
+| Break a Tooth: damage | | | | | | 30 | 40 | 54 | 73 | 98 |
+| Cross Out: damage | | | | | | | | 48 | 65 | 88 |
+| Cross Out: price | | | | | | | | 13000 | 18000 | 24000 |
 | Pull into a Dream: reach | | | 16 | 24 | 32 | 40 | 48 | 56 | 64 | everywhere |
 | Pull slowly: reach | | | 48 | 72 | 96 | 160 | 192 | 224 | 256 | everywhere |
 | Walk in Dreams: how far | | | 96 | 128 | 160 | 512 | 640 | 768 | 1000 | 1000 |
@@ -151,6 +225,7 @@ Everything else grows by a share for each Sequence (`DarknessPathway.grown`, `gr
 |---|---|
 | 9 | **Sleepless**: no phantoms, and 3 seconds in a bed are a whole night. **Eyes of the night**: you see in the dark. **Feeling for danger**: the edge of the screen turns crimson on the side of whoever hunts you in the dark |
 | 8 | **Trained by night**: your own blows and shots are 15% stronger, 5% more at 7, 6 and 5, and you climb walls. In the deep night one blow breaks a door |
+| 6 | **You see spirits**: those that wander at night are there for you and for nobody else, everybody else only feels cold. From 4 on they tell you what lies hidden within 64 blocks, at 1 they bow. Feeling for danger warns you of them too |
 | 4 | Blindness and Darkness do not take, the Night mends you |
 
 ## Creatures of this Pathway
@@ -162,9 +237,11 @@ Each can be beaten by noticing one thing.
 | 9 | Puts out the torch beside you, then throws a Black Crescent | More than one light. Step aside: the crescent flies straight |
 | 8 | Stands still and recites: silver letters fly around it. A Crimson Cry between poems | Hit it, and the poem is over |
 | 7 | Black limbs, and once you stand in water to the knees the Undertow | Get into the light as soon as your feet are wet |
-| 6 | Pacify | The same as at 8, but only silence and death stop it now: go out of reach |
+| 6 | It hums, and you and your wolves stand still. Then a bell rings beside you. Pacify too | Do not stay calm: strike something. Out of its reach no poem works |
+| 5 | It clicks its teeth, and each time another spirit comes out. Once all of them ride at you | Step away from the spirit before it strikes, and count: after the fifth it has nothing left |
 | 4 | Black jaws under you, darkness that runs out of it like water, and a wolf with eight legs when it is hurt | Do not stand still. Stay outside the darkness and shoot |
 | 3 | Draws a bone sword, and everybody hears it. Four waves | You have one second: a ward, or light of 12 and more |
+| 2 | It is not there, and then your legs are not there either. A pencil line crosses you out, and the next thing you do comes to nothing | Look for the pencil: it stands still for a second while it draws |
 | 0 | Lifts a scythe for a second, then half a circle of 48 blocks | Get behind it |
 
 ## Add your own
@@ -188,17 +265,40 @@ DarknessPathway.hold(you, target, "my_hold", 7, 60);       // ticks it lasts on 
 Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(target)
 ```
 
+**A spirit** is one constant in `SpiritsFx.Spirit` (look, name, icon, voice, Sequence) and one block in `Spirits`. The list of teeth, wandering, sealing, bursting, the hunt and the guide follow from it:
+
+```java
+spirit(Spirit.MUD_SPIRIT, 600, "It wraps itself around you...", "2 Tide.")
+        .wanders("swamps", (sl, at) -> biome(sl, at, Biomes.SWAMP))
+        .tapped(out -> { ...; return out.stays(200); })      // false: there was nothing for it to do, and nothing is paid
+        .needed(you -> ...)                                   // from Sequence 1 on it comes by itself then
+        .mark((you, target, sl) -> Tide.raise(you, target, 2));
+```
+
+**A blood** is one constant in `SpiritsFx.Blood` and one `blood(...)` in `Bloodlines`. The ritual gives it with `Bloodlines.gives(player, blood, extra)`. **A part of a body** is one constant in `ConcealmentFx.Part` and one line in `ErasePart.gone`; **an effect to cross out** one line in `ErasePart.EFFECTS`. **What sits in the teeth of a creature**: `DarknessMobs.TEETH`.
+
 **Another power for its creatures** is one `MobAbilities.register(...)` in `DarknessMobs`, with an `.entry` of its own. **Another Pathway or a sealed artifact** can use `Tide`, `Moods` and `Night`: all three are public, with examples at the top of the class. `Tide.addFlow` makes the water rise or fall for a reason of yours, `Tide.addFloor` says who never goes under.
 
-**A key** (for keys 4 to 7): a wheel like `nightKey()`, its place in `DarknessPathway.keys()`, its method beside `darknessKeyOne`, one line in `PathwayAbilities`, `SKeyPressAbility…Used` and `AbilityCatalogBootstrap`, its cards in `DarknessGuide`.
+**A key** (for keys 6 and 7): a wheel like `nightKey()`, its place in `DarknessPathway.keys()`, its method beside `darknessKeyOne`, one line in `PathwayAbilities`, `SKeyPressAbility…Used` and `AbilityCatalogBootstrap`, its cards in `DarknessGuide`.
 
 ## Settings of a server
 
-`darknessPutsOutLights`: false, and lamps stay as they are. `darknessWaterOnScreen`: false, and players see the water on them only as a small gauge. `darknessBlackScreen`: false, and the screen only gets darker when somebody goes under. Lamps are blocks that come back by themselves, also after a restart, and nothing is touched where mobGriefing or the spawn protection forbid it.
+`darknessPutsOutLights`: false, and lamps stay as they are. `darknessWaterOnScreen`: false, and players see the water on them only as a small gauge. `darknessSpiritsWander`: false, and no spirits come by themselves. `darknessErasesBlocks`: false, and Cross Out and Erase a Part leave the ground and all buildings alone. `darknessBlackScreen`: false, and the screen only gets darker when somebody goes under. Lamps are blocks that come back by themselves, also after a restart, and nothing is touched where mobGriefing or the spawn protection forbid it.
 
 ## Where it differs from the design
 
-- Steps that need spirits (Ask the Night shows the dead, the Lamplighter) do what they can without them until key 4 is there.
+- The small things spirits do for keys 1 to 3 (steer a crescent, keep watch, say a line) also work with empty teeth: a shadow does them. Only the second more of the Threat of Horror needs the Banshee in your teeth.
+- Severed Hands also bring loose things and friends. A Mud Spirit lets go as soon as you come out of the ground. A Wraith walks where you look. Wandering spirits have a body with health that can be struck.
+- Pulling a servant out of its master takes one servant at a time. Of the Banshee and the Evil Spirit an enemy can strike the body, the others have none while they work.
+- God of Steam nails neither bosses, players nor the living.
+- Commander of Spirits lets its servants go after 5 minutes, it does not kill them.
+- Dark Mist from Sequence 2 on: the lure is a figure of mist with its own health.
+- Cross Out and Erase at Sequence 0 follow your eyes for one second after the press; no key has to be held. The next shot that never existed is waited for 10 seconds.
+- Erase a Part at Sequence 1 takes the part beside the one you aimed at. It cannot erase a river. A hidden wall still stops whoever walks into it.
+- Unwritten at Sequence 0: what they have used within the last minute fails for 30 seconds.
+- Reveal shows what happened as a list, not as figures that move. It remembers only since the server started.
+- Concealed World: 10 minutes at most with you inside. Everybody is back when you leave the game or the server stops.
+- Tenebrous Heaven is a real place in your world. Friends can enter, and it is hidden, only while you are in the game; the place itself is remembered. New monsters in it vanish.
 - Nightfall always brings the same moon; there is no choice of one.
 - Nightmare Limbs carry somebody, not a chest.
 - Eyes of the night does not take away fog, nor outline the concealed. Ask the Night shows them at Sequence 2.
@@ -206,7 +306,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 63, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss.
+`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 111, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss.
 
 ## How each ability grows
 
@@ -214,6 +314,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 - 8: Calm and Horror raise it by themselves.
 - 7: Whoever is under dreams, and only a blow that takes a fifth of their health wakes them.
 - 6: Spirits and everything else without a body sink as well, and the undead sink twice as fast.
+- 5: Your spirits hit whoever stands in it 30% harder.
 - 4: It rises without your touch, because your Night Domain is made of it.
 - 3: Whoever goes under does not come up again: a creature melts, and everybody within 5 blocks gets 3 more. Players lose a quarter of their health, bosses a tenth.
 - 2: Nobody misses whoever went under.
@@ -224,7 +325,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 - 8: At the end of its way it turns around and comes back through everybody for half.
 - 7: Whoever sleeps takes double and sleeps on.
 - 6: Half of its damage ignores armour, and it hits what has no body.
-- 5: It is steered: it bends up to 45 degrees toward the next enemy.
+- 5: One of your spirits steers it: it bends up to 45 degrees toward the next enemy.
 - 4: It rises from any dark spot within 6 blocks of the enemy you look at, behind its shield if you like.
 - 3: Whoever it hits is in Horror for 2 seconds.
 - 2: The hit does not show and nobody knows they were struck. All hidden wounds open together at your next other attack, or after 8 seconds, and do a quarter more.
@@ -235,7 +336,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 - 8: Everything within 5 blocks of the light goes out.
 - 7: Torches in hands go out too, and burning creatures and Blazes take 10 damage.
 - 6: Where the light was, a patch of pitch darkness stays for 10 seconds, and in it your Night is 10 even at noon.
-- 5: Something keeps watch: whatever is lit within 24 blocks in the next 30 seconds goes out again.
+- 5: A spirit keeps watch: whatever is lit within 24 blocks in the next 30 seconds goes out again.
 - 4: A whole house: 16 blocks, and through walls.
 - 3: Whoever stood in that light is in Horror for 3 seconds.
 - 2: Nobody notices that it got dark.
@@ -245,8 +346,8 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 **Ask the Night**
 - 8: You see how much health they have left.
 - 7: You see who is asleep, and what they dream about.
-- 6: It shows spirits, and whoever is close to losing control.
-- 5: It stays with the one you look at for 2 minutes, wherever they go.
+- 6: It shows spirits, those that wander at night too, and whoever is close to losing control.
+- 5: A spirit stays with the one you look at for 2 minutes, wherever they go.
 - 4: A thin line runs from each enemy to the one it wants to strike next.
 - 3: They feel that something looks at them, and are in Horror for 2 seconds.
 - 2: Nothing stays hidden: not the invisible, not the concealed.
@@ -288,7 +389,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 **Every poem**
 - 7: 14 blocks. You need no throat: no silence, no water and no blow stops you.
 - 6: 16 blocks. You sing: it goes on for 4 seconds after you stopped, and spirits and undead hear it too.
-- 5: 20 blocks. You do something else meanwhile, and a second poem is recited for you at half strength.
+- 5: 20 blocks. You do something else meanwhile, and a spirit recites a second poem for you at half strength.
 - 4: 28 blocks, and all of your Night Domain. Stuffed ears do not help any more.
 - 3: 64 blocks, a whole village. The light gets dim.
 - 2: 80 blocks. Whoever comes within 8 blocks of you and has not struck you yet is Calm.
@@ -308,7 +409,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 **A Single Line**
 - 7: 24 blocks.
 - 6: It also wakes a friend from charm, sleep or fear.
-- 5: It is said for you when somebody aims at you, once every 20 seconds.
+- 5: A spirit says it for you when somebody aims at you, once every 20 seconds.
 - 4: Three enemies.
 - 3: They are in Horror for 2 seconds.
 - 2: What it breaks off is spent: they can begin no power for 6 seconds.
@@ -342,7 +443,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 
 **The Threat of Horror**
 - 6: It goes through helmets and walls.
-- 5: Horror for 1 more second.
+- 5: The Banshee in your teeth sings along: Horror for 1 more second.
 - 4: What they run into in the dark hurts them for 10.
 - 3: Those five Sequences below you, and creatures with less than 20 health, can die of it.
 - 2: Each of them believes they are the only one who hears it.
@@ -359,7 +460,7 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 
 **Undertow**
 - 6: Ghosts and people who turned into mist come along.
-- 5: It keeps them down at that spot for one second more.
+- 5: Your spirits keep them down at that spot for one second more.
 - 4: It takes everybody in your Night Domain, however far away.
 - 3: Whoever dies in it becomes water, and everybody near gets 3 Tide.
 - 2: Nobody sees or hears it, and it spits them out wherever you look within 32 blocks, high up in the air too.
@@ -394,8 +495,8 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 - 0: Two shapes at once: the last two you chose.
 
 **Walk in Dreams**
-- 6: 128 blocks. You can sing out there.
-- 5: 160 blocks. Two shades guard your body, and you see nothing false afterwards.
+- 6: 128 blocks. You can sing out there: Requiem and Knell work from your soul.
+- 5: 160 blocks. Two of your spirits guard your body and strike whoever comes within 6 blocks of it, and you see nothing false afterwards.
 - 4: 512 blocks. Sneak while you go back, and you wake up where your soul is.
 - 3: 640 blocks. Sleepers you come past are in Horror.
 - 2: 768 blocks. Nobody finds your body meanwhile.
@@ -407,6 +508,94 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 - 1: 96 blocks. What goes wrong in it goes wrong outside too: everybody leaves it with 2 Misfortune.
 - 0: 128 blocks, and it stays until you end it.
 
+**Requiem**
+- 5: Your spirits hum along: 1 more second for each that is out.
+- 4: You put out a point of light, and for 8 seconds a ball of the deepest darkness stands there, 8 blocks around, in which voices recite. Whoever is in it gets 1 Tide a second. Spirits are at peace for good.
+- 3: 16 blocks.
+- 2: Your presence is enough: whoever comes within 8 blocks and has not struck you is laid to rest.
+- 1: Their bad luck stays awake: 1 Misfortune for every second they rest, 4 at most.
+- 0: 48 blocks around you, at a glance.
+
+**Knell**
+- 5: Whoever dies of it leaves its spirit standing there for 10 seconds, and you can seal it.
+- 4: It puts out the light of the soul: the strongest good effect on them ends.
+- 3: Whoever survives it is in Horror for 3 seconds.
+- 2: It hits what nobody can hit: the invisible, people of mist, and those in other worlds next to this one.
+- 1: It rings 10% harder for each spirit and undead that serves you, up to 50%.
+- 0: It rings for everybody within 48 blocks who is Calm, in Horror or asleep.
+
+**Seal a Spirit**
+- 4: One spirit for every tooth you have, and that is 32.
+- 3: No limit any more, and half of its health left is enough.
+- 2: You pull spirits out of others: look at a friend who is controlled and they are free, look at a master of servants and it loses one.
+- 1: The undead count as spirits.
+- 0: Any spirit that is not above you comes when you call it, from 48 blocks.
+
+**Tap a Tooth**
+- 4: Three can be out at once, and each stays half as long again.
+- 3: Four at once. A second tap while it is out makes it do it again, for half the price.
+- 2: Six at once, and nobody sees them but you.
+- 1: Eight at once. They come by themselves when you need them.
+- 0: All at once. What is in your teeth works without a tap: with a Feather Spirit you fly, with a Mud Spirit you sink into the ground when you sneak and look down, and with a Shapeshifting Spirit no creature strikes you first.
+
+**Wild Hunt**
+- 4: 24 blocks and 8 riders. You ride along if you like: you cross the whole lane, and nothing can hit you until you arrive.
+- 3: 28 blocks and 10 riders. They ride through walls, and whoever runs away from them is struck twice.
+- 2: 32 blocks and 12 riders. Nobody sees it coming, it is only a cold wind.
+- 1: 36 blocks and 14 riders. Spirits that wander near by join in, and at the end it turns around and comes back for half.
+- 0: 40 blocks and 16 riders. It hunts by itself for 20 seconds: every 5 seconds it rides to the next enemy within 48 blocks.
+
+**Break a Tooth**
+- 3: They are in Horror for 3 seconds as well.
+- 2: The spirit is not lost: at the next dusk it is back.
+- 1: Two teeth at once.
+- 0: Four teeth at once.
+
+**Bloodline**
+- 3: Half as strong and half as long again.
+- 2: It also works on people who have turned into mist, shadow or light.
+- 1: It works on everybody who has a spirit, at half strength.
+- 0: It works on everybody.
+
+**Commander of Spirits**
+- 0: 128 blocks, bosses sleep for 60 seconds, and what serves you stays with you.
+
+**Dark Mist**
+- 3: Whoever walks into it is in Horror.
+- 2: You are not in the mist any more: it stays behind as a lure, you are erased, and the blow out of it does three times as much.
+- 1: Whoever strikes at the mist gets 2 Misfortune.
+- 0: For you and all friends within 32 blocks.
+
+**Cut the Ties**
+- 3: Whoever held the other end is in Horror for 4 seconds.
+- 2: You follow the tie back and see who held it, and where.
+- 1: Whoever tries to find you gets 2 Misfortune each time.
+- 0: Nothing can be tied to you any more.
+
+**Cross Out**
+- 1: Wards, barriers and domes on the line are gone, and cannot be put up again for 30 seconds.
+- 0: Draw a second line within 3 seconds: whoever both have crossed takes three times as much.
+
+**Erase**
+- 1: They come back where you look at that moment, up to 32 blocks away, and bring 3 Misfortune with them.
+- 0: Everybody your eyes meet for one second. Creatures do not come back at all if you do not want them to.
+
+**Erase a Part**
+- 1: Two parts at once, and 128 blocks of a wall.
+- 0: A whole house, 32 blocks of ground, or one effect: cross out Regeneration, and nobody near you regenerates for a minute.
+
+**Unwritten**
+- 1: The next two abilities, and whoever tried pays double.
+- 0: For 30 seconds more, nothing it has already used in this fight works a second time.
+
+**Reveal**
+- 1: What happened here goes back a whole day, and everybody near you sees it.
+- 0: 128 blocks, and what you revealed cannot be hidden again for 5 minutes.
+
+**Concealed World**
+- 1: They are sealed twice as long, and the well moves once.
+- 0: All enemies you see within 48 blocks.
+
 **Sleepless**
 - 6: A nap fills half of your bar, once a night.
 - 3: Friends within 16 blocks do not have to sleep either.
@@ -416,8 +605,13 @@ Tide.raise(you, target, 2);     Moods.horror(you, target, 60);     Sleepers.of(t
 
 **Feeling for danger**
 - 8: 24 blocks.
+- 6: Spirits too.
 - 4: You smell danger: 1.5 seconds before a blast, a shot or an ability hits you.
 - 0: 128 blocks, in the light too.
+
+**You see spirits**
+- 4: They tell you when something lies hidden near by.
+- 1: They bow before you.
 
 **Trained by night**
 - 7: One more heart, and 5% stronger.

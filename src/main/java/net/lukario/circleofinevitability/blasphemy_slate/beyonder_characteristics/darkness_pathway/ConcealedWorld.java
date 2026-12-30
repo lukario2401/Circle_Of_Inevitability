@@ -101,6 +101,9 @@ final class ConcealedWorld {
         return false;
     }
 
+    /** Where the moon is reflected in the world of this player. */
+    static Vec3 well(ServerPlayer player) { return WORLDS.get(player.getUUID()).well; }
+
     static void choose(ServerPlayer player) {
         boolean stays = Kept.chosen(player, "concealed_world", "").equals("stay");
         AbilityList.create("darkness_world").title("Do you go along?")

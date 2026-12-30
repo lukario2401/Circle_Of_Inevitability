@@ -124,6 +124,7 @@ final class Lamps {
     private static void watches(LivingEntity you, ServerLevel sl, Vec3 middle, List<BlockPos> gone) {
         int ticks = DarknessPathway.grownTime(you, 5, WATCH);
         NightFx.lightWatch(Eyes.all(sl), middle, ticks, "darkness_watch_" + BlockPos.containing(middle).asLong());
+        SpiritsFx.spiritAt(Eyes.all(sl), middle.add(0, -.6, 0), Spells.yawOf(middle.subtract(you.position())), you instanceof ServerPlayer ? SpiritsFx.Spirit.LAMPLIGHTER : SpiritsFx.Spirit.SHADOW, Math.min(ticks, 60), "darkness_watcher_" + BlockPos.containing(middle).asLong());
         java.util.Set<BlockPos> known = new java.util.HashSet<>(LightsOut.near(sl, middle, WATCHED, 512));
         gone.forEach(known::remove);
         Later.repeat(sl, 10, ticks, tick -> {
