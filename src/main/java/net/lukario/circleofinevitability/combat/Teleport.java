@@ -148,7 +148,15 @@ public final class Teleport {
 
     /** False while a Teleport root (or a hold that acts as one, such as a Decree against passage) is on it. */
     public static boolean canGo(Entity entity) {
+        if (entity instanceof LivingEntity body) for (Predicate<LivingEntity> rule : PASSES) if (rule.test(body)) return true;
         return !Root.has(entity, RootRestriction.TELEPORT);
+    }
+
+    private static final List<Predicate<LivingEntity>> PASSES = new ArrayList<>();
+
+    /** Once, in a static block: no stop (addStop) and no Teleport root holds whoever this names, for as long as it says so (an opened ban). */
+    public static void addPass(Predicate<LivingEntity> rule) {
+        PASSES.add(rule);
     }
 
     /** Once: while it says true nothing carries this one anywhere, not even what ignores roots. A combat/Gate of theirs shuts. */
@@ -157,6 +165,7 @@ public final class Teleport {
     }
 
     public static boolean isStopped(LivingEntity entity) {
+        for (Predicate<LivingEntity> rule : PASSES) if (rule.test(entity)) return false;
         for (Predicate<LivingEntity> rule : STOPS) if (rule.test(entity)) return true;
         return false;
     }
@@ -197,12 +206,15 @@ public final class Teleport {
      * first spot beyond it, no more than 'maxThickness' blocks of wall later, where they fit (it may be a step up or
      * down). Null when there is no wall there, or it is thicker than that, or there is no room behind it.
      */
-    public static WallPass throughWall(Player player, ServerLevel sl, double maxThickness) {
+    public static WallPass throughWall(Player player, ServerLevel sl, double maxThickness) { return throughWall(player, sl, maxThickness, 1.6); }
+
+    /** The same with a wall up to 'reach' blocks ahead. */
+    public static WallPass throughWall(Player player, ServerLevel sl, double maxThickness, double reach) {
         Vec3 start = player.position();
         Vec3 way = Spells.flatLook(player);
         double step = 0.25;
         double wallAt = -1;
-        for (double d = 0.25; d <= 1.6; d += step) {
+        for (double d = 0.25; d <= reach; d += step) {
             if (!fits(player, sl, start.add(way.scale(d)))) {
                 wallAt = d;
                 break;

@@ -144,6 +144,9 @@ public final class FalseBody {
     public FalseBody health(float health) { this.health = Math.max(1, health); return this; }
     /** Mobs this close to it that hunt its owner attack it instead (0: none). */
     public FalseBody draws(double radius) { this.draws = Math.max(0, radius); return this; }
+    /** It stands there as its owner stood, instead of lying on its back: a body whose mind is elsewhere. */
+    public FalseBody stands() { this.stands = true; return this; }
+    private boolean stands;
     /** How many its owner may have at once; the oldest go. */
     public FalseBody most(int bodies) { this.most = Math.max(1, bodies); return this; }
     /** Once a second. */
@@ -157,7 +160,8 @@ public final class FalseBody {
         if (!(owner instanceof ServerPlayer player)) return null;
         Body body = new Body(sl, player, this);
         body.snapTo(feet.x, feet.y, feet.z, 0, 0);
-        body.lieDown(player.getYRot());
+        if (stands) body.stand(player);
+        else body.lieDown(player.getYRot());
         if (!sl.addFreshEntity(body)) return null;
         List<LivingEntity> older = of(player);
         for (int i = 0; i <= older.size() - most; i++) finish((Body) older.get(i), End.REPLACED, null);
@@ -252,6 +256,12 @@ public final class FalseBody {
             setSilent(true);
         }
 
+        void stand(LivingEntity like) {
+            setYRot(like.getYRot());
+            setYBodyRot(like.getYRot());
+            setYHeadRot(like.getYRot());
+        }
+
         /** On its back, the head where their back was. */
         void lieDown(float yaw) {
             float turned = -yaw - 90;                           // how the game turns a sleeper that lies in no bed
@@ -264,6 +274,7 @@ public final class FalseBody {
 
         /** The middle of what is seen: the feet are where it stands, the head a body's length behind. */
         Vec3 middle() {
+            if (getPose() != Pose.SLEEPING) return position();
             double turn = Math.toRadians(getYRot());
             return position().add(-Math.cos(turn) * 0.9, 0, Math.sin(turn) * 0.9);
         }

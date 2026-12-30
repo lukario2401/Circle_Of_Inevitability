@@ -1,0 +1,138 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway;
+
+import net.lukario.circleofinevitability.menu.GrowthList;
+
+import static net.lukario.circleofinevitability.menu.GrowthList.from;
+
+/**
+ * How everything a Door Beyonder has grows: one line for each ability, one .at(...) for each step. Hover texts, the guide and the chat
+ * message on advancing read it from here (menu/GrowthList). What an ability does from a Sequence on is in the ability itself.
+ */
+final class DoorGrowth {
+
+    static final GrowthList GROWTH = GrowthList.of(DoorPathway.PATHWAY);
+
+    static final GrowthList.Numbers
+            KEYHOLE = from(9, 4, 6, 8, 11, 15, 19, 25, 32, 40, 50),
+            KEYHOLE_COST = from(9, 30, 45, 120, 320, 800, 1500, 2700, 4000, 5500, 7500),
+            SLAM = from(7, 8, 10, 14, 18, 26, 36, 48, 64),
+            SLAM_LOCK = from(7, 3, 4, 5, 7, 9, 12, 15, 20),
+            SLAM_COST = from(7, 260, 800, 2200, 5000, 9000, 14000, 19000, 26000),
+            /** Blocks Door Opening goes through, how far it reaches a thing, and how long that stays shut (ticks). */
+            THROUGH = from(9, 4, 6, 8, 12, 16, 24, 32, 48, 64, 160),
+            REACH = from(9, 5, 5, 5, 5, 16, 16, 16, 48),
+            SHUT = from(9, 1200, 1200, 1200, 1200, 12000, 12000, 12000, Integer.MAX_VALUE / 2.0),
+            WOUND = from(9, 5, 4, 3, 2, 0),
+            OPEN_BODY = from(9, 20, 20, 20, 20, 30, 30, 30, 30, 50);
+
+    static {
+        // key 1
+        GROWTH.grow("keyhole", "Keyhole")
+                .at(8, "A trick from the last 4 seconds rides along: frost slows, fire burns, a shock jumps to one more.")
+                .at(7, "It bends up to 45 degrees toward whoever's Position lock is open, around a corner too.")
+                .at(6, "Every third ray comes twice.")
+                .at(5, "It also comes out of up to four of your standing Doors near the target, for a third of the damage each.")
+                .at(4, "Nobody sees it coming, no shield goes up, and creatures do not know who it was.")
+                .at(3, "It pins for half a second, once every 3 seconds, and goes through barriers and one wall.")
+                .at(2, "Three at once, each on another enemy.")
+                .at(1, "No aim and no line of sight, anywhere within 64 blocks.")
+                .at(0, "Every ray opens one more of the seven locks.");
+        GROWTH.grow("door_opening", "Door Opening")
+                .at(7, "Friends can follow you for 3 seconds.")
+                .at(5, "You come out of any standing Door you look at, and it reaches 16 blocks.")
+                .at(4, "It opens a ban on teleporting: 2 seconds of work. Aimed at nothing, it opens your Ender Chest in the air.")
+                .at(3, "It opens nearly any cage, dome, wall or ward of somebody else: 1 second.")
+                .at(2, "It stays as an open passage for as long as you like. Use it on the passage to close it.")
+                .at(1, "It leads into places that somebody has hidden from the world.")
+                .at(0, "No cast any more: walls open where you walk. Sneak to stay out.");
+        GROWTH.grow("open_yourself", "Open Yourself")
+                .at(8, "It wounds you for 4.").at(7, "It wounds you for 3.").at(6, "It wounds you for 2.")
+                .at(5, "It does not wound you any more, and lasts 1.5 seconds.")
+                .at(4, "What flies through you comes out of your nearest Door, at whoever sent it.")
+                .at(3, "Poison, curses and fire fall out of you as well.")
+                .at(2, "You can open a friend: look at them.")
+                .at(1, "2.5 seconds, and you can strike meanwhile.")
+                .at(0, "One blow in four goes through you without any cast.");
+        GROWTH.grow("peephole", "Peephole")
+                .at(5, "With no wall before you it looks out at one of your Coordinates.")
+                .at(4, "You hear what is there, and nobody notices the hole.")
+                .at(3, "Your hand fits through: use, take and place things there.")
+                .at(2, "Use somebody through the hole, and you pull them out.")
+                .at(0, "Use the key again, and you step to where you look from.");
+        GROWTH.grow("wooden_door", "Wooden Door")
+                .at(1, "Six of them, and they can lead into other worlds or to a friend.")
+                .at(0, "Twelve, nobody can break them, and you decide where they lead your enemies.");
+        // key 2
+        GROWTH.grow("flash", "Flash")
+                .at(7, "The blinded lose each other as well and strike whoever is nearest.")
+                .at(1, "Starlight: for 6 more seconds they see you where you are not.");
+        GROWTH.grow("loud_noise", "Loud Noise")
+                .at(7, "It is any sound you choose from the list: creatures run after it, or from it.")
+                .at(1, "Nobody can tell where a sound comes from, and powers that need a voice fail for 6 seconds.");
+        GROWTH.grow("black_screen", "Black Screen")
+                .at(4, "It swallows what flies into it and spits all of it out when it falls.")
+                .at(0, "It falls over 32 blocks: a night that only your side sees through.");
+        GROWTH.grow("fog", "Fog")
+                .at(4, "Nobody in it can be aimed at.")
+                .at(0, "Enemies in it forget what they came for and wander off.");
+        GROWTH.grow("gas_transfer", "Gas Transfer")
+                .at(5, "Aimed at somebody it takes the air out of their lungs: 3 damage a second for 5 seconds.")
+                .at(2, "It moves whole fields: somebody else's zone goes where you want it, and is yours there.");
+        GROWTH.grow("object_manipulation", "Object Manipulation")
+                .at(5, "Blocks too, from 16 blocks away: pull one out from under somebody.")
+                .at(2, "Ten things at once, 6 damage each.");
+        GROWTH.grow("escape_trick", "Escape Trick")
+                .at(7, "12 blocks.").at(5, "No other trick is needed first.").at(2, "Three images run off in three directions.");
+        GROWTH.grow("freezing", "Freezing")
+                .at(3, "Frozen solid for 1.5 seconds.")
+                .at(1, "Frozen until you let go, 10 seconds at most, players and bosses 3.");
+        GROWTH.grow("tumble", "Tumble")
+                .at(3, "Whoever falls cannot get up for 3 seconds.")
+                .at(1, "The ground itself gives way under everybody within 12 blocks.");
+        GROWTH.grow("wind", "Wind")
+                .at(4, "It tears doors open, and shields and weapons out of hands.")
+                .at(0, "It comes from every side at once, 24 blocks around, and you are its eye.");
+        GROWTH.grow("electric_shock", "Electric Shock")
+                .at(4, "It needs no conductor and jumps to four more.")
+                .at(0, "It runs through open locks: 10 more damage for each.");
+        GROWTH.grow("ignition", "Ignition")
+                .at(4, "Anything you can see burns, and water does not help.")
+                .at(0, "One snap, and every enemy in sight burns.");
+        GROWTH.grow("acts", "Acts")
+                .at(6, "An Encore: the Act comes again a second later at half strength.")
+                .at(2, "Acts play out of your standing Doors as well.");
+        // key 3
+        GROWTH.grow("slam_the_door", "Slam the Door")
+                .at(6, "Whoever it kills leaves a page: the strongest power it had.")
+                .at(5, "It stays as one of your standing Doors.")
+                .at(4, "Only the one who stands in it sees or hears it.")
+                .at(3, "The frame holds its target, players and bosses for half the time.")
+                .at(2, "It slams a second time at 40%.")
+                .at(1, "Anywhere within 64 blocks, through any wall.")
+                .at(0, "It shuts on every enemy within 48 blocks that has a lock open.");
+        GROWTH.grow("crystal_ball", "Crystal Ball")
+                .at(5, "It finds people.")
+                .at(4, "1 second, 10,000 blocks, and it knows what happened at a place.")
+                .at(2, "No ball needed: the stars answer at once, for other worlds too.")
+                .at(1, "It is never wrong, not even about secrets.")
+                .at(0, "It answers for tomorrow: for 10 seconds you see everybody where they will stand 3 seconds from now.");
+        GROWTH.grow("interference", "Interference")
+                .at(5, "Friends within 8 blocks are covered too.")
+                .at(4, "5 minutes, and whoever looks for you is led to where you looked when you cast it.")
+                .at(2, "An image of you waits at the end of the false trail.")
+                .at(1, "Whoever looks for you is found: you see them, and their Position lock opens however far away they are.");
+        GROWTH.grow("dimension_sight", "Dimension Sight")
+                .at(1, "It reaches into other worlds, and you can pull somebody out of the picture: strike them through it.")
+                .at(0, "Three veils at once, and what flies into one comes out of another.");
+        GROWTH.grow("star_key", "Star Key").at(0, "Turned the other way round, it brings the thing to you.");
+        GROWTH.grow("exchange", "Exchange").at(0, "Whole groups: everybody within 6 blocks of one for everybody within 6 blocks of the other.");
+        GROWTH.grow("same_place", "Same Place").at(0, "Up to six things in one place, and each takes 90 for every other one.");
+        GROWTH.grow("lost", "Lost").at(0, "Everybody within 24 blocks at once.");
+        // what works by itself
+        GROWTH.grow("hard_to_keep", "Hard to keep").at(7, "Holds on you end a third sooner.").at(5, "They last half as long.").at(3, "None lasts longer than 2 seconds.");
+        GROWTH.grow("audience", "Audience").at(5, "Each one who watches makes your tricks 3% stronger too.").at(2, "Your own images count as watchers.");
+        GROWTH.grow("premonition", "Premonition").at(4, "1.5 seconds early.").at(2, "A line shows how the blow will go.").at(1, "Once every 30 seconds you are simply not there.");
+    }
+
+    private DoorGrowth() {}
+}

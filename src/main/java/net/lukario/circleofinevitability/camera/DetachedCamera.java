@@ -54,7 +54,7 @@ public final class DetachedCamera {
         Pose destination;
         int travelTicks;
         int age, lastInput, returnTicks;
-        boolean use, stepHeld;
+        boolean use, stepHeld, casts;
         int stepTicks;
 
         Session(ServerPlayer player, CameraPreset preset, Vec3 point, Entity anchor, Action action, boolean scripted) {
@@ -108,6 +108,11 @@ public final class DetachedCamera {
         return open(player, preset, point, null, null, false);
     }
 
+    /** The same with an action for the use key. */
+    public static Optional<Handle> atHandle(ServerPlayer player, String preset, Vec3 point, Action action) {
+        return open(player, preset, point, null, action, false);
+    }
+
     /** Open a view directly ahead, clipping the cast to its preset range, tracked terrain and collision rules. */
     public static boolean atForward(ServerPlayer player, String name, double blocks) {
         CameraPreset preset = preset(name);
@@ -158,6 +163,12 @@ public final class DetachedCamera {
 
     public static boolean active(ServerPlayer player) { return ACTIVE.containsKey(player); }
 
+    /** The ability keys do nothing while somebody looks through a view, unless its handle said letsCast(). */
+    public static boolean blocksCasts(ServerPlayer player) {
+        Session s = ACTIVE.get(player);
+        return s != null && !s.casts;
+    }
+
     /** Capture this when a delayed ability callback needs to refer to its own session. */
     public static Optional<Handle> handle(ServerPlayer player) {
         Session s = ACTIVE.get(player);
@@ -168,6 +179,21 @@ public final class DetachedCamera {
         public Optional<View> view() {
             Session s = ACTIVE.get(player);
             return s != null && s.id.equals(id) ? Optional.of(new View(s.position, s.direction())) : Optional.empty();
+        }
+
+        /** Their ability keys go on working. Where a cast begins is the ability's to ask: view(). */
+        public Handle letsCast() {
+            Session s = ACTIVE.get(player);
+            if (s != null && s.id.equals(id)) s.casts = true;
+            return this;
+        }
+
+        /** The walking, jump or sneak keys are held: for a view that ends when its player moves. */
+        public boolean moves() {
+            Session s = ACTIVE.get(player);
+            if (s == null || !s.id.equals(id)) return false;
+            Input keys = s.keys;
+            return keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || keys.shift();
         }
 
         /** Set the next tick's pose. Call each ability tick to drive an arbitrary path. */

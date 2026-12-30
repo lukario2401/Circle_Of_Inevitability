@@ -54,6 +54,11 @@ public final class Eyes {
         return new Eyes(first.level(), viewers);
     }
 
+    /** Everybody else in this world: for what stands right before one player's own view. */
+    public static Eyes allBut(ServerLevel sl, ServerPlayer one) {
+        return only(sl, sl.players().stream().filter(other -> other != one).toList());
+    }
+
     /** Only these players of this world. */
     public static Eyes only(ServerLevel sl, Collection<ServerPlayer> viewers) {
         return new Eyes(sl, List.copyOf(viewers));

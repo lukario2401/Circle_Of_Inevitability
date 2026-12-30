@@ -74,7 +74,7 @@ public final class AbilityKeys {
     private AbilityKeys() {}
 
     static void input(ServerPlayer player, int slot, SAbilityKeyPacket.Action action) {
-        if (DetachedCamera.active(player) || (slot == 0 && action == SAbilityKeyPacket.Action.CANCEL)) {
+        if (DetachedCamera.blocksCasts(player) || (slot == 0 && action == SAbilityKeyPacket.Action.CANCEL)) {
             clear(player);
             return;
         }
@@ -308,7 +308,7 @@ public final class AbilityKeys {
     }
 
     private static boolean canCast(ServerPlayer player, int slot) {
-        if (DetachedCamera.active(player) || Decree.blocksKey(player, slot)) return false;
+        if (DetachedCamera.blocksCasts(player) || Decree.blocksKey(player, slot)) return false;
         if (Silence.blocksKey(player, slot)) {
             player.sendOverlayMessage(Component.literal("You are bound by Order."));
             return false;
@@ -325,7 +325,7 @@ public final class AbilityKeys {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player)) return;
-        if (DetachedCamera.active(player)) {
+        if (DetachedCamera.blocksCasts(player)) {
             clear(player);
             return;
         }

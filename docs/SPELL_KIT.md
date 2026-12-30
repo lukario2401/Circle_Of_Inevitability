@@ -51,6 +51,12 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A player sees no further than so many blocks, whoever lives beyond only an outline (a price paid in sight, eyes taken, a dark that milk does not wash off) | [`SightLimit`](#sightlimit-they-see-no-further-than-this) | `combat/` |
 | A small counter next to the hotbar ("[sigil] Order 4/9") | [`HudCounter`](#hudcounter-a-small-counter-next-to-the-hotbar) | `combat/` |
 | A row of small pictures over the hearts (seven stars, charges as signs) | [`HudRow`](#hudrow-a-row-of-small-pictures-over-the-hearts) | `combat/` |
+| A Pathway that grows in steps: write each step down once, and the hover text, the guide and a message on advancing all say it; numbers for each Sequence beside it | [`GrowthList`](#growthlist-what-changes-at-which-sequence) | `menu/` |
+| Without cooldowns: nobody falls for the same hold, blindness or trick twice in a row | [`OnceBitten`](#oncebitten-not-twice-in-a-row) | `status/` |
+| Locks in a victim that different abilities open for a while, and how many are open decides what you can do | [`Locks`](#locks-opened-one-by-one) | `status/` |
+| Doorways that stand for a while and lead into each other, for people, creatures and shots, into other worlds too | [`Passages`](#passages-doorways-that-lead-into-each-other) | `combat/` |
+| A player looks and casts from another place or world while their body stays behind | [`Elsewhere`](#elsewhere-eyes-in-another-place) | `combat/` |
+| Find the nearest of whatever somebody typed: a player, creature, thing, block, biome or structure | [`Whereabouts`](#whereabouts-find-it-by-its-name) | `combat/` |
 | A display that only some players see | [`Eyes`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
 | A command that shows every look of a Pathway | [`FxGallery`](MODEL_FX.md#a-whole-pathway-of-models-modelshelf-fxgallery-shelfcheck) | `particles/fx/` |
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
@@ -800,6 +806,122 @@ Used by the Black Emperor's Let It Fall Apart, Twist the Rule, Strike It Out and
 ## OwnTime: time goes on for them
 
 `OwnTime.add(one -> ...)` once, in a static block. Whatever stops, turns back or loops the time of others asks `OwnTime.has(one)` and leaves them out.
+
+## GrowthList: what changes at which Sequence
+
+How the abilities of a Pathway grow, written down once: one line for each step. The hover text of a wheel entry, the field guide and the chat message on advancing all read it from here, and the numbers that change with the Sequence stand beside the words.
+
+```java
+static final GrowthList GROWTH = GrowthList.of("Door");                       // the Pathway's exact name
+static { GROWTH.grow("blink", "Blink").at(4, "Your next cast costs a quarter less.").at(2, "You stay and fight in both places."); }
+```
+
+```java
+.description(player -> GROWTH.describe("blink", "You are somewhere else.", sequence))     // adds what it has and the next step
+GROWTH.hasForm("blink", sequence)           // has it taken at least one step
+GROWTH.stepsAt(4)                           // everything that changes at Sequence 4
+```
+
+On advancing the player reads the list of what has just changed by itself: a list made with of(...) needs nothing else. A number for each Sequence:
+
+```java
+static final GrowthList.Numbers DAMAGE = GrowthList.from(9, 4, 6, 8, 11, 15);   // at 9, 8, 7, 6 and 5; stronger ones keep the last
+DAMAGE.at(sequence)
+```
+
+## OnceBitten: not twice in a row
+
+OnceBitten: nobody falls for the same thing twice in a row. For a Pathway without cooldowns: whatever holds, blinds or fools somebody does nothing to the same one for a while after it has ended. Works on players and mobs:
+
+```java
+if (OnceBitten.safeFrom(target, "door/freezing")) return;            // it is still on its guard
+OnceBitten.bitten(target, "door/freezing", hold, 120);               // held for 'hold' ticks now, and safe for 6 seconds after that
+OnceBitten.ticksLeft(target, "door/freezing")                        // how long still, the hold itself included (0: not at all)
+OnceBitten.forget(target)                                            // milk
+```
+
+The name says which trick it is: two tricks with two names never know of each other. While a hold is still running the same one does not take either. Not saved.
+
+## Locks: opened one by one
+
+Locks: every living thing is shut with a handful of locks, and an ability opens one of them for a while. Different deeds open different locks, and how many stand open at once decides what can be done to it: "three are control, seven leave it helpless". Which locks there are is an enum of yours, so any Pathway can have its own set:
+
+```java
+static final Locks<Authority> LOCKS = Locks.of(Authority.class);
+boolean sprang = LOCKS.open(player, target, Authority.DOOR, 300);       // for 15 seconds; true if it was shut until now
+LOCKS.isOpen(player, target, Authority.DOOR)                            // opened by this player
+LOCKS.isOpen(target, Authority.SPACE)                                   // opened by anybody
+LOCKS.openedBy(player, target)      LOCKS.open(target)                  // the set of those that are open
+LOCKS.shut(player, target)          LOCKS.shut(target)                  // all of them, of one opener or of everybody
+for (Locks.Pair<Authority> one : LOCKS.pairs(server)) ...               // who has what open in whom, for looks and effects
+```
+
+Every opener has locks of their own in a victim. What an open lock does is yours: ask from your events. The Door Pathway's seven (door_pathway/DoorLocks) are the example to copy. Not saved. Call sweep now and then (pairs does it by itself).
+
+## Passages: doorways that lead into each other
+
+Passages: doorways that stand somewhere for a while and lead into each other. Whoever walks into one comes out of another, and shots, potions and thrown items fly through as well. For doors of light, mirrors, burrows, a row of standing stones.
+
+```java
+private static final Passages.Kind DOORS = Passages.kind("my_doors")
+        .lasts(400)                                  // ticks each stands (default 400)
+        .most(owner -> 3)                            // so many at once for an owner; one more, and the oldest goes
+        .health(owner -> 20)                         // damage until it breaks (default 0: nothing breaks it)
+        .carries((door, one) -> ...)                 // on top of its rules: false, and this one cannot use it (default: everybody)
+        .turnsEnemyShots(owner -> true)              // an enemy's shot comes out facing whoever shot it, and is the owner's now
+        .onPass((door, who, exit) -> ...)            // somebody has come through (exit is null when it leads somewhere fixed)
+        .look(new Passages.Look() { ... });          // what is seen: each part is optional
+Passages.Passage door = DOORS.open(player, sl, feet, yaw);
+DOORS.open(player, sl, feet, yaw).leadsTo(otherLevel, there)     // always out there instead, in another world too
+Passages.of(player, "my_doors")          // theirs that stand now, the oldest first
+door.close()    Passages.closeAll(player, "my_doors")    door.damage(8, attacker)
+```
+
+WHERE ONE COMES OUT. The owner and their friends: the one nearest to where they look, the newest if none is in view. It glows for them before they go (Look.glows, every 10 ticks). An enemy: the one farthest from the owner. A friend's shot: as its shooter would. With a single passage and nowhere it leads, nothing happens. Whoever has just come out, or stood there when it opened, has to step away first. Somebody a Teleport root or a Decree holds does not come through.
+
+It stands upright: a frame 1.2 wide and 2.2 high at 'feet', facing 'yaw'. Hit it with a blow at thin air (combat/AirSwings) or a shot to break it. It ends when its owner dies, leaves or changes world (.staysWithoutOwner() to keep it). Not saved. The Door Pathway's standing Doors (door_pathway/StandingDoors) are the example.
+
+## Elsewhere: eyes in another place
+
+Elsewhere: a player's eyes are in another place for a while, in another world too, and their body stays behind. They look round there and cast from there as if they stood there; nobody there sees them and nothing there can touch them. For a veil that shows a far place, a crystal that looks through somebody's window, a dreamer who walks. (The detached camera is for views near the body: it only sees what is loaded around it, and nothing is cast through it unless its ability says so.)
+
+```java
+Elsewhere.look(player, otherLevel, there)            // feet; a free spot near it is found
+        .lasts(600)                                  // 30 seconds (default)
+        .endsOn(player -> player.getLastClientInput().jump())      // default: the jump key
+        .onBack(() -> ...)                           // once, however it ends
+        .go();                                       // false: they cannot go now
+Elsewhere.isAway(player)      Elsewhere.ticksLeft(player)      Elsewhere.home(player)       // where the body stands
+Elsewhere.back(player);
+```
+
+WHAT STAYS BEHIND is a likeness of them that stands there (combat/FalseBody): creatures that hunted them go for it, and whoever strikes it strikes them. What it has lost they have lost when they are back, and when it falls they are back at once. While away they cannot walk, strike or use things. A death, a logout or a stopped server brings them home (the place is saved with them). Used by the Door Pathway's Dimension Sight and Peephole.
+
+## Whereabouts: find it by its name
+
+Whereabouts: the nearest of whatever somebody has typed the name of. A player, a creature by its own name or its kind, a thing that lies about, a block, a biome, a structure. For a crystal ball, a dowsing rod, a compass that finds anything:
+
+```java
+Whereabouts.find(player, "diamond ore", 2000, false, Whereabouts.EVERYTHING, found -> {
+    if (found == null) return;                   // nowhere
+    found.level(), found.at(), found.entity(), found.name(), found.distance()
+});
+```
+
+"Diamond Ore", "diamond_ore" and "minecraft:diamond_ore" are the same, and part of a name will do ("village", "warden"). They are tried in the order of Kind, and the first kind that has one answers. 'worlds': the other worlds too, after the one the asker is in.
+
+The answer comes at once, or a moment later on the server thread when it is a structure. Creatures, things and blocks are only known where the world is loaded; for blocks that is SEEN chunks around.
+
+## Small additions made with the Door Pathway
+
+- `FalseBody.leave(player).stands()`: the likeness stands where it is left instead of running or lying.
+- `Teleport.addPass(who -> ...)`: once, in a static block. Whoever it says yes for is not stopped by bans on teleporting (the other side of `addStop`).
+- `Zone.moveTo(place)`: a field that is open goes on somewhere else, with the time it has left.
+- `CameraInteractions.during(player, action)`: what runs inside is done as if the player's hand were at their detached view (use, take, place).
+- `DetachedCamera.atHandle(...).letsCast()`: the ability keys go on working while the view is open. `Handle.moves()`: do they press a walking key.
+- `Eyes.allBut(level, player)`: everybody else sees an effect, for what would fill that player's own view.
+- `Teleport.throughWall(player, level, thickness, reach)`: the wall may be up to `reach` blocks ahead (1.6 without it).
+- `AbilityWheel.Entry.costFor(player, times)`: what an entry costs this player now.
 
 ## Small additions for whoever stands above
 

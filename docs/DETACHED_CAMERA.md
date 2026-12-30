@@ -126,3 +126,9 @@ For a camera that can pass through leaves but stops at other solid blocks, use t
 ```
 
 Run the focused server regressions with `./gradlew runGameTestServer -PcameraTests`.
+
+## Casting through a view
+
+`handle.letsCast()` keeps the ability keys working while the view is open (by default they do nothing). Where a cast begins is then up to the ability: read `handle.view()` for the place and the direction, as the Door Pathway's `Eye` does for its Peephole. `handle.moves()` says whether the player presses a walking key, for a view that walking ends. A preset with `cancel_on_damage: false` stays open when they are hurt. For a hand that reaches through the view, open it with `atHandle(player, preset, point, action)` and wrap what the use key does in `CameraInteractions.during(player, () -> ...)`.
+
+To look into another world, or further than the player's loaded chunks, use [`Elsewhere`](SPELL_KIT.md#elsewhere-eyes-in-another-place).

@@ -56,6 +56,7 @@ final class AbilityCatalogBootstrap {
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway",
+"net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayWheels",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayAuthority",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayPowers"

@@ -1,0 +1,8 @@
+{
+  "motion": { "mode": "free", "speed": 0.8, "sprint_multiplier": 2.5, "acceleration": 0.5, "braking": 0.7 },
+  "collision": { "mode": "denylist", "tag": "circle_of_inevitability:camera_wards" },
+  "range": 128,
+  "duration": 600,
+  "cancel_on_damage": false,
+  "manual_exit": true
+}

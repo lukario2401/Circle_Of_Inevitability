@@ -55,6 +55,7 @@ public final class MobAbilities {
         HermitMobs.register();
         DukeOfEntropyMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorMobs.register();
         WandererMobs.register();
         ErrorPathwayMobs.register();
         RedPriestPathwayMobs.register();

@@ -99,7 +99,7 @@ public final class Zone implements Works.Work {
 
     // ---------- what it is ----------
 
-    private final Vec3 spot;                // where it lies (a zone that does not move)
+    private Vec3 spot;                      // where it lies (a zone that does not move)
     private final Entity follows;           // or the entity it goes with
     private final double radius;
     private double above = 4.0;
@@ -227,6 +227,17 @@ public final class Zone implements Works.Work {
     /** Where its middle is right now. */
     public Vec3 center() {
         return follows != null ? follows.position() : spot;
+    }
+
+    /**
+     * Lies somewhere else from now on, in the same world, with all it does and the time it has left. False: it goes with an entity and
+     * stays there. Its look is its owner's: what onPulse draws at a fixed spot stays behind. To make it serve whoever moved it:
+     * zone.reading().favour(player).
+     */
+    public boolean moveTo(Vec3 ground) {
+        if (follows != null || closed) return false;
+        spot = ground;
+        return true;
     }
 
     // ---------- asking / stopping ----------

@@ -14,8 +14,21 @@ import net.minecraftforge.fml.common.Mod;
 public final class CameraInteractions {
     private CameraInteractions() {}
 
+    private static ServerPlayer reaches;
+
+    /** While this runs, what the player does counts as done by hand there: an ability whose hand reaches through its view. */
+    public static void during(ServerPlayer player, Runnable action) {
+        ServerPlayer before = reaches;
+        reaches = player;
+        try {
+            action.run();
+        } finally {
+            reaches = before;
+        }
+    }
+
     private static boolean observing(PlayerEvent event) {
-        return event.getEntity() instanceof ServerPlayer player && DetachedCamera.active(player);
+        return event.getEntity() != reaches && event.getEntity() instanceof ServerPlayer player && DetachedCamera.active(player);
     }
 
     @SubscribeEvent(priority = Priority.HIGHEST)

@@ -20,7 +20,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Twilight Giant | [Design / gameplay](TWILIGHT_GIANT.md) |
 | Justiciar | [Design / gameplay](JUSTICIAR.md) |
 | Paragon | [Design / gameplay](PARAGON.md) |
-| Door (new) | [Effects](door_pathway/EFFECTS.md), [Models](door_pathway/MODELS.md). The looks, icons and sounds are made, its abilities follow |
+| Door (new) | [Design / gameplay](door_pathway/DOOR.md), [Effects](door_pathway/EFFECTS.md), [Models](door_pathway/MODELS.md). Keys 1 to 3 are built, the others follow |
 | Planeswalker (the old Door) | [Design / gameplay](PLANESWALKER.md) |
 | Darkness | [Design / gameplay](DARKNESS.md) |
 | Hermit | [Design / gameplay](HERMIT.md) |

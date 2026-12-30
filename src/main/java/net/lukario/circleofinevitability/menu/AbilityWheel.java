@@ -179,7 +179,8 @@ public final class AbilityWheel {
         }
 
         /** What it costs this player now, at 'multiplier' times its own cost (a recast's price). */
-        private int costFor(ServerPlayer player, float multiplier) {
+        /** What it costs this player now, before Spells.costFor. */
+        public int costFor(ServerPlayer player, float multiplier) {
             if (waived != null && waived.test(player, key)) return 0;
             int base = Math.round(cost * Math.max(0f, multiplier));
             return costBy == null ? base : Math.max(0, costBy.cost(player, base));

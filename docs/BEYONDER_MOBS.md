@@ -82,6 +82,10 @@ The abilities mobs have so far:
 | --- | --- | --- | --- | --- | --- |
 | Justiciar | Halt | 9 | 250 | 8 s | its target is within 16 blocks, in sight and not held already: held 2 s (a player 1 s; from Judge 6: 3 s / 1.5 s) |
 | Justiciar | Presence | 9 | 400 | 14 s | its target is within the wave (8 blocks, Judge 12): enemies slowed; non-players weakened, and cowed if weak; Intimidation from 4 |
+| Door | Keyhole | 9 | like the player's | 2.5 s | its target is within 24 blocks and in sight: a ray that opens the Door lock |
+| Door | Door Opening | 9 | like the player's | 7 s | its target is more than 8 blocks away, or behind a wall: it comes out of a Door behind it |
+| Door | Flash, Freezing, Electric Shock, Tumble | 8 | like the player's | 10, 6, 8, 13 s | its target is within 8, 10, 4 and 10 blocks and in sight |
+| Door | Slam the Door | 7 | like the player's | 10 s | three of its target's locks are open, or it is nearly dead: a Door slams on it (two blocks aside and it misses) |
 | Planeswalker | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
 | Planeswalker | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
 | Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |

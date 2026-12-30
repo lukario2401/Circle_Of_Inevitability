@@ -64,6 +64,10 @@ public class Config
             BLACK_EMPEROR_LOOPHOLES.put(law, BUILDER.comment(law.comment + " false turns it off.").define(law.configName(), true));
     }
 
+    private static final ForgeConfigSpec.BooleanValue DOOR_OPENS_OTHERS = BUILDER
+            .comment("The Door Pathway's Door Opening gets chests open that somebody has locked, and keeps other players out of what it has shut. false: it does not touch the locks of other players and only keeps creatures out.")
+            .define("doorOpensOthers", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -71,6 +75,7 @@ public class Config
     public static boolean patriarchOwnDesire = true;
     public static boolean blackEmperorScreenTricks = true;
     public static boolean blackEmperorTwistedChat = true;
+    public static boolean doorOpensOthers = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -100,6 +105,7 @@ public class Config
         patriarchOwnDesire = PATRIARCH_OWN_DESIRE.get();
         blackEmperorScreenTricks = BLACK_EMPEROR_SCREEN_TRICKS.get();
         blackEmperorTwistedChat = BLACK_EMPEROR_TWISTED_CHAT.get();
+        doorOpensOthers = DOOR_OPENS_OTHERS.get();
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
