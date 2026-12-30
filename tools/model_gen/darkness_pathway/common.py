@@ -10,17 +10,22 @@
     verse(m, 'v', poem, line, r, y, h)           a line of a poem in a ring (pictures.VERSES)
     sketch_box(m, 'b', lo, hi, gone)             a box as a pencil drawing, 'gone' of it rubbed out; sketch_person(...)
     scatter(...), rays(...), petals of darkness: shards(...), burst(...)
+    bone_sword(...), scythe(...)                 the two weapons of the Pathway
+    horse(m, 'h', phase), rider(m, 'r', t)       a galloping horse and somebody on it
+    robe_rows(m, 's', rows, look)                a skirt or a sleeve with folds
     WOLF, WOLF_RED                               the looks for ../creature_kit.py
 """
 import math
 
 import numpy as np
 
+from creature_kit import body, horse_head, horse_leg, mane
 from kit import NAMES, TAU, V, ball, ease, front_to, lathe, lerp, lid, place, polar, through, unit
 
 WOLF = dict(fur='fur', skin='nose', nail='nail', tooth='tooth', gum='gum', maw='maw', tongue='tongue', tufts=('@tuft', '@tuft_long'))
 WOLF_RED = dict(WOLF, tufts=('@tuft', '@tuft_red', '@tuft_long'))
-HORSE = dict(fur='fur', skin='nose', maw='maw', tooth='tooth_root')
+HORSE = dict(fur='fur', skin='nose', maw='maw', tooth='tooth_root', tufts=('@tuft', '@tuft_long'))
+HORSE_RED = dict(HORSE, tufts=('@tuft_red', '@tuft_long', '@tuft'))
 
 
 # ------------------------------------------------------------------ the five signs
@@ -257,7 +262,7 @@ def ghost(m, name, j, look='soul', core='soul_core', veil='soul_dim', k=1.0, lon
     j = {q: p * k for q, p in j.items()}
     hip, chest, neck, top = j['hip'], j['chest'], j['neck'], j['head']
     side = unit(j['shoulder_l'] - j['shoulder_r'])
-    fwd = np.cross(side, (0, 1, 0))
+    fwd = np.cross((0, 1, 0), side)
     drift = lambda t: side * sway * k * t * t * 9 - fwd * k * t * t * 6 * long
     rows = []
     for t, rx, rz in ((0, 1.7, 1.5), (.09, 4.4, 2.3), (.22, 4.7, 2.9), (.42, 4.0, 2.8), (.62, 4.3, 3.3), (.82, 4.2, 3.6), (1.0, 3.2, 2.8)):
@@ -274,13 +279,14 @@ def ghost(m, name, j, look='soul', core='soul_core', veil='soul_dim', k=1.0, lon
     m.limb(name + 'n', [neck - V((0, .8 * k, 0)), lerp(neck, top, .5)], 1.4 * k, 1.2 * k, look, 6, n=1)
     ball(m, name + 'h', tuple(top), 3.3 * k, head or look, 8, 5, tall=1.16)
     if face:
-        f = unit(np.cross(side, unit(top - neck)))
-        m.panel(name + 'f', top + f * 3.36 * k + V((0, -.1 * k, 0)), top - neck, f, 5.0 * k, 6.4 * k, face)
+        up = unit(unit(top - neck) + V((0, 1.6, 0)))
+        f = unit(np.cross(up, side))
+        m.panel(name + 'f', top + f * 3.36 * k + V((0, -.1 * k, 0)), up, f, 5.0 * k, 6.4 * k, face)
     if hood:
         grid = []                                                      # open in front
         for q, (y, r) in enumerate(((4.6, 1.0), (3.6, 3.2), (1.2, 4.4), (-1.8, 4.5), (-4.4, 4.7))):
             grid.append([top + V((0, y * k, 0)) + (side * math.sin(a) * r - fwd * math.cos(a) * r * 1.04) * k for a in np.linspace(-2.25, 2.25, 9)])
-        m.skin(name + 'q', grid, hood, closed=False, back=hood, lap=1.06, lap_h=1.05, flip=True)
+        m.skin(name + 'q', grid, hood, closed=False, back=hood, lap=1.06, lap_h=1.05)
     if arms:
         for s in 'lr':
             m.limb(f'{name}u{s}', [j['shoulder_' + s], j['elbow_' + s]], 1.7 * k, 1.3 * k, look, 7, n=2)
@@ -492,3 +498,57 @@ def robe_rows(m, name, rows, look, segs=12, back=None, lap=1.05):
         grid.append([V(c, float) + V((-math.sin(a) * rx * (1 + fold * (1 if i % 2 else -1)), 0, -math.cos(a) * rz * (1 + fold * (1 if i % 2 else -1)))) for i, a in enumerate(j / segs * TAU for j in range(segs))])
     m.skin(name, grid, look, back=back or look, lap=lap, lap_h=1.04)
     return grid
+
+
+# ------------------------------------------------------------------ riders
+
+def horse(m, name, phase, look=HORSE, k=1.0, eye='@eyes_glint', bridle='leather', hoof='iron', open_=8.0, stretch=1.0, reins=True, smoke=True, seed=0):
+    """A galloping horse that looks to the front, withers about 27 k high. phase: 0 .. 1 of its stride; stretch: how far its legs go."""
+    t = phase * TAU
+    up = 1.4 * math.sin(t) * stretch
+    with m.turned(place((0, up * k, 0), x=2.6 * math.cos(t) * stretch, size=k)):
+        body(m, name + 'b', [(0, 24.6, -9.5, 3.6, 5.2), (0, 23.6, -5.5, 4.6, 6.0), (0, 22.8, 0, 4.9, 6.1), (0, 22.8, 6, 4.5, 5.6), (0, 23.6, 10.5, 4.4, 5.4), (0, 23.4, 14, 3.0, 3.8)], look['fur'], 10)
+        horse_head(m, name + 'h', (0, 37.0 + .6 * math.cos(t), -20.5), .98, look, neck=(0, 26.4, -8.5), open_=open_, eye='@iris_red', bridle=bridle, nod=5 * math.sin(t))
+        mane(m, name + 'm', [(0, 41, -17.4), (0, 38, -13), (0, 33, -9), (0, 29, -5)], 5.4, look['tufts'], blow=(0, .1 + .2 * math.sin(t), 1), n=9, seed=seed)
+        for i in range(4):
+            fore, s = i < 2, -1 if i % 2 == 0 else 1
+            a = t + (0 if fore else math.pi * .9) + (.55 if s > 0 else 0)
+            x = s * (2.9 if fore else 2.7)
+            hip = (x, 22.0, -7.4 if fore else 10.6)
+            at = (x, max(0, math.sin(a)) * 8.5 * stretch, hip[2] - math.cos(a) * 12.5 * stretch + (-1 if fore else 1))
+            horse_leg(m, f'{name}l{i}', hip, tuple(V(at) - V((0, up, 0))), .96, look, fore, 1.0, hoof, look['tufts'][:1])
+        for i in range(7):                                             # its tail
+            a = (i - 3) * .22
+            p = V((.5 * a, 26.4, 13.6))
+            d = unit(V((a * .8, .25 + .22 * math.sin(t + i), 1)))
+            m.panel(f'{name}q{i}', p + d * 7.5, -d, unit(V((1, .1, a))), 4.2, 16, look['tufts'][i % len(look['tufts'])], look['tufts'][i % len(look['tufts'])])
+        if reins:
+            for s in (-1, 1):
+                m.slab(f'{name}r{s}', (s * 2.0, 30.6, -29.5), (s * 1.6, 33.2, -5.5), .45, .5, (0, 1, 0), bridle)
+        if smoke:                                                      # the dark that its hooves tread out, its breath
+            for i in range(6):
+                a = t + i * 1.05
+                m.ray(f'{name}s{i}', (3.5 * math.sin(i * 2), 3 + 3 * math.sin(a), 4 + 3 * i), (5.5 * math.sin(i * 2 + .3), 6 + 4 * math.sin(a + 1), 17 + 4 * i), 4.6, 'shadow_thin', .5, (0, 1, 0), parts=3)
+            for s in (-1, 1):
+                m.ray(f'{name}n{s}', (s * .9, 27.2, -30.6), (s * (3 + math.sin(t)), 26, -36 - 2 * math.cos(t)), 1.4, 'mist', .3, (0, 1, 0), parts=2)
+
+
+def rider(m, name, t, look='shadow', dark='shadow_edge', k=1.0, cloak='shroud', head=None, sit=(0, 27.5, 1.5), raise_=0.0, cloak_long=1.0):
+    """Somebody who sits on horse(...), with a cloak that flies. raise_: 0 both hands on the reins .. 1 its right hand lifted high. Returns where its right hand is."""
+    x, y, z = sit
+    a = V((-6.5, 14 + 13 * raise_, -7 + 5 * raise_))
+    j = dict(hip=(x, y, z), chest=(x, y + 8.5, z - 1.6), neck=(x, y + 11.4, z - 2.4), head=(x, y + 15.2, z - 3.2), shoulder_l=(4.6, y + 10.6, z - 1.8), shoulder_r=(-4.6, y + 10.6, z - 1.8),
+             elbow_l=(6.2, y + 6.0, z - 3.4), hand_l=(2.2, y + 5.2, z - 8.4), elbow_r=tuple(V((-6.6, y + 6.0 + 7 * raise_, z - 2.6))), hand_r=tuple(lerp(V((-2.2, y + 5.2, z - 8.4)), V((-7.6, y + 19, z - 5)), raise_)),
+             leg_l=(2.6, y - .4, z - .4), leg_r=(-2.6, y - .4, z - .4), knee_l=(6.4, y - 4.4, z - 5.6), knee_r=(-6.4, y - 4.4, z - 5.6), foot_l=(6.2, y - 12.5, z - 2.6), foot_r=(-6.2, y - 12.5, z - 2.6))
+    m.doll(name + 'd', {q: V(p, float) for q, p in j.items()}, look, dark, head, k, segs=7)
+    if cloak:
+        n = 7
+        rows = []
+        for q in range(6):
+            g = q / 5
+            rows.append([V(((i / (n - 1) - .5) * 2 * (4.6 + 7.5 * g), y + 11.4 - 8 * g + 3.2 * math.sin(t + g * 4) * g + 1.4 * math.sin(i * 1.9 + t) * g, z + .8 + 19 * g * cloak_long)) for i in range(n)])
+        m.skin(name + 'c', rows, cloak, closed=False, back=cloak, lap=1.05, lap_h=1.05)
+        for i in range(n):
+            p = rows[-1][i]
+            m.ray(f'{name}e{i}', p - V((0, 0, .8)), p + V((0, 1.4 * math.sin(t + i), 6 + 2 * math.sin(i * 2.3))), 3.0, cloak, .4, (0, 1, 0), parts=2)
+    return j['hand_r']

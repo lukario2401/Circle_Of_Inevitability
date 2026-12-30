@@ -261,7 +261,8 @@ def scene_past():
 def banshee_face():
     """A face so beautiful that one looks a moment too long."""
     def paint(d, k):
-        d.rectangle([0, 0, 32 * k, 40 * k], fill=rgb('E6DEE2'))
+        d.ellipse([0, 0, 32 * k, 36 * k], fill=rgb('E6DEE2'))
+        d.polygon([(2 * k, 20 * k), (30 * k, 20 * k), (21 * k, 39 * k), (11 * k, 39 * k)], fill=rgb('E6DEE2'))
         for s in (-1, 1):
             c = 16 + s * 6.6
             d.ellipse([(c - 5) * k, 20 * k, (c + 5) * k, 30 * k], fill=rgb('DDC8CE'))
@@ -280,10 +281,11 @@ def banshee_face():
 def mask_hollow():
     """A face with holes where eyes and a mouth would be."""
     def paint(d, k):
-        d.rectangle([0, 0, 32 * k, 40 * k], fill=rgb('A8A0AC'))
-        for i in range(40):
-            y = i
-            d.line([(0, y * k), (32 * k, y * k)], fill=rgb('A8A0AC' if i % 5 else '948C99'), width=int(k))
+        d.ellipse([0, 0, 32 * k, 37 * k], fill=rgb('A8A0AC'))
+        d.polygon([(2 * k, 20 * k), (30 * k, 20 * k), (22 * k, 39 * k), (10 * k, 39 * k)], fill=rgb('A8A0AC'))
+        for i in range(4, 37, 5):
+            w = 13 * math.sin(math.pi * (i + 4) / 46)
+            d.line([((16 - w) * k, i * k), ((16 + w) * k, i * k)], fill=rgb('948C99'), width=int(k))
         for s in (-1, 1):
             c = 16 + s * 6.4
             d.ellipse([(c - 4) * k, 12 * k, (c + 4) * k, 22 * k], fill=rgb('0A080C'))
@@ -296,7 +298,8 @@ def mask_hollow():
 def fear_mirror():
     """A face as one's own, but dead: closed lids, a crack through it."""
     def paint(d, k):
-        d.rectangle([0, 0, 32 * k, 40 * k], fill=rgb('77717C'))
+        d.ellipse([0, 0, 32 * k, 37 * k], fill=rgb('77717C'))
+        d.polygon([(2 * k, 20 * k), (30 * k, 20 * k), (22 * k, 39 * k), (10 * k, 39 * k)], fill=rgb('77717C'))
         for s in (-1, 1):
             c = 16 + s * 6.6
             d.ellipse([(c - 4.6) * k, 12 * k, (c + 4.6) * k, 21 * k], fill=rgb('56505B'))
