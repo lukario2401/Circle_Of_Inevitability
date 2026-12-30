@@ -36,6 +36,8 @@ import java.util.function.Supplier;
 /**
  * The mod's creative tabs, in the order they are declared here.
  *
+ * <p>The first tab is folded: a click on a Pathway's Sequence 0 opens the rest (client/creative/CreativeGroups).
+ *
  * <p>Most new things find their tab by themselves: a Uniqueness, any other sealed artifact, an armor piece
  * (TentacleArmorItem) or its "..._core", a mount whistle, a spirituality potion or totem, a revolver, a special bullet or a backpack.
  * Anything no tab claims turns up at the end of Pathway Items, so nothing goes missing. A new tab is one call to tab().
@@ -49,17 +51,30 @@ public final class ModCreativeTabs {
     private static final List<Consumer<List<ItemStack>>> CONTENTS = new ArrayList<>();
     private static ResourceKey<CreativeModeTab> previous;
 
+    /** One entry that opens into several on a click (drawn by client/creative/CreativeGroups). */
+    public record Group(String id, ItemStack header, List<ItemStack> items) {}
+
+    /** Potions and characteristics, each Pathway folded into its Sequence 0. */
     public static final RegistryObject<CreativeModeTab> CHARACTERISTICS = tab("characteristics",
             () -> BeyonderCharacteristicItem.of(SequenceCommands.PATHWAYS.get(0), Beyonder.WEAKEST_SEQUENCE),
-            out -> {
-                for (String pathway : SequenceCommands.PATHWAYS)
-                    for (int sequence = Beyonder.WEAKEST_SEQUENCE; sequence >= Beyonder.STRONGEST_SEQUENCE; sequence--)
-                        out.add(BeyonderCharacteristicItem.of(pathway, sequence));
-            });
+            out -> characteristicSections().forEach(section -> section.forEach(group -> out.addAll(group.items()))),
+            ModCreativeTabs::characteristicSections);
 
-    public static final RegistryObject<CreativeModeTab> SEQUENCE_POTIONS = tab("sequence_potions",
-            () -> new ItemStack(ModItems.SEQUENCE_POTION.get()),
-            out -> out.addAll(SequencePotionItem.samples()));
+    /** The potions, then (on a new row) the characteristics. Fresh stacks every call. */
+    public static List<List<Group>> characteristicSections() {
+        List<Group> potions = new ArrayList<>(), characteristics = new ArrayList<>();
+        for (String pathway : SequenceCommands.PATHWAYS) {
+            List<ItemStack> drinks = new ArrayList<>(), cores = new ArrayList<>();
+            for (int sequence = Beyonder.WEAKEST_SEQUENCE; sequence >= Beyonder.STRONGEST_SEQUENCE; sequence--) {
+                if (sequence < Beyonder.WEAKEST_SEQUENCE) drinks.add(SequencePotionItem.of(pathway, sequence));      // nobody drinks into Sequence 9
+                cores.add(BeyonderCharacteristicItem.of(pathway, sequence));
+            }
+            potions.add(new Group("potion/" + pathway, SequencePotionItem.of(pathway, Beyonder.STRONGEST_SEQUENCE), drinks));
+            characteristics.add(new Group("characteristic/" + pathway,
+                    BeyonderCharacteristicItem.of(pathway, Beyonder.STRONGEST_SEQUENCE), cores));
+        }
+        return List.of(potions, characteristics);
+    }
 
     public static final RegistryObject<CreativeModeTab> UNIQUENESSES = tab("uniquenesses",
             () -> new ItemStack(ModItems.DOOR.get()),
@@ -126,6 +141,15 @@ public final class ModCreativeTabs {
     }
 
     private static RegistryObject<CreativeModeTab> tab(String name, Supplier<ItemStack> icon, Consumer<List<ItemStack>> contents) {
+        return tab(name, icon, contents, null);
+    }
+
+    /**
+     * With groups, the tab itself holds only their headers, and the search tab holds everything. 'contents' is still all of
+     * it, so the last tab knows what is taken.
+     */
+    private static RegistryObject<CreativeModeTab> tab(String name, Supplier<ItemStack> icon, Consumer<List<ItemStack>> contents,
+                                                       Supplier<List<List<Group>>> groups) {
         ResourceKey<CreativeModeTab> after = previous;
         previous = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, name));
@@ -137,7 +161,13 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         List<ItemStack> stacks = new ArrayList<>();
                         contents.accept(stacks);
-                        stacks.forEach(output::accept);
+                        if (groups == null) {
+                            stacks.forEach(output::accept);
+                            return;
+                        }
+                        groups.get().forEach(section -> section.forEach(group ->
+                                output.accept(group.header(), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY)));
+                        stacks.forEach(stack -> output.accept(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
                     });
             if (after != null) builder.withTabsBefore(after);
             return builder.build();
