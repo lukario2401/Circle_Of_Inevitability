@@ -91,7 +91,7 @@ public final class DarknessPathway {
                 "Look at one enemy for 2 seconds, and it lies down. A creature sleeps until you wake it: use the key on it again. A player sleeps for 6 seconds and a boss for 10, and each second costs them 5% of their health.").free(Endings::wakes).notCopyable();
         add(key, "reap", "Reap", 0, 45000, Endings::reap,
                 "You lift the scythe of the night for one second. Then it goes once around you, 48 blocks in a half circle, and everybody in it takes 250 damage. No totem, no return and no second life helps. Creatures left with less than a tenth of their health die as well.").notCopyable();
-        add(key, "the_destination", "The Destination of All Things", 0, 78000, Endings::destination,
+        add(key, "the_destination_of_all_things", "The Destination of All Things", 0, 78000, Endings::destination,
                 "The darkness that everything ends in grows from 4 to 24 blocks around you for 6 seconds. It takes 50 health a second from every enemy in it, and lights, shots and wards vanish. Your friends are not hurt, but they sink like everybody else.").notCopyable();
         return key;
     }

@@ -89,7 +89,7 @@ final class Dreaming {
         boolean still = DarknessPathway.sequenceOf(you) > 5;
         double reach = sees(slow ? DarknessGrowth.PULL_SLOWLY.at(DarknessPathway.sequenceOf(you)) : reach(you)) + 4;
         int[] away = {0};
-        Later.repeat(sl, EVERY, takes, tick -> {
+        Later.repeat(sl, EVERY, takes + 1, tick -> {
             if (!you.isAlive() || !target.isAlive() || target.level() != you.level() || you.level() != sl) return false;
             if (you instanceof ServerPlayer player) away[0] = Spells.aimEnemy(player, sl, reach) == target ? 0 : away[0] + 1;
             if (away[0] > 3 || slow && BlackCrescent.hasNoticed(target, you)) {

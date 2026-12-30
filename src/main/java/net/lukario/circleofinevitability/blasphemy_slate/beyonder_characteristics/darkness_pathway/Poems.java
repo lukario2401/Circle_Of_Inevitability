@@ -239,7 +239,7 @@ final class Poems {
 
     /** One entry for each poem. */
     static void entries(AbilityWheel key) {
-        for (Verse verse : POEMS.values()) DarknessPathway.add(key, verse.look.id, verse.look.title, verse.from, verse.cost, (player, sl) -> cast(player, sl, verse), verse.does).notCopyable();
+        for (Verse verse : POEMS.values()) DarknessPathway.add(key, verse.look.id, verse.look.title, verse.from, verse.cost, (player, sl) -> cast(player, sl, verse), verse.does).free(player -> isReciting(player, verse)).notCopyable();
     }
 
     // ---------- reciting ----------
@@ -274,6 +274,8 @@ final class Poems {
         if (verse.look == PoemsFx.Poem.EVENSONG) PoemsFx.evening(recital.eyes(), you, EVERY * 4 + 40, recital.tag() + "_evening");
         return recital;
     }
+
+    private static boolean isReciting(LivingEntity you, Verse verse) { return RECITING.getOrDefault(you.getUUID(), List.of()).stream().anyMatch(one -> one.verse == verse); }
 
     static boolean isReciting(LivingEntity you) { return RECITING.containsKey(you.getUUID()); }
 
@@ -351,6 +353,7 @@ final class Poems {
             if (recital.sequence <= 3 && one instanceof ServerPlayer player) DarknessHud.grey(player, 25);
         }
         List<LivingEntity> friends = new ArrayList<>(Voice.alliesHearing(you, sl, radius));
+        friends.removeIf(one -> !Spells.isFriend(you, one));                                                 // whoever is kept apart from you is neither
         if (!friends.contains(you)) friends.add(you);
         for (LivingEntity one : friends) {
             recital.verse.friends.on(recital, one, line);

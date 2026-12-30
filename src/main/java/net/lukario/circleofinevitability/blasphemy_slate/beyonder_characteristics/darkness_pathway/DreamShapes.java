@@ -177,7 +177,7 @@ final class DreamShapes {
         int sequence = DarknessPathway.sequenceOf(player);
         AbilityList list = AbilityList.create("darkness_dreams_list").title("What shall they dream?").hint(sequence == 0 ? "The last two you pick come at once" : "The key gives it to whoever you look at");
         List<DreamsFx.Dream> all = List.of(DreamsFx.Dream.values()), now = both(player);
-        for (DreamsFx.Dream dream : all) list.row(DarknessPathway.icon("dream_" + dream.id), dream.title, sequence > dream.from ? "Sequence " + dream.from : "").description(SHAPES.get(dream).does).locked(sequence > dream.from).marked(now.contains(dream));
+        for (DreamsFx.Dream dream : all) list.row(DarknessPathway.icon(dream.id), dream.title, sequence > dream.from ? "Sequence " + dream.from : "").description(SHAPES.get(dream).does).locked(sequence > dream.from).marked(now.contains(dream));
         list.onPick((you, picks) -> {
             if (picks.isEmpty() || picks.getFirst() < 0) return;
             DreamsFx.Dream dream = all.get(picks.getFirst()), before = chosen(you);

@@ -20,6 +20,7 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
@@ -102,9 +103,9 @@ final class DarknessEvents {
         float amount = event.getAmount();
         if (attacker != null) {
             if (!ours && !Spells.isSpellHit(victim)) amount = DarknessPassives.strikes(attacker, amount);
-            amount = Poems.strikes(victim, attacker, amount);
             if (!DarknessPathway.quiet) amount = Sleepers.strikes(victim, amount);
         }
+        amount = Poems.strikes(victim, attacker, amount);
         if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount = DemonicWolf.softens(victim, NightDomain.softens(victim, amount));
             int night = Night.of(victim);
@@ -128,6 +129,10 @@ final class DarknessEvents {
         NightmareLimbs.struck(victim, event.getAmount());
         if (DarknessPathway.striker != attacker && event.getSource().getDirectEntity() == attacker) DemonicWolf.bites(attacker, victim);
     }
+
+    /** The dark does not push: whoever it hits stays where they are, in the water and in reach. */
+    @SubscribeEvent
+    public static boolean onDarknessPushes(LivingKnockBackEvent event) { return !event.getEntity().level().isClientSide() && DarknessPathway.striker != null; }
 
     @SubscribeEvent
     public static void onDarknessStrikes(AttackEntityEvent event) { if (event.getEntity() instanceof ServerPlayer player) Poems.interrupts(player); }
