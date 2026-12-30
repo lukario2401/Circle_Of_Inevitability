@@ -7,7 +7,8 @@ Change a number, run the script, build. Needs python3 with numpy and Pillow; the
 |---|---|---|
 | Revolvers | `revolver.py` | item models and textures, `gear/revolver_N.mesh.json` (the gun in moving parts, drawn in the hand) |
 | Backpacks | `backpack.py` | item models and textures, `accessory/backpack_N.worn.json` (the pack on a back) |
-| Bullet, gold ring, panel, slot | `small_things.py` | item model, `textures/gui/sprites/accessories/` |
+| Special bullets | `bullets.py` | item models (some with animated textures), `models/model_fx/gear/bullet_<name>.json` (thrown by hand), 32x32 pictures for lists |
+| Plain bullet, gold ring, panel, slot | `small_things.py` | item model, `textures/gui/sprites/accessories/` |
 | Smoke, ghosts, tracers, bullet holes | `fx.py` | `textures/particle/fx/gear/`, `models/model_fx/gear/` |
 | Sounds | `sounds.py` | `sounds/gear/*.ogg`, their entries in `sounds.json` and subtitles |
 
@@ -23,10 +24,22 @@ the game; `film.py out.png 3 0,1,2,4,8 0:fire` draws a shot or a reload frame by
 
 ## A new special bullet
 
-1. `revolver.py`: a line in `BULLETS` (the colour of its tip and base in the cylinder), run it.
-2. `client/revolver/RevolverLooks.BULLETS`: a line under the item's name with the colours of its flash, tracer and smoke.
+1. `item/ModItems`: `bullet("my_bullet", "my", () -> MyBullets::effect)`, where `effect(shooter, level, at, target)` is what happens where it lands
+   (`item/revolver/SpecialBullet`). It is in the creative tabs by itself.
+2. Its id in the item tag `revolver_ammo`, its name and tooltip in `en_us.json`.
+3. `bullets.py`: a function that builds it on `cartridge(...)` and a line in `SPECIAL`, run it. `t` runs from 0 to 1 through its animation.
+4. `revolver.py`: a line in `BULLETS` (the colour of its tip and base in the cylinder, and of its fire), run it.
+5. `client/revolver/RevolverLooks.BULLETS`: a line under the item's name with the colours of its flash, tracer and smoke.
 
-A bullet without these lines works too; it just looks like the tier's own.
+Without steps 4 and 5 it works too; it just looks like the tier's own in the gun. Something that is no `SpecialBullet` can be ammo as well: the tag, and
+`RevolverRound` on its item class.
+
+| Special bullet | Whose it is in the book | What it does |
+|---|---|---|
+| Life-Drinking, Implosion, Impregnating, Poison, Putrid, Weakening, Deprivation | A Broker's connections (Jebus Lata, Circle of Inevitability chapters 715 and 716) | `chaos_mist/ChaosMistPathwayBullets` |
+
+The books have others that belong to other Pathways and are not in the mod: Error (Deceit, Parasite, Deprivation, Aging), Fool (Control Spirit), Sun
+(Purifying, Exorcism), Twilight Giant (Demon Hunting).
 
 ## Something new on the back (a quiver, a scroll case)
 

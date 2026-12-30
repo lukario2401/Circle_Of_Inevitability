@@ -165,6 +165,7 @@ class Box:
         self.R = turned(*self.turn) if self.turn else np.eye(3)
         self.drawn = {}
         self.spots = {}
+        self.ghost = False                      # True: it throws no shade and hides nothing (a see-through skin, flames)
         for f in list(self.mats):
             if min(self.span(f)) <= 1e-6:
                 del self.mats[f]
@@ -372,7 +373,7 @@ class Gear:
         out = [None] * len(faces)
         for name, ids in by_part.items():
             first = name == next(iter(self.parts))          # what stands still is shaded by all of it, a part that moves away only by itself
-            still = [b for b in self.boxes() if (b.part.name == name or first and b.part.item) and not hasattr(b, 'round')]
+            still = [b for b in self.boxes() if (b.part.name == name or first and b.part.item) and not hasattr(b, 'round') and not b.ghost]
             p = np.concatenate([faces[i].world.reshape(-1, 3) for i in ids])
             n = np.concatenate([np.repeat(faces[i].box.normal(faces[i].face)[None], faces[i].w * faces[i].h, 0) for i in ids])
             own = np.concatenate([np.repeat(id(faces[i].box), faces[i].w * faces[i].h) for i in ids])
@@ -412,7 +413,7 @@ class Gear:
             b, n = c.box, c.box.normal(c.face)
             if hasattr(b, 'round'):
                 continue
-            others = [o for o in b.part.boxes if o is not b and not hasattr(o, 'round')]
+            others = [o for o in b.part.boxes if o is not b and not hasattr(o, 'round') and not o.ghost]
             sw, sh = b.span(c.face)
             for du, dv in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 along = c.w if du else c.h

@@ -5469,6 +5469,7 @@ Devoured.keep(player, power, "characteristic", "Sun", Devoured.FOREVER);   // on
 Devoured.takeFrom(victim, power, 900, eater);                    // only the taking, for 45 seconds
 Devoured.giveBack(victim, power);
 Devoured.isGone(victim, power);                                  // can they not use it now
+Devoured.leftTo(victim);                                         // everything that could still be taken from it (a Deprivation Bullet picks one)
 
 for (Devoured.Kept kept : Devoured.of(player)) ...               // kept.power(), kept.from(), kept.isBorrowed(), kept.ticksLeft()
 Devoured.cast(player, id, 1f, 1f);                               // times its own price, times their own strength (0 = free)

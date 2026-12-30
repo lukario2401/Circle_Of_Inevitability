@@ -41,7 +41,12 @@ public final class RevolverLooks {
 
     private static final Map<String, Bullet> BULLETS = Map.of(
             "life_drinking_bullet", new Bullet("life", 0xFFFF4A54, 0xFFFFB0A8, 0x60A81A2C, 0xFFB98C8C, 0xFFFF6A6A, 2),
-            "implosion_bullet", new Bullet("implosion", 0xFF9B63F0, 0xFFD9C2FF, 0x60341A5C, 0xFF6E5F86, 0xFFA77BFF, 2));
+            "implosion_bullet", new Bullet("implosion", 0xFF9DB4FF, 0xFFFFFFFF, 0x6035459A, 0xFF7A86B4, 0xFFB4C6FF, 2),
+            "impregnating_bullet", new Bullet("impregnating", 0xFFE3C58A, 0xFFF4E6BE, 0x605D7A36, 0xFF94815F, 0xFFC9AE74, 1),
+            "poison_bullet", new Bullet("poison", 0xFFC8EE3C, 0xFFF6FFB0, 0x604F7312, 0xFF93A857, 0xFFCDF23E, 3),
+            "putrid_bullet", new Bullet("putrid", 0xFFB6AA46, 0xFFE4DC90, 0x60453F16, 0xFF6F6A34, 0xFFA89C3C, 3),
+            "weakening_bullet", new Bullet("weakening", 0xFF2FA868, 0xFF9CF0BC, 0x600C3F25, 0xFF3E5A4A, 0xFF2C9A5C, 3),
+            "deprivation_bullet", new Bullet("deprivation", 0xFFB9B9C0, 0xFFE8E8EC, 0x603D3D46, 0xFF6E6D74, 0xFF9A9AA2, 2));
 
     static Look look(int tier, Item round) {
         Look look = LOOKS[Math.max(0, Math.min(LOOKS.length, tier) - 1)];

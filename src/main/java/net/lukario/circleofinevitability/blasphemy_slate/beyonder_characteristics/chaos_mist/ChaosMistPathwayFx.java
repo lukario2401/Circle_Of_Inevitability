@@ -98,8 +98,6 @@ public final class ChaosMistPathwayFx {
     static final ModelFx SHADOW_FIGURE = ModelFx.of("truth/shadow_figure").pivot(8, 0, 8).frames(2).smooth();
     static final ModelFx EXIT = ModelFx.of("truth/exit").pivot(8, -16, 8).frames(2).smooth();
     static final ModelFx FIGURINE = ModelFx.of("truth/figurine").pivot(8, 0, 8);
-    static final ModelFx LIFE_BULLET = ModelFx.of("truth/bullet_life").pivot(8, 8, 8).glow();
-    static final ModelFx IMPLOSION_BULLET = ModelFx.of("truth/bullet_implosion").pivot(8, 8, 8).glow();
     static final ModelFx GUILTY = ModelFx.of("truth/guilty").pivot(8, 8, 8).glow().unshaded().seeThrough();
     static final ModelFx GUILTY_GROUND = ModelFx.of("truth/guilty_ground").pivot(8, 0, 8).glow().unshaded().seeThrough();
     static final ModelFx SHADOW_POOL = ModelFx.of("truth/shadow_pool").pivot(8, 0, 8).frames(3).smooth().seeThrough().unshaded();
@@ -503,22 +501,130 @@ public final class ChaosMistPathwayFx {
     // Goods
     // =========================
 
+    // ---- the bullets (ChaosMistPathwayBullets), in the colours of their models: tools/model_gen/gear/bullets.py
+
+    private static final int STARLIGHT = 0xFF8FA8FF, WANING = 0xFF1F8A4E, VENOM = 0xFFB7DF34, SLIME = 0xFF8FA526;
+
+    private static final ParticleFx STAR = ParticleFx.of("fx/star4")
+            .color(0xFFFFFFFF).endColor(0x00607CFF).size(0.16f).endSize(0.04f).sizeRandom(0.5f)
+            .lifetime(16, 6).gravity(0f).friction(0.96f).spin(4f).glow();
+    private static final ParticleFx DARK_FLAME = ParticleFx.of("fx/wisp")
+            .color(0xF043B878).endColor(0x000C3A23).size(0.2f).endSize(0.05f).sizeRandom(0.4f)
+            .lifetime(18, 8).gravity(-0.05f).friction(0.92f).glow();
+    private static final ParticleFx DROP = ParticleFx.of("fx/droplet")
+            .color(0xFFDCF76A).endColor(0xC0608716).size(0.1f).endSize(0.06f).sizeRandom(0.4f)
+            .lifetime(22, 8).gravity(0.05f).friction(0.95f).glow();
+    private static final ParticleFx REEK = ParticleFx.of("fx/smoke")
+            .color(0xB08E8237).endColor(0x00302C10).size(0.26f).endSize(0.6f).sizeRandom(0.4f)
+            .lifetime(30, 10).gravity(-0.015f).friction(0.92f).spin(2f).randomRotation();
+    private static final ParticleFx FLAKE = ParticleFx.of("fx/flake")
+            .color(0xFFB9B9C0).endColor(0x0046454A).size(0.12f).endSize(0.05f).sizeRandom(0.5f)
+            .lifetime(28, 10).gravity(-0.01f).friction(0.9f).spin(9f).randomRotation();
+    private static final ParticleFx CRUMB = ParticleFx.of("fx/rock")
+            .color(0xFF77583A).endColor(0xFF2B1B10).size(0.08f).endSize(0.05f).sizeRandom(0.5f)
+            .lifetime(24, 8).gravity(0.07f).friction(0.96f).spin(10f).randomRotation().collide();
+    private static final ParticleFx SHOOT = ParticleFx.of("fx/leaf")
+            .color(0xFF8CC86A).endColor(0x00406A2A).size(0.11f).endSize(0.07f).sizeRandom(0.4f)
+            .lifetime(30, 10).gravity(0.02f).friction(0.92f).spin(5f).randomRotation();
+
+    /** A look that stays on somebody while an effect of so many ticks does: every half second, until they are dead. */
+    private static void lingers(ServerLevel sl, LivingEntity on, int ticks, Runnable look) {
+        Later.repeat(sl, 10, ticks, beat -> {
+            if (!on.isAlive() || on.level() != sl) return false;
+            look.run();
+            return true;
+        });
+    }
+
+    /** Somewhere on the body. */
+    private static Vec3 spotOn(LivingEntity one) {
+        var random = one.getRandom();
+        return new Vec3(one.getRandomX(0.55), one.getY() + one.getBbHeight() * (0.15 + 0.75 * random.nextDouble()), one.getRandomZ(0.55));
+    }
+
+    private static void over(ServerLevel sl, ParticleFx particle, LivingEntity one, int count, double up) {
+        for (int i = 0; i < count; i++) ParticleShapes.spawn(sl, particle, spotOn(one), new Vec3(0, up, 0));
+    }
+
     static void drained(ServerLevel sl, LivingEntity from, LivingEntity to) {
         ParticleShapes.line(sl, SPARK.color(0xFFE04050).endColor(0x00801020), chest(from), chest(to), 3);
         play(sl, from.position(), SoundEvents.WARDEN_HEARTBEAT, 1f, 1.4f);
     }
 
+    /** Starlight falls into one point, and goes out all at once. */
     static void implosion(ServerLevel sl, Vec3 at, double radius, int ticks) {
-        SpellFx.closingRing(sl, at, radius, DARK, ticks, 0);
-        for (int i = 0; i < 28; i++) {                            // the dark is sucked in with them
+        SpellFx.closingRing(sl, at, radius, STARLIGHT, ticks, 0);
+        for (int i = 0; i < 40; i++) {                            // stars and the dark between them are sucked in
             Vec3 out = new Vec3(sl.getRandom().nextGaussian(), sl.getRandom().nextGaussian() * 0.6, sl.getRandom().nextGaussian()).normalize().scale(radius * 0.6);
-            ParticleShapes.spawn(sl, SHADE, at.add(out), out.scale(-0.12));
+            ParticleShapes.spawn(sl, i % 3 == 0 ? SHADE : STAR, at.add(out), out.scale(-0.12));
         }
         play(sl, at, SoundEvents.RESPAWN_ANCHOR_DEPLETE, 0.8f, 0.8f);
         Later.run(sl, ticks, () -> {
-            SpellFx.blast(sl, at, radius * 0.7, GRAY, SPARK);
+            SpellFx.blast(sl, at, radius * 0.7, STARLIGHT, STAR);
             Spells.sound(sl, at, SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 1.2f);
         });
+    }
+
+    static void weakened(ServerLevel sl, LivingEntity target, int ticks) {
+        ParticleShapes.burst(sl, DARK_FLAME, chest(target), 22, 0.03, 0.12);
+        SpellFx.closingRing(sl, target.position().add(0, 0.05, 0), target.getBbWidth() + 1, WANING, 12, 0);
+        lingers(sl, target, ticks, () -> over(sl, DARK_FLAME, target, 3, 0.02));
+        play(sl, target.position(), SoundEvents.SOUL_ESCAPE, 1f, 0.6f);
+        play(sl, target.position(), SoundEvents.FIRECHARGE_USE, 0.5f, 0.7f);
+    }
+
+    static void poisoned(ServerLevel sl, LivingEntity target, int ticks) {
+        ParticleShapes.burst(sl, DROP, chest(target), 26, 0.04, 0.16);
+        ParticleShapes.burst(sl, SPARK.color(VENOM).endColor(0x00608716), chest(target), 12, 0.025, 0.1);
+        lingers(sl, target, ticks, () -> {
+            if (target.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) over(sl, DROP, target, 2, 0);
+        });
+        play(sl, target.position(), SoundEvents.BREWING_STAND_BREW, 1f, 1.3f);
+        play(sl, target.position(), SoundEvents.GLASS_BREAK, 0.6f, 1.5f);
+    }
+
+    static void putrid(ServerLevel sl, LivingEntity target, int ticks) {
+        ParticleShapes.burst(sl, REEK, chest(target), 14, 0.02, 0.08);
+        ParticleShapes.burst(sl, DROP.color(SLIME).endColor(0xC03A3413), chest(target), 22, 0.035, 0.14);
+        lingers(sl, target, ticks, () -> {
+            over(sl, REEK, target, 1, 0.01);
+            over(sl, DROP.color(SLIME).endColor(0xC03A3413), target, 2, 0);
+        });
+        play(sl, target.position(), SoundEvents.SLIME_SQUISH, 1f, 0.6f);
+        play(sl, target.position(), SoundEvents.FIRE_EXTINGUISH, 0.6f, 0.7f);
+    }
+
+    /** What was theirs flakes off them and is dull before it is gone. took: it had something to lose. */
+    static void deprived(ServerLevel sl, LivingEntity target, boolean took) {
+        ParticleShapes.burst(sl, FLAKE, chest(target), took ? 30 : 8, 0.03, took ? 0.12 : 0.06);
+        if (!took) return;
+        SpellFx.closingRing(sl, target.position().add(0, 0.05, 0), target.getBbWidth() + 1.2, GRAY, 16, 0);
+        play(sl, target.position(), SoundEvents.BEACON_DEACTIVATE, 0.9f, 1.4f);
+        play(sl, target.position(), SoundEvents.GRINDSTONE_USE, 0.5f, 0.6f);
+    }
+
+    /** Crumbs of soil and small leaves. */
+    static void earth(ServerLevel sl, Entity at, int count) {
+        ParticleShapes.burst(sl, CRUMB, chest(at), count, 0.03, 0.12);
+        ParticleShapes.burst(sl, SHOOT, chest(at), count / 2, 0.02, 0.08);
+        play(sl, at.position(), SoundEvents.ROOTED_DIRT_BREAK, 0.8f, 0.8f);
+    }
+
+    static void quickens(ServerLevel sl, LivingEntity host) {
+        play(sl, host.position(), SoundEvents.WARDEN_HEARTBEAT, 0.7f, 1.8f);
+    }
+
+    static void carries(ServerLevel sl, LivingEntity host) {
+        over(sl, SHOOT, host, 2, 0.01);
+        over(sl, CRUMB, host, 2, 0);
+        play(sl, host.position(), SoundEvents.WARDEN_HEARTBEAT, 0.5f, 1.8f);
+    }
+
+    static void born(ServerLevel sl, Vec3 at) {
+        ParticleShapes.burst(sl, CRUMB, at.add(0, 0.4, 0), 24, 0.04, 0.16);
+        ParticleShapes.burst(sl, SHOOT, at.add(0, 0.5, 0), 18, 0.03, 0.12);
+        play(sl, at, SoundEvents.AZALEA_LEAVES_BREAK, 1f, 0.7f);
+        play(sl, at, SoundEvents.ROOTED_DIRT_BREAK, 1f, 0.6f);
     }
 
     static void door(ServerLevel sl, Vec3 feet, float yaw, int ticks) {

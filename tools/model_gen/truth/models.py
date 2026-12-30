@@ -172,7 +172,7 @@ def coin():
     return [m], SCALE_MATS
 
 
-# ------------------------------------------------------------------ 2. goods: the parcel, the courier, the bullets
+# ------------------------------------------------------------------ 2. goods: the parcel and the courier (the bullets: tools/model_gen/gear/bullets.py)
 
 GOODS_MATS = ['paper_gray', 'rope', 'wax', 'parchment', 'robe', 'robe_dark', 'void', 'hem', 'eye', 'oak', 'glass_red',
               'glass_gray', 'brass', 'iron', 'fog', 'robe_pale']
@@ -220,22 +220,6 @@ def courier():
         m.box('sack', [2.6, 7.0, 9.6], [13.4, 19.0, 17.6], 'robe_pale', ('x', 22.5, [8, 12, 11]))
         m.box('sack_side', [1.6, 8.4, 10.6], [14.4, 17.0, 16.6], 'robe_pale', ('x', 22.5, [8, 12, 11]))
         m.box('sack_neck', [6.2, 19.0, 11.6], [9.8, 21.6, 15.2], 'rope', ('x', 22.5, [8, 12, 11]))
-        models.append(m)
-    return models, GOODS_MATS
-
-
-def bullets():
-    models = []
-    for name, glass, words in (('bullet_life', 'glass_red', 'Life-Drinking Bullet: dark red glass that drinks'),
-                               ('bullet_implosion', 'glass_gray', 'Implosion Bullet: smoke turning in gray glass')):
-        m = Model(name, words + '. Stands on its casing, its tip up (made for combat/Shot, .pivot(8, 8, 8)); half a block '
-                  'long at scale 0.5.', GOODS_MATS)
-        post(m, 'base', 8, 8, 0.0, 1.4, 5.2, 'iron')
-        post(m, 'case', 8, 8, 1.4, 7.4, 4.6, 'brass')
-        post(m, 'band', 8, 8, 6.4, 7.6, 5.0, 'iron')
-        post(m, 'glass', 8, 8, 7.6, 11.6, 3.9, glass)
-        post(m, 'nose', 8, 8, 11.6, 14.0, 2.6, glass)
-        post(m, 'tip', 8, 8, 14.0, 15.6, 1.2, 'brass')
         models.append(m)
     return models, GOODS_MATS
 
@@ -539,7 +523,7 @@ def figurine():
 
 BUILDERS = {                                    # one atlas each: (its builders, the texture's seed)
     'scales': ((scales, coin), 11),
-    'goods': ((parcel, courier, bullets), 12),
+    'goods': ((parcel, courier), 12),
     'contract': ((contract,), 13),
     'market': ((stranger, night_table), 14),
     'court': ((gavel, pillory, grave, charge_mirror), 15),

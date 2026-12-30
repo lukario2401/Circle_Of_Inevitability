@@ -62,9 +62,8 @@ Another tier: its rows in `BackpackItem.ROWS`, its name, item model and worn mod
 
 Right click fires, sneak + right click (or an empty gun) reloads. Bullets come from the inventory, then from the worn backpack.
 Bullets in the off hand are loaded first, so holding a kind there chooses it; kinds can be mixed and are fired in the order they
-were loaded. Everything in the item tag `revolver_ammo` is a bullet: `revolver_bullet`, and the Broker's `life_drinking_bullet` and
-`implosion_bullet`, which do the gun's damage and their own effect. Another special bullet: its id in that tag, and its item
-class implements `RevolverRound` (one method: what happens where it lands). Damage type `circle_of_inevitability:bullet`, a projectile to armour
+were loaded. Everything in the item tag `revolver_ammo` is a bullet: `revolver_bullet`, and the Broker's seven special ones, which do the
+gun's damage and their own effect. Another special bullet: [GEAR_MODELS.md](GEAR_MODELS.md#a-new-special-bullet). Damage type `circle_of_inevitability:bullet`, a projectile to armour
 enchantments. A hit in the head does 1.5x the gun's damage
 (`RevolverItem.HEADSHOT`). Friends (`Spells.isFriend`) are never hit.
 

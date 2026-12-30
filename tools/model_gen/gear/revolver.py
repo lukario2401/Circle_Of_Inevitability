@@ -35,12 +35,23 @@ RUBY = Mat(['4a0512', '7d0c20', 'a8152b', 'd42a3c', 'f0575f', 'ffb0ac'], 'cast',
 SOUL = Mat(['3fae8f', '6fdcb4', 'a4f6d6', 'd3ffee', 'f4fffa'], 'cast', .35, .1, .0, .55, glow=15)
 VOID = Mat(['030304', '060608', '0a0a0d'], 'none', 0, 0, .5, .5)
 
-# ---- special bullets as they look in the drum: the bullet, the ring round its base; and the fire they make (white-hot to its edge). client/revolver/RevolverLooks.BULLETS names the item of each
+# ---- special bullets as they look in the drum: the bullet, the ring round its base; and the fire they make (white-hot to its edge). client/revolver/RevolverLooks.BULLETS names the item of each, bullets.py makes the items
 
 BLOOD = Mat(['4a0710', '7d0c20', 'a81a2c', 'd42a3c', 'f0626a', 'ffb0a8'], 'cast', .22, .2, .0, .58, glow=9)
-IMPLODING = Mat(['0b0612', '1c0f30', '341a5c', '5a2f96', '8b58d0', 'c9a4ff'], 'cast', .30, .3, .0, .50, glow=9)
+STARLIGHT = Mat(['1b2350', '35459a', '6f8af0', 'a9bfff', 'dbe5ff', 'ffffff'], 'cast', .30, .3, .0, .62, glow=15)
+WOMBWOOD = Mat(['4a2f1a', '644226', '7f5834', '9a7046', 'b58a5c', 'cfa97a'], 'wood', .42, .2, .3, .52, along='y')
+VENOM = Mat(['3d5a10', '608716', '8ab81e', 'b7df34', 'dcf76a', 'fbffc8'], 'cast', .22, .2, .0, .60, glow=12)
+ROT = Mat(['241f0c', '3a3413', '544c1d', '716728', '8e8237', 'b0a450'], 'cast', .60, .2, .4, .46)
+SPORE = Mat(['4c5a12', '6c7f1a', '8fa526', 'b2c83c', 'd3e268'], 'cast', .3, .25, .2, .5)
+WANING = Mat(['0a2f1c', '125030', '1c7646', '2f9c61', '5fce8c', 'b5f5cc'], 'cast', .30, .2, .0, .46, glow=9)
+WORN = Mat(['46454a', '55545a', '64636a', '727178', '807f86', '8d8c92'], 'cast', .10, .04, .3, .52)
 BULLETS = {'life': (BLOOD, BLOOD, ('fff2ee', 'ff9a92', 'ee3346', '9c1226')),
-           'implosion': (IMPLODING, IMPLODING, ('ffffff', 'd9c2ff', '9b5cf2', '4d2193'))}
+           'implosion': (STARLIGHT, STARLIGHT, ('ffffff', 'dbe5ff', '7f9bff', '35409a')),
+           'impregnating': (WOMBWOOD, WOMBWOOD, ('fff8e0', 'e3c58a', 'a87c48', '5d7a36')),
+           'poison': (VENOM, VENOM, ('fdffd8', 'dcf76a', '9ccb24', '4f7312')),
+           'putrid': (SPORE, ROT, ('f4eec0', 'c3b852', '7d7426', '453f16')),
+           'weakening': (WANING, WANING, ('d8ffe4', '5fce8c', '1f8a4e', '0c3f25')),
+           'deprivation': (WORN, WORN, ('f4f4f6', 'b9b9c0', '7a7a83', '3d3d46'))}
 
 # ---- tiers: change or copy an entry to change or add one
 

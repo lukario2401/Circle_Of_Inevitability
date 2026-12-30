@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -36,6 +37,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Contacts (key 1 of the Chaos Mist Pathway): order goods through people who know people. The price is paid up front in
@@ -82,12 +84,13 @@ public final class ChaosMistPathwayContacts {
             new Good("map", "map", "Map to a structure", 9, 10, 5 * MINUTE,
                     "A map to a mansion, a monument, trial chambers or a buried treasure near where you stand when it arrives.",
                     ChaosMistPathwayContacts::map),
-            new Good("life_drinking_bullet", "life_drinking_bullet", "Life-Drinking Bullets", 8, 15, 10 * MINUTE,
-                    "3 bullets. Use one: it takes 20% of the target's health (at most 100) and gives it to you.",
-                    (buyer, sl) -> List.of(new ItemStack(ModItems.LIFE_DRINKING_BULLET.get(), 3))),
-            new Good("implosion_bullet", "implosion_bullet", "Implosion Bullets", 8, 15, 10 * MINUTE,
-                    "3 bullets. Use one: where it hits, enemies are dragged together, then it bursts.",
-                    (buyer, sl) -> List.of(new ItemStack(ModItems.IMPLOSION_BULLET.get(), 3))),
+            bullets("life_drinking_bullet", "Life-Drinking Bullets", 15, "It takes 20% of the target's health (at most 100) and gives it to you.", ModItems.LIFE_DRINKING_BULLET),
+            bullets("implosion_bullet", "Implosion Bullets", 15, "Where it hits, enemies are dragged together, then it bursts.", ModItems.IMPLOSION_BULLET),
+            bullets("poison_bullet", "Poison Bullets", 12, "Strong poison for 10 seconds.", ModItems.POISON_BULLET),
+            bullets("weakening_bullet", "Weakening Bullets", 12, "For 12 seconds it does 40% less damage and takes 20% more.", ModItems.WEAKENING_BULLET),
+            bullets("putrid_bullet", "Putrid Bullets", 15, "Acid eats its armour, and for 10 seconds it rots: no healing, 20% less maximum health.", ModItems.PUTRID_BULLET),
+            bullets("deprivation_bullet", "Deprivation Bullets", 25, "Whoever it hits loses one power for 15 minutes. Nobody can say which.", ModItems.DEPRIVATION_BULLET),
+            bullets("impregnating_bullet", "Impregnating Bullets", 25, "A life grows in whatever it hits, out of its strength and spirituality, and is born 8 seconds later. A creature's young serves you for a minute.", ModItems.IMPREGNATING_BULLET),
             new Good("ingredients", "ingredients", "Beyonder ingredients", 8, 20, 10 * MINUTE,
                     "4 vials of mob blood, and a handful of something rarer.",
                     (buyer, sl) -> List.of(new ItemStack(ModItems.MOB_BLOOD_VIAL.get(), 4), rare(buyer))),
@@ -100,6 +103,11 @@ public final class ChaosMistPathwayContacts {
             new Good("counterfeit_exit", "counterfeit_exit", "Counterfeit Exit", 4, 60, 20 * MINUTE,
                     "Sneak + use: it remembers this place. Use: a door opens for 30 seconds that leads there, for anyone who walks through.",
                     (buyer, sl) -> List.of(new ItemStack(ModItems.COUNTERFEIT_EXIT.get())))));
+
+    /** Three special bullets (ChaosMistPathwayBullets). A Merchant's connections reach that far. */
+    private static Good bullets(String key, String name, int price, String description, Supplier<Item> bullet) {
+        return new Good(key, key, name, 8, price, 10 * MINUTE, "3 bullets, for a revolver or thrown by hand. " + description, (buyer, sl) -> List.of(new ItemStack(bullet.get(), 3)));
+    }
 
     private static final String ORDERS = "truth_orders";
 

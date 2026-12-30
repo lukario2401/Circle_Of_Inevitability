@@ -6,7 +6,16 @@ import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.backpack.BackpackItem;
 import net.lukario.circleofinevitability.item.backpack.BackpackMenu;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
+import net.lukario.circleofinevitability.combat.Devoured;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayBullets;
 import net.lukario.circleofinevitability.item.revolver.RevolverItem;
+import net.lukario.circleofinevitability.item.revolver.RevolverRound;
+import net.lukario.circleofinevitability.item.revolver.SpecialBullet;
+import net.lukario.circleofinevitability.status.Decay;
+import net.lukario.circleofinevitability.status.Enfeebled;
+import net.lukario.circleofinevitability.status.Implanted;
+import net.lukario.circleofinevitability.status.Vulnerable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,6 +50,8 @@ public final class GearGameTests {
         FUNCTIONS.register("gear_upgrade", () -> GearGameTests::upgrade);
         FUNCTIONS.register("gear_revolver", () -> GearGameTests::revolver);
         FUNCTIONS.register("gear_special", () -> GearGameTests::special);
+        FUNCTIONS.register("gear_bullets", () -> GearGameTests::bullets);
+        FUNCTIONS.register("gear_bullet_child", () -> GearGameTests::bulletChild);
         FUNCTIONS.register("gear_headshot", () -> GearGameTests::headshot);
         FUNCTIONS.register("gear_reload", () -> GearGameTests::reload);
     }
@@ -218,6 +229,65 @@ public final class GearGameTests {
                 h.assertTrue(husk.getHealth() < shot - 5, "Implosion bursts a moment later");
                 h.succeed();
             });
+        });
+    }
+
+    private static void hits(net.minecraft.world.item.Item bullet, ServerPlayer by, Mob target) {
+        ((RevolverRound) bullet).landed(by, (net.minecraft.server.level.ServerLevel) by.level(), target.getBoundingBox().getCenter(), target);
+    }
+
+    /** What each of the Broker's other bullets does, that every one is ammo, and one thrown by hand. */
+    private static void bullets(GameTestHelper h) {
+        ServerPlayer p = TestKit.player(h).name("gear-bullets").at(new net.minecraft.world.phys.Vec3(1.5, 1, 0.2)).spawn();
+        for (var entry : ModItems.ITEMS.getEntries()) if (entry.get() instanceof SpecialBullet)
+            h.assertTrue(RevolverItem.isAmmo(new ItemStack(entry.get())), entry.getId() + " fits a revolver");
+
+        Mob husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 2), 200, 20);
+        hits(ModItems.WEAKENING_BULLET.get(), p, husk);
+        h.assertTrue(TestKit.near(Enfeebled.cut(husk), 0.4, .001) && TestKit.near(Vulnerable.extra(husk), 0.2, .001), "Weaker, and easier to hurt");
+        ItemStack plate = new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE);
+        husk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, plate);
+        hits(ModItems.PUTRID_BULLET.get(), p, husk);
+        h.assertTrue(husk.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getDamageValue() >= 19 && Decay.isDecaying(husk)
+                && TestKit.near(husk.getMaxHealth(), 160, 1), "Eaten armour, less health: " + husk.getMaxHealth());
+
+        int before = Devoured.leftTo(husk).size();
+        hits(ModItems.DEPRIVATION_BULLET.get(), p, husk);
+        h.assertTrue(before == 0 && Devoured.leftTo(husk).isEmpty(), "A husk has nothing to lose");
+        BeyonderMobs.make(husk, "Sun", 5);
+        before = Devoured.leftTo(husk).size();
+        hits(ModItems.DEPRIVATION_BULLET.get(), p, husk);
+        h.assertTrue(before > 1 && Devoured.leftTo(husk).size() == before - 1, "One power gone out of " + before + ": " + Devoured.leftTo(husk).size());
+
+        ItemStack two = new ItemStack(ModItems.POISON_BULLET.get(), 2);
+        husk.discard();
+        Mob cow = TestKit.dummy(h, EntityTypes.COW, new BlockPos(1, 1, 3), 100, 100);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, cow.getBoundingBox().getCenter());
+        p.setItemInHand(InteractionHand.MAIN_HAND, two);
+        two.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.runAfterDelay(5, () -> {
+            var poison = cow.getEffect(net.minecraft.world.effect.MobEffects.POISON);
+            h.assertTrue(poison != null && poison.getAmplifier() == 2 && p.getMainHandItem().getCount() == 1, "Thrown by hand it poisons too, and is used up");
+            h.succeed();
+        });
+    }
+
+    /** The Impregnating Bullet: an animal has young; a monster is weakened, torn, and what it bears is the shooter's. Not the dead. */
+    private static void bulletChild(GameTestHelper h) {
+        ServerPlayer p = TestKit.player(h).name("gear-child").at(new net.minecraft.world.phys.Vec3(1.5, 1, 0.2)).spawn();
+        Mob cow = TestKit.dummy(h, EntityTypes.COW, new BlockPos(0, 1, 2), 100, 100);
+        Mob pillager = TestKit.dummy(h, EntityTypes.PILLAGER, new BlockPos(2, 1, 2), 100, 100);
+        Mob husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 3), 100, 100);
+        for (Mob one : List.of(cow, pillager, husk)) hits(ModItems.IMPREGNATING_BULLET.get(), p, one);
+        h.assertTrue(Implanted.in(husk).isEmpty() && Implanted.in(cow).size() == 1, "Only in the living");
+        h.runAfterDelay(100, () -> h.assertTrue(Enfeebled.cut(pillager) >= 0.2f && ChaosMistPathwayBullets.children(p).isEmpty(), "It takes its strength: " + Enfeebled.cut(pillager)));
+        h.runAfterDelay(175, () -> {
+            long calves = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.cow.Cow.class, cow.getBoundingBox().inflate(3)).stream().filter(c -> c.isBaby()).count();
+            h.assertTrue(calves == 1 && cow.getHealth() == 100, "One calf, and the cow is well: " + calves);
+            h.assertTrue(ChaosMistPathwayBullets.children(p).size() == 1 && pillager.getHealth() < 95 && Enfeebled.cut(pillager) == 0, "A pillager's child, on the shooter's side: "
+                    + ChaosMistPathwayBullets.children(p).size() + ", " + pillager.getHealth());
+            h.succeed();
         });
     }
 

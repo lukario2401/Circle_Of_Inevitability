@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
 import net.lukario.circleofinevitability.item.backpack.BackpackItem;
 import net.lukario.circleofinevitability.item.revolver.RevolverItem;
+import net.lukario.circleofinevitability.item.revolver.SpecialBullet;
 import net.lukario.circleofinevitability.item.spirit.SpiritBoost;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -41,8 +42,7 @@ public final class ModCreativeTabs {
                         SpiritBoost.POTIONS.forEach(potion -> output.accept(potion.get()));
                         SpiritBoost.MAX_POTIONS.forEach(potion -> output.accept(potion.get()));
                         SpiritBoost.TOTEMS.forEach(totem -> output.accept(totem.get()));
-                        output.accept(ModItems.LIFE_DRINKING_BULLET.get());
-                        output.accept(ModItems.IMPLOSION_BULLET.get());
+                        bullets(output);
                         output.accept(ModItems.SUBSTITUTE_FIGURINE.get());
                         output.accept(ModItems.COUNTERFEIT_EXIT.get());
                         output.accept(ModItems.DESTINY_THREAD.get());
@@ -101,9 +101,15 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         RevolverItem.ITEMS.forEach(gun -> output.accept(gun.get()));
                         output.accept(ModItems.REVOLVER_BULLET.get());
+                        bullets(output);
                         BackpackItem.ITEMS.forEach(pack -> output.accept(pack.get()));
                     })
                     .build());
+
+    /** Every special bullet there is. */
+    private static void bullets(CreativeModeTab.Output output) {
+        for (var entry : ModItems.ITEMS.getEntries()) if (entry.get() instanceof SpecialBullet) output.accept(entry.get());
+    }
 
     private ModCreativeTabs() {}
 

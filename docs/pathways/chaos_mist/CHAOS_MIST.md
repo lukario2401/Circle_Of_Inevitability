@@ -38,6 +38,19 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
   punished once. A false accusation hurts the accuser and makes them a fraud.
 - **Favours** (the Mist Sphere's `Favours`): earned by ending a fight, arranging one that is won, handing a creature what
   it wants (sneak + right-click), or overpaying a deal.
+- **Bullets** (`ChaosMistPathwayBullets`, sold from Sequence 8, 3 at a time): the six kinds Jebus Lata carried in chapter 716 and the one that drinks life
+  from 715. Anyone can throw one by hand or fire it from a revolver.
+
+  | Bullet | Coins | Does |
+  | --- | --- | --- |
+  | Life-Drinking | 15 | 20% of the target's health (100 at most) is yours |
+  | Implosion | 15 | Drags enemies within 7 blocks together, then 24 damage |
+  | Poison | 12 | Poison III for 10 seconds |
+  | Weakening | 12 | 12 seconds: 40% less damage done, 20% more taken |
+  | Putrid | 15 | Worn armour loses 8% of its durability at once. 10 seconds of Decay: no healing, wither, 20% less maximum health |
+  | Deprivation | 25 | One random power is gone for 15 minutes (a Beyonder's ability, or a creature's trick) |
+  | Impregnating | 25 | 8 seconds: every second weaker, slower, 3% of its spirituality gone. Then 10% of its health (50 at most), and a creature's young serves the shooter for a minute (3 at once). An animal just has young. Not the undead, golems or spirits. Milk and cleansing end it |
+
 - **Orders** (`ChaosMistPathwayContacts`): paid at once, and kept until the parcel is opened; logging out or dying loses nothing.
 - **The shadow** (`ChaosMistPathwayShadows`): bodiless, so arrows and falls miss it, and it climbs whatever wall it is walked into.
   A spell or shot out of Concealment hits 1.5 times as hard and shows the caster.
