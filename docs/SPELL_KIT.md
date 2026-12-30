@@ -466,7 +466,7 @@ Who can be **picked** as a target (by `aimEnemy`, `enemiesInSight` and the aimin
 Spells.addUnchoosableCheck((chooser, target) -> MyVeil.covers(target) && !MyVeil.covers(chooser));   // once, in a static block
 ```
 
-(`chooser` is null when the caller does not say.) Darkness uses it for Secret Concealment, the Concealed World and the Servant of Concealment's presence.
+(`chooser` is null when the caller does not say.) Servant Of Concealment uses it for Secret Concealment, the Concealed World and the Servant of Concealment's presence.
 
 ```java
 LivingEntity target = Spells.aimEnemy(player, sl, 24);            // the enemy under the crosshair, or null
@@ -3650,7 +3650,7 @@ Slumber.addWakeListener((entity, kind) -> ...);     // it woke (hurt, time up or
 
 - Asleep (SLEEP, DEEP, ETERNAL) it is held completely (`Root` EVERYTHING); a player's screen goes dark (`Blind`), a mob forgets what it hunted and picks no one. `put` returns `false` for a creative player, the dead and the immune.
 - Putting it to sleep again never makes it shorter; a new kind replaces the old one. `wake` removes only Slumber's owned root lease; unrelated restrictions remain. Only positive damage after defenses counts as a waking blow. `putOwned(..., owner)` and `owner(entity)` let a pathway identify its own sleep.
-- The look is yours (`DarknessPathwayFx.slumber` and `wake`). Saved with the entity. Used by the Darkness Pathway's poems, Dream Invasion, Requiem and Command Spirits.
+- The look is yours (`ServantOfConcealmentFx.slumber` and `wake`). Saved with the entity. Used by Servant Of Concealment's poems, Dream Invasion, Requiem and Command Spirits.
 
 ### Statue: standing as it stood
 
@@ -3847,7 +3847,7 @@ LuckMath.skew(roll, net, true);     // past 100 net luck, a material roll leans 
 | Winner's Gambit jackpot, Cycle revival, Opportunity, Body of Mercury, Fate Fragments boon | bless | |
 | Wheel Of Fortune HUD and vision | | shows Luck, Hex and the bias |
 | Misfortune (every Pathway) | Misfortune.add fills the Misfortune bar (part 2) | mishap chance x mishapOdds; Hex / Luck pick the worse / milder of two draws (up to 50% at 200) |
-| Darkness curse | +4 Hex per level laid (`DarknessPathway.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
+| Servant Of Concealment's curse | +4 Hex per level laid (`ServantOfConcealment.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
 | Magnified Fate | leaves 5 Hex (`MagnifiedFates.HEX_LEFT`) | shrugged off by Luck (10% at 100, 20% at 200); a second fitting fate on Hex (25% at 100, 50% at 200) |
 | Eternal Aeon Fate Fragments | Fortune fragment carries Luck (up to 40) and the Fortune bar (up to 50); Misfortune fragment carries Hex (up to 40), the curse and its bar | a creature can offer both at once |
 | Misfortune Gift | carries Hex and the curse with its bar; the taker gets Hex | the Hex bar |
@@ -4344,7 +4344,7 @@ Nocturnality.forceNight(entity, 200);                 // night that goes with th
 Nocturnality.isForcedNight(entity);   Nocturnality.inDaySun(entity);   // the bright sun of day under the open sky
 ```
 
-It only changes what `darkness()` says: the sky the players see is not touched. Forced night on a place is not saved. Used by Darkness's Nocturnality, Deep Night, Night Domain and Nightmare World.
+It only changes what `darkness()` says: the sky the players see is not touched. Forced night on a place is not saved. Used by Servant Of Concealment's Nocturnality, Deep Night, Night Domain and Nightmare World.
 
 ### GiantForm
 

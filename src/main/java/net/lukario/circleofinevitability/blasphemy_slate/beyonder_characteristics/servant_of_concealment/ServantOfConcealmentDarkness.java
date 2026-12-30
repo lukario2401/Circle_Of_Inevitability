@@ -1,8 +1,8 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Edict;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Edict;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Status;
 import net.lukario.circleofinevitability.combat.Dome;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -42,7 +42,7 @@ import java.util.List;
 
 /**
  * Darkness, key 7: the Darkness and Concealment wheel (Horror Bishop, Sequence 3, and up).
- * docs/pathways/DARKNESS.md, "Key 7 wheel".
+ * docs/pathways/SERVANT_OF_CONCEALMENT.md, "Key 7 wheel".
  *
  *   Sword of Darkness         (3) a bone sword in your hand for SWORD_TICKS (status/ConjuredWeapon). A full swing that
  *                             lands sends a tide of Darkness forward: everything in its cone is submerged (a strike no
@@ -68,11 +68,11 @@ import java.util.List;
  *                             it stays (allies take a quarter). You cannot die while you stand in it.
  *
  * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for the other wheels.
- * The looks are DarknessPathwayFx's; every number is right below.
+ * The looks are ServantOfConcealmentFx's; every number is right below.
  */
-public final class DarknessPathwayDarkness {
+public final class ServantOfConcealmentDarkness {
 
-    private DarknessPathwayDarkness() {}
+    private ServantOfConcealmentDarkness() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -198,42 +198,42 @@ public final class DarknessPathwayDarkness {
     static final AbilityWheel WHEEL = AbilityWheel.create("knight_of_misfortune_darkness", "Darkness and Concealment")
             .radius(80)
             .quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)
-            .entry("sword_of_darkness", DarknessPathwayFx.WHEEL_SWORD_OF_DARKNESS, "Sword of Darkness", SWORD_SEQUENCE,
-                    SWORD_COST, SWORD_COOLDOWN, DarknessPathwayDarkness::swordOfDarkness)
+            .entry("sword_of_darkness", ServantOfConcealmentFx.WHEEL_SWORD_OF_DARKNESS, "Sword of Darkness", SWORD_SEQUENCE,
+                    SWORD_COST, SWORD_COOLDOWN, ServantOfConcealmentDarkness::swordOfDarkness)
             .description("A bone sword in your hand: a full swing that lands sends a tide of Darkness forward that submerges and melts everything in its cone. Pick it again to let it go.")
             .free(player -> ConjuredWeapon.isDrawn(player, SWORD))                          // letting it go
-            .entry("nightmare_world", DarknessPathwayFx.WHEEL_NIGHTMARE_WORLD, "Nightmare World", WORLD_SEQUENCE,
-                    WORLD_COST, WORLD_COOLDOWN, DarknessPathwayDarkness::nightmareWorld)
+            .entry("nightmare_world", ServantOfConcealmentFx.WHEEL_NIGHTMARE_WORLD, "Nightmare World", WORLD_SEQUENCE,
+                    WORLD_COST, WORLD_COOLDOWN, ServantOfConcealmentDarkness::nightmareWorld)
             .description("A dream world around you: enemies cannot leave, are slowed and dulled and slide into sleep, while allies are shielded from harmful effects. Pick it again to wake it.")
             .free(player -> Dome.isRaised(player, WORLD_DOME))                              // waking it
-            .entry("concealed_state", DarknessPathwayFx.WHEEL_CONCEALED_STATE, "Concealed State", CONCEAL_SEQUENCE,
-                    CONCEAL_COST, CONCEAL_COOLDOWN, DarknessPathwayDarkness::concealedState)
+            .entry("concealed_state", ServantOfConcealmentFx.WHEEL_CONCEALED_STATE, "Concealed State", CONCEAL_SEQUENCE,
+                    CONCEAL_COST, CONCEAL_COOLDOWN, ServantOfConcealmentDarkness::concealedState)
             .description("Take the one you aim at out of the world: hidden, untouchable, held and blind. On an ally it only hides them; at nothing it hides you; on someone hidden it tears them out.")
-            .entry("secret_concealment", DarknessPathwayFx.WHEEL_SECRET_CONCEALMENT, "Secret Concealment", SECRET_SEQUENCE,
-                    SECRET_COST, SECRET_COOLDOWN, DarknessPathwayDarkness::secretConcealment)
+            .entry("secret_concealment", ServantOfConcealmentFx.WHEEL_SECRET_CONCEALMENT, "Secret Concealment", SECRET_SEQUENCE,
+                    SECRET_COST, SECRET_COOLDOWN, ServantOfConcealmentDarkness::secretConcealment)
             .description("A veil around you: your side inside is unnoticed and cannot be picked by any ability from outside.")
             .free(player -> Zone.isOpen(player, SECRET_ZONE))                               // lifting the veil
-            .entry("concealed_world", DarknessPathwayFx.WHEEL_CONCEALED_WORLD, "Concealed World", CW_SEQUENCE,
-                    CW_COST, CW_COOLDOWN, DarknessPathwayDarkness::concealedWorld)
+            .entry("concealed_world", ServantOfConcealmentFx.WHEEL_CONCEALED_WORLD, "Concealed World", CW_SEQUENCE,
+                    CW_COST, CW_COOLDOWN, ServantOfConcealmentDarkness::concealedWorld)
             .description("A sealed sphere around you: nothing crosses it, not even projectiles, and nothing outside can pick anyone inside. Pick it again to open it.")
             .free(player -> Dome.isRaised(player, CW_DOME))                                 // opening it
-            .entry("mantle_of_darkness", DarknessPathwayFx.WHEEL_MANTLE_OF_DARKNESS, "Mantle of Darkness", MANTLE_SEQUENCE,
-                    MANTLE_COST, MANTLE_COOLDOWN, DarknessPathwayDarkness::mantleOfDarkness)
+            .entry("mantle_of_darkness", ServantOfConcealmentFx.WHEEL_MANTLE_OF_DARKNESS, "Mantle of Darkness", MANTLE_SEQUENCE,
+                    MANTLE_COST, MANTLE_COOLDOWN, ServantOfConcealmentDarkness::mantleOfDarkness)
             .description("Your body half-dissolves into Darkness: stronger, faster and tougher, a quarter of all damage shed, and two shadow arms follow every swing.")
             .free(player -> ConjuredWeapon.isDrawn(player, MANTLE))                         // taking it off
-            .entry("eternal_rest", DarknessPathwayFx.WHEEL_ETERNAL_REST, "Eternal Rest", REST_SEQUENCE,
-                    REST_COST, REST_COOLDOWN, DarknessPathwayDarkness::eternalRest)
+            .entry("eternal_rest", ServantOfConcealmentFx.WHEEL_ETERNAL_REST, "Eternal Rest", REST_SEQUENCE,
+                    REST_COST, REST_COOLDOWN, ServantOfConcealmentDarkness::eternalRest)
             .description("The word of Darkness: a sleeper simply stops; anyone else (not a boss) loses a large share of its health and falls into an Eternal Slumber. Aimed at nothing, it wards you against your next death.")
-            .entry("destination_of_all_things", DarknessPathwayFx.WHEEL_DESTINATION_OF_ALL_THINGS, "Destination of All Things",
-                    DESTINATION_SEQUENCE, DESTINATION_COST, DESTINATION_COOLDOWN, DarknessPathwayDarkness::destination)
+            .entry("destination_of_all_things", ServantOfConcealmentFx.WHEEL_DESTINATION_OF_ALL_THINGS, "Destination of All Things",
+                    DESTINATION_SEQUENCE, DESTINATION_COST, DESTINATION_COOLDOWN, ServantOfConcealmentDarkness::destination)
             .description("A black sphere where you aim draws everything in and dissolves it, harder the longer it stays. You cannot die while you stand in it.");
 
     // =========================
     // Ability 7 - Darkness and Concealment
     // Normal: the Darkness wheel. Sneak: the last pick again, without the wheel.
     // =========================
-    public static void darknessPathwayDarkness(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DarknessPathway.ready(player, bypassClassCheck, DARKNESS_SEQUENCE)) return;
+    public static void servantOfConcealmentDarkness(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!ServantOfConcealment.ready(player, bypassClassCheck, DARKNESS_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
@@ -250,16 +250,16 @@ public final class DarknessPathwayDarkness {
         String tag = "km_sword_" + player.getId() + "_" + sl.getGameTime();
         player.getPersistentData().putString(SWORD_TAG, tag);
         player.getPersistentData().putInt(EDICT_STEP, 0);
-        DarknessPathwayFx.darkSword(sl, player, SWORD_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.DARK_SWORD, SWORD_TICKS);
+        ServantOfConcealmentFx.darkSword(sl, player, SWORD_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.DARK_SWORD, SWORD_TICKS);
         float extra = SWORD_DAMAGE * Beyonder.powerLevel(player);
         ConjuredWeapon.of(SWORD).lasts(SWORD_TICKS).damage(extra).reach(SWORD_REACH)
                 .onHit((attacker, target, amount, charge, level) -> swordHit(attacker, target, amount, charge, level))
                 .onEnd((wielder, why) -> {
                     String old = wielder.getPersistentData().getStringOr(SWORD_TAG, tag);
                     wielder.getPersistentData().remove(SWORD_TAG);
-                    if (wielder.level() instanceof ServerLevel level) DarknessPathwayFx.darkSwordEnd(level, wielder, old);
-                    DarknessPathwayFx.statusEnd(wielder, Status.DARK_SWORD);
+                    if (wielder.level() instanceof ServerLevel level) ServantOfConcealmentFx.darkSwordEnd(level, wielder, old);
+                    ServantOfConcealmentFx.statusEnd(wielder, Status.DARK_SWORD);
                 })
                 .draw(player);
         return AbilityWheel.Result.DONE;
@@ -267,7 +267,7 @@ public final class DarknessPathwayDarkness {
 
     /** Every hit of the sword: a full swing sends the tide; from Sequence 1 it carries the next edict. */
     private static float swordHit(LivingEntity player, LivingEntity target, float amount, float charge, ServerLevel sl) {
-        DarknessPathwayFx.darkSwing(sl, player);
+        ServantOfConcealmentFx.darkSwing(sl, player);
         if (charge < FULL_SWING) return amount;
         Later.run(sl, 1, () -> {
             if (Spells.casterStillHere(player, sl)) tide(player, sl);
@@ -280,19 +280,19 @@ public final class DarknessPathwayDarkness {
         Edict edict = Edict.values()[step % Edict.values().length];
         data.putInt(EDICT_STEP, (step + 1) % Edict.values().length);
         data.putLong(EDICT_AT, now);
-        DarknessPathwayFx.edict(sl, player, target, edict);
+        ServantOfConcealmentFx.edict(sl, player, target, edict);
         switch (edict) {
             case ETERNAL_SLEEP -> Later.run(sl, 1, () -> {
-                if (target.isAlive() && !DarknessPathway.isBoss(target) && Slumber.put(target, EDICT_SLEEP, Slumber.Kind.DEEP)) {
-                    DarknessPathway.showSlumber(sl, target, EDICT_SLEEP);
+                if (target.isAlive() && !ServantOfConcealment.isBoss(target) && Slumber.put(target, EDICT_SLEEP, Slumber.Kind.DEEP)) {
+                    ServantOfConcealment.showSlumber(sl, target, EDICT_SLEEP);
                 }
             });
             case DESPAIR -> Later.run(sl, 1, () -> {
                 if (!target.isAlive()) return;
-                if (Fear.apply(target, player, EDICT_DESPAIR)) DarknessPathway.showFear(sl, target, EDICT_DESPAIR);
+                if (Fear.apply(target, player, EDICT_DESPAIR)) ServantOfConcealment.showFear(sl, target, EDICT_DESPAIR);
                 Silence.apply(target, EDICT_DESPAIR);
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, EDICT_DESPAIR, 1));
-                if (!DarknessPathway.isBoss(target)) Slumber.put(target, EDICT_DESPAIR, Slumber.Kind.LIMP);
+                if (!ServantOfConcealment.isBoss(target)) Slumber.put(target, EDICT_DESPAIR, Slumber.Kind.LIMP);
             });
             case DESTRUCTION -> {
                 for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
@@ -309,7 +309,7 @@ public final class DarknessPathwayDarkness {
 
     /** The tide of Darkness: everything in the cone in front is submerged as the wave reaches it, and melts. */
     private static void tide(LivingEntity player, ServerLevel sl) {
-        DarknessPathwayFx.darkTide(sl, player, TIDE_LENGTH, TIDE_TICKS);
+        ServantOfConcealmentFx.darkTide(sl, player, TIDE_LENGTH, TIDE_TICKS);
         Vec3 from = player.position().add(0, 1.0, 0);
         float damage = TIDE_DAMAGE * Beyonder.powerLevel(player);
         float melt = MELT_DAMAGE * Beyonder.powerLevel(player);
@@ -319,12 +319,12 @@ public final class DarknessPathwayDarkness {
             Later.run(sl, reaches, () -> {
                 if (!enemy.isAlive() || !Spells.casterStillHere(player, sl)) return;
                 Spells.strikeThrough(player, enemy, damage);
-                DarknessPathwayFx.tideMelt(sl, enemy);
+                ServantOfConcealmentFx.tideMelt(sl, enemy);
                 for (int second = 1; second <= MELT_SECONDS; second++) {
                     Later.run(sl, second * 20, () -> {
                         if (!enemy.isAlive() || !Spells.casterStillHere(player, sl)) return;
                         Spells.strikeThrough(player, enemy, melt);
-                        DarknessPathwayFx.tideMelt(sl, enemy);
+                        ServantOfConcealmentFx.tideMelt(sl, enemy);
                     });
                 }
             });
@@ -343,9 +343,9 @@ public final class DarknessPathwayDarkness {
         Vec3 ground = Spells.groundUnder(player, sl, player);
         double radius = Beyonder.hasSequence(player, 2) ? WORLD_RADIUS_LARGE : WORLD_RADIUS;
         String tag = "km_nightmare_world_" + player.getId() + "_" + sl.getGameTime();
-        int closed = DarknessPathwayFx.WORLD_CLOSED;
-        DarknessPathwayFx.nightmareWorld(sl, ground, radius, WORLD_TICKS + closed, tag);
-        DarknessPathwayFx.status(player, Status.NIGHTMARE_WORLD, WORLD_TICKS + closed);
+        int closed = ServantOfConcealmentFx.WORLD_CLOSED;
+        ServantOfConcealmentFx.nightmareWorld(sl, ground, radius, WORLD_TICKS + closed, tag);
+        ServantOfConcealmentFx.status(player, Status.NIGHTMARE_WORLD, WORLD_TICKS + closed);
         Nocturnality.forceNight(sl, ground, radius, WORLD_TICKS + closed);
         Later.run(sl, closed, () -> {
             if (!Spells.casterStillHere(player, sl)) {
@@ -356,12 +356,12 @@ public final class DarknessPathwayDarkness {
                     .onEnd(() -> {
                         Zone.close(player, WORLD_ZONE);
                         ParticleShapes.clearModels(sl, ground, tag);
-                        DarknessPathwayFx.statusEnd(player, Status.NIGHTMARE_WORLD);
+                        ServantOfConcealmentFx.statusEnd(player, Status.NIGHTMARE_WORLD);
                     })
                     .raise(player, sl, WORLD_DOME);
             Zone.at(ground, radius).height(radius).lasts(WORLD_TICKS).every(20)
                     .onInside((enemy, inside) -> dreamt(sl, enemy, inside))
-                    .onPulse(left -> DarknessPathwayFx.nightmareWorldPulse(sl, ground, radius))
+                    .onPulse(left -> ServantOfConcealmentFx.nightmareWorldPulse(sl, ground, radius))
                     .open(player, sl, WORLD_ZONE);
         });
         return AbilityWheel.Result.DONE;
@@ -374,8 +374,8 @@ public final class DarknessPathwayDarkness {
         Spells.keepEffect(enemy, MobEffects.WEAKNESS, 0, 40);
         Spells.keepEffect(enemy, MobEffects.MINING_FATIGUE, 0, 40);
         if (inside < WORLD_SLEEP_AFTER || (inside - WORLD_SLEEP_AFTER) % WORLD_SLEEP_AGAIN != 0) return;
-        if (DarknessPathway.isBoss(enemy) || Slumber.kind(enemy) != null) return;
-        if (Slumber.put(enemy, WORLD_SLEEP, Slumber.Kind.SLEEP)) DarknessPathway.showSlumber(sl, enemy, WORLD_SLEEP);
+        if (ServantOfConcealment.isBoss(enemy) || Slumber.kind(enemy) != null) return;
+        if (Slumber.put(enemy, WORLD_SLEEP, Slumber.Kind.SLEEP)) ServantOfConcealment.showSlumber(sl, enemy, WORLD_SLEEP);
     }
 
     // =========================
@@ -392,7 +392,7 @@ public final class DarknessPathwayDarkness {
         }
         boolean enemy = target != player && Spells.isEnemy(player, target);
         int ticks = CONCEALED_TICKS;
-        if (enemy && DarknessPathway.isBoss(target)) {
+        if (enemy && ServantOfConcealment.isBoss(target)) {
             if (!Beyonder.hasSequence(player, 0)) {
                 Spells.tell(player, Component.literal(target.getName().getString() + " is too vast to be hidden away."));
                 return AbilityWheel.Result.REFUSED;
@@ -404,16 +404,16 @@ public final class DarknessPathwayDarkness {
         String tag = "km_concealed_" + target.getId();
         LivingEntity hid = target;
         int held = ticks;
-        DarknessPathwayFx.concealedState(sl, hid, held, tag);
-        Later.run(sl, DarknessPathwayFx.CONCEALED, () -> {
+        ServantOfConcealmentFx.concealedState(sl, hid, held, tag);
+        Later.run(sl, ServantOfConcealmentFx.CONCEALED, () -> {
             if (!hid.isAlive()) return;
             Concealment.hide(hid, held);
             if (enemy) {
                 Root.apply(hid, held, RootRestriction.EVERYTHING);
                 Blind.apply(hid, held);
             }
-            if (hid instanceof Player hiddenPlayer) DarknessPathwayFx.status(hiddenPlayer, Status.CONCEALED, held);
-            Later.run(sl, held, () -> DarknessPathwayFx.concealedStateEnd(sl, hid, tag));
+            if (hid instanceof Player hiddenPlayer) ServantOfConcealmentFx.status(hiddenPlayer, Status.CONCEALED, held);
+            Later.run(sl, held, () -> ServantOfConcealmentFx.concealedStateEnd(sl, hid, tag));
         });
         return AbilityWheel.Result.DONE;
     }
@@ -422,7 +422,7 @@ public final class DarknessPathwayDarkness {
         Concealment.reveal(target);
         Unnoticed.end(target);
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING, REVEALED_TICKS, 0, false, false));
-        DarknessPathwayFx.reverseConcealment(sl, target);
+        ServantOfConcealmentFx.reverseConcealment(sl, target);
         Spells.tell(player, Component.literal(target.getName().getString() + " is torn out of hiding."));
     }
 
@@ -453,19 +453,19 @@ public final class DarknessPathwayDarkness {
         String tag = "km_secret_" + player.getId() + "_" + sl.getGameTime();
         Veil veil = new Veil(player, sl, ground, SECRET_RADIUS, sl.getGameTime() + SECRET_TICKS, false);
         VEILS.add(veil);
-        DarknessPathwayFx.secretConcealment(sl, ground, SECRET_RADIUS, SECRET_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.SECRET, SECRET_TICKS);
+        ServantOfConcealmentFx.secretConcealment(sl, ground, SECRET_RADIUS, SECRET_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.SECRET, SECRET_TICKS);
         Zone.at(ground, SECRET_RADIUS).height(8).lasts(SECRET_TICKS).every(20)
                 .affects(entity -> Spells.isFriend(player, entity))
                 .onInside((ally, inside) -> Unnoticed.hide(ally, 40))
                 .onPulse(left -> {
-                    DarknessPathwayFx.secretPulse(sl, ground, SECRET_RADIUS);
+                    ServantOfConcealmentFx.secretPulse(sl, ground, SECRET_RADIUS);
                     if (player.position().distanceTo(ground) <= SECRET_RADIUS) Unnoticed.hide(player, 40);
                 })
                 .onEnd(() -> {
                     VEILS.remove(veil);
                     ParticleShapes.clearModels(sl, ground, tag);
-                    DarknessPathwayFx.statusEnd(player, Status.SECRET);
+                    ServantOfConcealmentFx.statusEnd(player, Status.SECRET);
                 })
                 .open(player, sl, SECRET_ZONE);
         return AbilityWheel.Result.DONE;
@@ -484,20 +484,20 @@ public final class DarknessPathwayDarkness {
         String tag = "km_concealed_world_" + player.getId() + "_" + sl.getGameTime();
         Veil veil = new Veil(player, sl, center, CW_RADIUS, sl.getGameTime() + CW_TICKS, true);
         VEILS.add(veil);
-        DarknessPathwayFx.concealedWorld(sl, center, CW_RADIUS, CW_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.CONCEALED_WORLD, CW_TICKS);
+        ServantOfConcealmentFx.concealedWorld(sl, center, CW_RADIUS, CW_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.CONCEALED_WORLD, CW_TICKS);
         Dome.sphere(center, CW_RADIUS).lasts(CW_TICKS).keepsEnemiesIn().stopsProjectiles()
                 .onEnd(() -> {
                     VEILS.remove(veil);
-                    DarknessPathwayFx.concealedWorldEnd(sl, center, CW_RADIUS, tag);
-                    DarknessPathwayFx.statusEnd(player, Status.CONCEALED_WORLD);
+                    ServantOfConcealmentFx.concealedWorldEnd(sl, center, CW_RADIUS, tag);
+                    ServantOfConcealmentFx.statusEnd(player, Status.CONCEALED_WORLD);
                 })
                 .raise(player, sl, CW_DOME);
         return AbilityWheel.Result.DONE;
     }
 
     /**
-     * Spells.addUnchoosableCheck (registered by DarknessPathway): a Secret Concealment hides the owner's side inside
+     * Spells.addUnchoosableCheck (registered by ServantOfConcealment): a Secret Concealment hides the owner's side inside
      * it from everyone not on that side; a Concealed World hides everyone inside it from everyone outside it.
      */
     static boolean veiled(Player chooser, LivingEntity target) {
@@ -525,8 +525,8 @@ public final class DarknessPathwayDarkness {
         }
         String tag = "km_mantle_" + player.getId() + "_" + sl.getGameTime();
         player.getPersistentData().putString(MANTLE_TAG, tag);
-        DarknessPathwayFx.mantle(sl, player, MANTLE_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.MANTLE, MANTLE_TICKS);
+        ServantOfConcealmentFx.mantle(sl, player, MANTLE_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.MANTLE, MANTLE_TICKS);
         mantleBody(player);
         ConjuredArmor.of(MANTLE).lasts(MANTLE_TICKS).cut(MANTLE_SHED).wear(player);
         ConjuredWeapon.of(MANTLE).lasts(MANTLE_TICKS).damage(MANTLE_DAMAGE * Beyonder.powerLevel(player)).reach(MANTLE_REACH)
@@ -539,8 +539,8 @@ public final class DarknessPathwayDarkness {
                     String old = wielder.getPersistentData().getStringOr(MANTLE_TAG, tag);
                     wielder.getPersistentData().remove(MANTLE_TAG);
                     ConjuredArmor.takeOff(wielder, MANTLE);
-                    if (wielder.level() instanceof ServerLevel level) DarknessPathwayFx.mantleEnd(level, wielder, old);
-                    DarknessPathwayFx.statusEnd(wielder, Status.MANTLE);
+                    if (wielder.level() instanceof ServerLevel level) ServantOfConcealmentFx.mantleEnd(level, wielder, old);
+                    ServantOfConcealmentFx.statusEnd(wielder, Status.MANTLE);
                 })
                 .draw(player);
         return AbilityWheel.Result.DONE;
@@ -563,7 +563,7 @@ public final class DarknessPathwayDarkness {
             Spells.strike(player, enemy, share);
             Spells.keepEffect(enemy, MobEffects.SLOWNESS, 1, 40);
         }
-        DarknessPathwayFx.mantleSwing(sl, player, hit);
+        ServantOfConcealmentFx.mantleSwing(sl, player, hit);
     }
 
     // =========================
@@ -574,23 +574,23 @@ public final class DarknessPathwayDarkness {
         LivingEntity target = Spells.aimEnemy(player, sl, REST_RANGE);
         if (target == null) {                                             // aimed at nothing: your own rest
             String tag = "km_rest_ward_" + player.getId();
-            DarknessPathwayFx.restWard(sl, player, REST_WARD, tag);
-            DarknessPathwayFx.status(player, Status.ETERNAL_REST, REST_WARD);
+            ServantOfConcealmentFx.restWard(sl, player, REST_WARD, tag);
+            ServantOfConcealmentFx.status(player, Status.ETERNAL_REST, REST_WARD);
             DeathWard.arm(player, REST_WARD, REST_WARD_HEALTH, (saved, source, level) -> {
                 if (saved instanceof Player rested) {
-                    DarknessPathwayFx.restWake(level, rested, tag);
-                    DarknessPathwayFx.statusEnd(rested, Status.ETERNAL_REST);
+                    ServantOfConcealmentFx.restWake(level, rested, tag);
+                    ServantOfConcealmentFx.statusEnd(rested, Status.ETERNAL_REST);
                 }
             });
             Spells.tell(player, Component.literal("Your rest waits over you: the next death is not yours to die."));
             return AbilityWheel.Result.DONE;
         }
-        if (DarknessPathway.isBoss(target)) {
+        if (ServantOfConcealment.isBoss(target)) {
             Spells.tell(player, Component.literal(target.getName().getString() + " is too vast to be laid to rest."));
             return AbilityWheel.Result.REFUSED;
         }
-        DarknessPathwayFx.eternalRest(sl, player, target);
-        Later.run(sl, DarknessPathwayFx.REST_FALLS, () -> {
+        ServantOfConcealmentFx.eternalRest(sl, player, target);
+        Later.run(sl, ServantOfConcealmentFx.REST_FALLS, () -> {
             if (!target.isAlive() || !Spells.casterStillHere(player, sl)) return;
             boolean sleeping = Slumber.kind(target) != null || (target instanceof Player sleeper && sleeper.isSleeping());
             if (sleeping) {
@@ -600,7 +600,7 @@ public final class DarknessPathwayDarkness {
             }
             Spells.strikeThrough(player, target, target.getMaxHealth() * REST_SHARE);
             if (target.isAlive() && Slumber.put(target, REST_SLUMBER, Slumber.Kind.ETERNAL)) {
-                DarknessPathway.showSlumber(sl, target, REST_SLUMBER);
+                ServantOfConcealment.showSlumber(sl, target, REST_SLUMBER);
             }
         });
         return AbilityWheel.Result.DONE;
@@ -613,25 +613,25 @@ public final class DarknessPathwayDarkness {
     static AbilityWheel.Result destination(LivingEntity player, ServerLevel sl) {
         Vec3 ground = Spells.aimGround(player, sl, DESTINATION_RANGE);
         String tag = "km_destination_" + player.getId() + "_" + sl.getGameTime();
-        int opens = DarknessPathwayFx.DESTINATION_OPENS;
+        int opens = ServantOfConcealmentFx.DESTINATION_OPENS;
         float base = DESTINATION_DAMAGE * Beyonder.powerLevel(player);
-        DarknessPathwayFx.destination(sl, ground, DESTINATION_RADIUS, DESTINATION_TICKS + opens, tag);
+        ServantOfConcealmentFx.destination(sl, ground, DESTINATION_RADIUS, DESTINATION_TICKS + opens, tag);
         Later.run(sl, opens, () -> {
             if (!Spells.casterStillHere(player, sl)) {
-                DarknessPathwayFx.destinationEnd(sl, ground, tag);
+                ServantOfConcealmentFx.destinationEnd(sl, ground, tag);
                 return;
             }
             Zone.at(ground, DESTINATION_RADIUS).height(16).lasts(DESTINATION_TICKS).every(5)
                     .affects(entity -> !(entity instanceof ArmorStand))
                     .onInside((entity, inside) -> drawnIn(player, sl, ground, entity, inside, base))
                     .onPulse(left -> {
-                        if (left % 10 == 0) DarknessPathwayFx.destinationTick(sl, ground, DESTINATION_RADIUS);
+                        if (left % 10 == 0) ServantOfConcealmentFx.destinationTick(sl, ground, DESTINATION_RADIUS);
                         // the Darkness will not take you while you stand in it
                         if (player.position().distanceTo(ground) <= DESTINATION_RADIUS && !DeathWard.isArmed(player)) {
                             DeathWard.arm(player, 40, 0.3f, null);
                         }
                     })
-                    .onEnd(() -> DarknessPathwayFx.destinationEnd(sl, ground, tag))
+                    .onEnd(() -> ServantOfConcealmentFx.destinationEnd(sl, ground, tag))
                     .open(player, sl, DESTINATION_ZONE);
         });
         return AbilityWheel.Result.DONE;
@@ -644,17 +644,17 @@ public final class DarknessPathwayDarkness {
         float damage = base * (1f + inside / (float) DESTINATION_GROWS);
         if (Spells.isFriend(player, entity)) damage *= DESTINATION_ALLY_SHARE;
         Spells.strikeThrough(player, entity, damage);
-        DarknessPathwayFx.dissolve(sl, entity);
+        ServantOfConcealmentFx.dissolve(sl, entity);
     }
 
     // =========================
-    // Called by DarknessPathway
+    // Called by ServantOfConcealment
     // =========================
 
     /** Every tick for every player: the mantle's body and its dripping darkness. */
     static void tick(LivingEntity player, ServerLevel sl) {
         if (!ConjuredWeapon.isDrawn(player, MANTLE)) return;
-        if (player.tickCount % 4 == 0) DarknessPathwayFx.mantleTick(sl, player);
+        if (player.tickCount % 4 == 0) ServantOfConcealmentFx.mantleTick(sl, player);
         if (player.tickCount % 20 == 0) mantleBody(player);
     }
 

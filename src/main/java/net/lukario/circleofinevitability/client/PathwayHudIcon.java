@@ -35,7 +35,8 @@ public class PathwayHudIcon {
         ICONS.put("Moon", icon("beauty_goddess"));            // shows once the Pathway exists (docs/pathways/MOON.md)
         ICONS.put("Left Hand Of Decay", icon("god_of_decay"));
         ICONS.put("Twilight Giant", icon("hand_of_god"));                  // shows once the Pathway exists (docs/pathways/TWILIGHT_GIANT.md)
-        ICONS.put("Darkness", icon("knight_of_misfortune")); // docs/pathways/DARKNESS.md
+        ICONS.put("Servant Of Concealment", icon("knight_of_misfortune")); // docs/pathways/SERVANT_OF_CONCEALMENT.md
+        ICONS.put("Darkness", icon("darkness_pathway"));       // docs/pathways/darkness_pathway/DARKNESS.md
         ICONS.put("Chained", icon("abomination"));                  // shows once the Pathway exists (docs/pathways/CHAINED.md)
         ICONS.put("Duke Of Entropy", icon("prince_of_abolition"));  // docs/pathways/DUKE_OF_ENTROPY.md
         ICONS.put("Hermit", icon("knowledge_emperor"));      // shows once the Pathway exists (docs/pathways/HERMIT.md)

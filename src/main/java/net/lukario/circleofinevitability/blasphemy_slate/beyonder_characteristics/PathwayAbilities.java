@@ -31,7 +31,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonAstronomy;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonCivilization;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonWorkshop;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.*;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitKnowledge;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitRetellings;
@@ -354,21 +354,21 @@ public final class PathwayAbilities {
             new Ability("Moon", 7, "Moon", 3, SNEAK, STEALABLE,                   // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> Moon.moonMoonWheel(player, level, sl, true)),
 
-            // ---- Darkness (docs/pathways/DARKNESS.md) ----
-            new Ability("Darkness", 1, "Night Sight", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarknessPathway.darknessPathwayNightSight(player, level, sl, true)),
-            new Ability("Darkness", 2, "Midnight Poem", 8, SNEAK, STEALABLE,       // stolen: no wheel, its last (or a random) poem
-                    (player, level, sl) -> DarknessPathwayPoems.darknessPathwayMidnightPoem(player, level, sl, true)),
-            new Ability("Darkness", 3, "Nightmare", 7, SNEAK, OWN_PATHWAY_ONLY,     // the Nightmare's own flesh and soul
-                    (player, level, sl) -> DarknessPathway.darknessPathwayNightmare(player, level, sl, true)),
-            new Ability("Darkness", 4, "Requiem", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarknessPathway.darknessPathwayRequiem(player, level, sl, true)),
-            new Ability("Darkness", 5, "Spirit Commanding", 5, SNEAK, OWN_PATHWAY_ONLY,   // the spirits live in its teeth
-                    (player, level, sl) -> DarknessPathwaySpirits.darknessPathwaySpiritCommanding(player, level, sl, true)),
-            new Ability("Darkness", 6, "Nightwatcher", 4, SNEAK, STEALABLE,         // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> DarknessPathwayNightwatcher.darknessPathwayNightwatcher(player, level, sl, true)),
-            new Ability("Darkness", 7, "Darkness and Concealment", 3, SNEAK, STEALABLE,   // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> DarknessPathwayDarkness.darknessPathwayDarkness(player, level, sl, true)),
+            // ---- Servant Of Concealment, the first Darkness Pathway (docs/pathways/SERVANT_OF_CONCEALMENT.md) ----
+            new Ability("Servant Of Concealment", 1, "Night Sight", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> ServantOfConcealment.servantOfConcealmentNightSight(player, level, sl, true)),
+            new Ability("Servant Of Concealment", 2, "Midnight Poem", 8, SNEAK, STEALABLE,       // stolen: no wheel, its last (or a random) poem
+                    (player, level, sl) -> ServantOfConcealmentPoems.servantOfConcealmentMidnightPoem(player, level, sl, true)),
+            new Ability("Servant Of Concealment", 3, "Nightmare", 7, SNEAK, OWN_PATHWAY_ONLY,     // the Nightmare's own flesh and soul
+                    (player, level, sl) -> ServantOfConcealment.servantOfConcealmentNightmare(player, level, sl, true)),
+            new Ability("Servant Of Concealment", 4, "Requiem", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> ServantOfConcealment.servantOfConcealmentRequiem(player, level, sl, true)),
+            new Ability("Servant Of Concealment", 5, "Spirit Commanding", 5, SNEAK, OWN_PATHWAY_ONLY,   // the spirits live in its teeth
+                    (player, level, sl) -> ServantOfConcealmentSpirits.servantOfConcealmentSpiritCommanding(player, level, sl, true)),
+            new Ability("Servant Of Concealment", 6, "Nightwatcher", 4, SNEAK, STEALABLE,         // stolen: no wheel, its last (or a random) entry
+                    (player, level, sl) -> ServantOfConcealmentNightwatcher.servantOfConcealmentNightwatcher(player, level, sl, true)),
+            new Ability("Servant Of Concealment", 7, "Darkness and Concealment", 3, SNEAK, STEALABLE,   // stolen: no wheel, its last (or a random) entry
+                    (player, level, sl) -> ServantOfConcealmentDarkness.servantOfConcealmentDarkness(player, level, sl, true)),
 
             // ---- Left Hand Of Decay ----
             new Ability("Left Hand Of Decay", 1, "Ulcerous Burst", 9, SNEAK, STEALABLE,
@@ -620,6 +620,13 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeySix(player, level, sl, true)),
             new Ability("Door", 7, "Seals", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeySeven(player, level, sl, true)),
+            // Darkness (docs/pathways/darkness_pathway/DARKNESS.md)
+            new Ability("Darkness", 1, "Night", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyOne(player, level, sl, true)),
+            new Ability("Darkness", 2, "Midnight Poems", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyTwo(player, level, sl, true)),
+            new Ability("Darkness", 3, "Dreams", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyThree(player, level, sl, true)),
             // Patriarch (docs/pathways/patriarch/PATRIARCH.md)
             new Ability("Patriarch", 1, "Scrooge", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchScrooge(player, level, sl, true)),

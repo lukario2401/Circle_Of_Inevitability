@@ -127,6 +127,14 @@ public final class BeyonderMobGameTests {
                 && PathwayNames.current("Key Of Stars").equals("Planeswalker"), "The pictures stay with the old one");
         h.assertTrue(PathwayNames.fromItem("Door", 0).equals("Planeswalker") && PathwayNames.fromItem("Door", 1).equals("Planeswalker")
                 && PathwayNames.fromItem("Door", PathwayNames.ITEM_NAMES).equals("Door"), "Items from before and after");
+        // and Darkness of today's Servant Of Concealment until 2026-12-30
+        CompoundTag dark = new CompoundTag();
+        dark.putString("pathway", "Darkness");
+        dark.putInt("key/Darkness/2/false", 7);
+        h.assertTrue(PathwayNames.handOver("Darkness", dark) && dark.getStringOr("pathway", "").equals("Servant Of Concealment") && dark.getIntOr("key/Servant Of Concealment/2/false", 0) == 7, "The old Darkness: " + dark);
+        h.assertTrue(PathwayNames.slug("Servant Of Concealment").equals("knight_of_misfortune") && PathwayNames.slug("Darkness").equals("darkness_pathway")
+                && PathwayNames.current("Knight Of Misfortune").equals("Servant Of Concealment") && PathwayNames.fromItem("Darkness", 2).equals("Servant Of Concealment")
+                && PathwayNames.fromItem("Darkness", PathwayNames.ITEM_NAMES).equals("Darkness"), "Pictures and items of the old Darkness");
 
         // a mob of an old world: made, given back its old name, then it enters the world
         Husk mob = EntityTypes.HUSK.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);

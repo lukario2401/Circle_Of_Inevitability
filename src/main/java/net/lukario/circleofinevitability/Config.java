@@ -83,6 +83,18 @@ public class Config
             .comment("Door Pathway, Sequence 0: the name of a Door turns into small stars in chat, on signs, in the player list and in death messages. false keeps names readable.")
             .define("doorHidesNames", true);
 
+    private static final ForgeConfigSpec.BooleanValue DARKNESS_PUTS_OUT_LIGHTS = BUILDER
+            .comment("The Darkness Pathway's Lights Out, Night Domain and Nightfall put out torches and lamps in the world for a while; they burn again by themselves. false: the blocks stay as they are.")
+            .define("darknessPutsOutLights", true);
+
+    private static final ForgeConfigSpec.BooleanValue DARKNESS_WATER_ON_SCREEN = BUILDER
+            .comment("Darkness Pathway: players see the black water rise over their own screen. false: only as a small gauge.")
+            .define("darknessWaterOnScreen", true);
+
+    private static final ForgeConfigSpec.BooleanValue DARKNESS_BLACK_SCREEN = BUILDER
+            .comment("Darkness Pathway: the screen turns black for a moment when a player goes under. false: it only gets darker.")
+            .define("darknessBlackScreen", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -93,6 +105,9 @@ public class Config
     public static boolean doorOpensOthers = true;
     public static boolean doorScenesMoveBlocks = true;
     public static boolean doorHidesNames = true;
+    public static boolean darknessPutsOutLights = true;
+    public static boolean darknessWaterOnScreen = true;
+    public static boolean darknessBlackScreen = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -125,6 +140,9 @@ public class Config
         doorOpensOthers = DOOR_OPENS_OTHERS.get();
         doorScenesMoveBlocks = DOOR_SCENES_MOVE_BLOCKS.get();
         doorHidesNames = DOOR_HIDES_NAMES.get();
+        darknessPutsOutLights = DARKNESS_PUTS_OUT_LIGHTS.get();
+        darknessWaterOnScreen = DARKNESS_WATER_ON_SCREEN.get();
+        darknessBlackScreen = DARKNESS_BLACK_SCREEN.get();
         DOOR_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();

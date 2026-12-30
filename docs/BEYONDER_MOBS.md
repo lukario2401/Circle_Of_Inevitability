@@ -36,7 +36,7 @@ Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, sum
 - **Name**: "Zombie (Justiciar, Sequence 7)" above its head, in its Pathway's color. A mob that already had a name (a name tag) keeps it. `SHOW_NAME`, `NAME_ALWAYS_VISIBLE`.
 - **Aura**: a few motes of its Pathway's color around its body every half second. None while it is invisible. `AURA_EVERY_TICKS`, `AURA_MOTES`.
 - **Stronger**: the extra health and damage in the tables above, as permanent attribute modifiers (saved with the mob). It spawns at full health.
-- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Planeswalker's crystal ball, Darkness's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
+- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Planeswalker's crystal ball, Servant Of Concealment's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
 
 ## Its characteristic
 

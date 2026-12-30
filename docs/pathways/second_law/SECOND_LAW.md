@@ -187,7 +187,7 @@ Fifteen rare symptoms cannot be learned by advancing. You take them as samples f
 | Pathway | Rare symptom | What it does |
 | --- | --- | --- |
 | Sun | Photophobia | Bright light burns it for 3 damage a second, or 2% of its max health if that is more (6 at most). |
-| Darkness | Sleeping Sickness | It falls asleep for 3 seconds every 8. A blow wakes it. |
+| Servant Of Concealment | Sleeping Sickness | It falls asleep for 3 seconds every 8. A blow wakes it. |
 | Red Priest | Burning Blood | Each blow it takes sets it alight for 3 seconds and does 3 more damage, and fire no longer cures your Strain. |
 | Demoness | Relapse | Once cured, it falls ill again after 5 seconds, straight into Crisis, up to three times. |
 | Death | Grave Call | If it dies sick, it rises and fights for you for 90 seconds. Not players or bosses. |

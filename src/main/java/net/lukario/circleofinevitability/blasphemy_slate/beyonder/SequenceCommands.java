@@ -34,8 +34,8 @@ public class SequenceCommands {
     /** The Pathway names exactly as the classes check them, each its Sequence 0 (what they were called before: PathwayNames). */
     public static final List<String> PATHWAYS = List.of(
             "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
-            "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay","Darkness",
-            "Tyrant", "Chained", "Duke Of Entropy", "Hermit", "Paragon", "Condenser", "Planeswalker", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor", "Patriarch", "Black Emperor", "Door");
+            "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay", "Servant Of Concealment",
+            "Tyrant", "Chained", "Duke Of Entropy", "Hermit", "Paragon", "Condenser", "Planeswalker", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor", "Patriarch", "Black Emperor", "Door", "Darkness");
 
     /** A plain number, optionally followed by '%'. */
     private static final Pattern AMOUNT = Pattern.compile("(\\d+(?:\\.\\d+)?|\\.\\d+)\\s*(%?)");

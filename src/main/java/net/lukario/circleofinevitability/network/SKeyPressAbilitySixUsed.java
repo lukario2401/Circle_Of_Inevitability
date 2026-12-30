@@ -20,7 +20,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayHistoricalVoid;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedChains.chainedChains;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDemonHunting.twilightGiantDemonHunting;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayNightwatcher.darknessPathwayNightwatcher;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentNightwatcher.servantOfConcealmentNightwatcher;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFallen.dukeOfEntropyFallen;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitRetellings.hermitRetellings;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonAlchemy.paragonAlchemy;
@@ -52,7 +52,7 @@ final class SKeyPressAbilitySixUsed {
         hangedManCull(player,level,serverLevel,false);
         moonGaze(player,level,serverLevel,false);
         twilightGiantDemonHunting(player,level,serverLevel,false);
-        darknessPathwayNightwatcher(player,level,serverLevel,false);
+        servantOfConcealmentNightwatcher(player,level,serverLevel,false);
         chainedChains(player,level,serverLevel,false);
         dukeOfEntropyFallen(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorExploit(player, level, serverLevel, false);

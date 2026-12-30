@@ -232,7 +232,7 @@ final class EatenRules {
 
     /** Who is at home where there is none. */
     private static boolean seesWithoutLight(LivingEntity one) {
-        return one.is(EntityTypes.WARDEN) || "Darkness".equals(Beyonders.pathwayOf(one));
+        return one.is(EntityTypes.WARDEN) || Beyonders.pathwayOf(one) instanceof String pathway && (pathway.equals("Darkness") || pathway.equals("Servant Of Concealment"));
     }
 
     private static boolean isLitByUs(Absence gone, @Nullable LivingEntity by, LivingEntity to) {

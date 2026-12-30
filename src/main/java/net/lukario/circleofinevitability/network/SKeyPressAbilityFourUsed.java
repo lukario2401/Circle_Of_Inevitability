@@ -20,7 +20,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwaySpearSkull;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageHammer;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDawn.twilightGiantDawn;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway.darknessPathwayRequiem;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealment.servantOfConcealmentRequiem;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy.dukeOfEntropyDistort;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit.hermitScrolls;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonWorkshop.paragonWorkshop;
@@ -52,7 +52,7 @@ final class SKeyPressAbilityFourUsed {
         hangedManFleshBomb(player, level, serverLevel, false, charge);
         moonPotions(player,level,serverLevel,false);
         twilightGiantDawn(player,level,serverLevel,false);
-        darknessPathwayRequiem(player,level,serverLevel,false);
+        servantOfConcealmentRequiem(player,level,serverLevel,false);
         chainedZombie(player,level,serverLevel,false);
         dukeOfEntropyDistort(player,level,serverLevel,false);
         hermitScrolls(player,level,serverLevel,false);

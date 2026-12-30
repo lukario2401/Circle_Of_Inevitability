@@ -282,7 +282,7 @@ final class PrimogenitorNatures {
 
         Night() {
             super("night", "Night", 0x3B2E5A, CRY, "nobody sees you from more than 8 blocks away.",
-                    source -> false, "Darkness", "Moon", "Demoness", "Hanged Man");
+                    source -> false, "Darkness", "Servant Of Concealment", "Moon", "Demoness", "Hanged Man");
         }
 
         @Override void tick(Little little, ServerLevel sl) {

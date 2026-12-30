@@ -1,0 +1,230 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Provoked;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.status.Cleansing;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
+
+/** Everything of the Darkness Pathway that listens to the world. */
+@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+final class DarknessEvents {
+
+    static { Cleansing.addListener(one -> Tide.lower(one, 5)); }                                                          // milk, and anything else that cleanses
+
+    private DarknessEvents() {}
+
+    // ---------- time ----------
+
+    @SubscribeEvent
+    public static void onDarknessServerTick(TickEvent.ServerTickEvent.Post event) {
+        var server = event.server();
+        Tide.tick(server);
+        Moods.tick(server);
+        Sleepers.tick(server);
+        NightDomain.tick(server);
+        NightmareWorld.tick(server);
+        NightmareLimbs.tick(server);
+        Poems.tick(server);
+        BlackCrescent.tick();
+        for (ServerLevel sl : server.getAllLevels()) Endings.tick(sl);
+        if (server.getTickCount() % 200 != 0) return;
+        long now = server.overworld().getGameTime();
+        Night.sweep();
+        DreamShapes.sweep(now);
+        OnlyADream.sweep(now);
+    }
+
+    @SubscribeEvent
+    public static void onDarknessPlayerTick(TickEvent.PlayerTickEvent.Post event) {
+        if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+        if (!DarknessPathway.isDarkness(player, 9)) {
+            if (player.tickCount % 20 == 0) DarknessPassives.left(player);
+            return;
+        }
+        DarknessPassives.tick(player, sl);
+        AskTheNight.tick(player, sl);
+        DreamWalk.tick(player, sl);
+        DemonicWolf.tick(player);
+        if (player.tickCount % 5 == 0) Tide.gauge(player, sl);
+        if (player.tickCount % 20 != 0) return;
+        SwordOfDarkness.second(player);
+        SingleLine.second(player, sl);
+        Poems.presence(player, sl);
+    }
+
+    // ---------- a blow ----------
+
+    private static @Nullable LivingEntity by(DamageSource source, LivingEntity victim) { return source.getEntity() instanceof LivingEntity one && one != victim ? one : null; }
+
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onDarknessAttacked(LivingAttackEvent event) {
+        LivingEntity victim = event.getEntity(), attacker = by(event.getSource(), victim);
+        if (victim.level().isClientSide()) return false;
+        if (event.getSource().is(DamageTypeTags.IS_LIGHTNING) && NightDomain.swallowsLightning(victim)) return true;
+        if (attacker == null) return false;
+        if (DreamShapes.trusts(attacker, victim)) return true;
+        Moods.deed(attacker);
+        return false;
+    }
+
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onDarknessHurt(LivingHurtEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || event.getAmount() <= 0) return;
+        LivingEntity attacker = by(event.getSource(), victim);
+        boolean ours = attacker != null && DarknessPathway.striker == attacker;
+        float amount = event.getAmount();
+        if (attacker != null) {
+            if (!ours && !Spells.isSpellHit(victim)) amount = DarknessPassives.strikes(attacker, amount);
+            amount = Poems.strikes(victim, attacker, amount);
+            if (!DarknessPathway.quiet) amount = Sleepers.strikes(victim, amount);
+        }
+        if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            amount = DemonicWolf.softens(victim, NightDomain.softens(victim, amount));
+            int night = Night.of(victim);
+            if (night > 0) amount *= 1 - Night.TAKEN * night;
+        }
+        if (ours) amount = Math.min(amount, DarknessPathway.most(attacker, victim));
+        event.setAmount(amount);
+    }
+
+    /** What has really arrived. */
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onDarknessDamaged(LivingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || event.getAmount() <= 0) return;
+        LivingEntity attacker = by(event.getSource(), victim);
+        Moods.struck(victim);
+        Sleepers.struck(victim, attacker, event.getAmount());
+        CrimsonCry.struck(victim);
+        Poems.struck(victim);
+        if (attacker == null) return;
+        NightmareLimbs.struck(victim, event.getAmount());
+        if (DarknessPathway.striker != attacker && event.getSource().getDirectEntity() == attacker) DemonicWolf.bites(attacker, victim);
+    }
+
+    @SubscribeEvent
+    public static void onDarknessStrikes(AttackEntityEvent event) { if (event.getEntity() instanceof ServerPlayer player) Poems.interrupts(player); }
+
+    @SubscribeEvent
+    public static void onDarknessJumps(LivingEvent.LivingJumpEvent event) { if (!event.getEntity().level().isClientSide()) Moods.deed(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void onDarknessDoor(PlayerInteractEvent.LeftClickBlock event) { if (event.getEntity() instanceof ServerPlayer player) DarknessPassives.breaks(player, event.getPos()); }
+
+    // ---------- whom creatures want ----------
+
+    @SubscribeEvent
+    public static boolean onDarknessSought(LivingChangeTargetEvent event) {
+        LivingEntity mob = event.getEntity(), target = event.getNewTarget();
+        if (target == null || mob.level().isClientSide()) return false;
+        if (Moods.isCalm(mob) && !Moods.isInHorror(mob) && !DarknessPathway.great(mob)) return true;
+        if (mob.getType() == EntityTypes.PHANTOM && DarknessPathway.isDarkness(target, 9) && !Provoked.within(mob, target, 600)) return true;
+        return Endings.leavesAlone(mob, target) || mob instanceof Mob one && nobodyMisses(one, target);
+    }
+
+    /** From Sequence 2 on the friends of whoever went under do not react: they forget that they were there. */
+    private static boolean nobodyMisses(Mob mob, LivingEntity target) {
+        if (!DarknessPathway.isDarkness(target, 2) || Provoked.within(mob, target, 600)) return false;
+        for (Sleepers.Sleep sleep : Sleepers.all()) if (sleep.under && sleep.by == target && sleep.who != mob && sleep.who.level() == mob.level() && sleep.who.distanceTo(mob) < 24) return true;
+        return false;
+    }
+
+    // ---------- death ----------
+
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onDarknessDies(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide()) return false;
+        if (DemonicWolf.saves(victim, event.getSource()) || NightmareWorld.saves(victim) || Poems.saves(victim, event.getSource())) return true;
+        Poems.dies(victim);
+        return false;
+    }
+
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onDarknessDrops(LivingDropsEvent event) { OnlyADream.dies(event.getEntity(), event.getDrops()); }
+
+    @SubscribeEvent
+    public static void onDarknessEats(LivingEntityUseItemEvent.Finish event) { if (!event.getEntity().level().isClientSide()) OnlyADream.uses(event.getEntity(), event.getItem()); }
+
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onDarknessTotem(LivingUseTotemEvent event) { OnlyADream.uses(event.getEntity(), event.getTotem()); }
+
+    @SubscribeEvent
+    public static void onDarknessBroken(PlayerDestroyItemEvent event) { if (!event.getEntity().level().isClientSide()) OnlyADream.uses(event.getEntity(), event.getOriginal()); }
+
+    // ---------- the end ----------
+
+    @SubscribeEvent
+    public static void onDarknessLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var who = player.getUUID();
+        NightDomain.forget(player);
+        NightmareWorld.forget(player);
+        NightmareLimbs.ends(player);
+        SwordOfDarkness.ends(player);
+        BlackHair.forget(player);
+        Poems.forget(player);
+        Tide.forget(player);
+        Moods.forget(player);
+        Sleepers.forget(player);
+        CrimsonCry.forget(who);
+        SingleLine.forget(who);
+        AskTheNight.forget(who);
+        BlackCrescent.forget(who);
+        Endings.forget(who);
+        DarknessPassives.forget(who);
+        DarknessPathway.forget(who);
+    }
+
+    @SubscribeEvent
+    public static void onDarknessStopped(ServerStoppedEvent event) {
+        Tide.stops();
+        Moods.stops();
+        Sleepers.stops();
+        Night.stops();
+        NightDomain.stops();
+        NightmareWorld.stops();
+        NightmareLimbs.stops();
+        Poems.stops();
+        CrimsonCry.stops();
+        SingleLine.stops();
+        BlackCrescent.stops();
+        BlackHair.stops();
+        AskTheNight.stops();
+        SwordOfDarkness.stops();
+        DemonicWolf.stops();
+        Endings.stops();
+        Dreaming.stops();
+        DreamShapes.stops();
+        DreamWalk.stops();
+        OnlyADream.stops();
+        DarknessPassives.stops();
+    }
+}

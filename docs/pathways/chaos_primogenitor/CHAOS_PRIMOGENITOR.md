@@ -448,7 +448,7 @@ The numbers are `WAITS` and `CARRIED` in `PrimogenitorConception`, in ticks, fro
 | Sun | Fire, light, Sun | You do not burn, enemies within 6 blocks do, 4 a second | 15 seconds of noon within 48 blocks: 20 a second to the undead and evil, friends heal 4, nothing stays hidden |
 | Storm | Lightning, wind, water, Tyrant | Shots are blown aside | 50 to the 12 nearest |
 | Winter | Frost | Whoever strikes you is frozen for a second | 40, frozen for 4 seconds |
-| Night | Darkness, Moon, Demoness, Hanged Man | Nobody sees you from more than 8 blocks away | They sleep for 5 seconds |
+| Night | Darkness, Servant Of Concealment, Moon, Demoness, Hanged Man | Nobody sees you from more than 8 blocks away | They sleep for 5 seconds |
 | Grave | Wither, Death, Second Law, Chained | A tenth of your damage heals you | Under 30% health they die (players 15%), the others lose 20% (a boss 5%) |
 | War | Arrows and blasts, Red Priest, Twilight Giant, Paragon | You and your children do 25% more | 45, and the weapon is gone for 6 seconds |
 | Fate | Wheel Of Fortune, Eternal Edict, Eternal Aeon, Error | One blow in five misses | You and your friends within 48 blocks are where and how you were 6 seconds ago, also the dead of that time |

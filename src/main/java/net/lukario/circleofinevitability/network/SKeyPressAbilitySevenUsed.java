@@ -20,7 +20,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageAbolition;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayGrafting;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantTwilight.twilightGiantTwilight;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayDarkness.darknessPathwayDarkness;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentDarkness.servantOfConcealmentDarkness;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropySovereign.dukeOfEntropySovereign;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitKnowledge.hermitKnowledge;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonCivilization.paragonCivilization;
@@ -61,7 +61,7 @@ final class SKeyPressAbilitySevenUsed {
         hangedManDegeneration(player,level,serverLevel,false);
         moonMoonWheel(player,level,serverLevel,false);
         twilightGiantTwilight(player,level,serverLevel,false);
-        darknessPathwayDarkness(player,level,serverLevel,false);
+        servantOfConcealmentDarkness(player,level,serverLevel,false);
         chainedCurses(player,level,serverLevel,false);
         dukeOfEntropySovereign(player,level,serverLevel,false);
         hermitKnowledge(player,level,serverLevel,false);

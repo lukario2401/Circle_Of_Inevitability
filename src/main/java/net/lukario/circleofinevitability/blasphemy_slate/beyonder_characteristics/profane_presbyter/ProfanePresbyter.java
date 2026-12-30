@@ -721,7 +721,8 @@ public class ProfanePresbyter {
             case "Visionary" -> 0xB0B4D4E8;                             // spirit blue (author)
             case "Sun" -> 0xB0FFF1B0;                        // holy light
             case "Wheel Of Fortune" -> 0xB0C9D3E0;                   // mercury silver (snake_of_mercury)
-            case "Darkness" -> 0xB05A2E8C;               // darkness (knight_of_misfortune)
+            case "Darkness" -> 0xB0C81E37;                    // a crimson moon (darkness_pathway/DarknessPathway)
+            case "Servant Of Concealment" -> 0xB05A2E8C;      // darkness (knight_of_misfortune)
             case "Demoness" -> 0xB0B050FF;
             case "Moon" -> 0xB0DCE8FF;
             case TwilightGiant.PATHWAY -> 0xB0FF7A1A;

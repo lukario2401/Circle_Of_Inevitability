@@ -15,7 +15,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManGrazing;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonLunarBattlefield;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant.twilightGiantProtection;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwaySpirits.darknessPathwaySpiritCommanding;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentSpirits.servantOfConcealmentSpiritCommanding;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayDecrees.justiciarPathwayDecree;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererTransport;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerTravel.planeswalkerTravel;
@@ -52,7 +52,7 @@ final class SKeyPressAbilityFiveUsed {
         hangedManGrazing(player,level,serverLevel,false);
         moonLunarBattlefield(player,level,serverLevel,false);
         twilightGiantProtection(player,level,serverLevel,false);
-        darknessPathwaySpiritCommanding(player,level,serverLevel,false);
+        servantOfConcealmentSpiritCommanding(player,level,serverLevel,false);
         chainedWraith(player,level,serverLevel,false);
         dukeOfEntropyDisorder(player,level,serverLevel,false);
         hermitStars(player,level,serverLevel,false);

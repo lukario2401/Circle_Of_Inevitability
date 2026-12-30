@@ -1,0 +1,281 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway;
+
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.status.OnceBitten;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The Darkness Pathway: the Night is yours and the Tide is theirs. Not the Servant Of Concealment, which is the old Pathway of that name. Here are key 1
+ * Night (Sequence 9), key 2 Midnight Poems (8) and key 3 Dreams (7). The book: docs/pathways/darkness_pathway/DARKNESS.md.
+ *
+ *   Night                          how deep the night is for you, 0 to 10, and what that gives
+ *   Tide, Moods, Sleepers          the water in an enemy, Calm and Horror, whoever sleeps because of you
+ *   DarknessGrowth                 how everything grows: hover texts, the guide and the chat read it (menu/GrowthList)
+ *   BlackCrescent, Lamps, AskTheNight, BlackHair, WolfsJaws, NightDomain, DemonicWolf, SwordOfDarkness, Endings       key 1
+ *   Poems, CrimsonCry, SingleLine                                                       key 2 (one more poem: one block in Poems)
+ *   Undertow, NightmareLimbs, Dreaming, DreamShapes, DreamWalk, NightmareWorld, OnlyADream      key 3 (one more dream: one line in DreamShapes)
+ *   DarknessPassives, DarknessEvents       what one has without doing anything, and everything that listens to the world
+ *   DarknessMobs, DarknessGuide    the creatures of this Pathway; what /beyonder guide says
+ *
+ * To add an ability: write its cast (it returns AbilityWheel.Result), add a line to a key below and one to DarknessGrowth. Its icon is
+ * ability_menus/darkness_pathway/<key>.
+ */
+public final class DarknessPathway {
+
+    public static final String PATHWAY = "Darkness";
+    static final float DAMAGE_GROWS = .15f, REACH_GROWS = .1f, TIME_GROWS = .1f;
+    /** Ticks between two casts, and for how long the same hold does nothing to somebody after it has ended. */
+    static final int PACE = 8, ONCE = 120;
+    private static final Map<UUID, Long> CAST = new HashMap<>();
+
+    /** What each entry does before it grows, for the guide. */
+    static final Map<String, String> DOES = new LinkedHashMap<>();
+    /** The direct attacks have a price for every Sequence: it is never raised to a share of the bar. */
+    private static final Map<String, java.util.function.ToDoubleFunction<Player>> OWN_PRICE = new HashMap<>();
+
+    static final AbilityWheel NIGHT_KEY = nightKey();
+    static final AbilityWheel POEMS_KEY = poemsKey();
+    static final AbilityWheel DREAMS_KEY = dreamsKey();
+
+    static {
+        Moods.init();
+        Lamps.init();
+        Poems.init();
+        DreamWalk.init();
+        DarknessPassives.init();
+        DemonicWolf.init();
+    }
+
+    private DarknessPathway() {}
+
+    private static AbilityWheel nightKey() {
+        AbilityWheel key = wheel("darkness_night", "Night");
+        attack(key, "black_crescent", "Black Crescent", 9, player -> DarknessGrowth.CRESCENT_COST.at(sequenceOf(player)), BlackCrescent::cast,
+                "A thin black moon flies out of your hand without a sound and goes through everybody in its way. The deeper the night, the wider it is. Each hit gives 1 Tide. Whoever has not noticed you takes double.");
+        add(key, "lights_out", "Lights Out", 9, 30, Lamps::cast,
+                "Look at a light within 24 blocks. It goes out, and so does everything that shines within 3 blocks of it. Every enemy within 4 blocks gets 1 Tide. After 60 seconds the light burns again by itself.");
+        add(key, "ask_the_night", "Ask the Night", 9, 40, AskTheNight::cast,
+                "For 8 seconds you see everybody who stands in the dark within 24 blocks, through walls too. Whoever is hunting you glows crimson.").free(player -> isDarkness(player, 0));
+        add(key, "black_hair", "Black Hair", 4, 5000, BlackHair::cast,
+                "Thousands of black hairs grow out of the dark around the enemy you look at, up to 24 blocks away, and hold it for 3 seconds. It is Calm, takes damage every second and gets 1 Tide every half second. Aimed at a block, they pull you there instead.")
+                .free(BlackHair::letsGo);
+        attack(key, "wolfs_jaws", "Wolf's Jaws", 4, player -> DarknessGrowth.JAWS_COST.at(sequenceOf(player)), WolfsJaws::cast,
+                "The dark under an enemy opens, and the jaws of the demonic wolf come up and shut, up to 32 blocks away. Everybody within 2 blocks is bitten too. The one you looked at hangs between the teeth for one second. What dies in them feeds you.");
+        add(key, "night_domain", "Night Domain", 4, 9000, NightDomain::cast,
+                "Pure darkness fills 12 blocks around that spot for 30 seconds. Calm water guards you and your friends, black water drowns your enemies. While it stands, the key turns it over. In it your Night is 10 and no light burns.")
+                .opens(NightDomain::choose).costBy(NightDomain::price).notCopyable();
+        add(key, "demonic_wolf", "Demonic Wolf", 4, 12000, DemonicWolf::cast,
+                "You let go of your human shape: a black wolf with eight legs, for 40 seconds. You run half as fast again, climb everything and take 25% less damage. Every bite is a small Wolf's Jaws, once every 2 seconds. It makes you a little mad, and you are weak for 20 seconds afterwards.")
+                .free(DemonicWolf::is).notCopyable();
+        add(key, "sword_of_darkness", "Sword of Darkness", 3, 22000, SwordOfDarkness::cast,
+                "A bone sword, drawn from the depths of the darkness. It takes 1 second and everybody within 64 blocks hears it. For 60 seconds every swing is a wave of pure darkness that nobody can dodge: 4 Tide, Calm and Horror. Only a ward they put up before, or light of 12 and more, saves them.")
+                .costBy(SwordOfDarkness::price).notCopyable();
+        add(key, "nightfall", "Nightfall", 1, 36000, Endings::nightfall,
+                "Night falls on 96 blocks around you, at any hour, for 2 minutes. Your Night is 10 everywhere in it, every lamp goes out, and the monsters of the night come out and leave you alone.").notCopyable();
+        add(key, "eternal_rest", "Eternal Rest", 0, 60000, Endings::eternalRest,
+                "Look at one enemy for 2 seconds, and it lies down. A creature sleeps until you wake it: use the key on it again. A player sleeps for 6 seconds and a boss for 10, and each second costs them 5% of their health.").free(Endings::wakes).notCopyable();
+        add(key, "reap", "Reap", 0, 45000, Endings::reap,
+                "You lift the scythe of the night for one second. Then it goes once around you, 48 blocks in a half circle, and everybody in it takes 250 damage. No totem, no return and no second life helps. Creatures left with less than a tenth of their health die as well.").notCopyable();
+        add(key, "the_destination", "The Destination of All Things", 0, 78000, Endings::destination,
+                "The darkness that everything ends in grows from 4 to 24 blocks around you for 6 seconds. It takes 50 health a second from every enemy in it, and lights, shots and wards vanish. Your friends are not hurt, but they sink like everybody else.").notCopyable();
+        return key;
+    }
+
+    private static AbilityWheel poemsKey() {
+        AbilityWheel key = wheel("darkness_poems", "Midnight Poems").castsWhileSilenced(player -> isDarkness(player, 7));
+        attack(key, "crimson_cry", "Crimson Cry", 8, player -> DarknessGrowth.CRY_COST.at(sequenceOf(player)), CrimsonCry::cast,
+                "\"Oh, the threat of horror, the hope of crimson cries!\" You begin with the last two words, and every Sequence gives you one more. They fly at the enemies in front of you like thrown knives, and whoever is hit is in Horror for 2 seconds.");
+        add(key, "a_single_line", "A Single Line", 8, 45, SingleLine::cast,
+                "One line for one enemy within 16 blocks. Whatever it is doing breaks off, a cast, a charge or a drawn bow, and it stands still for 1 second.");
+        Poems.entries(key);
+        return key;
+    }
+
+    private static AbilityWheel dreamsKey() {
+        AbilityWheel key = wheel("darkness_dreams", "Dreams");
+        attack(key, "undertow", "Undertow", 7, player -> DarknessGrowth.UNDERTOW_COST.at(sequenceOf(player)), Undertow::cast,
+                "Look at a spot. The water drags everybody near it there and closes over it. The deeper they stood, the harder it hits, and armour does not help. Whoever stood at 8 or deeper goes under at once, for everybody else the water falls by 3. Whoever crouches is dragged only half as far, and light keeps it out.");
+        attack(key, "nightmare_limbs", "Nightmare Limbs", 7, player -> DarknessGrowth.LIMBS_COST.at(sequenceOf(player)), NightmareLimbs::cast,
+                "Four black limbs grow out of your back for 20 seconds. One of them strikes every second at an enemy within 5 blocks, and they carry you up any wall. Each has 15 health, and when one is torn off you lose 4 health yourself.").free(NightmareLimbs::takesBack);
+        add(key, "pull_into_a_dream", "Pull into a Dream", 7, 220, Dreaming::cast,
+                "Look at somebody within 16 blocks for 1.5 seconds, and they dream for 6 seconds without knowing it. If nobody has noticed you yet, you can also do it slowly: from 48 blocks away, 5 seconds, and they dream for 15. You cannot move while you pull.");
+        add(key, "shape_the_dream", "Shape the Dream", 7, 200, DreamShapes::cast,
+                "Look at somebody who dreams or sleeps within 64 blocks. You choose what happens in the dream.").opens(DreamShapes::choose);
+        add(key, "walk_in_dreams", "Walk in Dreams", 7, 150, DreamWalk::cast,
+                "You lie down and your soul leaves the body, for 45 spirituality a second. It flies through walls up to 96 blocks away, and nobody sees it. From there you can pull and shape. The first blow on your body brings you back, and so does the key. Afterwards you see things that are not there for 5 seconds.")
+                .free(DreamWalk::walks).notCopyable();
+        add(key, "nightmare_world", "Nightmare World", 3, 22000, NightmareWorld::cast,
+                "Everybody within 40 blocks falls into one great dream for 30 seconds. You walk around in it freely and awake. Friends in it are safe: whoever would die only wakes up.").free(NightmareWorld::ends).notCopyable();
+        add(key, "it_was_only_a_dream", "It Was Only a Dream", 0, 78000, OnlyADream::cast,
+                "Everything of the last 30 seconds was a dream, but only for your side. You and your friends have the health, the effects and the things you had then, and whoever of you died stands there again. Once every 5 minutes.").needs(OnlyADream::waits).notCopyable();
+        return key;
+    }
+
+    /** One entry: its hover text says what it does, what it has learnt so far and what comes next, and its price follows the bar and the Night. */
+    static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
+        DOES.put(id, does);
+        return wheel.entry(id, icon(id), name, sequence, cost, 0, cast)
+                .description(player -> DarknessGrowth.GROWTH.describe(id, does, player == null ? sequence : sequenceOf(player)))
+                .costBy((player, now) -> price(player, id, now));
+    }
+
+    /** One of the direct attacks: it has a price for every Sequence. */
+    private static AbilityWheel attack(AbilityWheel wheel, String id, String name, int sequence, java.util.function.ToDoubleFunction<Player> cost, AbilityWheel.Cast cast, String does) {
+        OWN_PRICE.put(id, cost);
+        int first = (int) switch (id) {
+            case "black_crescent" -> DarknessGrowth.CRESCENT_COST.at(9);
+            case "wolfs_jaws" -> DarknessGrowth.JAWS_COST.at(4);
+            case "crimson_cry" -> DarknessGrowth.CRY_COST.at(8);
+            case "undertow" -> DarknessGrowth.UNDERTOW_COST.at(7);
+            default -> DarknessGrowth.LIMBS_COST.at(7);
+        };
+        return add(wheel, id, name, sequence, first, cast, does).costBy((player, now) -> (int) Math.round(cost.applyAsDouble(player) * now / first * cheaper(player)));
+    }
+
+    /** Nothing ever becomes free: a fiftieth of the whole bar at least, a twentieth once it has changed form. */
+    static int price(Player player, String id, double price) {
+        double least = Spells.maxSpiritualityOf(player) / (DarknessGrowth.GROWTH.hasForm(id, sequenceOf(player)) ? 20 : 50);
+        return (int) Math.round(Math.max(price, least) * cheaper(player));
+    }
+
+    /** 2% less for each level of the Night. */
+    static double cheaper(LivingEntity who) { return 1 - Night.PRICE * Night.of(who); }
+
+    // ---------- the keys ----------
+
+    /** Key 1: Night. */
+    public static void darknessKeyOne(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 9)) NIGHT_KEY.press(player); }
+
+    /** Key 2: Midnight Poems. */
+    public static void darknessKeyTwo(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 8)) POEMS_KEY.press(player); }
+
+    /** Key 3: Dreams. */
+    public static void darknessKeyThree(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 7)) DREAMS_KEY.press(player); }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY}; }
+
+    /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
+    static void fire(ServerPlayer player, String id) {
+        for (AbilityWheel wheel : keys()) if (wheel.entry(id) != null) wheel.cast(player, wheel.entry(id));
+    }
+
+    /** A cast takes about half a second: a key held down does not fire faster than that. */
+    private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
+        if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY) || !Beyonder.hasSequence(player, sequence)) return false;
+        if (player.isShiftKeyDown()) return true;
+        long now = player.level().getGameTime(), last = CAST.getOrDefault(player.getUUID(), now - PACE);
+        if (now >= last && now - last < PACE) return false;
+        CAST.put(player.getUUID(), now);
+        return true;
+    }
+
+    private static AbilityWheel wheel(String id, String title) { return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns().selectThenFire(); }
+
+    static String icon(String name) { return "ability_menus/darkness_pathway/" + name; }
+
+    // ---------- who ----------
+
+    static String pathwayOf(LivingEntity entity) { return entity instanceof Player player ? SoulCore.getPathway(player) : Beyonders.pathwayOf(entity); }
+
+    /** This Pathway, at this Sequence or stronger. */
+    public static boolean isDarkness(@Nullable LivingEntity entity, int sequence) { return entity != null && PATHWAY.equals(pathwayOf(entity)) && Beyonder.hasSequence(entity, sequence); }
+
+    /** 9 to 0 (9 for someone who only borrows these powers). */
+    static int sequenceOf(LivingEntity entity) {
+        for (int sequence = 0; sequence < 9; sequence++) if (Beyonder.hasSequence(entity, sequence)) return sequence;
+        return 9;
+    }
+
+    /** Players and bosses: what holds them lasts half as long. */
+    static boolean great(LivingEntity who) { return who instanceof Player || Spells.isBoss(who); }
+
+    // ---------- how everything grows ----------
+
+    /** Damage of an ability that opened at 'opened'. Numbers that DarknessGrowth names count as they are. */
+    static float grown(LivingEntity you, int opened, float damage) { return damage * (1 + DAMAGE_GROWS * Math.max(0, opened - sequenceOf(you))); }
+
+    static double grownReach(LivingEntity you, int opened, double blocks) { return blocks * (1 + REACH_GROWS * Math.max(0, opened - sequenceOf(you))); }
+
+    static int grownTime(LivingEntity you, int opened, int ticks) { return Math.round(ticks * (1 + TIME_GROWS * Math.max(0, opened - sequenceOf(you)))); }
+
+    // ---------- blows and holds ----------
+
+    /** The most one blow may do to them: half of a player's full health, three quarters from Sequence 2 on. */
+    static float most(LivingEntity you, LivingEntity target) { return target instanceof Player ? target.getMaxHealth() * (sequenceOf(you) <= 2 ? .75f : .5f) : Float.MAX_VALUE; }
+
+    /** PLAIN, through wards and shields, past all armour (and through wards), or half past armour. */
+    enum How { PLAIN, THROUGH, TRUE, HALF_TRUE }
+
+    /** While one of these blows lands: whose it is. DarknessEvents holds it to most(...). */
+    static @Nullable LivingEntity striker;
+    /** While it lands nobody wakes from it, and nobody loses their calm. */
+    static boolean quiet;
+    /** While it lands nobody learns who struck. */
+    static boolean unseen;
+
+    /** A blow of this Pathway: the Night gives it up to 40% more, and hidden wounds open with it. */
+    static void strike(LivingEntity you, LivingEntity target, float damage, How how) {
+        BlackCrescent.opens(you, target);
+        strikeFlat(you, target, damage * Night.times(you), how);
+    }
+
+    /** The same for what already has the Night in its number (all that opens at Sequence 0) or must not have it. */
+    static void strikeFlat(LivingEntity you, LivingEntity target, float damage, How how) {
+        if (!target.isAlive()) return;
+        LivingEntity before = striker;
+        striker = you;
+        try {
+            float most = Math.min(damage, most(you, target));
+            switch (how) {
+                case PLAIN -> Spells.strike(you, target, most);
+                case THROUGH -> Spells.strikeThrough(you, target, most);
+                case TRUE -> Spells.strikeTrue(you, target, most);
+                case HALF_TRUE -> {
+                    Spells.strike(you, target, most / 2);
+                    if (target.isAlive()) Spells.strikeTrue(you, target, most / 2);
+                }
+            }
+        } finally {
+            striker = before;
+        }
+        Tide.touched(you, target);
+    }
+
+    /** Nobody falls for the same hold twice in a row: how long it lasts on them now (half on players and bosses), or 0. Its time grows. */
+    static int hold(LivingEntity you, LivingEntity who, String trick, int opened, int ticks) {
+        int time = grownTime(you, opened, ticks);
+        return holdFor(who, trick, great(who) ? Math.max(1, time / 2) : time);
+    }
+
+    /** The same for a time that is already right. */
+    static int holdFor(LivingEntity who, String trick, int ticks) {
+        String name = "darkness/" + trick;
+        if (OnceBitten.safeFrom(who, name)) return 0;
+        OnceBitten.bitten(who, name, ticks, ONCE);
+        return ticks;
+    }
+
+    static AbilityWheel.Result refuse(LivingEntity you, String why) {
+        Spells.tell(you, Component.literal(why));
+        return AbilityWheel.Result.REFUSED;
+    }
+
+    static String tag(String what, net.minecraft.world.entity.Entity who) { return "darkness_" + what + "_" + who.getId(); }
+
+    static void forget(UUID who) { CAST.remove(who); }
+}

@@ -60,7 +60,7 @@ public final class Samples {
             mob("black_blood", "Cave Spider", "In mineshafts, around its spawners.", EntityTypes.CAVE_SPIDER),
             mob("lead_limbs", "Guardian", "In and around ocean monuments.", EntityTypes.GUARDIAN, EntityTypes.ELDER_GUARDIAN),
             pathway("photophobia", "Sun"),
-            pathway("sleeping_sickness", "Darkness"),
+            pathway("sleeping_sickness", "Servant Of Concealment"),
             pathway("burning_blood", "Red Priest"),
             pathway("relapse", "Demoness"),
             pathway("grave_call", "Death"),

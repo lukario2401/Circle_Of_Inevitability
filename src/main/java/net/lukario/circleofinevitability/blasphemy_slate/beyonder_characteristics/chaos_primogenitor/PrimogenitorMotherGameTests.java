@@ -108,7 +108,7 @@ public final class PrimogenitorMotherGameTests {
         ServerPlayer by = player(h, "none", 5, 0.5, 0.5);
         Mob one = mob(h, EntityTypes.COW, 2.5, 2.5, 100);
         Map<String, List<String>> table = Map.of(
-                "sun", List.of("Sun"), "storm", List.of("Tyrant"), "night", List.of("Darkness", "Moon", "Demoness", "Hanged Man"),
+                "sun", List.of("Sun"), "storm", List.of("Tyrant"), "night", List.of("Darkness", "Servant Of Concealment", "Moon", "Demoness", "Hanged Man"),
                 "grave", List.of("Death", "Second Law", "Chained"), "war", List.of("Red Priest", "Twilight Giant", "Paragon"),
                 "stars", List.of("Door", "Planeswalker", "Condenser", "Sublunary Eye", "none", "Mother"), "fate", List.of("Wheel Of Fortune", "Eternal Edict", "Eternal Aeon", "Error"),
                 "mind", List.of("Visionary", "Everlasting", "Fool", "Abyss"));

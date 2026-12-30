@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.status.EffectDuration;
+import net.lukario.circleofinevitability.status.Nocturnality;
 import net.lukario.circleofinevitability.status.Traits;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -141,8 +142,8 @@ final class BeyonderDishes {
         course("Left Hand Of Decay", good("left_hand_of_decay", "Under half your health you mend, half a heart every 2 seconds.")
                 .second((one, strength) -> { if (one.getHealth() < one.getMaxHealth() / 2 && Signatures.every(one, 2)) Signatures.mend(one, strength); }), dearer("left_hand_of_decay", "You smell of the grave. Villagers charge you 5% more."));
         course("Twilight Giant", good("twilight_giant", "Everything hurts you 10% less.").hurt((one, event, strength) -> less(event, 0.1f)), slower("twilight_giant"));
-        course("Darkness", good("darkness", "You see in the dark.").second((one, strength) -> seeInTheDark(one)),
-                bad("darkness", "In daylight everything hurts you 3% more.").hurt((one, event, strength) -> { if (Signatures.inTheSun(one)) less(event, -0.03f); }));
+        course("Servant Of Concealment", good("servant_of_concealment", "You see in the dark.").second((one, strength) -> seeInTheDark(one)),
+                bad("servant_of_concealment", "In daylight everything hurts you 3% more.").hurt((one, event, strength) -> { if (Signatures.inTheSun(one)) less(event, -0.03f); }));
         course("Chained", good("chained", "Your blows do 1.5 more damage.").attribute(Attributes.ATTACK_DAMAGE, 1.5, Operation.ADD_VALUE),
                 bad("chained", "Under a full moon everything hurts you 10% more.").hurt((one, event, strength) -> { if (one.level() instanceof ServerLevel sl && Spells.isFullMoonNight(sl)) less(event, -0.1f); }));
         course("Duke Of Entropy", DishRules.prices(good("duke_of_entropy", "Villagers sell to you 15% cheaper."), -0.15), DishRules.experience(bad("duke_of_entropy", "Experience comes 5% slower."), -0.05));
@@ -183,6 +184,8 @@ final class BeyonderDishes {
         course("Door", good("door", "One shot in eight goes through you as if a door stood open.").hurt((one, event, strength) -> {
                     if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile && one.getRandom().nextInt(ONE_SHOT_IN) == 0) event.setAmount(0);
                 }), slower("door"));
+        course("Darkness", good("darkness", "At night your blows do 6% more.").strikes((one, event, strength) -> { if (Nocturnality.isNight(one)) less(event, -0.06f); }),
+                bad("darkness", "In daylight everything hurts you 3% more.").hurt((one, event, strength) -> { if (Signatures.inTheSun(one)) less(event, -0.03f); }));
         course("Wheel Of Fortune", good("wheel_of_fortune", "One blow in ten does half again as much.").strikes((one, event, strength) -> { if (one.getRandom().nextInt(LUCKY_ONE_IN) == 0) less(event, -0.5f); }),
                 bad("wheel_of_fortune", "One blow in twenty does half.").strikes((one, event, strength) -> { if (one.getRandom().nextInt(CLUMSY_ONE_IN) == 0) less(event, 0.5f); }));
         course("Hanged Man", good("hanged_man", "A twentieth of what your blows do comes back as health.")

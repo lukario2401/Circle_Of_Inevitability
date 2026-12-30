@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealment;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -55,7 +55,8 @@ public final class Suppression {
     public static final IntToDoubleFunction DARK_AND_DEATH = sequence -> .10 + .05 * (9 - Math.clamp(sequence, 0, 9));
 
     static {
-        PATHWAYS.put(DarknessPathway.PATHWAY, DARK_AND_DEATH);    // Darkness
+        PATHWAYS.put(ServantOfConcealment.PATHWAY, DARK_AND_DEATH);
+        PATHWAYS.put(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.PATHWAY, DARK_AND_DEATH);
         PATHWAYS.put(DeathPathway.PATHWAY, DARK_AND_DEATH);           // Death
         SOURCES.add(Suppression::fromUniquenesses);
     }

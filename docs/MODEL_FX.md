@@ -675,7 +675,7 @@ Statuses: `TwilightGiantFx.status(player, Status.DAWN_ARMOR, ticks)` shows the p
 
 ### Darkness: ready-made displays
 
-`DarknessPathwayFx` (next to the other pathway classes) holds the Darkness pathway looks for all seven keys, both casts, the four wheels (Midnight Poem on key 2, Spirit Commanding on key 5, Nightwatcher on key 6, Darkness and Concealment on key 7) and what grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's three edicts). They only show things; the sleep, fear, damage, hiding and moving are the ability's, at the ticks the constants name (`POEM_LANDS`, `LIMBS_GROWN`, `SOUL_OUT`, `DREAM_OPENS`, `REQUIEM_RISEN`, `EARTH_SUNK`, `DOMAIN_RISEN`, `HAIR_BINDS`, `CURSE_LANDS`, `WOLF_RISEN`, `SWORD_FORMED`, `WORLD_CLOSED`, `CONCEALED`, `MANTLE_RISEN`, `REST_FALLS`, `DESTINATION_OPENS`). The class comment lists every call by key; [DARKNESS.md](pathways/DARKNESS.md) says which call goes with which ability.
+`ServantOfConcealmentFx` (next to the other pathway classes) holds the Servant Of Concealment (the old Darkness) pathway looks for all seven keys, both casts, the four wheels (Midnight Poem on key 2, Spirit Commanding on key 5, Nightwatcher on key 6, Darkness and Concealment on key 7) and what grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's three edicts). They only show things; the sleep, fear, damage, hiding and moving are the ability's, at the ticks the constants name (`POEM_LANDS`, `LIMBS_GROWN`, `SOUL_OUT`, `DREAM_OPENS`, `REQUIEM_RISEN`, `EARTH_SUNK`, `DOMAIN_RISEN`, `HAIR_BINDS`, `CURSE_LANDS`, `WOLF_RISEN`, `SWORD_FORMED`, `WORLD_CLOSED`, `CONCEALED`, `MANTLE_RISEN`, `REST_FALLS`, `DESTINATION_OPENS`). The class comment lists every call by key; [DARKNESS.md](pathways/DARKNESS.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/knight_of_misfortune/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -686,11 +686,11 @@ Everything it uses is generated, from `tools/model_gen/knight_of_misfortune/` (r
 | `particles.py` | The particle pictures `fx/note`, `sleep_z`, `wisp`, `hair`, `tooth`, `horseshoe`, `skull`, `eye` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/knight_of_misfortune/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`KNIGHT_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` |
 
-**See them in game** (cheats on): `/darknessfx all` or `/darknessfx night_domain` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/servantofconcealmentfx all` or `/servantofconcealmentfx night_domain` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Three parts are worth using for other Pathways too:
-- **A shell of fog**: `DarknessPathwayFx.veilShell(sl, center, radius, color, ticks, tag)` lays `VEIL_WALL` tiles into a whole sphere, as `TwilightGiantFx.sphere` does with light. The tile is dark and drawn in its own colors, so it is played without `.glow()`; tint it to change the fog. A wall of darkness, a sealed room, a dream.
-- **A dark seal**: `DarknessPathwayFx.seal(sl, ground, radius, color, ticks, tag)`, a crescent and star in a ring of script, white so any color works.
+- **A shell of fog**: `ServantOfConcealmentFx.veilShell(sl, center, radius, color, ticks, tag)` lays `VEIL_WALL` tiles into a whole sphere, as `TwilightGiantFx.sphere` does with light. The tile is dark and drawn in its own colors, so it is played without `.glow()`; tint it to change the fog. A wall of darkness, a sealed room, a dream.
+- **A dark seal**: `ServantOfConcealmentFx.seal(sl, ground, radius, color, ticks, tag)`, a crescent and star in a ring of script, white so any color works.
 - **The moving tide**: `DARK_TIDE` tiles side by side with `.during(0, ticks, pose().forward(length))` (`darkTide`) is a wave that rolls forward; any liquid wall can be made the same way.
 
 ### Duke Of Entropy: ready-made displays
@@ -709,11 +709,11 @@ Everything it uses is generated, from `tools/model_gen/prince_of_abolition/` (ru
 **See them in game** (cheats on): `/dukeofentropyfx all` or `/dukeofentropyfx seal` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Three parts are worth using for other Pathways too:
-- **A shell of tiles**: `DukeOfEntropyFx.shell(sl, center, radius, Shell.SEAL or Shell.ABOLITION, color, ticks, tag)` lays gold lattice or grey fog into a whole sphere, like `DarknessPathwayFx.veilShell`.
+- **A shell of tiles**: `DukeOfEntropyFx.shell(sl, center, radius, Shell.SEAL or Shell.ABOLITION, color, ticks, tag)` lays gold lattice or grey fog into a whole sphere, like `ServantOfConcealmentFx.veilShell`.
 - **A beam**: `DukeOfEntropyFx.beam(sl, from, to, width, ticks)`, two crossed planes stretched between two points; anything that fires a ray can use it.
 - **A door that slams**: the `illusory_door` model has four frames from closed to wide open; key `frame` 0 -> 3 -> 0 to swing it.
 
-Statuses: `DarknessPathwayFx.status(player, Status.MANTLE, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away.
+Statuses: `ServantOfConcealmentFx.status(player, Status.MANTLE, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away.
 
 ### Door (new): models, displays, sounds
 

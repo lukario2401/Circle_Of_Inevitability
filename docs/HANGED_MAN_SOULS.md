@@ -55,7 +55,7 @@ or 7. Abilities a Pathway keeps to itself (marked own Pathway only in PathwayAbi
 | Moon | Medicine Concoction (9), Taming (8), Wings of Darkness (7), Potions (6), Lunar Battlefield (5), Gaze of Darkness (4), Moon (3) |
 | Twilight Giant | Warrior's Charge (9), Gladiator's Flurry (8), Grandmaster's Edge (7), Dawn (6), Demon Hunting (4), Silver and Twilight (3) |
 | Left Hand Of Decay | Ulcerous Burst (9), Red Tape (8), Corruption (7), Disease (6), Doom (4), Time and Entropy (2) |
-| Darkness | Night Sight (9), Midnight Poem (8), Requiem (6), Nightwatcher (4), Darkness and Concealment (3) |
+| Servant Of Concealment | Night Sight (9), Midnight Poem (8), Requiem (6), Nightwatcher (4), Darkness and Concealment (3) |
 | Tyrant | Sailor's Kit (9) |
 | Chained | Blood Chain (9), Moonstruck (8), Rending Pounce (7), Zombie (6), Chains (4), Curses (3) |
 | Duke Of Entropy | Verdict (9), Brute Force (8), Bribe (7), Distort (6), Disorder (5), Sovereign (6) |
