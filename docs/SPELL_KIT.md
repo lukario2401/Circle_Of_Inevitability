@@ -56,6 +56,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Locks in a victim that different abilities open for a while, and how many are open decides what you can do | [`Locks`](#locks-opened-one-by-one) | `status/` |
 | Doorways that stand for a while and lead into each other, for people, creatures and shots, into other worlds too | [`Passages`](#passages-doorways-that-lead-into-each-other) | `combat/` |
 | Nobody near a holder does something unless they let them: teleport, summon, hide, open doors | [`Permissions`](#permissions-not-unless-you-let-them) | `combat/` |
+| Lights that go out for a while and burn again by themselves (torches, lamps, glowstone, the torch in a hand), and how light it is where somebody stands | [`LightsOut`](#lightsout-lamps-that-go-out-for-a-while) | `combat/` |
+| Water that rises on somebody and takes a sense with every step; Calm and Horror, for any Pathway | [`Tide`, `Moods`](#tide-and-moods-the-water-that-rises) | `darkness_pathway/` |
+| A soul leaves the body and flies through walls; the first blow on the body brings it back | [`Elsewhere.roams`](#elsewhere-eyes-in-another-place) | `combat/` |
 | A player looks and casts from another place or world while their body stays behind | [`Elsewhere`](#elsewhere-eyes-in-another-place) | `combat/` |
 | Find the nearest of whatever somebody typed: a player, creature, thing, block, biome or structure | [`Whereabouts`](#whereabouts-find-it-by-its-name) | `combat/` |
 | A display that only some players see | [`Eyes`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
@@ -931,6 +934,45 @@ Elsewhere.back(player);
 ```
 
 WHAT STAYS BEHIND is a likeness of them that stands there (combat/FalseBody): creatures that hunted them go for it, and whoever strikes it strikes them. What it has lost they have lost when they are back, and when it falls they are back at once. While away they cannot walk, strike or use things. A death, a logout or a stopped server brings them home (the place is saved with them). Used by the Door Pathway's Dimension Sight and Peephole.
+
+A SOUL THAT WALKS: with `.roams(blocks)` they are not held at the spot. They fly from there, through walls too, at most so far.
+
+```java
+Elsewhere.look(player, level, player.position()).roams(96).lies().wakesWhenStruck().go();     // the first blow on the body ends it
+        .body(kit -> kit.onBeat(body -> ...))        // more for the body: anything a FalseBody can
+        .survives(player -> true)                    // the body fell: true = they live on, with a fifth of their health
+Elsewhere.wakeHere(player);                          // they come to where their eyes are, and the body is gone
+Elsewhere.body(player)                               // what stands or lies for them, or null
+```
+
+Used by the Darkness Pathway's Walk in Dreams.
+
+## LightsOut: lamps that go out for a while
+
+LightsOut: lights that go out and burn again by themselves. For darkness of any kind, a cold wind, a spirit in the house.
+
+```java
+for (BlockPos lamp : LightsOut.near(sl, spot, 8, 64)) LightsOut.out(caster, sl, lamp, 1200);    // a minute; false: it stays
+LightsOut.isOut(sl, pos)     LightsOut.relight(sl, pos)
+LightsOut.keepOut(entity, 100)          // the torch in their hands gives no light for 5 seconds
+LightsOut.holdsLight(entity)            // is there one in their hands that burns
+LightsOut.light(entity)                 // 0 to 15: lamps and the day where they stand, the torch in their hand not counted
+LightsOut.addListener(pos -> ...)       // one burns again: its look
+```
+
+Everything that shines counts, blocks of other mods too. What can be lit (a campfire, a candle, a furnace) is only put out, a whole block (glowstone, a sea lantern) turns dark, anything else (a torch, a lantern) is gone meanwhile and comes back. Fire stays out; lava, portals and beacons always stay. A lamp that should never go out, once, in a static block: `LightsOut.never(block)`, or a rule: `LightsOut.addWard((sl, pos, cause) -> ...)`. A whole block that should turn into another one: `LightsOut.darkens(block, dark)`. Who may put them out is asked as for every changed block (mobGriefing, spawn protection).
+
+## Tide and Moods: the water that rises
+
+They belong to the [Darkness Pathway](pathways/darkness_pathway/DARKNESS.md), but any Pathway or sealed artifact can use them. The water stands from 0 to 10 and takes the feet, the knees, the hands, the voice and at 10 the eyes; its look and its gauge come with it.
+
+```java
+Tide.raise(you, target, 2);     Tide.lower(target, 5);     Tide.of(target)     Tide.goesUnder(you, target);
+Tide.addFlow(one -> isMyDesertHeat(one) ? -1 : 0);         // once: points a second, up or down
+Tide.addFloor(one -> isMyMachine(one));                    // once: sinks to the mouth and no deeper
+Moods.calm(you, target, 60);    Moods.horror(you, target, 60);    Moods.both(you, target, 60);     // ticks, half on players and bosses
+Night.deepAt(level, spot, 3, 200, you);                    // for you and yours it is deepest night in there
+```
 
 ## Whereabouts: find it by its name
 
