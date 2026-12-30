@@ -5,7 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.WandererMobs;
@@ -51,11 +51,12 @@ public final class MobAbilities {
         ChainedMobs.register();
         TwilightGiantMobs.register();
         ParagonMobs.register();
-        DarknessPathwayMobs.register();
+        ServantOfConcealmentMobs.register();
         HermitMobs.register();
         DukeOfEntropyMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessMobs.register();
         WandererMobs.register();
         ErrorPathwayMobs.register();
         RedPriestPathwayMobs.register();

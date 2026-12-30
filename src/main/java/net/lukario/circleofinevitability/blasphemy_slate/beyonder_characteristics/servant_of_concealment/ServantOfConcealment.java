@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -6,8 +6,8 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Dream;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Dream;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Status;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -66,29 +66,30 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The Darkness Pathway of Lord of the Mysteries (docs/pathways/DARKNESS.md). Seven keys in
+ * The Servant Of Concealment Pathway (docs/pathways/SERVANT_OF_CONCEALMENT.md): the first Darkness Pathway, renamed on 2026-12-30 when a new one
+ * took the name (darkness_pathway/DarknessPathway). Its icons, sounds and models are still called knight_of_misfortune. Seven keys in
  * the Fool pattern, from Sleepless (Sequence 9) up to Darkness (Sequence 0). All seven keys and every
  * passive are written.
  *
  *   1 Night Sight     (Sleepless)      Spirit Vision: everything alive round you glows for you alone
  *                                                                      | sneak: Dowsing (who hunts you?)
  *   2 Midnight Poem   (Midnight Poet)  the poem wheel: Tranquilize, Lullaby, Pacify, Fear, Agitating
- *                                      (DarknessPathwayPoems)       | sneak: the last poem again
+ *                                      (ServantOfConcealmentPoems)       | sneak: the last poem again
  *   3 Nightmare       (Nightmare)      Nightmare Limbs: four tentacles lash the nearest enemies
  *                                                                      | sneak: Nightmare State (your soul steps out);
  *                                      inside it the key is Dream Invasion and Dream Shaping, sneak goes back
  *   4 Requiem         (Soul Assurer)   a field of lullaby: enemies slow, then freeze, silenced; spirits held
  *                                                                      | sneak: Soothing Requiem (allies)
  *   5 Spirit Commanding (Spirit Warlock) the spirit wheel: Terror Banshee, Earthen Spirit, Gale Spirit, Command
- *                                      Spirits (DarknessPathwaySpirits) | sneak: the last pick again
+ *                                      Spirits (ServantOfConcealmentSpirits) | sneak: the last pick again
  *   6 Nightwatcher    (Nightwatcher)   the Nightwatcher wheel: Night Domain, Hair Entanglement, Curse of Misfortune
  *                                      (Misfortune at 1, Catastrophe at 0), Demonic Wolf Form
- *                                      (DarknessPathwayNightwatcher)  | sneak: the last pick again
+ *                                      (ServantOfConcealmentNightwatcher)  | sneak: the last pick again
  *   7 Darkness and Concealment (Horror Bishop) the Darkness wheel: Sword of Darkness, Nightmare World, Concealed
  *                                      State, Secret Concealment, Concealed World, Mantle of Darkness, Eternal Rest,
- *                                      Destination of All Things (DarknessPathwayDarkness) | sneak: the last pick again
+ *                                      Destination of All Things (ServantOfConcealmentDarkness) | sneak: the last pick again
  *
- * Every look and sound is in DarknessPathwayFx (see /darknessfx); the ability classes only decide who sleeps, fears,
+ * Every look and sound is in ServantOfConcealmentFx (see /servantofconcealmentfx); the ability classes only decide who sleeps, fears,
  * is held and helped, and when. The reusable pieces new with this Pathway: status/Slumber, status/Fear, status/Silence
  * (and Silence.addCastsThrough), status/Misfortune, status/Nocturnality, Spells.addUnchoosableCheck and
  * Trap.hiddenNear; it also uses status/Concealment, Flight, ConjuredArmor, ConjuredWeapon, GiantForm, Marionette,
@@ -98,9 +99,9 @@ import java.util.List;
  * events (the danger sense, Steady Hand's falls and bow, the gale's empty hands, Ill Omen, the Archangel's body,
  * what Darkness cannot be touched by) are here. Nothing here changes blocks.
  */
-public class DarknessPathway {
+public class ServantOfConcealment {
 
-    public static final String PATHWAY = "Darkness";
+    public static final String PATHWAY = "Servant Of Concealment";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -235,24 +236,24 @@ public class DarknessPathway {
     static final String DREAM_MENU = "knight_of_misfortune_dream";
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public static class DarknessPathwayEvents {
+    public static class ServantOfConcealmentEvents {
 
         static {
             // a soothed ally cannot be frightened or put to sleep (Soothing Requiem); Darkness (0) never can
-            Slumber.addImmunity(DarknessPathway::isSoothed);
-            Fear.addImmunity(DarknessPathway::isSoothed);
-            Slumber.addImmunity(DarknessPathway::isEternalSlumber);
-            Fear.addImmunity(DarknessPathway::isEternalSlumber);
+            Slumber.addImmunity(ServantOfConcealment::isSoothed);
+            Fear.addImmunity(ServantOfConcealment::isSoothed);
+            Slumber.addImmunity(ServantOfConcealment::isEternalSlumber);
+            Fear.addImmunity(ServantOfConcealment::isEternalSlumber);
             // Misfortune: the Knight of Misfortune (1) shrugs it off, bosses carry half, and this Pathway shows it
             Misfortune.addImmunity(entity -> entity instanceof Player player && isKnight(player, ARCHANGEL_SEQUENCE));
-            Misfortune.addHalfLevels(DarknessPathway::isBoss);
+            Misfortune.addHalfLevels(ServantOfConcealment::isBoss);
             Misfortune.addListener((victim, mishap, source) -> {
                 if (source == null || !SoulCore.getPathway(source).equals(PATHWAY) || !(victim.level() instanceof ServerLevel sl)) return;
-                DarknessPathwayFx.mishap(sl, victim, DarknessPathwayFx.Mishap.valueOf(mishap.name()));
+                ServantOfConcealmentFx.mishap(sl, victim, ServantOfConcealmentFx.Mishap.valueOf(mishap.name()));
             });
             // what cannot be picked: a Secret Concealment's side, whoever is inside a Concealed World, and a Servant of
             // Concealment (2) in the dark or sneaking (Presence of Concealment)
-            Spells.addUnchoosableCheck(DarknessPathwayDarkness::veiled);
+            Spells.addUnchoosableCheck(ServantOfConcealmentDarkness::veiled);
             Spells.addUnchoosableCheck((chooser, target) -> target instanceof Player knight && chooser != knight
                     && isKnight(knight, PRESENCE_SEQUENCE) && (knight.isShiftKeyDown() || darkness(knight) >= DARK));
             // Resonance (7): a poem needs no voice
@@ -261,22 +262,22 @@ public class DarknessPathway {
             Slumber.addWakeListener((sleeper, kind) -> {
                 if (!sleeper.getPersistentData().getBooleanOr(SLUMBER_SHOWN, false)) return;
                 sleeper.getPersistentData().remove(SLUMBER_SHOWN);
-                if (sleeper.level() instanceof ServerLevel sl) DarknessPathwayFx.wake(sl, sleeper, slumberTag(sleeper));
-                if (sleeper instanceof Player player) DarknessPathwayFx.statusEnd(player, Status.SLUMBER);
+                if (sleeper.level() instanceof ServerLevel sl) ServantOfConcealmentFx.wake(sl, sleeper, slumberTag(sleeper));
+                if (sleeper instanceof Player player) ServantOfConcealmentFx.statusEnd(player, Status.SLUMBER);
             });
         }
 
         @SubscribeEvent
-        public static void onDarknessPathwayTick(TickEvent.PlayerTickEvent.Post event) {
+        public static void onServantOfConcealmentTick(TickEvent.PlayerTickEvent.Post event) {
             Player player = event.player();
             if (!(player.level() instanceof ServerLevel sl)) return;
             // these run out even if the Pathway is taken away in the meantime (or the cast was stolen)
             if (player.tickCount % 20 == 0 && isActive(player, VISION_UNTIL)) visionTick(player, sl);
             limbsTick(player, sl);
             nightmareTick(player, sl);
-            DarknessPathwaySpirits.tick(player, sl);
-            DarknessPathwayNightwatcher.tick(player, sl);
-            DarknessPathwayDarkness.tick(player, sl);
+            ServantOfConcealmentSpirits.tick(player, sl);
+            ServantOfConcealmentNightwatcher.tick(player, sl);
+            ServantOfConcealmentDarkness.tick(player, sl);
             if (player.tickCount % 20 == 0) {                              // the Archangel's body, on or off
                 Physique.keep(player, Attributes.MAX_HEALTH, ARCHANGEL_HEALTH_ID, ARCHANGEL_HEALTH,
                         AttributeModifier.Operation.ADD_VALUE, isKnight(player, ARCHANGEL_SEQUENCE));
@@ -285,7 +286,7 @@ public class DarknessPathway {
 
         /** Steady Hand: a Midnight Poet draws a bow or a crossbow faster. */
         @SubscribeEvent
-        public static void onDarknessPathwayDraw(LivingEntityUseItemEvent.Tick event) {
+        public static void onServantOfConcealmentDraw(LivingEntityUseItemEvent.Tick event) {
             if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
             if (!(event.getItem().getItem() instanceof BowItem) && !(event.getItem().getItem() instanceof CrossbowItem)) return;
             if (player.tickCount % STEADY_DRAW_EVERY != 0 || !isKnight(player, STEADY_SEQUENCE)) return;
@@ -294,7 +295,7 @@ public class DarknessPathway {
 
         /** Ill Omen (1): whoever hurts the Knight may carry Misfortune; at Darkness (0) always, and it is Catastrophe. */
         @SubscribeEvent
-        public static void onDarknessPathwayHurt(LivingHurtEvent event) {
+        public static void onServantOfConcealmentHurt(LivingHurtEvent event) {
             if (!(event.getEntity() instanceof Player knight) || !(knight.level() instanceof ServerLevel sl)) return;
             if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == knight) return;
             if (!isKnight(knight, ARCHANGEL_SEQUENCE) || Spells.isFriend(knight, attacker)) return;
@@ -302,29 +303,29 @@ public class DarknessPathway {
             // the attacker's own fate bars lean the omen: Hex makes it likelier (x2 at 200), Luck rarer (x0.5 at 200)
             if (!darkness && !Leaning.comes(knight.getRandom(), ILL_OMEN_CHANCE * net.lukario.circleofinevitability.fate.LuckUse.mishapOdds(attacker), knight, attacker)) return;
             if (curse(knight, sl, attacker, 1, Misfortune.MAX_LEVEL, ILL_OMEN_TICKS, darkness) > 0) {
-                DarknessPathwayFx.illOmen(sl, attacker);
+                ServantOfConcealmentFx.illOmen(sl, attacker);
             }
         }
 
         /** Gale Spirit: hands of wind, no weapon. */
         @SubscribeEvent
-        public static boolean onDarknessPathwaySwing(AttackEntityEvent event) {
+        public static boolean onServantOfConcealmentSwing(AttackEntityEvent event) {
             Player player = event.getEntity();
-            if (player.level().isClientSide() || !DarknessPathwaySpirits.gliding(player)) return false;
+            if (player.level().isClientSide() || !ServantOfConcealmentSpirits.gliding(player)) return false;
             player.sendOverlayMessage(Component.literal("The wind carries you: you cannot strike while it does."));
             return true;
         }
 
         /** Steady Hand: a Midnight Poet lands a fall shorter than STEADY_FALL unhurt. */
         @SubscribeEvent
-        public static boolean onDarknessPathwayFall(LivingFallEvent event) {
+        public static boolean onServantOfConcealmentFall(LivingFallEvent event) {
             if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return false;
             return isKnight(player, STEADY_SEQUENCE) && player.fallDistance < STEADY_FALL;
         }
 
         /** The Sleepless's sense of hidden danger: a mob starts hunting them unseen, or in the dark. */
         @SubscribeEvent
-        public static void onDarknessPathwayHunted(LivingChangeTargetEvent event) {
+        public static void onServantOfConcealmentHunted(LivingChangeTargetEvent event) {
             if (!(event.getNewTarget() instanceof ServerPlayer knight) || event.getEntity().level().isClientSide()) return;
             if (!isKnight(knight, DANGER_SEQUENCE)) return;
             LivingEntity hunter = event.getEntity();
@@ -336,12 +337,12 @@ public class DarknessPathway {
             boolean unseen = behind || !knight.hasLineOfSight(hunter) || darkness(hunter) >= DARK;
             if (!unseen) return;
             knight.getPersistentData().putLong(DANGER_READY, now + DANGER_REST);
-            DarknessPathwayFx.dangerChime(knight);
+            ServantOfConcealmentFx.dangerChime(knight);
         }
 
         // what was on the screen and the body does not survive relogging or dying: start clean
         @SubscribeEvent
-        public static void onDarknessPathwayLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        public static void onServantOfConcealmentLogin(PlayerEvent.PlayerLoggedInEvent event) {
             Player player = event.getEntity();
             if (player.getPersistentData().contains(BODY_X)) {
                 Vec3 body = bodyOf(player);
@@ -351,12 +352,12 @@ public class DarknessPathway {
         }
 
         @SubscribeEvent
-        public static void onDarknessPathwayRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        public static void onServantOfConcealmentRespawn(PlayerEvent.PlayerRespawnEvent event) {
             clearState(event.getEntity());
         }
 
         @SubscribeEvent
-        public static void onDarknessPathwayLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        public static void onServantOfConcealmentLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             Player player = event.getEntity();
             if (player.getPersistentData().contains(BODY_X)) {                    // logged out as a soul: back in the body
                 Vec3 body = bodyOf(player);
@@ -365,7 +366,7 @@ public class DarknessPathway {
                 Flight.end(player);
                 clearNightmareKeys(player);
             }
-            DarknessPathwaySpirits.forget(player);
+            ServantOfConcealmentSpirits.forget(player);
         }
     }
 
@@ -376,7 +377,7 @@ public class DarknessPathway {
     // Sneak:  Dowsing. The pendulum swings toward a mob that hunts you, else whoever last hurt you, else the nearest
     //         Beyonder; a line of light points the way and chat says how far. It costs nothing when it finds nothing.
     // =========================
-    public static void darknessPathwayNightSight(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void servantOfConcealmentNightSight(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, SIGHT_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
@@ -389,8 +390,8 @@ public class DarknessPathway {
         if (!Spells.paySpirituality(player, VISION_COST)) return;
         player.getPersistentData().putLong(VISION_READY, sl.getGameTime() + VISION_COOLDOWN);
         player.getPersistentData().putLong(VISION_UNTIL, sl.getGameTime() + VISION_TICKS);
-        DarknessPathwayFx.spiritVision(viewer, VISION_TICKS);
-        DarknessPathwayFx.status(player, Status.SPIRIT_VISION, VISION_TICKS);
+        ServantOfConcealmentFx.spiritVision(viewer, VISION_TICKS);
+        ServantOfConcealmentFx.status(player, Status.SPIRIT_VISION, VISION_TICKS);
         visionTick(player, sl);
     }
 
@@ -399,9 +400,9 @@ public class DarknessPathway {
         if (!(player instanceof ServerPlayer viewer)) return;
         double range = darkness(player) >= DARK ? VISION_DARK_RANGE : VISION_RANGE;
         for (LivingEntity seen : Spells.livingAround(player, sl, player.position(), range)) {
-            DarknessPathwayFx.spiritVisionMark(viewer, seen, isSpirit(seen));
+            ServantOfConcealmentFx.spiritVisionMark(viewer, seen, isSpirit(seen));
         }
-        for (Vec3 trap : Trap.hiddenNear(sl, player.position(), range)) DarknessPathwayFx.spiritVisionTrap(viewer, trap);
+        for (Vec3 trap : Trap.hiddenNear(sl, player.position(), range)) ServantOfConcealmentFx.spiritVisionTrap(viewer, trap);
         if (!Beyonder.hasSequence(player, VISION_HEALTH_SEQUENCE)) return;
         LivingEntity looked = Spells.aimEnemy(player, sl, range);           // Soul Assurer: its health and its spirit
         if (looked == null) return;
@@ -413,20 +414,20 @@ public class DarknessPathway {
     private static void dowsing(Player player, ServerLevel sl) {
         if (coolingDown(player, sl, DOWSE_READY, "Dowsing")) return;
         String old = player.getPersistentData().getStringOr(DOWSE_TAG, "");
-        if (!old.isEmpty()) DarknessPathwayFx.dowsingEnd(sl, player, old);
+        if (!old.isEmpty()) ServantOfConcealmentFx.dowsingEnd(sl, player, old);
         String tag = "km_dowse_" + player.getId() + "_" + sl.getGameTime();
         player.getPersistentData().putString(DOWSE_TAG, tag);
 
         LivingEntity quarry = dowse(player, sl);
         if (quarry == null) {
-            DarknessPathwayFx.dowsing(sl, player, null, 60, tag);                  // free: it found nothing
+            ServantOfConcealmentFx.dowsing(sl, player, null, 60, tag);                  // free: it found nothing
             player.sendSystemMessage(Component.literal("The pendulum swings, and settles on nothing."));
             return;
         }
         if (!Spells.paySpirituality(player, DOWSE_COST)) return;
         player.getPersistentData().putLong(DOWSE_READY, sl.getGameTime() + DOWSE_COOLDOWN);
-        DarknessPathwayFx.dowsing(sl, player, quarry.position(), DOWSE_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.DOWSING, DOWSE_TICKS);
+        ServantOfConcealmentFx.dowsing(sl, player, quarry.position(), DOWSE_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.DOWSING, DOWSE_TICKS);
         int blocks = (int) Math.round(player.distanceTo(quarry));
         player.sendSystemMessage(Component.literal("The pendulum points to " + quarry.getName().getString()
                 + ", " + blocks + " blocks away."));
@@ -472,7 +473,7 @@ public class DarknessPathway {
     //         aimed at a sleeper, its dream is entered (it is held DREAM_TICKS) and you pick what to make of it
     //         (Dream Shaping): Secrets, Terror or Obedience. A mob you watch unseen for LULL_TICKS drifts off to sleep.
     // =========================
-    public static void darknessPathwayNightmare(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void servantOfConcealmentNightmare(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, NIGHTMARE_SEQUENCE)) return;
 
         if (inNightmare(player)) {
@@ -509,8 +510,8 @@ public class DarknessPathway {
         ConjuredArmor.of(LIMBS_ARMOR).lasts(LIMBS_TICKS)
                 .absorption(LIMBS_LAYER + LIMBS_LAYER_PER_LEVEL * Beyonder.powerLevel(player))
                 .wear(player);
-        DarknessPathwayFx.nightmareLimbs(sl, player, LIMBS_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.LIMBS, LIMBS_TICKS);
+        ServantOfConcealmentFx.nightmareLimbs(sl, player, LIMBS_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.LIMBS, LIMBS_TICKS);
     }
 
     /** Every tick: the lashes once a second, the limbs torn off when their layer is gone, the end of them. */
@@ -537,7 +538,7 @@ public class DarknessPathway {
             Later.run(sl, i * 4, () -> {
                 if (!Spells.casterStillHere(player, sl) || !target.isAlive() || !isActive(player, LIMBS_UNTIL)) return;
                 Spells.strike(player, target, damage);
-                DarknessPathwayFx.limbLash(sl, player, target, index);
+                ServantOfConcealmentFx.limbLash(sl, player, target, index);
             });
         }
     }
@@ -548,14 +549,14 @@ public class DarknessPathway {
         data.remove(LIMBS_UNTIL);
         data.remove(LIMBS_TAG);
         ConjuredArmor.takeOff(player, LIMBS_ARMOR);
-        if (!tag.isEmpty()) DarknessPathwayFx.limbsRetract(sl, player, tag);
-        DarknessPathwayFx.statusEnd(player, Status.LIMBS);
+        if (!tag.isEmpty()) ServantOfConcealmentFx.limbsRetract(sl, player, tag);
+        ServantOfConcealmentFx.statusEnd(player, Status.LIMBS);
     }
 
     private static void tearLimbs(LivingEntity player, ServerLevel sl) {
         String tag = player.getPersistentData().getStringOr(LIMBS_TAG, "");
         retractLimbs(player, sl);
-        DarknessPathwayFx.limbsTear(sl, player, tag);
+        ServantOfConcealmentFx.limbsTear(sl, player, tag);
         player.setHealth(Math.max(1f, player.getHealth() - player.getMaxHealth() * LIMBS_BACKLASH));
         Spells.tell(player, Component.literal("Your Nightmare Limbs are torn off."));
     }
@@ -580,9 +581,9 @@ public class DarknessPathway {
         data.putInt(LULL_COUNT, 0);
         Concealment.hide(player, STATE_TICKS);
         Flight.grant(player, STATE_TICKS);
-        DarknessPathwayFx.nightmareState(sl, player, STATE_TICKS, tag);
-        DarknessPathwayFx.sleepingBody(sl, body, player.getYRot(), STATE_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.NIGHTMARE_STATE, STATE_TICKS);
+        ServantOfConcealmentFx.nightmareState(sl, player, STATE_TICKS, tag);
+        ServantOfConcealmentFx.sleepingBody(sl, body, player.getYRot(), STATE_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.NIGHTMARE_STATE, STATE_TICKS);
         player.sendSystemMessage(Component.literal("Your soul steps out of your body. Sneak + the key to go back."));
     }
 
@@ -595,7 +596,7 @@ public class DarknessPathway {
             return;
         }
         Vec3 body = bodyOf(player);
-        if (player.tickCount % 6 == 0) DarknessPathwayFx.nightmareTick(sl, player);
+        if (player.tickCount % 6 == 0) ServantOfConcealmentFx.nightmareTick(sl, player);
         if (player.tickCount % 5 == 0) {
             double reach = stateReach(player);
             Vec3 offset = player.position().subtract(body);
@@ -660,8 +661,8 @@ public class DarknessPathway {
         Concealment.reveal(player);
         Flight.end(player);
         FallGuard.protect(player, 40);
-        DarknessPathwayFx.nightmareReturn(sl, player, body, tag);
-        DarknessPathwayFx.statusEnd(player, Status.NIGHTMARE_STATE);
+        ServantOfConcealmentFx.nightmareReturn(sl, player, body, tag);
+        ServantOfConcealmentFx.statusEnd(player, Status.NIGHTMARE_STATE);
         if (wrecked) {
             player.setHealth(Math.max(1f, player.getHealth() - player.getMaxHealth() * BODY_WRECK));
             player.sendSystemMessage(Component.literal("Your sleeping body was set upon: your soul is torn back into it."));
@@ -720,14 +721,14 @@ public class DarknessPathway {
         player.getPersistentData().putLong(DREAM_READY, sl.getGameTime() + DREAM_COOLDOWN);
         String tag = "km_dream_" + dreamer.getId() + "_" + sl.getGameTime();
         if (Slumber.put(dreamer, DREAM_TICKS, Slumber.Kind.DEEP)) showSlumber(sl, dreamer, DREAM_TICKS);
-        DarknessPathwayFx.dreamInvade(sl, player, dreamer, DREAM_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.DREAM, DREAM_TICKS);
+        ServantOfConcealmentFx.dreamInvade(sl, player, dreamer, DREAM_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.DREAM, DREAM_TICKS);
         boolean[] shaped = {false};
-        Later.run(sl, DarknessPathwayFx.DREAM_OPENS, () -> {
+        Later.run(sl, ServantOfConcealmentFx.DREAM_OPENS, () -> {
             if (!Spells.casterStillHere(player, sl) || !dreamer.isAlive()) return;
             openDreamMenu(player, dreamer, tag, shaped);
         });
-        Later.run(sl, DarknessPathwayFx.DREAM_OPENS + DREAM_PICK_TICKS, () -> {
+        Later.run(sl, ServantOfConcealmentFx.DREAM_OPENS + DREAM_PICK_TICKS, () -> {
             if (!shaped[0] && Spells.casterStillHere(player, sl) && dreamer.isAlive()) {
                 shapeDream(player, sl, dreamer, Dream.SECRETS, tag, shaped);
             }
@@ -736,13 +737,13 @@ public class DarknessPathway {
 
     private static void openDreamMenu(Player player, LivingEntity dreamer, String tag, boolean[] shaped) {
         AbilityMenu menu = AbilityMenu.create(DREAM_MENU).title("Shape the dream of " + dreamer.getName().getString()).ring(56);
-        menu.option(DarknessPathwayFx.WHEEL_SECRET_CONCEALMENT, "Secrets", 0, 0,
+        menu.option(ServantOfConcealmentFx.WHEEL_SECRET_CONCEALMENT, "Secrets", 0, 0,
                         (picker, level) -> shapeDream(picker, level, dreamer, Dream.SECRETS, tag, shaped))
                 .details(viewer -> "what it hides");
-        menu.option(DarknessPathwayFx.WHEEL_FEAR, "Terror", 0, 0,
+        menu.option(ServantOfConcealmentFx.WHEEL_FEAR, "Terror", 0, 0,
                         (picker, level) -> shapeDream(picker, level, dreamer, Dream.TERROR, tag, shaped))
                 .details(viewer -> "break its spirit");
-        menu.option(DarknessPathwayFx.WHEEL_COMMAND_SPIRITS, "Obedience", 0, 0,
+        menu.option(ServantOfConcealmentFx.WHEEL_COMMAND_SPIRITS, "Obedience", 0, 0,
                         (picker, level) -> shapeDream(picker, level, dreamer, Dream.OBEDIENCE, tag, shaped))
                 .details(viewer -> "it wakes as yours");
         menu.open(player);
@@ -751,7 +752,7 @@ public class DarknessPathway {
     private static void shapeDream(Player player, ServerLevel sl, LivingEntity dreamer, Dream dream, String tag, boolean[] shaped) {
         if (shaped[0] || !dreamer.isAlive() || dreamer.level() != sl) return;
         shaped[0] = true;
-        DarknessPathwayFx.dreamShape(sl, dreamer, dream);
+        ServantOfConcealmentFx.dreamShape(sl, dreamer, dream);
         switch (dream) {
             case SECRETS -> tellSecrets(player, dreamer);
             case TERROR -> {
@@ -775,7 +776,7 @@ public class DarknessPathway {
                 }
             }
         }
-        Later.run(sl, 30, () -> DarknessPathwayFx.dreamEnd(sl, dreamer, tag));
+        Later.run(sl, 30, () -> ServantOfConcealmentFx.dreamEnd(sl, dreamer, tag));
     }
 
     /** Secrets: what the dream gives away, in chat. */
@@ -812,7 +813,7 @@ public class DarknessPathway {
     // Sneak:  Soothing Requiem. You and your allies within SOOTHE_RADIUS are cleansed and calmed (fear, sleep and taunts
     //         end and cannot take for SOOTHE_TICKS), regenerate, and your own marionettes and summons are healed full.
     // =========================
-    public static void darknessPathwayRequiem(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void servantOfConcealmentRequiem(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, REQUIEM_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
@@ -831,18 +832,18 @@ public class DarknessPathway {
     static void requiem(LivingEntity player, ServerLevel sl) {
         Vec3 ground = Spells.groundUnder(player, sl, player);
         String tag = "km_requiem_" + player.getId() + "_" + sl.getGameTime();
-        int risen = DarknessPathwayFx.REQUIEM_RISEN;
-        DarknessPathwayFx.requiem(sl, ground, REQUIEM_RADIUS, REQUIEM_TICKS + risen, tag);
-        DarknessPathwayFx.status(player, Status.REQUIEM, REQUIEM_TICKS + risen);
+        int risen = ServantOfConcealmentFx.REQUIEM_RISEN;
+        ServantOfConcealmentFx.requiem(sl, ground, REQUIEM_RADIUS, REQUIEM_TICKS + risen, tag);
+        ServantOfConcealmentFx.status(player, Status.REQUIEM, REQUIEM_TICKS + risen);
         Later.run(sl, risen, () -> {
             if (!Spells.casterStillHere(player, sl)) {
-                DarknessPathwayFx.requiemEnd(sl, ground, tag);
+                ServantOfConcealmentFx.requiemEnd(sl, ground, tag);
                 return;
             }
             Zone.at(ground, REQUIEM_RADIUS).height(4).lasts(REQUIEM_TICKS).every(20)
                     .onInside((enemy, inside) -> requiemTouches(player, sl, enemy, inside))
-                    .onPulse(left -> DarknessPathwayFx.requiemPulse(sl, ground, REQUIEM_RADIUS))
-                    .onEnd(() -> DarknessPathwayFx.requiemEnd(sl, ground, tag))
+                    .onPulse(left -> ServantOfConcealmentFx.requiemPulse(sl, ground, REQUIEM_RADIUS))
+                    .onEnd(() -> ServantOfConcealmentFx.requiemEnd(sl, ground, tag))
                     .open(player, sl, REQUIEM_ZONE);
         });
     }
@@ -861,12 +862,12 @@ public class DarknessPathway {
                 && Slumber.kind(enemy) == null && Slumber.put(enemy, 60, Slumber.Kind.SLEEP)) {
             showSlumber(sl, enemy, 60);
         }
-        DarknessPathwayFx.requiemOn(sl, enemy, depth);
+        ServantOfConcealmentFx.requiemOn(sl, enemy, depth);
     }
 
     static void soothingRequiem(LivingEntity player, ServerLevel sl) {
         long until = sl.getGameTime() + SOOTHE_TICKS;
-        DarknessPathwayFx.soothingRequiem(sl, player, SOOTHE_RADIUS);
+        ServantOfConcealmentFx.soothingRequiem(sl, player, SOOTHE_RADIUS);
         List<LivingEntity> soothed = new ArrayList<>(Spells.alliesAround(player, sl, player.position(), SOOTHE_RADIUS));
         soothed.add(player);
         for (LivingEntity ally : soothed) {
@@ -878,8 +879,8 @@ public class DarknessPathway {
             ally.getPersistentData().putLong(SOOTHED_UNTIL, until);
             ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, SOOTHE_TICKS, 0));
             if (Marionette.isMarionetteOf(ally, player)) ally.setHealth(ally.getMaxHealth());
-            DarknessPathwayFx.soothed(sl, ally);
-            if (ally instanceof Player soothedPlayer) DarknessPathwayFx.status(soothedPlayer, Status.SOOTHING, SOOTHE_TICKS);
+            ServantOfConcealmentFx.soothed(sl, ally);
+            if (ally instanceof Player soothedPlayer) ServantOfConcealmentFx.status(soothedPlayer, Status.SOOTHING, SOOTHE_TICKS);
         }
     }
 
@@ -902,7 +903,7 @@ public class DarknessPathway {
         Spells.keepEffect(player, MobEffects.SPEED, 0, 60);
         if (deep) Spells.keepEffect(player, MobEffects.REGENERATION, 0, 60);
         if (player.getHealth() < player.getMaxHealth()) player.heal(0.5f);
-        if (player.level() instanceof ServerLevel sl && player.getRandom().nextInt(3) == 0) DarknessPathwayFx.nocturnality(sl, player);
+        if (player.level() instanceof ServerLevel sl && player.getRandom().nextInt(3) == 0) ServantOfConcealmentFx.nocturnality(sl, player);
     }
 
     /** Nightmare (7): Resonance. Spirituality comes back RESONANCE_REGEN faster. */
@@ -919,7 +920,7 @@ public class DarknessPathway {
         if (!(player instanceof ServerPlayer viewer) || !(player.level() instanceof ServerLevel sl)) return;
         if (isActive(player, VISION_UNTIL)) return;                        // Spirit Vision shows them already
         for (LivingEntity seen : Spells.livingAround(player, sl, player.position(), SPIRIT_SIGHT_RANGE)) {
-            if (isSpirit(seen) || Slumber.kind(seen) != null) DarknessPathwayFx.spiritVisionMark(viewer, seen, true);
+            if (isSpirit(seen) || Slumber.kind(seen) != null) ServantOfConcealmentFx.spiritVisionMark(viewer, seen, true);
         }
     }
 
@@ -944,7 +945,7 @@ public class DarknessPathway {
     public static void horrorAura(Player player) {
         if (!(player.level() instanceof ServerLevel sl) || inNightmare(player)) return;
         double radius = player.isShiftKeyDown() ? HORROR_RADIUS / 2 : HORROR_RADIUS;
-        DarknessPathwayFx.horrorAura(sl, player, radius);
+        ServantOfConcealmentFx.horrorAura(sl, player, radius);
         int mine = SoulCore.getSequence(player);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), radius)) {
             if (enemy instanceof Player other) {
@@ -956,7 +957,7 @@ public class DarknessPathway {
                 if (looking) Spells.keepEffect(other, MobEffects.NAUSEA, 0, 100);
             } else if (enemy.getMaxHealth() <= HORROR_FLEE_HEALTH && !isBoss(enemy)) {
                 boolean already = Fear.isAfraid(enemy);
-                if (Fear.apply(enemy, player, 40) && !already) DarknessPathwayFx.horrorFlinch(sl, enemy);
+                if (Fear.apply(enemy, player, 40) && !already) ServantOfConcealmentFx.horrorFlinch(sl, enemy);
             }
         }
     }
@@ -985,12 +986,12 @@ public class DarknessPathway {
             if (!looksAt(enemy, player)) continue;
             Root.apply(enemy, 20, RootRestriction.ATTACK, RootRestriction.ABILITIES, RootRestriction.USE_ITEMS);
             if (enemy instanceof Mob mob && mob.getTarget() == player) mob.setTarget(null);
-            DarknessPathwayFx.horrorFlinch(sl, enemy);
+            ServantOfConcealmentFx.horrorFlinch(sl, enemy);
         }
     }
 
     // =========================
-    // Helpers shared by the abilities (also DarknessPathwayPoems, ...Spirits, ...Nightwatcher and ...Darkness)
+    // Helpers shared by the abilities (also ServantOfConcealmentPoems, ...Spirits, ...Nightwatcher and ...Darkness)
     // =========================
 
     /** How dark it is where it stands: 0 = full light, 1 = pitch black (status/Nocturnality: forced night counts). */
@@ -1022,8 +1023,8 @@ public class DarknessPathway {
         // this Pathway's curse is ill luck itself: each level laid also fills the Hex bar (Misfortune.add fills the
         // Misfortune bar on its own)
         if (level > had) net.lukario.circleofinevitability.fate.LuckUse.curse(target, (level - had) * CURSE_HEX_PER_LEVEL);
-        DarknessPathwayFx.misfortune(sl, target, level, ticks, "km_misfortune_" + target.getId());
-        if (target instanceof Player cursed) DarknessPathwayFx.status(cursed, Status.MISFORTUNE, ticks);
+        ServantOfConcealmentFx.misfortune(sl, target, level, ticks, "km_misfortune_" + target.getId());
+        if (target instanceof Player cursed) ServantOfConcealmentFx.status(cursed, Status.MISFORTUNE, ticks);
         return level;
     }
 
@@ -1043,14 +1044,14 @@ public class DarknessPathway {
     static void showSlumber(ServerLevel sl, LivingEntity sleeper, int ticks) {
         sleeper.getPersistentData().putBoolean(SLUMBER_SHOWN, true);
         ParticleShapes.clearModels(sl, sleeper, slumberTag(sleeper));        // one look at a time
-        DarknessPathwayFx.slumber(sl, sleeper, ticks, slumberTag(sleeper));
-        if (sleeper instanceof Player player) DarknessPathwayFx.status(player, Status.SLUMBER, ticks);
+        ServantOfConcealmentFx.slumber(sl, sleeper, ticks, slumberTag(sleeper));
+        if (sleeper instanceof Player player) ServantOfConcealmentFx.status(player, Status.SLUMBER, ticks);
     }
 
     /** Puts the look of fear on it (an eye over its head) and its status picture, if it is a player. */
     static void showFear(ServerLevel sl, LivingEntity victim, int ticks) {
-        DarknessPathwayFx.afraid(sl, victim, ticks, "km_fear_" + victim.getId());
-        if (victim instanceof Player player) DarknessPathwayFx.status(player, Status.FEAR, ticks);
+        ServantOfConcealmentFx.afraid(sl, victim, ticks, "km_fear_" + victim.getId());
+        if (victim instanceof Player player) ServantOfConcealmentFx.status(player, Status.FEAR, ticks);
     }
 
     static String slumberTag(LivingEntity sleeper) {
@@ -1096,10 +1097,10 @@ public class DarknessPathway {
         clearNightmareKeys(player);
         for (String key : List.of(VISION_UNTIL, DOWSE_TAG, LIMBS_UNTIL, LIMBS_TAG)) data.remove(key);
         ConjuredArmor.takeOff(player, LIMBS_ARMOR);
-        DarknessPathwaySpirits.clearState(player);
-        DarknessPathwayNightwatcher.clearState(player);
-        DarknessPathwayDarkness.clearState(player);
+        ServantOfConcealmentSpirits.clearState(player);
+        ServantOfConcealmentNightwatcher.clearState(player);
+        ServantOfConcealmentDarkness.clearState(player);
         if (!SoulCore.getPathway(player).equals(PATHWAY)) return;
-        for (Status status : Status.values()) DarknessPathwayFx.statusEnd(player, status);   // a clock left running before death
+        for (Status status : Status.values()) ServantOfConcealmentFx.statusEnd(player, status);   // a clock left running before death
     }
 }

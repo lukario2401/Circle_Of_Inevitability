@@ -1,8 +1,8 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Status;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Zone;
@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Darkness, key 6: the Nightwatcher wheel (Nightwatcher, Sequence 4). docs/pathways/DARKNESS.md,
+ * Darkness, key 6: the Nightwatcher wheel (Nightwatcher, Sequence 4). docs/pathways/SERVANT_OF_CONCEALMENT.md,
  * "Key 6 wheel".
  *
  *   Night Domain        a tide of Darkness DOMAIN_RADIUS round where you stand, DOMAIN_TICKS: it is night inside
@@ -51,11 +51,11 @@ import java.util.List;
  *                       Pick it again to leave it.
  *
  * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for the other wheels.
- * The looks are DarknessPathwayFx's; every number is right below.
+ * The looks are ServantOfConcealmentFx's; every number is right below.
  */
-public final class DarknessPathwayNightwatcher {
+public final class ServantOfConcealmentNightwatcher {
 
-    private DarknessPathwayNightwatcher() {}
+    private ServantOfConcealmentNightwatcher() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -134,27 +134,27 @@ public final class DarknessPathwayNightwatcher {
     static final AbilityWheel WHEEL = AbilityWheel.create("knight_of_misfortune_nightwatcher", "Nightwatcher")
             .radius(64)
             .quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)
-            .entry("night_domain", DarknessPathwayFx.WHEEL_NIGHT_DOMAIN, "Night Domain", DOMAIN_SEQUENCE,
-                    DOMAIN_COST, DOMAIN_COOLDOWN, DarknessPathwayNightwatcher::nightDomain)
+            .entry("night_domain", ServantOfConcealmentFx.WHEEL_NIGHT_DOMAIN, "Night Domain", DOMAIN_SEQUENCE,
+                    DOMAIN_COST, DOMAIN_COOLDOWN, ServantOfConcealmentNightwatcher::nightDomain)
             .description("A tide of Darkness around you: night falls inside, you and your allies are strengthened, and enemies rot and gather Misfortune the longer they stay. Pick it again to lift it.")
             .free(player -> Zone.isOpen(player, DOMAIN_ZONE))                               // lifting it
-            .entry("hair_entanglement", DarknessPathwayFx.WHEEL_HAIR_ENTANGLEMENT, "Hair Entanglement", HAIR_SEQUENCE,
-                    HAIR_COST, HAIR_COOLDOWN, DarknessPathwayNightwatcher::hairEntanglement)
+            .entry("hair_entanglement", ServantOfConcealmentFx.WHEEL_HAIR_ENTANGLEMENT, "Hair Entanglement", HAIR_SEQUENCE,
+                    HAIR_COST, HAIR_COOLDOWN, ServantOfConcealmentNightwatcher::hairEntanglement)
             .description("A cone of hair binds the enemies it catches. Whoever is not hurt while held falls asleep when the hairs let go.")
-            .entry("curse_of_misfortune", DarknessPathwayFx.WHEEL_CURSE_OF_MISFORTUNE, "Curse of Misfortune", CURSE_SEQUENCE,
-                    CURSE_COST, CURSE_COOLDOWN, DarknessPathwayNightwatcher::curseOfMisfortune)
+            .entry("curse_of_misfortune", ServantOfConcealmentFx.WHEEL_CURSE_OF_MISFORTUNE, "Curse of Misfortune", CURSE_SEQUENCE,
+                    CURSE_COST, CURSE_COOLDOWN, ServantOfConcealmentNightwatcher::curseOfMisfortune)
             .description("The one you look at carries several levels of Misfortune. From Knight of Misfortune it is an area curse that keeps deepening; from Darkness, a Catastrophe.")
-            .entry("demonic_wolf", DarknessPathwayFx.WHEEL_DEMONIC_WOLF, "Demonic Wolf Form", WOLF_SEQUENCE,
-                    WOLF_COST, WOLF_COOLDOWN, DarknessPathwayNightwatcher::demonicWolf)
+            .entry("demonic_wolf", ServantOfConcealmentFx.WHEEL_DEMONIC_WOLF, "Demonic Wolf Form", WOLF_SEQUENCE,
+                    WOLF_COST, WOLF_COOLDOWN, ServantOfConcealmentNightwatcher::demonicWolf)
             .description("Your Mythical Creature Form: an eight-legged wolf, stronger, longer reach and a tearing bite, with upkeep and rising madness. Pick it again to leave it.")
-            .free(DarknessPathwayNightwatcher::isWolf);                                  // leaving it
+            .free(ServantOfConcealmentNightwatcher::isWolf);                                  // leaving it
 
     // =========================
     // Ability 6 - Nightwatcher
     // Normal: the Nightwatcher wheel. Sneak: the last pick again, without the wheel.
     // =========================
-    public static void darknessPathwayNightwatcher(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DarknessPathway.ready(player, bypassClassCheck, NIGHTWATCHER_SEQUENCE)) return;
+    public static void servantOfConcealmentNightwatcher(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!ServantOfConcealment.ready(player, bypassClassCheck, NIGHTWATCHER_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
@@ -170,22 +170,22 @@ public final class DarknessPathwayNightwatcher {
         }
         Vec3 ground = Spells.groundUnder(player, sl, player);
         String tag = "km_domain_" + player.getId() + "_" + sl.getGameTime();
-        int risen = DarknessPathwayFx.DOMAIN_RISEN;
+        int risen = ServantOfConcealmentFx.DOMAIN_RISEN;
         player.getPersistentData().putString(DOMAIN_TAG, tag);
-        DarknessPathwayFx.nightDomain(sl, ground, DOMAIN_RADIUS, DOMAIN_TICKS + risen, tag);
-        DarknessPathwayFx.status(player, Status.NIGHT_DOMAIN, DOMAIN_TICKS + risen);
+        ServantOfConcealmentFx.nightDomain(sl, ground, DOMAIN_RADIUS, DOMAIN_TICKS + risen, tag);
+        ServantOfConcealmentFx.status(player, Status.NIGHT_DOMAIN, DOMAIN_TICKS + risen);
         Nocturnality.forceNight(sl, ground, DOMAIN_RADIUS, DOMAIN_TICKS + risen);
         Later.run(sl, risen, () -> {
             if (!Spells.casterStillHere(player, sl)) {
-                DarknessPathwayFx.domainEnd(sl, ground, tag);
+                ServantOfConcealmentFx.domainEnd(sl, ground, tag);
                 return;
             }
             Zone.at(ground, DOMAIN_RADIUS).height(8).lasts(DOMAIN_TICKS).every(20)
                     .onInside((enemy, inside) -> domainTouches(player, sl, enemy, inside))
                     .onPulse(left -> domainPulse(player, sl, ground))
                     .onEnd(() -> {
-                        DarknessPathwayFx.domainEnd(sl, ground, tag);
-                        DarknessPathwayFx.statusEnd(player, Status.NIGHT_DOMAIN);
+                        ServantOfConcealmentFx.domainEnd(sl, ground, tag);
+                        ServantOfConcealmentFx.statusEnd(player, Status.NIGHT_DOMAIN);
                         player.getPersistentData().remove(DOMAIN_TAG);
                     })
                     .open(player, sl, DOMAIN_ZONE);
@@ -196,15 +196,15 @@ public final class DarknessPathwayNightwatcher {
     /** Once a second for each enemy in the domain: it rots, and its luck runs out. */
     private static void domainTouches(LivingEntity player, ServerLevel sl, LivingEntity enemy, int inside) {
         Decay.apply(enemy, 40, DOMAIN_ROT + DOMAIN_ROT_PER_SECOND * inside / 20f);
-        DarknessPathwayFx.domainCorrode(sl, enemy);
+        ServantOfConcealmentFx.domainCorrode(sl, enemy);
         if ((inside + 20) % DOMAIN_CURSE_EVERY == 0) {
-            DarknessPathway.curse(player, sl, enemy, 1, DOMAIN_CURSE_MOST, DOMAIN_CURSE_TICKS, false);
+            ServantOfConcealment.curse(player, sl, enemy, 1, DOMAIN_CURSE_MOST, DOMAIN_CURSE_TICKS, false);
         }
     }
 
     /** Once a second: the night shows, and you, your allies and your spirits are strengthened in it. */
     private static void domainPulse(LivingEntity player, ServerLevel sl, Vec3 ground) {
-        DarknessPathwayFx.domainPulse(sl, ground, DOMAIN_RADIUS);
+        ServantOfConcealmentFx.domainPulse(sl, ground, DOMAIN_RADIUS);
         List<LivingEntity> allies = new ArrayList<>(Spells.alliesAround(player, sl, ground, DOMAIN_RADIUS));
         if (player.position().distanceTo(ground) <= DOMAIN_RADIUS + 1) allies.add(player);
         for (LivingEntity ally : allies) {
@@ -227,20 +227,20 @@ public final class DarknessPathwayNightwatcher {
             Spells.tell(player, Component.literal("Your hair finds no one to bind."));
             return AbilityWheel.Result.REFUSED;
         }
-        DarknessPathwayFx.hairEntangle(sl, player, caught);
-        Later.run(sl, DarknessPathwayFx.HAIR_BINDS, () -> {
+        ServantOfConcealmentFx.hairEntangle(sl, player, caught);
+        Later.run(sl, ServantOfConcealmentFx.HAIR_BINDS, () -> {
             for (LivingEntity victim : caught) {
                 if (!victim.isAlive()) continue;
-                int bind = DarknessPathway.isBoss(victim) ? HAIR_BIND / 2 : HAIR_BIND;
+                int bind = ServantOfConcealment.isBoss(victim) ? HAIR_BIND / 2 : HAIR_BIND;
                 String tag = "km_hair_" + victim.getId();
                 float health = victim.getHealth();
                 Root.apply(victim, bind, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT, RootRestriction.ATTACK);
-                DarknessPathwayFx.hairBind(sl, victim, bind, tag);
+                ServantOfConcealmentFx.hairBind(sl, victim, bind, tag);
                 Later.run(sl, bind, () -> {
                     ParticleShapes.clearModels(sl, victim, tag);
-                    if (!victim.isAlive() || DarknessPathway.isBoss(victim)) return;
+                    if (!victim.isAlive() || ServantOfConcealment.isBoss(victim)) return;
                     if (victim.getHealth() < health - 0.01f) return;             // hurt while held: wide awake
-                    if (Slumber.put(victim, HAIR_SLEEP, Slumber.Kind.SLEEP)) DarknessPathway.showSlumber(sl, victim, HAIR_SLEEP);
+                    if (Slumber.put(victim, HAIR_SLEEP, Slumber.Kind.SLEEP)) ServantOfConcealment.showSlumber(sl, victim, HAIR_SLEEP);
                 });
             }
         });
@@ -258,10 +258,10 @@ public final class DarknessPathwayNightwatcher {
             Spells.tell(player, Component.literal("There is no one there to curse."));
             return AbilityWheel.Result.REFUSED;
         }
-        DarknessPathwayFx.curse(sl, player, target);
-        Later.run(sl, DarknessPathwayFx.CURSE_LANDS, () -> {
+        ServantOfConcealmentFx.curse(sl, player, target);
+        Later.run(sl, ServantOfConcealmentFx.CURSE_LANDS, () -> {
             if (!target.isAlive() || !Spells.casterStillHere(player, sl)) return;
-            int level = DarknessPathway.curse(player, sl, target, CURSE_LEVEL, CURSE_LEVEL, CURSE_TICKS, false);
+            int level = ServantOfConcealment.curse(player, sl, target, CURSE_LEVEL, CURSE_LEVEL, CURSE_TICKS, false);
             if (level > 0) Spells.tell(player, Component.literal(target.getName().getString() + " carries Misfortune " + level + "."));
             else Spells.tell(player, Component.literal(target.getName().getString() + " shrugs the curse off."));
         });
@@ -272,7 +272,7 @@ public final class DarknessPathwayNightwatcher {
     private static AbilityWheel.Result misfortuneArea(LivingEntity player, ServerLevel sl, boolean catastrophe) {
         int cost = catastrophe ? CATASTROPHE_COST : MISFORTUNE_COST;
         String name = catastrophe ? "Catastrophe" : "Misfortune";
-        if (DarknessPathway.coolingDown(player, sl, MISFORTUNE_READY, name)) return AbilityWheel.Result.REFUSED;
+        if (ServantOfConcealment.coolingDown(player, sl, MISFORTUNE_READY, name)) return AbilityWheel.Result.REFUSED;
         if (Spells.spiritualityOf(player) < cost) {
             Spells.paySpirituality(player, cost);                       // takes nothing, only says so
             return AbilityWheel.Result.REFUSED;
@@ -281,12 +281,12 @@ public final class DarknessPathwayNightwatcher {
         player.getPersistentData().putLong(MISFORTUNE_READY, sl.getGameTime() + (catastrophe ? CATASTROPHE_COOLDOWN : MISFORTUNE_COOLDOWN));
         Vec3 ground = Spells.aimGround(player, sl, MISFORTUNE_RANGE);
         String tag = "km_misfortune_area_" + player.getId() + "_" + sl.getGameTime();
-        DarknessPathwayFx.misfortuneArea(sl, ground, MISFORTUNE_RADIUS, MISFORTUNE_TICKS, tag);
+        ServantOfConcealmentFx.misfortuneArea(sl, ground, MISFORTUNE_RADIUS, MISFORTUNE_TICKS, tag);
         Zone.at(ground, MISFORTUNE_RADIUS).height(6).lasts(MISFORTUNE_TICKS).every(20)
-                .onEnter(enemy -> DarknessPathway.curse(player, sl, enemy, MISFORTUNE_START, MISFORTUNE_MOST, MISFORTUNE_TICKS, catastrophe))
+                .onEnter(enemy -> ServantOfConcealment.curse(player, sl, enemy, MISFORTUNE_START, MISFORTUNE_MOST, MISFORTUNE_TICKS, catastrophe))
                 .onInside((enemy, inside) -> {
                     if (inside > 0 && inside % MISFORTUNE_EVERY == 0) {
-                        DarknessPathway.curse(player, sl, enemy, 1, MISFORTUNE_MOST, MISFORTUNE_TICKS, catastrophe);
+                        ServantOfConcealment.curse(player, sl, enemy, 1, MISFORTUNE_MOST, MISFORTUNE_TICKS, catastrophe);
                     }
                 })
                 .onEnd(() -> ParticleShapes.clearModels(sl, ground.add(0, 0.05, 0), tag))
@@ -315,8 +315,8 @@ public final class DarknessPathwayNightwatcher {
         String tag = "km_wolf_" + player.getId() + "_" + sl.getGameTime();
         player.getPersistentData().putString(WOLF_TAG, tag);
 
-        DarknessPathwayFx.wolfForm(sl, player, height, WOLF_TICKS, tag, complete);
-        DarknessPathwayFx.status(player, Status.WOLF, WOLF_TICKS);
+        ServantOfConcealmentFx.wolfForm(sl, player, height, WOLF_TICKS, tag, complete);
+        ServantOfConcealmentFx.status(player, Status.WOLF, WOLF_TICKS);
         int strength = complete ? 2 : 1;
         wolfBody(player, strength);
         GiantForm.of(scale)
@@ -334,14 +334,14 @@ public final class DarknessPathwayNightwatcher {
                     String old = player.getPersistentData().getStringOr(WOLF_TAG, tag);
                     player.getPersistentData().remove(WOLF_TAG);
                     ConjuredWeapon.putAway(player, WOLF_BITE_WEAPON);
-                    DarknessPathwayFx.wolfFormEnd(sl, player, height, old);
-                    DarknessPathwayFx.statusEnd(player, Status.WOLF);
+                    ServantOfConcealmentFx.wolfFormEnd(sl, player, height, old);
+                    ServantOfConcealmentFx.statusEnd(player, Status.WOLF);
                 })
                 .grow(player);
         float bite = WOLF_BITE * Beyonder.powerLevel(player);
         ConjuredWeapon.of(WOLF_BITE_WEAPON).lasts(WOLF_TICKS).damage(bite)
                 .onHit((attacker, target, amount, charge, level) -> {
-                    DarknessPathwayFx.wolfBite(level, attacker, target);
+                    ServantOfConcealmentFx.wolfBite(level, attacker, target);
                     if (charge > 0.8f) NoHeal.apply(target, WOLF_TEAR);
                     return amount;
                 })
@@ -363,14 +363,14 @@ public final class DarknessPathwayNightwatcher {
         }
         wolfBody(player, strength);
         if (madness > 0f) {
-            DarknessPathwayFx.wolfMadness(sl, player, madness, height);
+            ServantOfConcealmentFx.wolfMadness(sl, player, madness, height);
             if (player instanceof Player maddened) maddened.sendOverlayMessage(Component.literal("Madness " + Math.round(madness * 100) + "%"));
         }
         if (!bishop) return;
         for (LivingEntity ally : Spells.alliesAround(player, sl, player.position(), WOLF_PRAYERS)) {
             if (ally.isShiftKeyDown() && ally.getHealth() < ally.getMaxHealth()) {
                 net.lukario.circleofinevitability.combat.Support.heal(player, ally, WOLF_PRAYER_HEAL);
-                DarknessPathwayFx.soothed(sl, ally);
+                ServantOfConcealmentFx.soothed(sl, ally);
             }
         }
     }
@@ -384,7 +384,7 @@ public final class DarknessPathwayNightwatcher {
     static void tick(LivingEntity player, ServerLevel sl) {
         if (player.tickCount % 10 != 0 || !isWolf(player) || !player.onGround()) return;
         if (player.getDeltaMovement().horizontalDistanceSqr() < 0.004) return;
-        DarknessPathwayFx.wolfStep(sl, player, GiantForm.scale(player) * 1.8);
+        ServantOfConcealmentFx.wolfStep(sl, player, GiantForm.scale(player) * 1.8);
     }
 
     static void clearState(Player player) {

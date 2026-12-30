@@ -36,7 +36,7 @@ public final class PathwayCommandNames {
             {"thunderfx", "tyrantfx"},
             {"naturefx", "motherfx"},
             {"orderfx", "justiciarfx"},
-            {"knightfx", "darknessfx"},
+            {"knightfx", "servantofconcealmentfx"},
             {"whitefx", "sunfx"},
             {"handfx", "twilightgiantfx"},
             {"starsfx", "planeswalkerfx"}

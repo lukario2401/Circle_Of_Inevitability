@@ -14,7 +14,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManShadowBinding;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonWings;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant.twilightGiantGrandmastersEdge;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway.darknessPathwayNightmare;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealment.servantOfConcealmentNightmare;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayInterrogation.justiciarPathwayInterrogation;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererBuff;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.Planeswalker.planeswalkerAstrology;
@@ -52,7 +52,7 @@ final class SKeyPressAbilityThreeUsed {
         hangedManShadowBinding(player,level,serverLevel,false);
         moonWings(player,level,serverLevel,false);
         twilightGiantGrandmastersEdge(player,level,serverLevel,false);
-        darknessPathwayNightmare(player,level,serverLevel,false);
+        servantOfConcealmentNightmare(player,level,serverLevel,false);
         chainedRendingPounce(player,level,serverLevel,false);
         dukeOfEntropyBribe(player,level,serverLevel,false);
         hermitSpells(player,level,serverLevel,false);
@@ -71,5 +71,6 @@ final class SKeyPressAbilityThreeUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchActor(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorBriber(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeyThree(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyThree(player, level, serverLevel, false);
     }
 }

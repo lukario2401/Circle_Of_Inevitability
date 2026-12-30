@@ -1,9 +1,9 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Poem;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Poem;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Darkness, key 2: the Midnight Poem wheel (Midnight Poet, Sequence 8). docs/pathways/DARKNESS.md,
+ * Darkness, key 2: the Midnight Poem wheel (Midnight Poet, Sequence 8). docs/pathways/SERVANT_OF_CONCEALMENT.md,
  * "Key 2 wheel".
  *
  *   Tranquilize  you and your allies are calmed (fear, nausea, blindness, darkness and taunts end); the one you look
@@ -46,15 +46,15 @@ import java.util.List;
  * Every poem is heard: whoever heard a poem from you in the last HEARD_TICKS is held POEM_REPEAT longer by the next one
  * (up to HEARD_MOST times). A player who sneaks when it lands shakes it off in half the time. Bosses only hear Fear
  * and Tranquilize. From Nightmare (7) a poem costs RESONANCE_REFUND less (given back after the cast) and needs no voice:
- * it can be cast while silenced (Silence.addCastsThrough, in DarknessPathway, and the wheel's castsWhileSilenced).
+ * it can be cast while silenced (Silence.addCastsThrough, in ServantOfConcealment, and the wheel's castsWhileSilenced).
  * From Horror Bishop (3) Lullaby and Pacify reach CITY_RANGE all round you.
  *
  * Sneak casts the last poem again without the wheel (no cooldown, double the cost), as for the other wheels.
- * The looks are DarknessPathwayFx's; every number is right below.
+ * The looks are ServantOfConcealmentFx's; every number is right below.
  */
-public final class DarknessPathwayPoems {
+public final class ServantOfConcealmentPoems {
 
-    private DarknessPathwayPoems() {}
+    private ServantOfConcealmentPoems() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -114,39 +114,39 @@ public final class DarknessPathwayPoems {
     static final AbilityWheel WHEEL = AbilityWheel.create("knight_of_misfortune_poems", "Midnight Poem")
             .radius(72)
             .quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)
-            .entry("tranquilize", DarknessPathwayFx.WHEEL_TRANQUILIZE, "Tranquilize", TRANQUILIZE_SEQUENCE,
-                    TRANQUILIZE_COST, TRANQUILIZE_COOLDOWN, DarknessPathwayPoems::tranquilize)
+            .entry("tranquilize", ServantOfConcealmentFx.WHEEL_TRANQUILIZE, "Tranquilize", TRANQUILIZE_SEQUENCE,
+                    TRANQUILIZE_COST, TRANQUILIZE_COOLDOWN, ServantOfConcealmentPoems::tranquilize)
             .description("You and your allies are calmed (fear, nausea, blindness, darkness and taunts end); the one you look at shows what is wrong with it.")
-            .entry("lullaby", DarknessPathwayFx.WHEEL_LULLABY, "Lullaby", LULLABY_SEQUENCE,
-                    LULLABY_COST, LULLABY_COOLDOWN, DarknessPathwayPoems::lullaby)
+            .entry("lullaby", ServantOfConcealmentFx.WHEEL_LULLABY, "Lullaby", LULLABY_SEQUENCE,
+                    LULLABY_COST, LULLABY_COOLDOWN, ServantOfConcealmentPoems::lullaby)
             .description("A cone of sleep: enemies in it fall asleep and wake when hurt. A sneaking player stays awake but blank: no abilities, no sprint.")
-            .entry("pacify", DarknessPathwayFx.WHEEL_PACIFY, "Pacify", PACIFY_SEQUENCE,
-                    PACIFY_COST, PACIFY_COOLDOWN, DarknessPathwayPoems::pacify)
+            .entry("pacify", ServantOfConcealmentFx.WHEEL_PACIFY, "Pacify", PACIFY_SEQUENCE,
+                    PACIFY_COST, PACIFY_COOLDOWN, ServantOfConcealmentPoems::pacify)
             .description("The one you look at loses the will to fight: it cannot attack or use abilities and crawls. Blows do not end it.")
-            .entry("fear", DarknessPathwayFx.WHEEL_FEAR, "Fear", FEAR_SEQUENCE,
-                    FEAR_COST, FEAR_COOLDOWN, DarknessPathwayPoems::fear)
+            .entry("fear", ServantOfConcealmentFx.WHEEL_FEAR, "Fear", FEAR_SEQUENCE,
+                    FEAR_COST, FEAR_COOLDOWN, ServantOfConcealmentPoems::fear)
             .description("A cone of dread: mobs run, and players are slowed and cannot sprint toward you.")
-            .entry("agitating", DarknessPathwayFx.WHEEL_AGITATING, "Agitating", AGITATE_SEQUENCE,
-                    AGITATE_COST, AGITATE_COOLDOWN, DarknessPathwayPoems::agitating)
+            .entry("agitating", ServantOfConcealmentFx.WHEEL_AGITATING, "Agitating", AGITATE_SEQUENCE,
+                    AGITATE_COST, AGITATE_COOLDOWN, ServantOfConcealmentPoems::agitating)
             .description("Stir the one you look at: a mob attacks whatever is nearest, friend or foe, it takes more damage from everything, and what is wrong with it shows.")
-            .castsWhileSilenced(player -> DarknessPathway.isKnight(player, RESONANCE_SEQUENCE))   // resonated: no voice
-            .onCast(DarknessPathwayPoems::resonance);
+            .castsWhileSilenced(player -> ServantOfConcealment.isKnight(player, RESONANCE_SEQUENCE))   // resonated: no voice
+            .onCast(ServantOfConcealmentPoems::resonance);
 
     // =========================
     // Ability 2 - Midnight Poem
     // Normal: the poem wheel. Sneak: the last poem again, without the wheel.
     // =========================
-    public static void darknessPathwayMidnightPoem(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DarknessPathway.ready(player, bypassClassCheck, POEM_SEQUENCE)) return;
+    public static void servantOfConcealmentMidnightPoem(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!ServantOfConcealment.ready(player, bypassClassCheck, POEM_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
 
     /** Resonance (Nightmare, 7): a part of every poem's price comes back. */
     private static void resonance(ServerPlayer player, ServerLevel sl, AbilityWheel.Entry entry) {
-        if (!DarknessPathway.isKnight(player, RESONANCE_SEQUENCE)) return;
+        if (!ServantOfConcealment.isKnight(player, RESONANCE_SEQUENCE)) return;
         float max = Beyonder.maxSpirituality(player);
-        float back = entry.cost() * DarknessPathway.RESONANCE_REFUND;
+        float back = entry.cost() * ServantOfConcealment.RESONANCE_REFUND;
         SoulCore.setSpiritualityQuietly(player, Math.min(max, SoulCore.getSpirituality(player) + back));
     }
 
@@ -155,11 +155,11 @@ public final class DarknessPathwayPoems {
     // =========================
 
     static AbilityWheel.Result tranquilize(LivingEntity player, ServerLevel sl) {
-        DarknessPathwayFx.recite(sl, player, Poem.TRANQUILIZE, null);
+        ServantOfConcealmentFx.recite(sl, player, Poem.TRANQUILIZE, null);
         LivingEntity looked = Spells.aimEnemy(player, sl, TRANQUILIZE_LOOK);
-        Later.run(sl, DarknessPathwayFx.POEM_LANDS, () -> {
+        Later.run(sl, ServantOfConcealmentFx.POEM_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
-            DarknessPathwayFx.tranquilize(sl, player, TRANQUILIZE_RADIUS);
+            ServantOfConcealmentFx.tranquilize(sl, player, TRANQUILIZE_RADIUS);
             List<LivingEntity> calmed = new ArrayList<>(Spells.alliesAround(player, sl, player.position(), TRANQUILIZE_RADIUS));
             calmed.add(player);
             for (LivingEntity ally : calmed) {
@@ -169,10 +169,10 @@ public final class DarknessPathwayPoems {
                 Blind.remove(ally);
                 Fear.end(ally);
                 if (ally instanceof Mob mob) Taunt.remove(mob);
-                DarknessPathwayFx.tranquilized(sl, ally);
+                ServantOfConcealmentFx.tranquilized(sl, ally);
             }
             if (looked != null && looked.isAlive()) {
-                DarknessPathwayFx.tranquilizeReveal(sl, looked);
+                ServantOfConcealmentFx.tranquilizeReveal(sl, looked);
                 reveal(player, looked);
             }
         });
@@ -180,17 +180,17 @@ public final class DarknessPathwayPoems {
     }
 
     static AbilityWheel.Result lullaby(LivingEntity player, ServerLevel sl) {
-        DarknessPathwayFx.recite(sl, player, Poem.LULLABY, null);
-        DarknessPathwayFx.lullaby(sl, player, LULLABY_RANGE);
+        ServantOfConcealmentFx.recite(sl, player, Poem.LULLABY, null);
+        ServantOfConcealmentFx.lullaby(sl, player, LULLABY_RANGE);
         Vec3 eyes = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         boolean city = Beyonder.hasSequence(player, CITY_SEQUENCE);
-        Later.run(sl, DarknessPathwayFx.POEM_LANDS, () -> {
+        Later.run(sl, ServantOfConcealmentFx.POEM_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             List<LivingEntity> hearers = city ? Spells.enemiesAround(player, sl, player.position(), CITY_RANGE)
                     : Spells.enemiesInCone(player, sl, eyes, look, LULLABY_RANGE, LULLABY_ANGLE);
             for (LivingEntity hearer : hearers) {
-                if (DarknessPathway.isBoss(hearer)) continue;
+                if (ServantOfConcealment.isBoss(hearer)) continue;
                 int ticks = heard(hearer, LULLABY_TICKS);
                 if (hearer instanceof Player listener && listener.isShiftKeyDown()) {     // cogitating: awake, but blank
                     Silence.apply(hearer, LULLABY_RESISTED);
@@ -198,7 +198,7 @@ public final class DarknessPathwayPoems {
                     hearer.setSprinting(false);
                     continue;
                 }
-                if (Slumber.put(hearer, ticks, Slumber.Kind.SLEEP)) DarknessPathway.showSlumber(sl, hearer, ticks);
+                if (Slumber.put(hearer, ticks, Slumber.Kind.SLEEP)) ServantOfConcealment.showSlumber(sl, hearer, ticks);
             }
         });
         return AbilityWheel.Result.DONE;
@@ -211,17 +211,17 @@ public final class DarknessPathwayPoems {
             Spells.tell(player, Component.literal("No one hears you."));
             return AbilityWheel.Result.REFUSED;
         }
-        if (DarknessPathway.isBoss(target)) {
+        if (ServantOfConcealment.isBoss(target)) {
             Spells.tell(player, Component.literal(target.getName().getString() + " is too great to be pacified."));
             return AbilityWheel.Result.REFUSED;
         }
-        DarknessPathwayFx.recite(sl, player, Poem.PACIFY, null);
+        ServantOfConcealmentFx.recite(sl, player, Poem.PACIFY, null);
         int ticks = heard(target, PACIFY_TICKS);
-        DarknessPathwayFx.pacify(sl, player, target, ticks, "km_pacify_" + target.getId());
-        Later.run(sl, DarknessPathwayFx.POEM_LANDS, () -> {
+        ServantOfConcealmentFx.pacify(sl, player, target, ticks, "km_pacify_" + target.getId());
+        Later.run(sl, ServantOfConcealmentFx.POEM_LANDS, () -> {
             if (!target.isAlive()) return;
             int held = target instanceof Player listener && listener.isShiftKeyDown() ? ticks / 2 : ticks;
-            if (Slumber.put(target, held, Slumber.Kind.LIMP)) DarknessPathway.showSlumber(sl, target, held);
+            if (Slumber.put(target, held, Slumber.Kind.LIMP)) ServantOfConcealment.showSlumber(sl, target, held);
         });
         return AbilityWheel.Result.DONE;
     }
@@ -229,36 +229,36 @@ public final class DarknessPathwayPoems {
     /** Horror Bishop (3): every enemy within CITY_RANGE (not bosses) is pacified. */
     private static AbilityWheel.Result pacifyCity(LivingEntity player, ServerLevel sl) {
         List<LivingEntity> hearers = Spells.enemiesAround(player, sl, player.position(), CITY_RANGE);
-        hearers.removeIf(DarknessPathway::isBoss);
+        hearers.removeIf(ServantOfConcealment::isBoss);
         if (hearers.isEmpty()) {
             Spells.tell(player, Component.literal("No one hears you."));
             return AbilityWheel.Result.REFUSED;
         }
-        DarknessPathwayFx.recite(sl, player, Poem.PACIFY, null);
+        ServantOfConcealmentFx.recite(sl, player, Poem.PACIFY, null);
         for (LivingEntity target : hearers) {
             int ticks = heard(target, PACIFY_TICKS);
-            DarknessPathwayFx.pacify(sl, player, target, ticks, "km_pacify_" + target.getId());
-            Later.run(sl, DarknessPathwayFx.POEM_LANDS, () -> {
+            ServantOfConcealmentFx.pacify(sl, player, target, ticks, "km_pacify_" + target.getId());
+            Later.run(sl, ServantOfConcealmentFx.POEM_LANDS, () -> {
                 if (!target.isAlive()) return;
                 int held = target instanceof Player listener && listener.isShiftKeyDown() ? ticks / 2 : ticks;
-                if (Slumber.put(target, held, Slumber.Kind.LIMP)) DarknessPathway.showSlumber(sl, target, held);
+                if (Slumber.put(target, held, Slumber.Kind.LIMP)) ServantOfConcealment.showSlumber(sl, target, held);
             });
         }
         return AbilityWheel.Result.DONE;
     }
 
     static AbilityWheel.Result fear(LivingEntity player, ServerLevel sl) {
-        DarknessPathwayFx.recite(sl, player, Poem.FEAR, null);
-        DarknessPathwayFx.fear(sl, player, FEAR_RANGE);
+        ServantOfConcealmentFx.recite(sl, player, Poem.FEAR, null);
+        ServantOfConcealmentFx.fear(sl, player, FEAR_RANGE);
         Vec3 eyes = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        Later.run(sl, DarknessPathwayFx.POEM_LANDS, () -> {
+        Later.run(sl, ServantOfConcealmentFx.POEM_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             for (LivingEntity hearer : Spells.enemiesInCone(player, sl, eyes, look, FEAR_RANGE, FEAR_ANGLE)) {
                 int ticks = heard(hearer, FEAR_TICKS);
-                if (DarknessPathway.isBoss(hearer)) ticks /= 2;
+                if (ServantOfConcealment.isBoss(hearer)) ticks /= 2;
                 if (hearer instanceof Player listener && listener.isShiftKeyDown()) ticks /= 2;
-                if (Fear.apply(hearer, player, ticks)) DarknessPathway.showFear(sl, hearer, ticks);
+                if (Fear.apply(hearer, player, ticks)) ServantOfConcealment.showFear(sl, hearer, ticks);
             }
         });
         return AbilityWheel.Result.DONE;
@@ -270,14 +270,14 @@ public final class DarknessPathwayPoems {
             Spells.tell(player, Component.literal("No one hears you."));
             return AbilityWheel.Result.REFUSED;
         }
-        if (DarknessPathway.isBoss(target)) {
+        if (ServantOfConcealment.isBoss(target)) {
             Spells.tell(player, Component.literal(target.getName().getString() + " does not hear such small words."));
             return AbilityWheel.Result.REFUSED;
         }
-        DarknessPathwayFx.recite(sl, player, Poem.AGITATING, null);
+        ServantOfConcealmentFx.recite(sl, player, Poem.AGITATING, null);
         int ticks = heard(target, AGITATE_TICKS);
-        DarknessPathwayFx.agitate(sl, player, target, ticks, "km_agitate_" + target.getId());
-        Later.run(sl, DarknessPathwayFx.POEM_LANDS, () -> {
+        ServantOfConcealmentFx.agitate(sl, player, target, ticks, "km_agitate_" + target.getId());
+        Later.run(sl, ServantOfConcealmentFx.POEM_LANDS, () -> {
             if (!target.isAlive() || !Spells.casterStillHere(player, sl)) return;
             int held = target instanceof Player listener && listener.isShiftKeyDown() ? ticks / 2 : ticks;
             Vulnerable.add(target, AGITATE_VULNERABLE, AGITATE_VULNERABLE, held);

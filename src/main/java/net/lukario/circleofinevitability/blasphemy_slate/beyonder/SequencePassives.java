@@ -4,7 +4,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.Chained;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealment;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
@@ -85,19 +85,19 @@ public final class SequencePassives {
         custom("Twilight Giant", 2, TwilightGiant::twilightResistance);                                // Glory: nothing stops your healing
         custom("Twilight Giant", 0, TwilightGiant::twilightAura);                                      // Twilight Giant: Twilight Aura
 
-        // ---- Darkness (docs/pathways/DARKNESS.md). Also in DarknessPathway itself: the sense of hidden
-        // danger (Sequence 9), Steady Hand's falls and bow (8), Spirit Teeth (5, in DarknessPathwaySpirits), Presence of
+        // ---- Servant Of Concealment, the first Darkness Pathway (docs/pathways/SERVANT_OF_CONCEALMENT.md). Also in ServantOfConcealment itself: the sense of hidden
+        // danger (Sequence 9), Steady Hand's falls and bow (8), Spirit Teeth (5, in ServantOfConcealmentSpirits), Presence of
         // Concealment (2), the Archangel's hearts and Ill Omen (1), what does not take on Darkness (0).
-        effect("Darkness", 9, MobEffects.NIGHT_VISION, 0);                          // Sleepless: sees in the dark...
-        custom("Darkness", 9, DarknessPathway::nocturnality);                    // ...and is stronger in it
-        custom("Darkness", 7, DarknessPathway::resonance);                       // Nightmare: spirituality back faster
-        custom("Darkness", 6, DarknessPathway::spiritSight);                     // Soul Assurer: spirits are seen
-        custom("Darkness", 4, DarknessPathway::deepNight);                       // Nightwatcher: the sun weakens, the dark veils
-        custom("Darkness", 3, DarknessPathway::horrorAura);                      // Horror Bishop: the weak tremble
-        custom("Darkness", 2, DarknessPathway::requiemPresence);                 // Servant of Concealment: extreme peace
-        effect("Darkness", 1, MobEffects.STRENGTH, 0);                              // Knight of Misfortune: the Archangel's
-        effect("Darkness", 1, MobEffects.SPEED, 0);                                 // body (and its hearts, in DarknessPathway)
-        custom("Darkness", 0, DarknessPathway::eternalSlumber);                  // Darkness: Eternal Slumber, Horror
+        effect("Servant Of Concealment", 9, MobEffects.NIGHT_VISION, 0);                          // Sleepless: sees in the dark...
+        custom("Servant Of Concealment", 9, ServantOfConcealment::nocturnality);                    // ...and is stronger in it
+        custom("Servant Of Concealment", 7, ServantOfConcealment::resonance);                       // Nightmare: spirituality back faster
+        custom("Servant Of Concealment", 6, ServantOfConcealment::spiritSight);                     // Soul Assurer: spirits are seen
+        custom("Servant Of Concealment", 4, ServantOfConcealment::deepNight);                       // Nightwatcher: the sun weakens, the dark veils
+        custom("Servant Of Concealment", 3, ServantOfConcealment::horrorAura);                      // Horror Bishop: the weak tremble
+        custom("Servant Of Concealment", 2, ServantOfConcealment::requiemPresence);                 // Servant of Concealment: extreme peace
+        effect("Servant Of Concealment", 1, MobEffects.STRENGTH, 0);                              // Knight of Misfortune: the Archangel's
+        effect("Servant Of Concealment", 1, MobEffects.SPEED, 0);                                 // body (and its hearts, in ServantOfConcealment)
+        custom("Servant Of Concealment", 0, ServantOfConcealment::eternalSlumber);                  // Darkness: Eternal Slumber, Horror
 
         // ---- Chained (docs/pathways/CHAINED.md). Also in Chained itself: Lunatic Mind and the Full Moon (Sequence 8),
         // Keen Senses' warning (7), Unliving Body's immunities and projectile cut (6), Weightless (5), Puppeteer (4, in

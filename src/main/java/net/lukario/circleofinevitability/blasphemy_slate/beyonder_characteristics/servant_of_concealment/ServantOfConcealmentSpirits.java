@@ -1,7 +1,7 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentFx.Status;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Darkness, key 5: the Spirit Commanding wheel (Spirit Warlock, Sequence 5). docs/pathways/DARKNESS.md,
+ * Darkness, key 5: the Spirit Commanding wheel (Spirit Warlock, Sequence 5). docs/pathways/SERVANT_OF_CONCEALMENT.md,
  * "Key 5 wheel".
  *
  *   Terror Banshee   a wailing spirit floats at your shoulder for BANSHEE_TICKS; every BANSHEE_WAIL_EVERY it shrieks:
@@ -54,11 +54,11 @@ import java.util.UUID;
  * earth, the gale); a spirit that ends frees its tooth.
  *
  * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for the other wheels.
- * The looks are DarknessPathwayFx's; every number is right below.
+ * The looks are ServantOfConcealmentFx's; every number is right below.
  */
-public final class DarknessPathwaySpirits {
+public final class ServantOfConcealmentSpirits {
 
-    private DarknessPathwaySpirits() {}
+    private ServantOfConcealmentSpirits() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -117,27 +117,27 @@ public final class DarknessPathwaySpirits {
     static final AbilityWheel WHEEL = AbilityWheel.create("knight_of_misfortune_spirits", "Spirit Commanding")
             .radius(64)
             .quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)
-            .entry("terror_banshee", DarknessPathwayFx.WHEEL_TERROR_BANSHEE, "Terror Banshee", BANSHEE_SEQUENCE,
-                    BANSHEE_COST, BANSHEE_COOLDOWN, DarknessPathwaySpirits::terrorBanshee)
+            .entry("terror_banshee", ServantOfConcealmentFx.WHEEL_TERROR_BANSHEE, "Terror Banshee", BANSHEE_SEQUENCE,
+                    BANSHEE_COST, BANSHEE_COOLDOWN, ServantOfConcealmentSpirits::terrorBanshee)
             .description("A wailing spirit floats at your shoulder and shrieks now and then: nearby enemies are frightened, blinded and slowed.")
-            .entry("earthen_spirit", DarknessPathwayFx.WHEEL_EARTHEN_SPIRIT, "Earthen Spirit", EARTH_SEQUENCE,
-                    EARTH_COST, EARTH_COOLDOWN, DarknessPathwaySpirits::earthenSpirit)
+            .entry("earthen_spirit", ServantOfConcealmentFx.WHEEL_EARTHEN_SPIRIT, "Earthen Spirit", EARTH_SEQUENCE,
+                    EARTH_COST, EARTH_COOLDOWN, ServantOfConcealmentSpirits::earthenSpirit)
             .description("Fuse with the earth: hidden, untouchable and very fast while you stay on dirt, stone or sand. Pick it again to rise where you aim.")
-            .free(player -> DarknessPathway.isActive(player, EARTH_UNTIL))                // rising out of it
-            .entry("gale_spirit", DarknessPathwayFx.WHEEL_GALE_SPIRIT, "Gale Spirit", GALE_SEQUENCE,
-                    GALE_COST, GALE_COOLDOWN, DarknessPathwaySpirits::galeSpirit)
+            .free(player -> ServantOfConcealment.isActive(player, EARTH_UNTIL))                // rising out of it
+            .entry("gale_spirit", ServantOfConcealmentFx.WHEEL_GALE_SPIRIT, "Gale Spirit", GALE_SEQUENCE,
+                    GALE_COST, GALE_COOLDOWN, ServantOfConcealmentSpirits::galeSpirit)
             .description("A wind spirit lifts you and you can fly for a while, but cannot strike with a weapon. Pick it again to come down.")
-            .free(player -> DarknessPathway.isActive(player, GALE_UNTIL))                 // coming down
-            .entry("command_spirits", DarknessPathwayFx.WHEEL_COMMAND_SPIRITS, "Command Spirits", COMMAND_SEQUENCE,
-                    COMMAND_COST, COMMAND_COOLDOWN, DarknessPathwaySpirits::commandSpirits)
+            .free(player -> ServantOfConcealment.isActive(player, GALE_UNTIL))                 // coming down
+            .entry("command_spirits", ServantOfConcealmentFx.WHEEL_COMMAND_SPIRITS, "Command Spirits", COMMAND_SEQUENCE,
+                    COMMAND_COST, COMMAND_COOLDOWN, ServantOfConcealmentSpirits::commandSpirits)
             .description("The undead and animals around you fall asleep, then the nearest wake as yours for a while, returning to the darkness when it ends.");
 
     // =========================
     // Ability 5 - Spirit Commanding
     // Normal: the spirit wheel. Sneak: the last pick again, without the wheel.
     // =========================
-    public static void darknessPathwaySpiritCommanding(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!DarknessPathway.ready(player, bypassClassCheck, SPIRIT_SEQUENCE)) return;
+    public static void servantOfConcealmentSpiritCommanding(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!ServantOfConcealment.ready(player, bypassClassCheck, SPIRIT_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.quickCast(player);
         else WHEEL.open(player);
     }
@@ -151,9 +151,9 @@ public final class DarknessPathwaySpirits {
         long now = sl.getGameTime();
         String tag = "km_banshee_" + player.getId() + "_" + now;
         out(player, now + BANSHEE_TICKS);
-        DarknessPathwayFx.spiritRelease(sl, player, player.position().add(0, 1.6, 0));
-        DarknessPathwayFx.banshee(sl, player, BANSHEE_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.BANSHEE, BANSHEE_TICKS);
+        ServantOfConcealmentFx.spiritRelease(sl, player, player.position().add(0, 1.6, 0));
+        ServantOfConcealmentFx.banshee(sl, player, BANSHEE_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.BANSHEE, BANSHEE_TICKS);
         for (int t = 20; t < BANSHEE_TICKS; t += BANSHEE_WAIL_EVERY) {
             Later.run(sl, t, () -> {
                 if (!Spells.casterStillHere(player, sl)) return;
@@ -161,15 +161,15 @@ public final class DarknessPathwaySpirits {
             });
         }
         Later.run(sl, BANSHEE_TICKS, () -> {
-            if (Spells.casterStillHere(player, sl)) DarknessPathwayFx.bansheeEnd(sl, player, tag);
+            if (Spells.casterStillHere(player, sl)) ServantOfConcealmentFx.bansheeEnd(sl, player, tag);
         });
         return AbilityWheel.Result.DONE;
     }
 
     private static void wail(LivingEntity player, ServerLevel sl) {
-        DarknessPathwayFx.bansheeWail(sl, player, BANSHEE_RADIUS);
+        ServantOfConcealmentFx.bansheeWail(sl, player, BANSHEE_RADIUS);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), BANSHEE_RADIUS)) {
-            if (Fear.apply(enemy, player, BANSHEE_FEAR)) DarknessPathway.showFear(sl, enemy, BANSHEE_FEAR);
+            if (Fear.apply(enemy, player, BANSHEE_FEAR)) ServantOfConcealment.showFear(sl, enemy, BANSHEE_FEAR);
             Blind.apply(enemy, BANSHEE_BLIND);
             Spells.keepEffect(enemy, MobEffects.SLOWNESS, 1, BANSHEE_BLIND);
         }
@@ -180,7 +180,7 @@ public final class DarknessPathwaySpirits {
     // =========================
 
     static AbilityWheel.Result earthenSpirit(LivingEntity player, ServerLevel sl) {
-        if (DarknessPathway.isActive(player, EARTH_UNTIL)) {           // the second pick: rise where you aim
+        if (ServantOfConcealment.isActive(player, EARTH_UNTIL)) {           // the second pick: rise where you aim
             rise(player, sl, true);
             return AbilityWheel.Result.FREE;
         }
@@ -195,11 +195,11 @@ public final class DarknessPathwaySpirits {
         data.putLong(EARTH_UNTIL, now + EARTH_TICKS);
         data.putString(EARTH_TAG, tag);
         out(player, now + EARTH_TICKS);
-        DarknessPathwayFx.spiritRelease(sl, player, player.position());
+        ServantOfConcealmentFx.spiritRelease(sl, player, player.position());
         Concealment.hide(player, EARTH_TICKS);
         player.addEffect(new MobEffectInstance(MobEffects.SPEED, EARTH_TICKS, EARTH_SPEED, false, false));
-        DarknessPathwayFx.earthMerge(sl, player, EARTH_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.EARTH, EARTH_TICKS);
+        ServantOfConcealmentFx.earthMerge(sl, player, EARTH_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.EARTH, EARTH_TICKS);
         return AbilityWheel.Result.DONE;
     }
 
@@ -217,8 +217,8 @@ public final class DarknessPathwaySpirits {
         MobEffectInstance speed = player.getEffect(MobEffects.SPEED);
         if (speed != null && speed.getAmplifier() == EARTH_SPEED) player.removeEffect(MobEffects.SPEED);
         FallGuard.protect(player, 40);
-        DarknessPathwayFx.earthEmerge(sl, player, tag);
-        DarknessPathwayFx.statusEnd(player, Status.EARTH);
+        ServantOfConcealmentFx.earthEmerge(sl, player, tag);
+        ServantOfConcealmentFx.statusEnd(player, Status.EARTH);
     }
 
     /** Earth an Earthen Spirit can move through: dirt, grass, stone, sand and the like. */
@@ -233,7 +233,7 @@ public final class DarknessPathwaySpirits {
     // =========================
 
     private static AbilityWheel.Result galeSpirit(ServerPlayer player, ServerLevel sl) {
-        if (DarknessPathway.isActive(player, GALE_UNTIL)) {            // the second pick: come down
+        if (ServantOfConcealment.isActive(player, GALE_UNTIL)) {            // the second pick: come down
             Flight.end(player);
             galeEnd(player, sl);
             return AbilityWheel.Result.FREE;
@@ -245,10 +245,10 @@ public final class DarknessPathwaySpirits {
         data.putLong(GALE_UNTIL, now + GALE_TICKS);
         data.putString(GALE_TAG, tag);
         out(player, now + GALE_TICKS);
-        DarknessPathwayFx.spiritRelease(sl, player, player.position().add(0, 1, 0));
+        ServantOfConcealmentFx.spiritRelease(sl, player, player.position().add(0, 1, 0));
         Flight.grant(player, GALE_TICKS);
-        DarknessPathwayFx.gale(sl, player, GALE_TICKS, tag);
-        DarknessPathwayFx.status(player, Status.GALE, GALE_TICKS);
+        ServantOfConcealmentFx.gale(sl, player, GALE_TICKS, tag);
+        ServantOfConcealmentFx.status(player, Status.GALE, GALE_TICKS);
         return AbilityWheel.Result.DONE;
     }
 
@@ -257,13 +257,13 @@ public final class DarknessPathwaySpirits {
         String tag = data.getStringOr(GALE_TAG, "");
         data.remove(GALE_UNTIL);
         data.remove(GALE_TAG);
-        DarknessPathwayFx.galeEnd(sl, player, tag);
-        DarknessPathwayFx.statusEnd(player, Status.GALE);
+        ServantOfConcealmentFx.galeEnd(sl, player, tag);
+        ServantOfConcealmentFx.statusEnd(player, Status.GALE);
     }
 
     /** True while a gale spirit carries the player: they cannot strike with a weapon. */
     static boolean gliding(LivingEntity player) {
-        return DarknessPathway.isActive(player, GALE_UNTIL);
+        return ServantOfConcealment.isActive(player, GALE_UNTIL);
     }
 
     // =========================
@@ -278,17 +278,17 @@ public final class DarknessPathwaySpirits {
             return AbilityWheel.Result.REFUSED;
         }
         answer.sort(Comparator.comparingDouble(mob -> mob.distanceToSqr(player)));
-        DarknessPathwayFx.commandSpirits(sl, player, COMMAND_RADIUS);
+        ServantOfConcealmentFx.commandSpirits(sl, player, COMMAND_RADIUS);
         int taken = 0;
         for (Mob mob : answer) {
-            if (Slumber.put(mob, COMMAND_SLEEP, Slumber.Kind.SLEEP)) DarknessPathway.showSlumber(sl, mob, COMMAND_SLEEP);
+            if (Slumber.put(mob, COMMAND_SLEEP, Slumber.Kind.SLEEP)) ServantOfConcealment.showSlumber(sl, mob, COMMAND_SLEEP);
             if (taken >= COMMAND_MOST || mob.getMaxHealth() > COMMAND_HEALTH) continue;
             taken++;
             Later.run(sl, COMMAND_SLEEP, () -> {
                 if (!mob.isAlive() || !Spells.casterStillHere(player, sl)) return;
                 Slumber.wake(mob);
                 if (Marionette.summon(mob, player, COMMAND_TICKS)) {
-                    DarknessPathwayFx.spiritBound(sl, mob, COMMAND_TICKS, "km_bound_" + mob.getId());
+                    ServantOfConcealmentFx.spiritBound(sl, mob, COMMAND_TICKS, "km_bound_" + mob.getId());
                 }
             });
         }
@@ -298,7 +298,7 @@ public final class DarknessPathwaySpirits {
 
     /** The undead and the animals, not yet anyone's, not a boss, not on the caster's side. */
     private static boolean commandable(LivingEntity player, Mob mob) {
-        if (!mob.isAlive() || Marionette.isMarionette(mob) || Spells.isFriend(player, mob) || DarknessPathway.isBoss(mob)) return false;
+        if (!mob.isAlive() || Marionette.isMarionette(mob) || Spells.isFriend(player, mob) || ServantOfConcealment.isBoss(mob)) return false;
         return mob.is(EntityTypeTags.UNDEAD) || mob.getType().getCategory() == MobCategory.CREATURE;
     }
 
@@ -323,28 +323,28 @@ public final class DarknessPathwaySpirits {
     }
 
     // =========================
-    // Called by DarknessPathway
+    // Called by ServantOfConcealment
     // =========================
 
     /** Every tick for every player: the earth and the gale, while they last, and their end. */
     static void tick(LivingEntity player, ServerLevel sl) {
         CompoundTag data = player.getPersistentData();
         if (data.contains(EARTH_TAG)) {
-            if (!DarknessPathway.isActive(player, EARTH_UNTIL)) {
+            if (!ServantOfConcealment.isActive(player, EARTH_UNTIL)) {
                 rise(player, sl, false);
             } else if (player.tickCount % 10 == 0 && !player.isSpectator()
                     && player.onGround() && !onEarth(sl, player.blockPosition().below())) {
                 Spells.tell(player, Component.literal("The earth ends: you rise out of it."));
                 rise(player, sl, false);
             } else if (player.tickCount % 4 == 0) {
-                DarknessPathwayFx.earthTick(sl, player);
+                ServantOfConcealmentFx.earthTick(sl, player);
             }
         }
         if (data.contains(GALE_TAG)) {
-            if (!DarknessPathway.isActive(player, GALE_UNTIL) || !Flight.has(player)) {
+            if (!ServantOfConcealment.isActive(player, GALE_UNTIL) || !Flight.has(player)) {
                 galeEnd(player, sl);
             } else if (player.tickCount % 6 == 0) {
-                DarknessPathwayFx.galeTick(sl, player);
+                ServantOfConcealmentFx.galeTick(sl, player);
             }
         }
     }

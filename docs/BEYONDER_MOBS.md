@@ -36,7 +36,7 @@ Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, sum
 - **Name**: "Zombie (Justiciar, Sequence 7)" above its head, in its Pathway's color. A mob that already had a name (a name tag) keeps it. `SHOW_NAME`, `NAME_ALWAYS_VISIBLE`.
 - **Aura**: a few motes of its Pathway's color around its body every half second. None while it is invisible. `AURA_EVERY_TICKS`, `AURA_MOTES`.
 - **Stronger**: the extra health and damage in the tables above, as permanent attribute modifiers (saved with the mob). It spawns at full health.
-- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Planeswalker's crystal ball, Darkness's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
+- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Planeswalker's crystal ball, Servant Of Concealment's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
 
 ## Its characteristic
 
@@ -97,6 +97,18 @@ The abilities mobs have so far:
 | Door | Seal Away | 1 | like the player's | 35 s | its target has used an ability in the last 10 seconds: that one is gone for a while |
 | Door | Nine Planets | 1 | like the player's | 45 s | its target is within 20 blocks: nine of it for 10 seconds, 8 a second within 12 blocks. The real one's planet has the ring |
 | Door | Every Door is shut | 0 | 40 a blow | 35 s | its target is within 32 blocks: nine tenths of every blow stay outside. Five times it steps into a Door beside its target and strikes half a second later; there it takes half as much again |
+| Darkness | Lights Out | 9 | like the player's | 10 s | a lamp burns within 5 blocks of its target |
+| Darkness | Black Crescent | 9 | like the player's | 2.5 s | its target is within 16 blocks and in sight. It flies straight |
+| Darkness | Crimson Cry | 8 | like the player's | 5 s | its target is within 16 blocks and in sight |
+| Darkness | Lullaby, The Threat of Horror | 8 | like the player's | 17, 20 s | its target is within 14 blocks and in sight. At Sequence 8 a blow ends the poem |
+| Darkness | Undertow | 7 | like the player's | 8 s | its target has 4 Tide or more. Light keeps it out |
+| Darkness | Nightmare Limbs | 7 | like the player's | 35 s | its target is within 12 blocks: four limbs for 20 seconds, each can be torn off |
+| Darkness | Pacify | 6 | like the player's | 21 s | its target is within 14 blocks and in sight |
+| Darkness | Wolf's Jaws | 4 | like the player's | 6 s | its target is within 28 blocks and in sight. Keep moving |
+| Darkness | Night Domain | 4 | like the player's | 50 s | its target is within 12 blocks: black water inside. Shoot from outside |
+| Darkness | Demonic Wolf | 4 | like the player's | 2 min | it has less than 60% health |
+| Darkness | Sword of Darkness | 3 | like the player's | 35 s | its target is within 20 blocks and in sight: a second to draw it, then four waves. A ward or light of 12 and more saves you |
+| Darkness | Reap | 0 | 250 | 25 s | its target is within 40 blocks and in sight: half a circle after one second. Get behind it |
 | Planeswalker | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
 | Planeswalker | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
 | Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |

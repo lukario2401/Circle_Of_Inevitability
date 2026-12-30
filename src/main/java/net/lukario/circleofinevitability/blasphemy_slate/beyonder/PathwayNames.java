@@ -24,7 +24,8 @@ import java.util.stream.Collectors;
  *   PathwayNames.migrate(tag)                              // the same for everything saved in a tag
  *
  * A name can also go on to another Pathway: HANDED_OVER, for "Black Emperor", which was today's Duke Of Entropy until
- * 2026-12-29, and "Door", which was today's Planeswalker until the same day. While no Pathway in SequenceCommands.PATHWAYS has the name, it still means the old one everywhere. Once
+ * 2026-12-29, and "Door", which was today's Planeswalker until the same day, and "Darkness", which was today's Servant Of Concealment until
+ * 2026-12-30. While no Pathway in SequenceCommands.PATHWAYS has the name, it still means the old one everywhere. Once
  * one does, only what was saved before the handover does (PathwayNameUpdates and the version on items know which).
  *
  * To rename a Pathway: change its name in SequenceCommands.PATHWAYS and wherever it is written, and add one line to
@@ -50,7 +51,7 @@ public final class PathwayNames {
             new Renamed("Beauty Goddess", "Moon"),
             new Renamed("Hand Of God", "Twilight Giant"),
             new Renamed("God Of Decay", "Left Hand Of Decay"),
-            new Renamed("Knight Of Misfortune", "Darkness"),
+            new Renamed("Knight Of Misfortune", "Servant Of Concealment"),
             new Renamed("Thunder God", "Tyrant"),
             new Renamed("Abomination", "Chained"),
             new Renamed("Prince Of Abolition", "Duke Of Entropy"),
@@ -97,7 +98,7 @@ public final class PathwayNames {
     }
 
     /** Written on items that keep a Pathway's name (Beyonder Characteristics, stored abilities). One more for each handover that touches items. */
-    public static final int ITEM_NAMES = 2;
+    public static final int ITEM_NAMES = 3;
 
     /** Second Law: for a few hours on 2026-12-23 it was today's Left Hand Of Decay. */
     static final List<HandedOver> HANDED_OVER = List.of(
@@ -105,10 +106,12 @@ public final class PathwayNames {
             new HandedOver("coi_black_emperor_handed_over", "Black Emperor", "Duke Of Entropy", 1,
                     Map.of("beyonder_dish_black_emperor", "beyonder_dish_duke_of_entropy")),
             new HandedOver("coi_door_handed_over", "Door", "Planeswalker", 2, Map.of("beyonder_dish_door", "beyonder_dish_planeswalker",
-                    "beyonder_dish_door_after", "beyonder_dish_planeswalker_after")));
+                    "beyonder_dish_door_after", "beyonder_dish_planeswalker_after")),
+            new HandedOver("coi_darkness_handed_over", "Darkness", "Servant Of Concealment", 3, Map.of("beyonder_dish_darkness", "beyonder_dish_servant_of_concealment",
+                    "beyonder_dish_darkness_after", "beyonder_dish_servant_of_concealment_after")));
 
-    /** A Pathway whose pictures are not in a folder of its own name: "door" is taken by the Key With No Door. */
-    private static final Map<String, String> OWN_SLUGS = Map.of("Door", "door_pathway");
+    /** A Pathway whose pictures are not in a folder of its own name: "door" is taken by the Key With No Door, "darkness" is the name of an effect. */
+    private static final Map<String, String> OWN_SLUGS = Map.of("Door", "door_pathway", "Darkness", "darkness_pathway");
 
     static {
         for (Renamed one : RENAMED) {

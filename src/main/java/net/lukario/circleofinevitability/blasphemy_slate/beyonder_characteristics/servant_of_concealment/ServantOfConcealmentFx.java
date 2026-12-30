@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -46,11 +46,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's edicts) and the
  * passives that show. Visual only: nothing here hurts, holds, hides, puts to sleep or moves anyone. The ability code
  * does that, at the ticks named by the constants below (..._GROWN, ..._RISEN, ..._OPENS...), with Later.run.
- * See docs/pathways/DARKNESS.md.
+ * See docs/pathways/SERVANT_OF_CONCEALMENT.md.
  *
  * ---------- See them in game ----------
- *   /darknessfx all              every display one after another (/darknessfx all 3 = three times over)
- *   /darknessfx night_domain     just that one (press TAB after /darknessfx for the names)
+ *   /servantofconcealmentfx all              every display one after another (/servantofconcealmentfx all 3 = three times over)
+ *   /servantofconcealmentfx night_domain     just that one (press TAB after /servantofconcealmentfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -114,9 +114,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * the sounds in sounds/knight_of_misfortune/ (sounds.py) and sounds/ModSounds (KNIGHT_...).
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
-public final class DarknessPathwayFx {
+public final class ServantOfConcealmentFx {
 
-    private DarknessPathwayFx() {}
+    private ServantOfConcealmentFx() {}
 
     private static ModelFx.Pose pose() {
         return ModelFx.pose();
@@ -167,7 +167,7 @@ public final class DarknessPathwayFx {
         }
     }
 
-    /** The Misfortunes that befall someone who carries Misfortune (docs/pathways/DARKNESS.md, "Misfortune"). */
+    /** The Misfortunes that befall someone who carries Misfortune (docs/pathways/SERVANT_OF_CONCEALMENT.md, "Misfortune"). */
     public enum Mishap {
         STUMBLE,
         FUMBLE,
@@ -1565,7 +1565,7 @@ public final class DarknessPathwayFx {
     }
 
     // =====================================================================================
-    // /darknessfx: every display, to look at in game
+    // /servantofconcealmentfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1833,7 +1833,7 @@ public final class DarknessPathwayFx {
                 }
             }));
 
-    /** The names /darknessfx knows. */
+    /** The names /servantofconcealmentfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

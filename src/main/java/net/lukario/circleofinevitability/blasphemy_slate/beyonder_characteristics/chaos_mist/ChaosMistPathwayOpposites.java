@@ -60,7 +60,7 @@ final class ChaosMistPathwayOpposites {
     static final double PROFANE_RANGE = 32;
 
     /** The Pathways whose spells are light or darkness. */
-    static final Set<String> LIGHT_AND_DARK = Set.of("Sun", "Twilight Giant", "Darkness", "Hanged Man", "Moon");
+    static final Set<String> LIGHT_AND_DARK = Set.of("Sun", "Twilight Giant", "Darkness", "Servant Of Concealment", "Hanged Man", "Moon");
 
     enum Pair {
         LIGHT_SHADOW("Light and Shadow", "Nobody can be hidden or revealed, and spells of the Pathways of light and darkness do half their damage."),

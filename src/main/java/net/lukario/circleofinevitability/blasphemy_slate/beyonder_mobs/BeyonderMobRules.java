@@ -4,7 +4,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealment;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
 import net.lukario.circleofinevitability.combat.Weighted;
@@ -116,7 +116,8 @@ public final class BeyonderMobRules {
             Map.entry("Red Priest", ModItems.RED_PRIEST),                     // the Red Priest, a war spear
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.PATHWAY,
                     ModItems.BLACK_EMPEROR),                                 // the Black Emperor, a crown (the Duke Of Entropy's until 2026-12-29)
-            Map.entry(DarknessPathway.PATHWAY, ModItems.UNLIT_ROAD),      // the Unlit Road (Darkness), boots
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.PATHWAY,
+                    ModItems.UNLIT_ROAD),                                    // the Unlit Road, boots (the Servant Of Concealment's until 2026-12-30)
             Map.entry(EternalAeon.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
             Map.entry(JusticiarPathway.PATHWAY, ModItems.JUSTICIAR),              // the Justiciar, a brass longsword
             Map.entry(DeathPathway.PATHWAY, ModItems.DEATH_LANTERN),          // the Death Lantern, a soul lantern

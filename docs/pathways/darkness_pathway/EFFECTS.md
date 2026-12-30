@@ -5,7 +5,7 @@ Everything the new Darkness pathway (`DARKNESS_DESIGN.md`) shows and plays, made
 - **See them in game** (cheats on): `/darknesspathwayfx undertow` for one, `/darknesspathwayfx key5` for a key, `/darknesspathwayfx all`, `/darknesspathwayfx stop`. TAB lists the names; the groups are `tide`, `screen`, `key1` to `key7`, `spirits`, `forms`, `authorities`. Stand in the open with a creature before you.
 - **Copy a call from the preview**: every display is one line in `DarknessFxPreview`, and that line shows how it is meant to be called, in which order, and at which tick what follows.
 - **Code**: `blasphemy_slate/beyonder_characteristics/darkness_pathway/`. **Single models**: [MODELS.md](MODELS.md). **Tests**: `./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`.
-- The older Darkness pathway keeps its own effects in `darkness/`; nothing of it was changed.
+- The older Darkness pathway is now [Servant Of Concealment](../SERVANT_OF_CONCEALMENT.md) and keeps its own effects (`ServantOfConcealmentFx`).
 
 ## How to use them
 

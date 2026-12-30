@@ -5,7 +5,7 @@ The pictures for the new Darkness pathway (`DARKNESS_DESIGN.md`): the Tide, nigh
 **Building an ability? Start at [EFFECTS.md](EFFECTS.md).** For nearly everything there is a ready display that plays the right models, dust and sounds together. This page is for looking up a single model, and for adding one.
 
 - **See them in game** (cheats on): `/darknesspathwayfx model black_star`, a whole shelf with `/darknesspathwayfx model spirits`, everything with `/darknesspathwayfx model all`, and `/darknesspathwayfx stop`. TAB lists the names. Without the word `model` it shows the displays: `/darknesspathwayfx undertow`.
-- **Files**: `models/model_fx/darkness_pathway/<shelf>/` and `textures/model_fx/darkness_pathway/<shelf>/`. The older Darkness pathway keeps its own models; what was reused from it was built anew here.
+- **Files**: `models/model_fx/darkness_pathway/<shelf>/` and `textures/model_fx/darkness_pathway/<shelf>/`. The older Darkness pathway (now Servant Of Concealment) keeps its own models; what was reused from it was built anew here.
 - **Play one**: `Eyes.all(sl).at(DarknessModels.SHELF.run("crescent_cut", 9), at, yaw)`. The shelf knows the frames, the smoothing and the light of every model: `run`, `back`, `still`, `living`, `comes`, `opens` ... are explained in [MODEL_FX.md](../../MODEL_FX.md#a-whole-pathway-of-models-modelshelf-fxgallery-shelfcheck).
 - **Tests**: `./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`.
 

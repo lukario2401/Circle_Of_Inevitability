@@ -5,7 +5,9 @@ import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Anchors;
 import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.status.Flight;
 import net.lukario.circleofinevitability.status.Invulnerable;
+import net.lukario.circleofinevitability.status.WallWalk;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +41,15 @@ import java.util.UUID;
  *   Elsewhere.isAway(player)      Elsewhere.ticksLeft(player)      Elsewhere.home(player)       // where the body stands
  *   Elsewhere.back(player);
  *
+ * A SOUL THAT WALKS: with .roams(blocks) they are not held at the spot. They fly from there, through walls too, at most so far from where
+ * they began, and what stays behind lies down (.lies()) or is what you make of it:
+ *
+ *   Elsewhere.look(player, level, player.position()).roams(96).lies().wakesWhenStruck().go();        // the first blow on the body ends it
+ *   Elsewhere.look(...).body(kit -> kit.onBeat(body -> ...))         // more for the body: anything a FalseBody can
+ *            .survives(player -> true)                               // the body fell: true = they live on, with a fifth of their health
+ *   Elsewhere.wakeHere(player);                                      // they come to where their eyes are, and the body is gone
+ *   Elsewhere.body(player)                                           // what stands or lies for them, or null
+ *
  * WHAT STAYS BEHIND is a likeness of them that stands there (combat/FalseBody): creatures that hunted them go for it, and whoever strikes it
  * strikes them. What it has lost they have lost when they are back, and when it falls they are back at once. While away they cannot walk,
  * strike or use things. A death, a logout or a stopped server brings them home (the place is saved with them).
@@ -56,6 +67,10 @@ public final class Elsewhere {
         float yaw, pitch, health;
         long began, until;
         @Nullable LivingEntity body;
+        double roams;
+        boolean wakesWhenStruck;
+        Vec3 last;
+        java.util.function.Predicate<ServerPlayer> survives;
         java.util.function.Predicate<ServerPlayer> ends;
         Runnable back;
     }
@@ -68,6 +83,10 @@ public final class Elsewhere {
     private int ticks = 600;
     private java.util.function.Predicate<ServerPlayer> ends = one -> one.getLastClientInput().jump();
     private Runnable back = () -> {};
+    private double roams;
+    private boolean lies, wakesWhenStruck;
+    private java.util.function.UnaryOperator<FalseBody> body = kit -> kit;
+    private java.util.function.Predicate<ServerPlayer> survives = one -> false;
 
     private Elsewhere(ServerPlayer player, ServerLevel to, Vec3 there) {
         this.player = player;
@@ -81,10 +100,21 @@ public final class Elsewhere {
     public Elsewhere endsOn(java.util.function.Predicate<ServerPlayer> when) { this.ends = when; return this; }
     public Elsewhere onBack(Runnable action) { this.back = action; return this; }
 
+    /** They fly from there, through walls too, at most so many blocks away. */
+    public Elsewhere roams(double blocks) { this.roams = blocks; return this; }
+    /** The body lies down instead of standing. */
+    public Elsewhere lies() { this.lies = true; return this; }
+    /** The first blow on the body brings them back. */
+    public Elsewhere wakesWhenStruck() { this.wakesWhenStruck = true; return this; }
+    /** Anything more the body shall do or be. */
+    public Elsewhere body(java.util.function.UnaryOperator<FalseBody> with) { this.body = with; return this; }
+    /** Asked when the body has fallen: true, and they live on with a fifth of their health instead of dying of it. */
+    public Elsewhere survives(java.util.function.Predicate<ServerPlayer> rule) { this.survives = rule; return this; }
+
     public boolean go() {
         if (isAway(player) || !player.isAlive() || player.isPassenger() || player.isSleeping() || !(player.level() instanceof ServerLevel home)) return false;
         SafeSpots.load(to, there);
-        Vec3 spot = Teleport.standNear(player, to, there, 4);
+        Vec3 spot = roams > 0 ? there : Teleport.standNear(player, to, there, 4);                 // a soul needs no ground
         if (spot == null) spot = there;
         Away away = new Away();
         away.player = player;
@@ -98,7 +128,12 @@ public final class Elsewhere {
         away.until = away.began + ticks;
         away.ends = ends;
         away.back = back;
-        away.body = FalseBody.leave(player).stands().lasts(ticks + 100).health(away.health).draws(24).onDestroyed(killer -> Later.run(home, 1, () -> back(player))).at(home, away.at);
+        away.roams = roams;
+        away.wakesWhenStruck = wakesWhenStruck;
+        away.last = spot;
+        away.survives = survives;
+        FalseBody kit = FalseBody.leave(player);
+        away.body = body.apply(lies ? kit : kit.stands()).lasts(ticks + 100).health(away.health).draws(24).onDestroyed(killer -> Later.run(home, 1, () -> back(player))).at(home, away.at);
         CompoundTag tag = new CompoundTag();
         tag.putString("world", Anchors.dimensionOf(home));
         tag.putDouble("x", away.at.x);
@@ -109,7 +144,13 @@ public final class Elsewhere {
         move(player, to, spot, away.yaw, away.pitch);
         Concealment.hide(player, ticks + 20);
         Invulnerable.grant(player, ticks + 20);
-        Root.applyOwned(player, HOLD, ticks + 20, Set.of(RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT, RootRestriction.USE_ITEMS));
+        if (roams > 0) {
+            Root.applyOwned(player, HOLD, ticks + 20, Set.of(RootRestriction.TELEPORT, RootRestriction.USE_ITEMS));
+            Flight.grant(player, ticks + 20);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            WallWalk.start(player, HOLD);
+        } else Root.applyOwned(player, HOLD, ticks + 20, Set.of(RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT, RootRestriction.USE_ITEMS));
         return true;
     }
 
@@ -131,17 +172,47 @@ public final class Elsewhere {
         return away == null ? null : away.home;
     }
 
+    /** What stands or lies for them where they left, or null. */
+    public static @Nullable LivingEntity body(LivingEntity one) {
+        Away away = AWAY.get(one.getUUID());
+        return away == null ? null : away.body;
+    }
+
+    /** They wake up where their eyes are, not where their body is. False: they are not away, or cannot stand there. */
+    public static boolean wakeHere(ServerPlayer player) {
+        Away away = AWAY.get(player.getUUID());
+        if (away == null || !(player.level() instanceof ServerLevel here)) return false;
+        Vec3 spot = Teleport.standNear(player, here, player.position(), 6);
+        if (spot == null) return false;
+        away.home = here;
+        away.at = spot;
+        away.yaw = player.getYRot();
+        away.pitch = player.getXRot();
+        back(player);
+        return true;
+    }
+
     /** Back into the body, now. */
     public static void back(ServerPlayer player) {
         Away away = AWAY.remove(player.getUUID());
         if (away == null) return;
+        if (away.roams > 0) player.noPhysics = false;
         player.getPersistentData().remove(HOME);
         Root.removeOwned(player, HOLD);
         Concealment.reveal(player);
         Invulnerable.end(player);
         float left = away.body == null ? away.health : away.body.isAlive() ? away.body.getHealth() : 0;
         move(player, away.home, away.at, away.yaw, away.pitch);
+        if (away.roams > 0) {
+            WallWalk.stop(player, HOLD);
+            Flight.end(player);
+        }
         if (away.body != null) FalseBody.end(away.body);
+        if (left <= 0 && player.isAlive() && away.survives.test(player)) {
+            player.setHealth(Math.max(1, player.getMaxHealth() * .2f));
+            away.back.run();
+            return;
+        }
         float lost = away.health - left;
         if (lost > .01f && player.isAlive()) {
             player.invulnerableTime = 0;
@@ -163,7 +234,13 @@ public final class Elsewhere {
         Away away = AWAY.get(player.getUUID());
         if (away == null) return;
         long now = player.level().getServer().getTickCount();
-        if (now >= away.until || !player.isAlive() || now - away.began > 10 && away.ends.test(player) || away.body != null && !away.body.isAlive()) back(player);
+        if (now >= away.until || !player.isAlive() || now - away.began > 10 && away.ends.test(player) || away.body != null && (!away.body.isAlive() || away.wakesWhenStruck && away.body.getHealth() < away.health - .01f)) {
+            back(player);
+            return;
+        }
+        if (away.roams <= 0) return;
+        if (player.position().distanceToSqr(away.there) <= away.roams * away.roams) away.last = player.position();
+        else player.connection.teleport(away.last.x, away.last.y, away.last.z, player.getYRot(), player.getXRot());
     }
 
     /** Their hands are at home. (No ATTACK root: that would stop what they cast from there as well.) */
@@ -182,6 +259,7 @@ public final class Elsewhere {
         player.getPersistentData().remove(HOME);
         Root.removeOwned(player, HOLD);
         Concealment.reveal(player);
+        Flight.end(player);
         ServerLevel home = Teleport.levelNamed(player.level().getServer(), tag.getStringOr("world", ""));
         if (home != null) move(player, home, new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)), player.getYRot(), player.getXRot());
     }
