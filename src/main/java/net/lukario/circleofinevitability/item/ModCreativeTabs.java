@@ -47,6 +47,7 @@ public final class ModCreativeTabs {
                         PrimogenitorHerbItem.samples().forEach(output::accept);     // the herbs and bottles of a Gardener
                         output.accept(ModItems.PRIMOGENITOR_NEST.get());
                         output.accept(ModItems.PRIMOGENITOR_EGG.get());
+                        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.Charms.samples().forEach(output::accept);
                     })
                     .build());
 

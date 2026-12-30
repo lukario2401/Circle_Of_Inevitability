@@ -22,8 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Door Pathway: everything is a door, and you hold the key. Not the Planeswalker, which is the old Pathway of that name. Keys 1 to 5 are
- * here (Door 9, the Magician's tricks 8, Position 7, Replication 6, Space 5); 6 and 7 are still to come. The book: docs/pathways/door_pathway/DOOR.md.
+ * The Door Pathway: everything is a door, and you hold the key. Not the Planeswalker, which is the old Pathway of that name. Keys 1 to 6 are
+ * here (Door 9, the Magician's tricks 8, Position 7, Replication 6, Space 5, Concealment and Conceptualization 4); 7 is still to come. The book: docs/pathways/door_pathway/DOOR.md.
  *
  *   DoorLocks, Authority           the seven locks in every enemy (status/Locks)
  *   StandingDoors                  Doors that stay (combat/Passages)
@@ -37,6 +37,8 @@ import java.util.UUID;
  *   Kept                           what one has chosen, counted and written, saved with the player
  *   Book, Recording, Reading, Readers, Deeds, States, Replicas, Scenes      key 4 (one more creature: Deeds.ALL; one more state: States.ALL)
  *   Space, Blink, Travels, Hands, ExileDoors, Rifts, Wander, Crowds, Planets, AnotherWorld, Everywhere                                key 5
+ *   Secrets, Concealing, Rooms, KeptSecrets, Nameless, Changes, Charms, MythicalForms, Toys, Globes      key 6 (one more thing a form does: MythicalForms.second)
+ *   Worms                          Worms of Star and Starry eyes
  *   DoorPassives, DoorEvents       what one has without doing anything, and everything that listens to the world
  *   DoorMobs, DoorGuide            the creatures of this Pathway; what /beyonder guide says
  *
@@ -70,6 +72,7 @@ public final class DoorPathway {
         States.init();
         Replicas.init();
         Space.init();
+        Secrets.init();
     }
 
     private DoorPathway() {}
@@ -164,12 +167,15 @@ public final class DoorPathway {
     /** Key 5: Space. */
     public static void doorKeyFive(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 5)) Space.KEY.press(player); }
 
+    /** Key 6: Concealment and Conceptualization. */
+    public static void doorKeySix(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 4)) Secrets.KEY.press(player); }
+
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {
         for (AbilityWheel wheel : keys()) if (wheel.entry(id) != null) wheel.cast(player, wheel.entry(id));
     }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{DOOR_KEY, TRICKS_KEY, POSITION_KEY, REPLICATION_KEY, Space.KEY}; }
+    static AbilityWheel[] keys() { return new AbilityWheel[]{DOOR_KEY, TRICKS_KEY, POSITION_KEY, REPLICATION_KEY, Space.KEY, Secrets.KEY}; }
 
     /** A cast takes about half a second: a key held down does not fire faster than that. */
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {

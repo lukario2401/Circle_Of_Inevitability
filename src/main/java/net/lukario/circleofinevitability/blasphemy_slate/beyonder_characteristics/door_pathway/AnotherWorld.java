@@ -45,7 +45,7 @@ final class AnotherWorld {
 
     static final int LASTS = 1200, RULES = 3;
     static final double WIDE = 48, HIGH = 64, LIGHT = 4;
-    private static final String CHOSEN = "rules";
+    private static final String CHOSEN = "rules", ROOM = "world_room";
 
     static final class Kingdom {
         final ServerPlayer owner;
@@ -117,6 +117,13 @@ final class AnotherWorld {
         Set<Rule> now = chosen(player);
         AbilityList list = AbilityList.create("door_rules").title("Three rules of your own").maxPicks(RULES).confirmLabel("So be it").hint("The Door out stands where you look when you cast it.");
         for (Rule rule : Rule.values()) list.row(DoorPathway.icon("rule_" + rule.id), rule.title, "").description(says(rule)).marked(now.contains(rule));
+        if (Rooms.has(player) && net.lukario.circleofinevitability.Config.doorScenesMoveBlocks) {
+            boolean out = Kept.chosen(player, ROOM).equals("yes");
+            list.side("Your Concealed Room").sideRow(DoorPathway.icon("concealed_room"), out ? "It comes out around you" : "It stays where it is", "").sideMarked(out).onSidePick((you, which) -> {
+                Kept.choose(you, ROOM, out ? "" : "yes");
+                choose(you);
+            });
+        }
         list.onPick((you, picks) -> { if (!picks.isEmpty()) Kept.chooseAll(you, CHOSEN, picks.stream().map(i -> Rule.values()[i].id).toList()); }).open(player);
     }
 
@@ -134,6 +141,7 @@ final class AnotherWorld {
         Later.run(sl, SpaceFx.WORLD_STANDS, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             STANDING.put(player.getUUID(), kingdom);
+            if (Kept.chosen(player, ROOM).equals("yes") && Rooms.has(player) && net.lukario.circleofinevitability.Config.doorScenesMoveBlocks) Rooms.comesOut(player, sl, centre, WIDE, LASTS);
             for (LivingEntity one : inside(kingdom)) DoorLocks.open(player, one, Authority.SPACE);
             if (rules.contains(Rule.NO_WAY_OUT)) Enclosure.at(centre, WIDE).height(HIGH).lasts(LASTS).keeps(one -> kingdom.binds(one, Rule.NO_WAY_OUT)).open(player, sl, "door_another_world");
             Later.repeat(sl, 2, LASTS - SpaceFx.WORLD_STANDS, tick -> {

@@ -195,8 +195,9 @@ final class DoorOpening {
         return AbilityWheel.Result.DONE;
     }
 
-    /** Sequence 1: a place somebody has taken out of the world (combat/Seclusion). Key 6's Concealed Rooms belong here too. */
+    /** Sequence 1: a place somebody has taken out of the world (combat/Seclusion). Or somebody's Concealed Room. */
     private static boolean opensHidden(ServerPlayer player, ServerLevel sl, Eye eye) {
+        if (Rooms.follows(player, sl, eye)) return true;
         for (LivingEntity one : eye.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(64), one -> one != player && one.isAlive())) {
             if (!Seclusion.isApart(player, one) || eye.angle(one.getBoundingBox().getCenter()) > 25) continue;
             Vec3 there = Teleport.standNear(player, sl, one.position().add(Spells.flatLook(one).scale(3)), 3);

@@ -48,6 +48,7 @@ final class DoorPassives {
                 HELD.remove(player.getUUID());
             }
         }
+        if (sequence <= 4) Worms.eyes(player, sl, sequence);
         if (sequence <= 5 && player.tickCount % 20 == 0) Travels.horizon(player, sl);
         if (sequence <= Book.WRITES && player.tickCount % 10 == 0) {
             Recording.looksAround(player);

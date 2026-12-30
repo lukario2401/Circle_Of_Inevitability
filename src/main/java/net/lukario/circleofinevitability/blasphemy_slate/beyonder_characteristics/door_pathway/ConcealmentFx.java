@@ -187,6 +187,13 @@ public final class ConcealmentFx {
         DoorSounds.play(eyes, chest(who), "conceptualization", 1f, 1.4f);
     }
 
+    /** A star arrow lands: its light breaks open there. */
+    public static void flownThroughAt(Eyes eyes, Vec3 at) {
+        eyes.burst(GOLD, at, 16, .05, .2);
+        eyes.burst(stars(Authority.CONCEPTUALIZATION), at, 12, .05, .2);
+        DoorSounds.play(eyes, at, "charm", 1f, 1.3f);
+    }
+
     // =========================
     // Turn into a Toy
     // =========================

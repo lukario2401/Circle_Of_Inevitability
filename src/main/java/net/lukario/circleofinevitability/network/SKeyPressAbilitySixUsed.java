@@ -56,6 +56,7 @@ final class SKeyPressAbilitySixUsed {
         chainedChains(player,level,serverLevel,false);
         dukeOfEntropyFallen(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorExploit(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeySix(player, level, serverLevel, false);
         hermitRetellings(player,level,serverLevel,false);
         paragonAlchemy(player,level,serverLevel,false);
         condenserStarShepherd(player,level,serverLevel,false);

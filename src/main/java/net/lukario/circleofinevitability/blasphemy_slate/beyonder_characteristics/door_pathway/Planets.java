@@ -88,7 +88,7 @@ final class Planets {
     }
 
     /** Arrows bend away from you. */
-    private static void bends(ServerPlayer player, ServerLevel sl, double reach) {
+    static void bends(ServerPlayer player, ServerLevel sl, double reach) {
         for (Projectile shot : sl.getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(Math.min(8, reach)), shot -> !(shot.getOwner() instanceof LivingEntity owner) || owner != player && !Spells.isFriend(player, owner))) {
             Vec3 out = shot.position().subtract(player.getBoundingBox().getCenter()), move = shot.getDeltaMovement();
             if (move.lengthSqr() < .01 || move.dot(out) >= 0) continue;

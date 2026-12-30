@@ -51,6 +51,7 @@ final class DoorEvents {
         DoorLocks.tick(server);
         WoodenDoors.tick(server);
         Times.tick(server.getTickCount());
+        KeptSecrets.tick(server);
         for (ServerLevel sl : server.getAllLevels()) {
             Openables.tick(sl);
             Everything.tick(sl);
@@ -69,8 +70,13 @@ final class DoorEvents {
         Peephole.tick(player);
         Trails.tick(player);
         Wander.tick(player, sl);
+        Concealing.tick(player, sl);
+        Rooms.tick(player, sl);
+        Globes.tick(player, sl);
+        MythicalForms.tick(player, sl);
         if (player.tickCount % 20 == 0) {
             Interference.second(player, sl);
+            KeptSecrets.second(player, sl);
             Times.second(player, sl);
             Recording.second(player);
             Replicas.second(player);
@@ -95,8 +101,10 @@ final class DoorEvents {
         if (!(victim.level() instanceof ServerLevel sl)) return false;
         LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity one && one != victim ? one : null;
         if (attacker == null) return false;
-        if (OpenYourself.cannotStrike(attacker)) return true;
+        if (OpenYourself.cannotStrike(attacker) || Changes.cannotStrike(attacker, victim, event.getSource())) return true;
+        if (Changes.untouched(victim, attacker, event.getSource())) return true;
         if (Spells.isPiercing(victim)) return false;
+        if (Changes.breaks(victim, attacker, event.getSource(), sl) || !MythicalForms.finds(victim)) return true;
         if (Times.isSafe(victim) || OpenYourself.goesThrough(victim, event.getSource(), sl)) return true;
         if (DoorLocks.misses(victim, attacker)) {
             DoorsFx.goesThrough(net.lukario.circleofinevitability.particles.fx.Eyes.all(sl), victim.getBoundingBox().getCenter(), victim.getBoundingBox().getCenter().add(attacker.getLookAngle()));
@@ -114,7 +122,8 @@ final class DoorEvents {
         if (DoorPathway.striker == attacker) amount = Math.min(amount, DoorPathway.most(attacker, victim));
         amount = AnotherWorld.unarmed(attacker, event.getSource(), amount);
         if (Everywhere.is(victim)) amount *= Everywhere.TENTH;
-        event.setAmount(amount);
+        event.setAmount(MythicalForms.struck(victim, attacker, event.getSource(), amount));
+        Rooms.hurt(victim);
         if (attacker instanceof ServerPlayer player && Wander.isAmongStars(player)) Wander.lands(player);          // whoever strikes is no longer out of reach
         Acts.struck(attacker);
         if (victim instanceof ServerPlayer player) Recording.feels(player, attacker);
@@ -123,13 +132,20 @@ final class DoorEvents {
 
     /** An open Concealment lock: nobody can heal them... */
     @SubscribeEvent
-    public static boolean onDoorHeal(LivingHealEvent event) { return !event.getEntity().level().isClientSide() && DoorLocks.cannotBeHelped(event.getEntity()); }
+    public static boolean onDoorHeal(LivingHealEvent event) {
+        if (event.getEntity().level().isClientSide()) return false;
+        if (DoorLocks.cannotBeHelped(event.getEntity())) return true;
+        event.setAmount(Concealing.heals(event.getEntity(), event.getAmount()));
+        return false;
+    }
 
     /** ...or strengthen them. */
     @SubscribeEvent
     public static void onDoorEffect(MobEffectEvent.Applicable event) {
-        if (event.getEntity().level().isClientSide() || event.getEffectInstance() == null || event.getEffectInstance().getEffect().value().getCategory() != MobEffectCategory.BENEFICIAL) return;
-        if (DoorLocks.cannotBeHelped(event.getEntity())) event.setResult(Result.DENY);
+        if (event.getEntity().level().isClientSide() || event.getEffectInstance() == null) return;
+        MobEffectCategory kind = event.getEffectInstance().getEffect().value().getCategory();
+        if (kind == MobEffectCategory.HARMFUL && KeptSecrets.inDome(event.getEntity())) event.setResult(Result.DENY);
+        if (kind == MobEffectCategory.BENEFICIAL && DoorLocks.cannotBeHelped(event.getEntity())) event.setResult(Result.DENY);
     }
 
     /** A strike at somebody in the picture of a veil. */
@@ -141,12 +157,14 @@ final class DoorEvents {
     // ---------- what is shut ----------
 
     private static boolean shut(net.minecraft.world.level.Level level, BlockPos pos, Entity who) {
-        return level instanceof ServerLevel sl && (Openables.holds(sl, pos, who) || Everything.refuses(sl, pos, who));
+        return level instanceof ServerLevel sl && (Openables.holds(sl, pos, who) || Everything.refuses(sl, pos, who) || KeptSecrets.keeps(sl, pos, who));
     }
 
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onDoorUses(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !shut(player.level(), event.getPos(), player)) return false;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return false;
+        if (Rooms.looksOut(player, event.getPos())) return true;
+        if (!shut(player.level(), event.getPos(), player)) return false;
         DoorsFx.refused(net.lukario.circleofinevitability.particles.fx.Eyes.all((ServerLevel) player.level()), Vec3.atCenterOf(event.getPos()));
         player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("It is shut, and not for you to open."));
         return true;
@@ -155,14 +173,14 @@ final class DoorEvents {
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onDoorBreaks(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return false;
-        if (Openables.holds(sl, event.getPos(), event.getPlayer())) return true;
+        if (Openables.holds(sl, event.getPos(), event.getPlayer()) || Rooms.keeps(sl, event.getPos()) || KeptSecrets.keeps(sl, event.getPos(), event.getPlayer())) return true;
         return !WoodenDoors.breaks(sl, event.getPos(), event.getPlayer());
     }
 
     @SubscribeEvent
     public static void onDoorBlast(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return;
-        event.getAffectedBlocks().removeIf(pos -> Openables.holds(sl, pos, null) || !WoodenDoors.breaks(sl, pos, null));
+        event.getAffectedBlocks().removeIf(pos -> Openables.holds(sl, pos, null) || Rooms.keeps(sl, pos) || !WoodenDoors.breaks(sl, pos, null));
     }
 
     /** A portal that is shut lets nobody through. */
@@ -196,7 +214,9 @@ final class DoorEvents {
 
     @SubscribeEvent
     public static void onDoorShot(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (event.getEntity() instanceof LivingEntity one) Nameless.named(one);
+        if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !event.loadedFromDisk()) Nameless.joins(mob, sl);
         if (event.getEntity() instanceof Projectile shot) {
             Places.shoots(shot);
             if (!event.loadedFromDisk()) Recording.creature(shot.getOwner());
@@ -238,6 +258,28 @@ final class DoorEvents {
     @SubscribeEvent
     public static boolean onDoorUsesItem(PlayerInteractEvent.RightClickItem event) { return !event.getLevel().isClientSide() && AnotherWorld.bound(event.getEntity(), SpaceFx.Rule.NO_WEAPON); }
 
+    /** What they say near a secret stays there. */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onDoorChat(net.minecraftforge.event.ServerChatEvent event) { return KeptSecrets.says(event.getPlayer(), event.getMessage()); }
+
+    /** An empty hand picks up a toy. */
+    @SubscribeEvent
+    public static boolean onDoorPicksUp(PlayerInteractEvent.EntityInteractSpecific event) {
+        return event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player && Toys.picksUp(player, event.getTarget());
+    }
+
+    // ---------- death ----------
+
+    /** Worms of Star gather. Early: before anything counts them among the dead. */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onDoorDies(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel sl)) return false;
+        if (victim instanceof ServerPlayer player && Worms.saves(player, event.getSource(), sl)) return true;
+        if (event.getSource().getEntity() instanceof LivingEntity killer && killer != victim && (Nameless.is(victim) || KeptSecrets.quietly(killer))) victim.getCombatTracker().recheckStatus();
+        return false;
+    }
+
     // ---------- the end ----------
 
     @SubscribeEvent
@@ -249,8 +291,12 @@ final class DoorEvents {
             Wander.forget(player);
             Planets.forget(player);
             AnotherWorld.ends(who);
+            Concealing.forget(player);
+            Changes.forget(player);
         }
         Blink.forget(who);
+        Rooms.forget(who);
+        Worms.forget(who);
         Travels.forget(who);
         ExileDoors.forget(who);
         Everywhere.forget(who);
@@ -289,6 +335,13 @@ final class DoorEvents {
         Veils.stops();
         Places.stops();
         Times.stops();
+        Concealing.stops();
+        KeptSecrets.stops();
+        Nameless.stops();
+        Rooms.stops();
+        Changes.stops();
+        MythicalForms.stops();
+        Globes.stops();
         LEFT.clear();
     }
 }

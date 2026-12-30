@@ -74,6 +74,9 @@ import java.util.function.Predicate;
  *           .biome("circle_of_inevitability:paramita_wilderness")   // sky, water, and the tint of grass and leaves
  *           .fog(0xB9B4AE, 18, 60);                          // clear for 18 blocks, nothing left to see at 60
  *
+ *   Scenery.look().nothing()                    // all of it is gone: a house nobody sees any more. Blocks still stop whoever walks there!
+ *   Scenery.at(...).seenFrom(96)                // whoever is this far outside of it sees it too (default: only those inside)
+ *
  *   Scenery place = Scenery.at(ASH, center, 32).lasts(800).open(caster, sl, "my_pathway_ash");
  *           .height(20).depth(8)                // how far up and down it reaches (default: as far as to the sides)
  *           .seenBy(player -> ...)              // who sees it (default: everybody inside)
@@ -123,6 +126,7 @@ public final class Scenery {
         private float growth;
         private @Nullable ResourceKey<Biome> biome;
         private int fog = -1;
+        private boolean nothing;
         private float near, far;
 
         private Look() {}
@@ -150,6 +154,12 @@ public final class Scenery {
         public Look grows(float chance, Block... plants) {
             growth = chance;
             grows = plants;
+            return this;
+        }
+
+        /** Nothing is there, whatever it is, chests too. The blocks still stop them: keep those who see it out, or lead them round it. */
+        public Look nothing() {
+            nothing = true;
             return this;
         }
 
@@ -256,6 +266,7 @@ public final class Scenery {
     private double height, depth;
     private int lasts = 200;
     private Predicate<ServerPlayer> seenBy = player -> true;
+    private double from;
 
     private LivingEntity owner;
     private ServerLevel level;
@@ -284,6 +295,15 @@ public final class Scenery {
     public Scenery lasts(int ticks) { this.lasts = Math.max(1, ticks); return this; }
     /** Asked of everybody inside, four times a second. */
     public Scenery seenBy(Predicate<ServerPlayer> who) { this.seenBy = who; return this; }
+
+    /** Whoever is within so many blocks of its edge sees it as well. */
+    public Scenery seenFrom(double blocks) { this.from = Math.max(0, blocks); return this; }
+
+    private boolean inView(Vec3 at) {
+        if (from <= 0) return covers(at);
+        double x = at.x - center.x, z = at.z - center.z, far = radius + from;
+        return x * x + z * z <= far * far;
+    }
 
     /** From now on. One of that name the owner has already ends first. */
     public Scenery open(LivingEntity owner, ServerLevel sl, String name) {
@@ -400,6 +420,7 @@ public final class Scenery {
 
     /** What that block looks like here, or null: as it is. */
     private @Nullable BlockState picture(BlockPos pos, BlockState real) {
+        if (look.nothing) return real.isAir() ? null : Blocks.AIR.defaultBlockState();
         if (real.isAir()) return grown(pos, real);
         Rule rule = look.rule(real);
         if (rule.into.length == 0) return null;
@@ -477,6 +498,7 @@ public final class Scenery {
         Map<BlockPos, BlockState> real = new HashMap<>();
         for (BlockPos pos : patch.swaps.keySet()) real.put(pos, chunk.getBlockState(pos));
         for (Packet<?> packet : blocks(real)) view.player.connection.send(packet);
+        if (look.nothing) for (BlockPos pos : patch.swaps.keySet()) if (chunk.getBlockEntity(pos) != null && chunk.getBlockEntity(pos).getUpdatePacket() instanceof Packet<?> inside) view.player.connection.send(inside);
         Packet<?> sky = biomes(patch.pos, false);
         if (sky != null) view.player.connection.send(sky);
         for (Scenery other : OPEN) {
@@ -532,7 +554,7 @@ public final class Scenery {
                 views.remove(player.getUUID());
                 view = null;
             }
-            boolean sees = player.isAlive() && covers(player.position()) && seenBy.test(player);
+            boolean sees = player.isAlive() && inView(player.position()) && seenBy.test(player);
             if (sees && (view == null || view.leaving)) enter(player, view);
             else if (!sees && view != null && !view.leaving) leave(view);
         }

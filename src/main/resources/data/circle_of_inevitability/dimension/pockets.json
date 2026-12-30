@@ -1,0 +1,13 @@
+{
+  "type": "circle_of_inevitability:pockets",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "circle_of_inevitability:pockets",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

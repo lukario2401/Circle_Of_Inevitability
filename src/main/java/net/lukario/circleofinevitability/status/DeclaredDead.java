@@ -161,7 +161,7 @@ public final class DeclaredDead {
     // =========================
 
     /** Whom this mob serves in any way the mod knows, or null. */
-    private static @Nullable UUID masterOf(Mob mob) {
+    public static @Nullable UUID masterOf(Mob mob) {
         if (MobFriends.isFriendMob(mob)) return MobFriends.ownerId(mob);
         if (HelpingHand.isHelping(mob)) return HelpingHand.ownerOf(mob);
         LivingEntity owner = Betrayal.ownerOf(mob);

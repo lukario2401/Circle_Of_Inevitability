@@ -215,6 +215,10 @@ final class CrystalBall {
                 silent(player, sl, "The stars do not see " + typed + (found == null ? "." : " in this world."));
                 return;
             }
+            if (found.entity() instanceof LivingEntity one && KeptSecrets.hiddenFrom(player, one)) {
+                silent(player, sl, "The stars do not see " + typed + ".");
+                return;
+            }
             boolean lies = lies(player, found.entity());
             Vec3 at = lies ? Interference.seems(found.entity()) : found.at();
             Spells.tell(player, Component.literal(found.name() + " is " + away(player, found.level(), at) + "."));

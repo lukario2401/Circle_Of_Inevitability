@@ -218,6 +218,14 @@ public final class ModItems {
     public static final RegistryObject<Item> PRIMOGENITOR_EGG = ITEMS.register("primogenitor_egg", () ->
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorEggItem(good("primogenitor_egg").stacksTo(1)));
 
+    // Door pathway, key 6: a power in a drop of glass, on an arrow, and a creature that is a toy
+    public static final RegistryObject<Item> STAR_CHARM = ITEMS.register("star_charm", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.StarCharmItem(good("star_charm").stacksTo(1)));
+    public static final RegistryObject<Item> STAR_ARROW = ITEMS.register("star_arrow", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.StarArrowItem(good("star_arrow").stacksTo(1)));
+    public static final RegistryObject<Item> DOOR_TOY = ITEMS.register("door_toy", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorToyItem(good("door_toy").stacksTo(1)));
+
     private static Item.Properties good(String name) {
         return properties(name).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable("tooltip.circle_of_inevitability." + name))));

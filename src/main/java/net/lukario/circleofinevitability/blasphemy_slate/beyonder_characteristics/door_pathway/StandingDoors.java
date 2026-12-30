@@ -48,7 +48,7 @@ public final class StandingDoors {
     private static final Passages.Kind FAR_DOOR = Passages.kind(FAR).lasts(FAR_LASTS).most(owner -> 1)
             .carries((door, one) -> !(one instanceof LivingEntity body) || !Spells.isEnemy(door.owner, body)).onPass(StandingDoors::passed).look(farLook());
 
-    private static Passages.Look farLook() {
+    static Passages.Look farLook() {
         return new Passages.Look() {
             @Override public void stands(Passage door) { DoorsFx.stands(eyes(door), model(door), door.at, door.yaw, door.ticksLeft(), door.tag); }
             @Override public void swings(Passage door) { DoorsFx.swings(eyes(door), model(door), door.at, door.yaw, door.ticksLeft(), door.tag); }

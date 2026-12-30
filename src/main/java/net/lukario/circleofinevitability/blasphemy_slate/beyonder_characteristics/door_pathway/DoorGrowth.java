@@ -28,6 +28,7 @@ final class DoorGrowth {
     static {
         replication();
         space();
+        secrets();
         // key 1
         GROWTH.grow("keyhole", "Keyhole")
                 .at(8, "A trick from the last 4 seconds rides along: frost slows, fire burns, a shock jumps to one more.")
@@ -168,6 +169,50 @@ final class DoorGrowth {
         // nothing above these
         GROWTH.grow("replicate_yourself", "Replicate Yourself");
         GROWTH.grow("replicate_an_authority", "Replicate an Authority");
+    }
+
+    private static void secrets() {
+        GROWTH.grow("worms_of_star", "Worms of Star").at(3, "They rest for 8 minutes.").at(2, "6 minutes, and half of your health comes back.").at(1, "4 minutes.").at(0, "2 minutes, and all of your health.");
+        GROWTH.grow("starry_eyes", "Starry eyes").at(2, "At once, and you see in every dark.");
+        GROWTH.grow("conceal_a_place", "Conceal a Place")
+                .at(3, "12 blocks, and your hidden half walks along with you.")
+                .at(2, "You can hide a building: 24 blocks for 10 minutes.")
+                .at(1, "Time runs twice as fast for your side inside it: wounds, bars and effects mend twice as fast.")
+                .at(0, "64 blocks for as long as you like: maps are blank there.");
+        GROWTH.grow("concealed_room", "Concealed Room")
+                .at(3, "24 by 24, with windows that look out at your Coordinates.")
+                .at(2, "A Hostel: a hall and eight rooms for friends. Sealed artifacts are quiet there.")
+                .at(1, "48 by 48 under an open sky of stars. Crops grow there. You also find the Doors of other rooms.")
+                .at(0, "128 by 128, a small world of its own. Another World can bring it out around you.");
+        GROWTH.grow("keep_a_secret", "Keep a Secret")
+                .at(3, "Up to five people or things at once.")
+                .at(2, "A dome of dark glass closes around you for 15 seconds as well: no sound, no aura and no curse comes in.")
+                .at(1, "Whoever tries to find out goes blind for 5 seconds, and you know who it was.")
+                .at(0, "What happened can be a secret: nobody finds the chest, or whoever did it.");
+        GROWTH.grow("transfiguration", "Transfiguration")
+                .at(3, "12 Doors, and when one breaks while you sneak you slip 6 blocks away.")
+                .at(2, "20 Doors, and you cast Keyhole and tricks out of them.")
+                .at(1, "40 Doors, and a broken one slams on whoever broke it: 15 damage.")
+                .at(0, "Doors without end, and you can do everything meanwhile.");
+        GROWTH.grow("star_charm", "Star Charm")
+                .at(3, "Brown pages too.")
+                .at(2, "Two pages in one charm.")
+                .at(1, "Black pages.")
+                .at(0, "It costs no health.");
+        GROWTH.grow("mythical_form", "Mythical Form")
+                .at(3, "5 blocks tall, in a mantle of Doors. Every 4 seconds one of them sends a Keyhole at the nearest enemy, and you hear everything that moves within 64 blocks.")
+                .at(2, "8 blocks tall. Three Keyholes at a time, and creatures that look at you flee or fight each other.")
+                .at(1, "12 blocks tall, with nine planets. Nothing can jump or fly within 16 blocks of you, and shots curve away.")
+                .at(0, "20 blocks tall. Every 5 seconds one more lock opens in every enemy within 48 blocks, and only every third blow finds a Door that is open.");
+        GROWTH.grow("turn_into_a_toy", "Turn into a Toy")
+                .at(1, "A toy you set down again fights for you for a minute.")
+                .at(0, "64 blocks fit into a globe, and you can have three.");
+        GROWTH.grow("symbolization", "Symbolization")
+                .at(1, "Friends you touch come along.")
+                .at(0, "You can cast meanwhile.");
+        // nothing above these
+        GROWTH.grow("strike_out_a_name", "Strike Out a Name");
+        GROWTH.grow("conceptualize", "Conceptualize");
     }
 
     private static void space() {

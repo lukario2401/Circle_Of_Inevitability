@@ -26,13 +26,13 @@ public final class DoorGuide {
         lock(cards, Authority.POSITION, "The Crystal Ball, Flash, Loud Noise, Lost, Same Place", "It shows through walls, your Keyhole bends to it, and the Slam goes along with it.");
         lock(cards, Authority.REPLICATION, "Record, reading a page or using a power on it, the people and scenes you bring", "The next power it uses writes itself into your book.");
         lock(cards, Authority.SPACE, "Gas Transfer, Object Manipulation, the Invisible Hand, most of key 5, or striking an image of you", "It cannot teleport, dash or leap.");
-        lock(cards, Authority.CONCEALMENT, "Black Screen, Fog", "Nobody can heal, shield or strengthen it.");
-        lock(cards, Authority.CONCEPTUALIZATION, "Key 6", "A fifth of its blows go through you like smoke.");
+        lock(cards, Authority.CONCEALMENT, "Black Screen, Fog, Conceal a Place, Strike Out a Name", "Nobody can heal, shield or strengthen it.");
+        lock(cards, Authority.CONCEPTUALIZATION, "Transfiguration, Turn into a Toy, Conceptualize, or striking your Mythical Form", "A fifth of its blows go through you like smoke.");
         lock(cards, Authority.SEALS, "Freezing, Tumble", "It moves and strikes a fifth slower.");
         cards.add(card("The seven locks", "All of them", "slam_the_door", "Each open lock makes everything you do 6% stronger. Three are control. Seven leave it helpless for a moment.",
                 "Slam the Door bangs them all shut at once, and that is where the damage is. On you they work the same way: a bucket of milk shuts them.", 9));
         for (Key key : List.of(new Key("Door", 1, DoorPathway.DOOR_KEY), new Key("The Magician's tricks", 2, DoorPathway.TRICKS_KEY), new Key("Position", 3, DoorPathway.POSITION_KEY),
-                new Key("Replication", 4, DoorPathway.REPLICATION_KEY), new Key("Space", 5, Space.KEY)))
+                new Key("Replication", 4, DoorPathway.REPLICATION_KEY), new Key("Space", 5, Space.KEY), new Key("Concealment and Conceptualization", 6, Secrets.KEY)))
             for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, DoorPathway.DOES.getOrDefault(entry.key(), ""), DoorGrowth.GROWTH.all(entry.key())));
         for (Acts.Pair pair : Acts.PAIRS)
             cards.add(card("Acts", pair.act().title, "act_" + pair.act().id, Tricks.named(pair.first()).name() + ", then " + Tricks.named(pair.then()).name() + " within 4 seconds. " + pair.text(), "The second one costs half. " + DoorGrowth.GROWTH.all("acts"), 8));
@@ -48,6 +48,8 @@ public final class DoorGuide {
         passive(cards, 7, "ask_what_next", "Premonition", "A star glints on the side a blow will come from, one second early.", "premonition");
         passive(cards, 6, "read_a_page", "Reader's eye", "Look at a Beyonder for 2 seconds, and you know their Pathway, their Sequence, how full their bar is, and which of their powers your book lacks.", "readers_eye");
         passive(cards, 5, "coordinate", "Never lost", "Your Coordinates stand on the horizon as small stars. Stepping out of a Door never hurts, however deep you were falling.", "never_lost");
+        passive(cards, 4, "ask_what_next", "Starry eyes", "Blindness, darkness, nausea and illusions break after 1 second, and what is invisible glimmers.", "starry_eyes");
+        passive(cards, 4, "star_charm", "Worms of Star", "Your body is made of them. Only a quarter of an attack on your mind is left. A blow that would kill you scatters them, and they gather at your nearest standing Door with 30% of your health. Without a Door there is no return. Then they rest for 10 minutes.", "worms_of_star");
         return new AbilityGuide("Door", cards);
     }
 

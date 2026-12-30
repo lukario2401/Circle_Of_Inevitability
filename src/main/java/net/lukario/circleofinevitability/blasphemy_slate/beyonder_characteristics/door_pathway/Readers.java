@@ -50,7 +50,7 @@ final class Readers {
     }
 
     /** From Sequence 4 on through every disguise. */
-    static boolean reads(ServerPlayer player, LivingEntity one) { return DoorPathway.isDoor(player, 4) || !Interference.covers(one) && !Concealment.isHidden(one); }
+    static boolean reads(ServerPlayer player, LivingEntity one) { return !KeptSecrets.hiddenFrom(player, one) && (DoorPathway.isDoor(player, 4) || !Interference.covers(one) && !Concealment.isHidden(one)); }
 
     private static void shows(ServerPlayer player, LivingEntity one) { FormsFx.readersEye(player, one, Beyonders.pathwayOf(one).toLowerCase(Locale.ROOT).replace(' ', '_')); }
 

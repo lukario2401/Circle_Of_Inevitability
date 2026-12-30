@@ -310,6 +310,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A place that looks different to everybody in it: other ground, trees, plants, sky and water, and no block is touched | [`Scenery`](#scenery-a-place-that-looks-different) | `combat/` |
 | Can this block be shown in place of that one without anybody falling through or getting stuck | `Scenery.sameToTheTouch(real, seen)` | `combat/` |
 | A place that is a world of its own: who is inside and who is outside do not see, find, strike or hunt each other | [`Seclusion`](#seclusion-a-world-of-its-own) | `combat/` |
+| Small places outside of the world that stay for good: a room behind a door, the inside of a bottle | [`Pocket`](#pocket-and-transplant-places-outside-of-the-world) | `combat/` |
+| Two pieces of the world change places, chests and creatures too: a place into a bottle and out again | [`Transplant`](#pocket-and-transplant-places-outside-of-the-world) | `combat/` |
+| What a world remembers about somebody while they are away | `OwnerNotes.of(server, "my_rooms", owner)`, `put(...)` | `combat/` |
 | An egg somebody lays somewhere and comes back out of when they are killed: a phoenix nest, a spare body, a phylactery. It has health, and enemies can break it | [`Hatchery`](#hatchery-an-egg-to-come-back-from) | `combat/` |
 | Whoever should be dead stays on their feet for a few more seconds, and lives if somebody heals them in that time (a last stand, a surgeon's work, a rage that does not notice) | [`StandsOn`](#standson-dead-but-still-on-their-feet) | `status/` |
 | A second pool next to spirituality for a Pathway (life, blood, faith, heat): a cap by Sequence, a counter by the hotbar, what fills it, how it leaks, what pays when it is empty | [`Reserve`](#reserve-a-second-pool) | `combat/` |
@@ -7645,6 +7648,32 @@ static AbilityWheel.Result dream(ServerPlayer player, ServerLevel sl) {
 ```
 
 Both end by themselves when their owner dies, leaves or changes world. Neither is saved. Used by the Chaos Primogenitor's Paramita (`PrimogenitorParamita`).
+
+**Only for those you name.** A hidden half of a place, while everybody else walks through the empty one:
+
+```java
+Seclusion half = Seclusion.at(spot, 6).of(friends).silent().lasts(600);   // they are apart from everybody else, wherever those stand
+half.follows(caster).knownTo(one -> ...).unmapped();                       // walks along; who may cross it all the same; maps stay blank there
+half.open(caster, sl, "my_pathway_hidden");
+half.join(one);    half.drop(one);    half.has(one);    Seclusion.find(caster, name);
+Scenery.at(Scenery.look().nothing(), spot, 24).depth(0).seenBy(one -> !half.has(one)).open(caster, sl, "gone");   // and what is built there is not seen
+```
+
+The Door Pathway's Conceal a Place (`door_pathway/Concealing`) is the example.
+
+## Pocket and Transplant: places outside of the world
+
+```java
+BlockPos middle = Pocket.of(server, "my_room/" + player.getUUID());    // always the same place for that name
+ServerLevel pockets = Pocket.level(server);                            // a world of air under the stars, saved like any other
+Pocket.at(level, spot);                                                // the name of the pocket somebody stands in, or null
+
+Transplant.of(sl, spot, pockets, middle, 12)                           // a ball of 12 blocks here for the ball there
+        .takes(one -> one != caster).onDone(() -> ...).start(caster);  // false: they may not change blocks here
+Transplant.of(pockets, middle, sl, crater, 12).fillsOnly(pos -> true).start(null);   // only into air
+```
+
+A pocket is empty: build its floor, and put back whoever falls out. A `Transplant` waits until everybody who lives in both places has been read from the disk, then changes some thousand blocks a tick. Note what belongs to it in `onDone`: a server that stops before it has begun forgets it. The game tests' server does not know the world of pockets and uses the End, far out. Examples: `door_pathway/Rooms` and `Globes`.
 
 ## Coach: a vehicle with seats
 

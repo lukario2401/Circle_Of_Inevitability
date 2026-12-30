@@ -3,7 +3,7 @@
   "minVersion": "0.8.7",
   "package": "net.lukario.circleofinevitability.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["DoorHiddenPushMixin", "DoorHiddenTriggerMixin", "BlackEmperorAnvilMixin", "BlackEmperorBedMixin", "BlackEmperorKeepsMixin", "GameTestInfoMixin"],
+  "mixins": ["DoorHiddenPushMixin", "DoorHiddenTriggerMixin", "BlackEmperorAnvilMixin", "BlackEmperorBedMixin", "BlackEmperorKeepsMixin", "GameTestInfoMixin", "HiddenOnMapsMixin"],
   "client": ["CameraMixin", "CameraPickMixin", "MouseHandlerMixin", "MinecraftResizeMixin", "PlayerDissolveMixin", "ArmorDissolveMixin",
     "DoorHiddenSprintMixin", "WornLookModelMixin", "WornLookArmorMixin", "WornLookLayerAccess", "HeldPoseMixin", "RavenousSprintMixin"],
   "injectors": { "defaultRequire": 1 }

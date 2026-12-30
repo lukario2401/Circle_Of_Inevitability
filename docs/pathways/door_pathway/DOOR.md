@@ -4,7 +4,7 @@ Every living thing is shut with seven locks. You open them one after the other, 
 
 Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DoorGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built so far: keys 1 to 5**, the locks, the standing Doors and what works by itself at those Sequences. Keys 6 and 7, the forms, the potions, the ritual and the Uniqueness follow.
+**Built so far: keys 1 to 6**, the Mythical Forms, the locks, the standing Doors and what works by itself at those Sequences. Key 7, the Permissions, the potions, the ritual and the Uniqueness follow.
 
 ## Built
 
@@ -19,8 +19,9 @@ Play it: `/beyonder pathway @s "Door"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 3, Position (7): Slam the Door, Crystal Ball, Interference, Dimension Sight (2), Star Key, Exchange, Same Place, Lost (1), Where It Was, Where It Will Be, Where Its Mind Is (0) | `Slam`, `CrystalBall`, `Trails`, `Interference`, `Veils`, `StarKey`, `Places`, `Times` |
 | Key 4, Replication (6): Record, Read a Page (6), Copy a State (4), Replicate a Power, a Person, a Scene (2), Yourself, an Authority (0) | `Recording`, `Book`, `Reading`, `Deeds`, `States`, `Replicas`, `Scenes`, `Kept` |
 | Key 5, Space (5): Blink, Traveler's Door, Coordinate, Invisible Hand (5), Exile (4), Space Tearing, Wander (3), Make Them Wander (2), Nine Planets (1), Collapse, Another World, Everywhere (0) | `Space`, `Blink`, `Travels`, `Hands`, `ExileDoors`, `Rifts`, `Wander`, `Crowds`, `Planets`, `AnotherWorld`, `Everywhere` |
+| Key 6, Concealment and Conceptualization (4): Conceal a Place, Concealed Room, Keep a Secret, Transfiguration, Star Charm, Mythical Form (4), Turn into a Toy, Symbolization (2), Strike Out a Name, Conceptualize (0) | `Secrets`, `Concealing`, `Rooms`, `KeptSecrets`, `Nameless`, `Changes`, `Charms`, `MythicalForms`, `Toys`, `Globes` |
 | Coordinates: places with a name, from Sequence 5 on: 4, 8, 16, 32 and any number from 1 on | `Coordinates` |
-| By itself: Hard to keep, Audience, Premonition, Reader's eye, Never lost | `DoorPassives`, `Readers`, `Travels` |
+| By itself: Hard to keep, Audience, Premonition, Reader's eye, Never lost, Starry eyes, Worms of Star | `DoorPassives`, `Readers`, `Travels`, `Worms` |
 | Beyonder mobs | `DoorMobs` |
 | The page in the guide | `DoorGuide` |
 
@@ -33,10 +34,10 @@ Each opener has locks of their own in a victim. A lock stays open 15 seconds, 10
 | Door | Armour and shields count a third less against you | Keyhole, Wind, Electric Shock, Ignition |
 | Position | They show through walls, the Slam follows them, the Keyhole bends to them | Flash, Loud Noise, Crystal Ball |
 | Space | They cannot teleport | A walk through your Door, Gas Transfer, Object Manipulation, Escape Trick, an image of you that is struck, nearly all of key 5 |
-| Concealment | Nobody can heal or strengthen them | Black Screen, Fog, Dreams |
+| Concealment | Nobody can heal or strengthen them | Black Screen, Fog, Dreams, Conceal a Place |
 | Seals | They move and strike a fifth slower | Freezing, Tumble |
 | Replication | The next power they use writes itself into your book, and that one alone | Record, a page or a power used on them, a Person, a Scene. Every Keyhole at Sequence 0 opens the next lock; Open Everything opens all |
-| Conceptualization | A fifth of their blows go through you | The same, until key 6 |
+| Conceptualization | A fifth of their blows go through you | Whoever breaks a Door of your Transfiguration or strikes your Mythical Form by hand, Turn into a Toy, Conceptualize |
 
 Three are control. Seven, wide open: they are helpless and the Slam does half as much again.
 
@@ -198,6 +199,47 @@ The Historical Void stays shut.
 | No hurry | Enemies move and cast at half speed. |
 | No end | What you do happens twice. |
 
+## Key 6: Concealment and Conceptualization
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| Conceal a Place | 4 | 9000 | Around you: 6 blocks for 30 seconds, and nobody outside sees, hears or reaches you. Around an enemy within 24 blocks: it is alone in the hidden half for 10 seconds, players 6, bosses 4, and you strike it all the same. The key ends yours, free |
+| Concealed Room | 4 | 7000 | A Door on the wall you look at leads into your own room. Not within 10 seconds of being struck. Inside, the key or the Door in the corner leads back out |
+| Keep a Secret | 4 | 8000 | You, or whoever you look at, for 10 minutes: no crystal ball, sense or reader's eye finds them. Chat within 16 blocks of you stays there, everybody else reads small stars. At 0 also a chest you look at |
+| Strike Out a Name | 0 | 58000 | 30 seconds, players and bosses 15: no healing, no help, no servants, no name tag, no summons |
+| Transfiguration | 4 | 11000 | 8 seconds. Each hit breaks a Door instead of reaching you: 8, 12, 20, 40, then no end. You walk, but neither strike nor cast |
+| Star Charm | 4 | 10000 and 4 health | A page of the book becomes a charm for anybody, once, or an arrow. Sneak chooses the page and which of the two |
+| Mythical Form | 4 | 13000, then two thirds of what you regain | Until you end it (the key, free) or the bar is empty |
+| Turn into a Toy | 2 | 27000 | Needs control. A creature for 20 seconds, players and bosses 8. Or a place 24 blocks wide goes into a snow globe |
+| Symbolization | 2 | 24000 | 10 seconds: you fly fast and through walls, nothing by hand or shot reaches you, and every enemy you fly through has one more lock open |
+| Conceptualize | 0 | 66000 | Yourself: 20 seconds, only another god's abilities hurt. Them: every enemy within 24 blocks for 8 seconds, players and bosses 4, and what strikes one strikes all |
+
+**The Concealed Room** is always the same place. What stands in it is saved with the world, and so is whose guest room is whose. Its own walls cannot be broken, and nothing in it is lost when it grows.
+
+| Sequence | The room |
+|---|---|
+| 4 | 16 by 16 |
+| 3 | 24 by 24, with windows: use the glass, and it shows one of your Coordinates |
+| 2 | A Hostel: a hall and eight rooms for friends. Sealed artifacts are quiet in it |
+| 1 | 48 by 48 under the stars. Crops grow |
+| 0 | 128 by 128. In the list of Another World you can have it come out around you |
+
+**The Mythical Forms.** Each keeps what the ones before it could do.
+
+| Sequence | Tall | What it adds |
+|---|---|---|
+| 4 | 3 | You fly slowly and take 30% less. Whoever strikes you by hand has a lock opened, Conceptualization first |
+| 3 | 5 | Every 4 seconds a Keyhole at the nearest enemy. You hear whatever moves within 64 blocks |
+| 2 | 8 | Three Keyholes at a time. Creatures that look at you flee or fight each other |
+| 1 | 12 | Nothing jumps or flies within 16 blocks, and shots curve away |
+| 0 | 20 | Every 5 seconds one more lock in every enemy within 48 blocks. Only every third blow reaches you |
+
+**Toys.** An ordinary creature that is your toy goes into your empty hand with a right-click. Set down within one Minecraft day it is itself again; after that it is a toy for good, and anybody can pick it up. From Sequence 1 on, any toy you set down fights for you for a minute and then is in your hands again.
+
+**Snow globes.** Look at a place and stand outside of it. Its blocks, chests and creatures go into a pocket (players too, bosses not), and there is a hole. Choose the globe in the list and look where it should stand: that is free, and the ground it takes the place of closes the hole. Whoever is in it lives in it, and steps off its edge to get out. One globe, from Sequence 0 on three, 64 blocks wide.
+
+**Worms of Star.** A blow that would kill you scatters you, and you gather at your nearest standing Door in this world: 30, 30, 50, 50 and 100% of your health, then 10, 8, 6, 4 and 2 minutes of rest. Without a Door you die. **Starry eyes** end blindness, darkness and nausea after a second, at Sequence 2 at once.
+
 ## How each ability grows
 
 **Keyhole.** *8:* A trick from the last 4 seconds rides along: frost slows, fire burns, a shock jumps to one more. *7:* It bends up to 45 degrees toward whoever's Position lock is open, around a corner too. *6:* Every third ray comes twice. *5:* It also comes out of up to four of your standing Doors near the target, for a third of the damage each. *4:* Nobody sees it coming, no shield goes up, and creatures do not know who it was. *3:* It pins for half a second, once every 3 seconds, and goes through barriers and one wall. *2:* Three at once, each on another enemy. *1:* No aim and no line of sight, anywhere within 64 blocks. *0:* Every ray opens one more of the seven locks.
@@ -292,6 +334,26 @@ The Historical Void stays shut.
 
 **Never lost.** *3:* Your friends see the stars too. *1:* No maze and no darkness confuses you.
 
+**Worms of Star.** *3:* They rest for 8 minutes. *2:* 6 minutes, and half of your health comes back. *1:* 4 minutes. *0:* 2 minutes, and all of your health.
+
+**Starry eyes.** *2:* At once, and you see in every dark.
+
+**Conceal a Place.** *3:* 12 blocks, and your hidden half walks along with you. *2:* You can hide a building: 24 blocks for 10 minutes. *1:* Time runs twice as fast for your side inside it: wounds, bars and effects mend twice as fast. *0:* 64 blocks for as long as you like: maps are blank there.
+
+**Concealed Room.** *3:* 24 by 24, with windows that look out at your Coordinates. *2:* A Hostel: a hall and eight rooms for friends. Sealed artifacts are quiet there. *1:* 48 by 48 under an open sky of stars. Crops grow there. You also find the Doors of other rooms. *0:* 128 by 128, a small world of its own. Another World can bring it out around you.
+
+**Keep a Secret.** *3:* Up to five people or things at once. *2:* A dome of dark glass closes around you for 15 seconds as well: no sound, no aura and no curse comes in. *1:* Whoever tries to find out goes blind for 5 seconds, and you know who it was. *0:* What happened can be a secret: nobody finds the chest, or whoever did it.
+
+**Transfiguration.** *3:* 12 Doors, and when one breaks while you sneak you slip 6 blocks away. *2:* 20 Doors, and you cast Keyhole and tricks out of them. *1:* 40 Doors, and a broken one slams on whoever broke it: 15 damage. *0:* Doors without end, and you can do everything meanwhile.
+
+**Star Charm.** *3:* Brown pages too. *2:* Two pages in one charm. *1:* Black pages. *0:* It costs no health.
+
+**Mythical Form.** *3:* 5 blocks tall, in a mantle of Doors. Every 4 seconds one of them sends a Keyhole at the nearest enemy, and you hear everything that moves within 64 blocks. *2:* 8 blocks tall. Three Keyholes at a time, and creatures that look at you flee or fight each other. *1:* 12 blocks tall, with nine planets. Nothing can jump or fly within 16 blocks of you, and shots curve away. *0:* 20 blocks tall. Every 5 seconds one more lock opens in every enemy within 48 blocks, and only every third blow finds a Door that is open.
+
+**Turn into a Toy.** *1:* A toy you set down again fights for you for a minute. *0:* 64 blocks fit into a globe, and you can have three.
+
+**Symbolization.** *1:* Friends you touch come along. *0:* You can cast meanwhile.
+
 ## Two presses
 
 Exchange, Same Place and Where It Will Be take two presses: the first marks (free), the second acts and is paid. At Sequence 0 Same Place marks up to six: press at nobody, or at a wall, to bring them together. The Star Key is paid when the stars have found the thing, and the next press opens the Door there. Gas Transfer takes a cloud with the first press and puts it down with the second. Pressing Peephole, Dimension Sight or your own mind again always ends them, and that is free.
@@ -300,7 +362,7 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 `doorOpensOthers` in the config, off: Door Opening does not touch the locks of other players and only keeps creatures out.
 
-`doorScenesMoveBlocks` in the config, off: Replicate a Scene can take you to a place, but not bring one here.
+`doorScenesMoveBlocks` in the config, off: Replicate a Scene can take you to a place, but not bring one here, no place goes into a snow globe, and Another World does not bring out your room.
 
 ## Add your own
 
@@ -320,7 +382,13 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 **More rare things out of the treasury:** `ExileDoors.RARE`.
 
-**One more ability on a key:** `add(key, id, name, sequence, price, method, text)` in `DoorPathway` (key 5: `Space`). For creatures: a line in `DoorMobs.register`.
+**One more ability on a key:** `add(key, id, name, sequence, price, method, text)` in `DoorPathway` (key 5: `Space`, key 6: `Secrets`). For creatures: a line in `DoorMobs.register`.
+
+**One more thing a Mythical Form does:** a line in `MythicalForms.second` (each second) or `struck` (a blow at it).
+
+**Another colour of page for charms:** `Charms.fits`.
+
+**Larger or other rooms:** `Rooms.plan` says which block belongs where; `WIDE` how large they are.
 
 **Strike with it:** `DoorPathway.strike(you, target, damage, through)` or `strikeTrue`, never `Spells.strike`, so that the cap on a player's health holds. **Hold with it:** `DoorPathway.hold(...)` gives the ticks (0: they fell for it a moment ago), half on players and bosses. **Open a lock:** `DoorLocks.open(you, target, Authority.SPACE)`, after the damage.
 
@@ -334,4 +402,4 @@ Exchange, Same Place and Where It Will Be take two presses: the first marks (fre
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests` and `DoorSpaceGameTests` play keys 4 and 5, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.
+`./gradlew runGameTestServer -PonlyTests=door_pathway_*`. `DoorKeysGameTests` casts every ability at every Sequence and checks the numbers, `DoorReplicationGameTests`, `DoorSpaceGameTests` and `DoorSecretsGameTests` play keys 4 to 6, `DoorModelGameTests` the models. A new trick, step or ability is cast by `door_pathway_keys_everything_at_*` without a line of yours.
