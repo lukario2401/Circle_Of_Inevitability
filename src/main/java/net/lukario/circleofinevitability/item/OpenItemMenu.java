@@ -40,6 +40,11 @@ public abstract class OpenItemMenu extends AbstractContainerMenu {
         this.ownSlot.set(ownSlot);
     }
 
+    /** The opened item as this side knows it, the client too. Empty if it is not in an inventory slot there. */
+    protected final ItemStack openedIn(Inventory inventory) {
+        return !opened.isEmpty() || ownSlot.get() == NOT_IN_INVENTORY ? opened : inventory.getItem(ownSlot.get());
+    }
+
     /** The player's inventory, with its first row at this y. */
     protected final void addInventory(Inventory inventory, int y) {
         ownSlots = slots.size();

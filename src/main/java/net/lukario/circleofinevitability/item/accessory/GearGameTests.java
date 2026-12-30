@@ -3,12 +3,14 @@ package net.lukario.circleofinevitability.item.accessory;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Headshot;
 import net.lukario.circleofinevitability.combat.TestKit;
+import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.backpack.BackpackItem;
 import net.lukario.circleofinevitability.item.backpack.BackpackMenu;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.Devoured;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayBullets;
+import net.lukario.circleofinevitability.item.revolver.ReloadOrder;
 import net.lukario.circleofinevitability.item.revolver.RevolverItem;
 import net.lukario.circleofinevitability.item.revolver.RevolverRound;
 import net.lukario.circleofinevitability.item.revolver.SpecialBullet;
@@ -54,6 +56,7 @@ public final class GearGameTests {
         FUNCTIONS.register("gear_bullet_child", () -> GearGameTests::bulletChild);
         FUNCTIONS.register("gear_headshot", () -> GearGameTests::headshot);
         FUNCTIONS.register("gear_cylinder", () -> GearGameTests::cylinder);
+        FUNCTIONS.register("gear_order", () -> GearGameTests::order);
         FUNCTIONS.register("gear_reload", () -> GearGameTests::reload);
     }
 
@@ -350,6 +353,69 @@ public final class GearGameTests {
         p.getInventory().setItem(p.getInventory().getSelectedSlot(), ItemStack.EMPTY);
         p.containerMenu.clicked(0, 0, ContainerInput.QUICK_MOVE, p);
         h.assertTrue(p.getInventory().countItem(burst) == 1 && !p.containerMenu.stillValid(p), "Gone from its place: it shuts, and gives nothing");
+        h.succeed();
+    }
+
+    /** One finished reload out of the inventory: what is in the gun then. */
+    private static List<net.minecraft.world.item.Item> reloaded(ServerPlayer p, ItemStack gun, ItemStack... carried) {
+        p.getInventory().clearContent();
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        for (int i = 0; i < carried.length; i++) p.getInventory().setItem(9 + i, carried[i]);
+        for (int i = 0; i < 7; i++) {                 // each tick of the gun with the next round due
+            gun.set(ModDataComponents.REVOLVER_RELOADING.get(), true);
+            gun.set(ModDataComponents.REVOLVER_NEXT_ROUND.get(), 0L);
+            gun.getItem().inventoryTick(gun, p.level(), p, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        }
+        return RevolverItem.loaded(gun);
+    }
+
+    /** The preferred order: followed exactly with the bullets for it, bent when some are missing, and nothing in the gun is lost. */
+    private static void order(GameTestHelper h) {
+        ServerPlayer p = TestKit.player(h, "gear-order");
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        var plain = ModItems.REVOLVER_BULLET.get();
+        var drink = ModItems.LIFE_DRINKING_BULLET.get();
+        var burst = ModItems.IMPLOSION_BULLET.get();
+        var any = Items.AIR;
+        ItemStack gun = new ItemStack(RevolverItem.ITEMS.get(0).get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        RevolverItem.openCylinder(p, p.getInventory().getSelectedSlot());
+        ((net.lukario.circleofinevitability.item.revolver.CylinderMenu) p.containerMenu).setOrder(p, List.of(burst, plain, drink, plain, burst, Items.DIRT, drink));
+        p.closeContainer();
+        h.assertTrue(ReloadOrder.of(gun).equals(List.of(burst, plain, drink, plain, burst, any)), "Saved, dirt is no bullet: " + ReloadOrder.of(gun));
+
+        var got = reloaded(p, gun, new ItemStack(plain, 10), new ItemStack(drink, 5), new ItemStack(burst, 5));
+        h.assertTrue(got.equals(List.of(burst, plain, drink, plain, burst, plain)), "As asked: " + got);
+        h.assertTrue(p.getInventory().countItem(plain) == 7 && p.getInventory().countItem(drink) == 4 && p.getInventory().countItem(burst) == 3, "Each used up once");
+
+        gun.set(ModDataComponents.REVOLVER_LOADED.get(), List.of(drink, plain, burst, plain));       // two were fired
+        gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), 4);
+        got = reloaded(p, gun, new ItemStack(plain, 10), new ItemStack(burst, 5));
+        h.assertTrue(got.equals(List.of(burst, plain, drink, plain, burst, plain)), "Topped up to the same order: " + got);
+
+        gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), 0);
+        got = reloaded(p, gun, new ItemStack(drink, 3), new ItemStack(plain, 10));
+        h.assertTrue(got.equals(List.of(plain, plain, drink, plain, plain, drink)), "No Implosion: plain ones there: " + got);
+
+        gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), 0);
+        got = reloaded(p, gun, new ItemStack(burst, 1), new ItemStack(drink, 1));
+        h.assertTrue(got.equals(List.of(burst, drink)), "Two bullets only: " + got);
+
+        ReloadOrder.set(gun, java.util.Collections.nCopies(6, plain));
+        got = reloaded(p, gun, new ItemStack(plain, 10));
+        h.assertTrue(got.equals(List.of(plain, plain, plain, plain, burst, drink)) && p.getInventory().countItem(plain) == 6, "What was in it stays: " + got);
+
+        ReloadOrder.set(gun, List.of(any));
+        h.assertFalse(ReloadOrder.isSet(gun), "Cleared");
+        gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), 0);
+        got = reloaded(p, gun, new ItemStack(drink, 1), new ItemStack(plain, 2), new ItemStack(burst, 9));
+        h.assertTrue(got.equals(List.of(drink, plain, plain, burst, burst, burst)), "Without an order, as they are carried: " + got);
+
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        ReloadOrder.set(gun, List.of(drink, burst));
+        gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), 0);
+        got = reloaded(p, gun);
+        h.assertTrue(got.equals(List.of(drink, burst, plain, plain, plain, plain)), "In creative every kind is at hand: " + got);
         h.succeed();
     }
 

@@ -70,6 +70,11 @@ public final class ModDataComponents {
             DATA_COMPONENTS.register("revolver_loaded", () -> DataComponentType.<List<net.minecraft.world.item.Item>>builder()
                     .persistent(net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec().listOf())
                     .networkSynchronized(ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM).apply(ByteBufCodecs.list())).build());
+    /** The bullet wanted in each chamber, air = any (item/revolver/ReloadOrder). */
+    public static final RegistryObject<DataComponentType<List<net.minecraft.world.item.Item>>> REVOLVER_ORDER =
+            DATA_COMPONENTS.register("revolver_order", () -> DataComponentType.<List<net.minecraft.world.item.Item>>builder()
+                    .persistent(net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec().listOf())
+                    .networkSynchronized(ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM).apply(ByteBufCodecs.list())).build());
     public static final RegistryObject<DataComponentType<Boolean>> REVOLVER_RELOADING =
             DATA_COMPONENTS.register("revolver_reloading", () -> DataComponentType.<Boolean>builder()
                     .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());

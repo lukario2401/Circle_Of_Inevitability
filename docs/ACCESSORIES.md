@@ -62,6 +62,7 @@ Another tier: its rows in `BackpackItem.ROWS`, its name, item model and worn mod
 
 Right click fires, sneak + right click (or an empty gun) reloads. Bullets come from the inventory, then from the worn backpack.
 By hand: right click the gun in the inventory to open its cylinder (`CylinderMenu`), one bullet for each chamber, fired from 1 on;
+the "Order" button there sets which bullet each chamber should get at a reload (`ReloadOrder`; every item in `revolver_ammo` is listed by itself);
 or right click the gun with bullets on the cursor to put one in behind the others. Another item that opens like this or like the
 backpack: extend `item/OpenItemMenu`, which locks the opened item in its place and shuts when it is gone.
 Bullets in the off hand are loaded first, so holding a kind there chooses it; kinds can be mixed and are fired in the order they

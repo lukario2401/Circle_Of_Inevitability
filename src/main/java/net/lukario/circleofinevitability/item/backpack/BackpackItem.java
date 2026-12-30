@@ -135,6 +135,12 @@ public final class BackpackItem extends Item implements Accessory {
         return pack.getItem() instanceof BackpackItem && contents(pack).nonEmptyItemCopyStream().anyMatch(wanted);
     }
 
+    /** Copies of what is in the backpack this player wears; empty without one. */
+    public static List<ItemStack> wornContents(Player player) {
+        ItemStack pack = Accessories.worn(player, Accessories.BACK);
+        return pack.getItem() instanceof BackpackItem ? contents(pack).nonEmptyItemCopyStream().toList() : List.of();
+    }
+
     static ItemContainerContents contents(ItemStack pack) {
         return pack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
     }

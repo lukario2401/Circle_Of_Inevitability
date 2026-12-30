@@ -64,6 +64,15 @@ public final class CylinderMenu extends OpenItemMenu {
         return (int) Math.round(far * (x ? Math.sin(angle) : -Math.cos(angle)));
     }
 
+    public ItemStack gun() {
+        return openedIn(player.getInventory());
+    }
+
+    /** On the server: the order its owner wants reloads to follow. */
+    public void setOrder(ServerPlayer by, List<Item> order) {
+        if (stillValid(by)) ReloadOrder.set(opened, order);
+    }
+
     @Override
     public void removed(Player player) {
         super.removed(player);
