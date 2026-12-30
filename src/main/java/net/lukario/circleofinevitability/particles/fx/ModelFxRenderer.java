@@ -323,10 +323,10 @@ public final class ModelFxRenderer {
      */
     private static void drawModel(VertexConsumer consumer, TextureAtlas atlas, Drawn d, float r, float g, float b, float a,
                                   int light, float inflate, float flatU, float flatV) {
-        List<ModelFxModels.Quad> quads = d.model().quads();
-        List<ModelFxModels.Quad> toward = null;
+        ModelFxModels.Model quads = d.model();
+        ModelFxModels.Model toward = null;
         if (d.next() != null) {
-            toward = d.next().quads();
+            toward = d.next();
             if (toward.size() != quads.size()) {
                 // the two frames are not made of the same faces: no gliding, show the nearer one
                 if (d.blend() >= 0.5f) quads = toward;
@@ -334,7 +334,7 @@ public final class ModelFxRenderer {
             }
         }
         for (int i = 0; i < quads.size(); i++) {
-            drawQuad(consumer, atlas, quads.get(i), toward == null ? null : toward.get(i), d.blend(), d.mirrored(),
+            drawQuad(consumer, atlas, quads, toward, i, d.blend(), d.mirrored(),
                     d.pose(), d.normal(), d.fx().isUnshaded(), r, g, b, a, light, inflate, flatU, flatV);
         }
     }
@@ -343,18 +343,14 @@ public final class ModelFxRenderer {
      * Puts the quad's corners and texture spots (in the atlas) into the arrays.
      * False when its texture is missing (the corners are filled in anyway, the texture spots are not).
      */
-    private static boolean corners(ModelFxModels.Quad quad, TextureAtlas atlas,
+    private static boolean corners(ModelFxModels.Model model, int face, TextureAtlas atlas,
                                    float[] x, float[] y, float[] z, float[] u, float[] v) {
-        for (int i = 0; i < 4; i++) {
-            x[i] = quad.x()[i];
-            y[i] = quad.y()[i];
-            z[i] = quad.z()[i];
-        }
-        TextureAtlasSprite sprite = atlas.getSprite(quad.texture());
+        model.corners(face, x, y, z);
+        TextureAtlasSprite sprite = atlas.getSprite(model.texture(face));
         if (sprite == atlas.missingSprite()) return false;
         for (int i = 0; i < 4; i++) {
-            u[i] = sprite.getU(quad.u()[i]);
-            v[i] = sprite.getV(quad.v()[i]);
+            u[i] = sprite.getU(model.u(face, i));
+            v[i] = sprite.getV(model.v(face, i));
         }
         return true;
     }
@@ -364,8 +360,8 @@ public final class ModelFxRenderer {
      * face cannot be read. Which corner belongs to which is found by the texture: the corner that shows the same
      * spot of the texture is the same corner of the same cube, however the cube was turned in between.
      */
-    private static boolean glideToward(ModelFxModels.Quad toward, TextureAtlas atlas, float blend) {
-        if (!corners(toward, atlas, QX, QY, QZ, QU, QV)) return false;
+    private static boolean glideToward(ModelFxModels.Model toward, int face, TextureAtlas atlas, float blend) {
+        if (!corners(toward, face, atlas, QX, QY, QZ, QU, QV)) return false;
         int shift = -1;
         for (int s = 0; s < 4 && shift != -2; s++) {
             boolean same = true;
@@ -400,20 +396,20 @@ public final class ModelFxRenderer {
         return true;
     }
 
-    private static void drawQuad(VertexConsumer consumer, TextureAtlas atlas, ModelFxModels.Quad quad,
-                                 ModelFxModels.Quad toward, float blend, boolean mirrored,
+    private static void drawQuad(VertexConsumer consumer, TextureAtlas atlas, ModelFxModels.Model model,
+                                 ModelFxModels.Model toward, int face, float blend, boolean mirrored,
                                  Matrix4f pose, Matrix3f normalMatrix,
                                  boolean unshaded, float r, float g, float b, float a, int light,
                                  float inflate, float flatU, float flatV) {
         // a face whose texture is missing is left out (an aura only needs the white texture, not the model's)
         boolean flat = !Float.isNaN(flatU);
-        boolean textured = corners(quad, atlas, PX, PY, PZ, U, V);
+        boolean textured = corners(model, face, atlas, PX, PY, PZ, U, V);
         if (!textured && !flat) return;
 
         // gliding between two frames: the face is somewhere between where it is in this frame and in the next.
         // Half way through a turn it no longer looks along the direction the model file gave it, so its normal
         // is taken from its corners as they are (the corners of a face always go round the same way).
-        boolean gliding = toward != null && textured && glideToward(toward, atlas, blend);
+        boolean gliding = toward != null && textured && glideToward(toward, face, atlas, blend);
 
         // face normal from the corners (also right for rotated cubes), pointing the way the face looks
         float e1x = PX[1] - PX[0], e1y = PY[1] - PY[0], e1z = PZ[1] - PZ[0];
@@ -422,7 +418,7 @@ public final class ModelFxRenderer {
         float ny = e1z * e2x - e1x * e2z;
         float nz = e1x * e2y - e1y * e2x;
         float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-        Direction direction = quad.direction();
+        Direction direction = model.direction(face);
         if (length < 1.0E-7f) {
             nx = direction.getStepX();
             ny = direction.getStepY();
