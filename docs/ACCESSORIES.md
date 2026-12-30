@@ -65,7 +65,8 @@ Bullets in the off hand are loaded first, so holding a kind there chooses it; ki
 were loaded. Everything in the item tag `revolver_ammo` is a bullet: `revolver_bullet`, and the Broker's `life_drinking_bullet` and
 `implosion_bullet`, which do the gun's damage and their own effect. Another special bullet: its id in that tag, and its item
 class implements `RevolverRound` (one method: what happens where it lands). Damage type `circle_of_inevitability:bullet`, a projectile to armour
-enchantments. Friends (`Spells.isFriend`) are never hit.
+enchantments. A hit in the head does 1.5x the gun's damage
+(`RevolverItem.HEADSHOT`). Friends (`Spells.isFriend`) are never hit.
 
 Another tier: a line in `TIERS`, its name, item model and a recipe (and a sound in `ModSounds.REVOLVER_FIRE`, or it uses the last one).
 

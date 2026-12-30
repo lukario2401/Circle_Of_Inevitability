@@ -2826,6 +2826,7 @@
   "tooltip.circle_of_inevitability.backpack.use": "Right click to open. Sneak + right click to put it on, then %s opens it.",
   "tooltip.circle_of_inevitability.revolver.rounds": "Loaded: %s / %s",
   "tooltip.circle_of_inevitability.revolver.stats": "%s damage, %s blocks range",
+  "tooltip.circle_of_inevitability.revolver.headshot": "Headshots deal %sx damage",
   "tooltip.circle_of_inevitability.revolver.use": "Right click to fire. Sneak + right click to reload. Bullets in the off hand are loaded first.",
   "message.circle_of_inevitability.revolver.no_ammo": "No bullets left",
   "death.attack.circle_of_inevitability.bullet": "%1$s was shot by %2$s",

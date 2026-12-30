@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.revolver;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Headshot;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.item.ModItems;
@@ -75,6 +76,9 @@ public final class RevolverItem extends Item {
 
     /** Ticks from the start of a reload until the first round is in, and from the last round until it can fire. */
     public static final int RELOAD_OPEN_TICKS = 14, RELOAD_CLOSE_TICKS = 6;
+
+    /** What a bullet in the head multiplies the gun's damage by (a special bullet's own effect stays as it is). */
+    public static final float HEADSHOT = 1.5f;
 
     public static final TagKey<Item> AMMO = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "revolver_ammo"));
     public static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE,
@@ -171,9 +175,13 @@ public final class RevolverItem extends Item {
         PacketHandler.sendToTrackingAndSelf(new CRevolverShotPacket(shooter.getId(), hand == InteractionHand.OFF_HAND, end, tier, body != null, round), shooter);
         if (body != null) {
             Entity target = body.getEntity();
+            boolean head = target instanceof LivingEntity one && Headshot.isHead(one, end);
             target.invulnerableTime = 0;                 // every bullet counts, however fast they come
-            if (target.hurtServer(sl, new DamageSource(sl.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(BULLET), shooter), stats().damage())
-                    && target instanceof LivingEntity hit) shooter.setLastHurtMob(hit);
+            if (target.hurtServer(sl, new DamageSource(sl.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(BULLET), shooter), stats().damage() * (head ? HEADSHOT : 1f))
+                    && target instanceof LivingEntity hit) {
+                shooter.setLastHurtMob(hit);
+                if (head) Headshot.show(shooter, sl, end);
+            }
         }
         if (round instanceof RevolverRound special)
             special.landed(shooter, sl, end, body != null && body.getEntity() instanceof LivingEntity hit ? hit : null);
@@ -285,6 +293,7 @@ public final class RevolverItem extends Item {
             builder.accept(Component.literal("  " + run + " x ").append(Component.translatable(rounds.get(i).getDescriptionId())).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.stats", (int) stats().damage(), (int) stats().range()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.headshot", String.valueOf(HEADSHOT)).withStyle(net.minecraft.ChatFormatting.GRAY));
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.use").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 }
