@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.client.gear.GearMesh;
 import net.lukario.circleofinevitability.client.uniqueness.HandGear;
 import net.lukario.circleofinevitability.client.uniqueness.HandPlace;
 import net.lukario.circleofinevitability.client.uniqueness.QuadMesh;
+import net.lukario.circleofinevitability.item.revolver.RevolverItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -55,6 +56,8 @@ public final class RevolverClient {
     private static final class Held {
         final int tier;
         final RevolverMotion motion;
+        /** The special bullet of the last shot, for the colour of its fire. */
+        RevolverLooks.Bullet last;
 
         Held(int tier) {
             this.tier = tier;
@@ -68,7 +71,7 @@ public final class RevolverClient {
 
     /** Client setup calls this once. */
     public static void register() {
-        for (int tier = 1; tier <= RevolverLooks.TIERS; tier++) {
+        for (int tier = 1; tier <= RevolverItem.TIERS.size(); tier++) {
             int which = tier;
             HandGear.of(stack -> RevolverLooks.tier(stack) == which)
                     .texture("textures/item/gear/revolver_" + tier + ".png")
@@ -107,9 +110,17 @@ public final class RevolverClient {
         return arms[i].motion;
     }
 
+    /** It went off with this round. */
+    static void fired(Player holder, boolean rightArm, Item round) {
+        RevolverMotion motion = motion(holder, rightArm, holder.tickCount);
+        if (motion == null) return;
+        motion.fired(holder.tickCount);
+        HELD.get(holder)[rightArm ? 0 : 1].last = RevolverLooks.bullet(round);
+    }
+
     private static void see(Held held, ItemStack stack, float age) {
-        held.motion.see(age, RevolverLooks.reloading(stack), RevolverLooks.rounds(stack),
-                RevolverLooks.opens(held.tier), RevolverLooks.perRound(held.tier), RevolverLooks.closes(held.tier));
+        held.motion.see(age, RevolverItem.reloading(stack), RevolverItem.rounds(stack),
+                RevolverItem.RELOAD_OPEN_TICKS, RevolverItem.reloadRoundTicks(held.tier), RevolverItem.RELOAD_CLOSE_TICKS);
     }
 
     @SubscribeEvent
@@ -148,7 +159,9 @@ public final class RevolverClient {
         RevolverMotion.Frame f = motion.at(age, holder.isSprinting() ? 1 : 0);
         Matrix4f place = firstPerson ? inView(f, rightArm, slim) : onArm(f, rightArm, slim);
         place.translate(FINGER.x, FINGER.y, FINGER.z).rotateX(rad(f.twirl)).translate(-FINGER.x, -FINGER.y, -FINGER.z);
-        parts(mesh.pose(), f, RevolverLooks.loaded(stack), firstPerson ? PITCH + f.pitch : 0).build(place, lit, glow);
+        List<Item> loaded = RevolverItem.loaded(stack);
+        loaded.add(RevolverLooks.next(holder));                                    // the one on its way in
+        parts(mesh.pose(), f, loaded, HELD.get(holder)[rightArm ? 0 : 1].last, firstPerson ? PITCH + f.pitch : 0).build(place, lit, glow);
     }
 
     /** In your own view, already undone from the arm that HandGear draws on. */
@@ -170,7 +183,7 @@ public final class RevolverClient {
     }
 
     /** 'lift': how far the muzzle is up, so that what hangs on the gun hangs straight down. */
-    private static GearMesh.Pose parts(GearMesh.Pose pose, RevolverMotion.Frame f, List<Item> loaded, float lift) {
+    private static GearMesh.Pose parts(GearMesh.Pose pose, RevolverMotion.Frame f, List<Item> loaded, RevolverLooks.Bullet last, float lift) {
         pose.turn("drum", 0, 0, f.drum).turn("hammer", f.hammer, 0, 0).turn("trigger", f.trigger, 0, 0).turn("crane", 0, 0, f.crane)
                 .move("ejector", 0, 0, f.ejector).turn("charm", f.swing - lift, 0, f.sideways);
         for (int i = 0; i < RevolverMotion.CHAMBERS; i++) {
@@ -183,7 +196,8 @@ public final class RevolverClient {
         int look = f.flashLook % 2;
         pose.hide("flash_" + (1 - look));
         if (f.flash <= 0) return pose.hide("flash_" + look);
-        float size = .55f + .45f * f.flash;
+        if (last != null) pose.skin("flash_" + look, "skin_flash_" + look + "_" + last.skin());
+        float size = .75f + .55f * f.flash;
         return pose.turn("flash_" + look, 0, 0, 77 * f.flashLook).scale("flash_" + look, size, size, size);
     }
 

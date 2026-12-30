@@ -232,7 +232,7 @@ public final class GearMesh {
     }
 
     /** Forgets every file on a resource reload, so that it is read again. */
-    @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static final class Reload {
         private Reload() {}
 

@@ -55,19 +55,16 @@ public final class RevolverFx {
     public static void fired(LivingEntity shooter, InteractionHand hand, Vec3 end, int tier, boolean hitEntity, Item round) {
         Level level = shooter.level();
         boolean right = RevolverClient.rightArm(shooter, hand);
-        if (shooter instanceof Player player) {
-            RevolverMotion motion = RevolverClient.motion(player, right, player.tickCount);
-            if (motion != null) motion.fired(player.tickCount);
-        }
+        if (shooter instanceof Player player) RevolverClient.fired(player, right, round);
         RevolverLooks.Look look = RevolverLooks.look(tier, round);
-        Vec3 muzzle = RevolverClient.muzzle(shooter, right, tier, 1, false);
+        boolean own = shooter == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        Vec3 muzzle = RevolverClient.muzzle(shooter, right, tier, 1, false), kicked = own ? RevolverClient.muzzle(shooter, right, tier, 1, true) : muzzle;
         Vec3 line = end.subtract(muzzle);
         double length = line.length();
         Vec3 ahead = length < .3 ? shooter.getLookAngle() : line.scale(1 / length);
-        boolean own = shooter == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
 
-        atMuzzle(level, muzzle, ahead, look, own);
-        if (length > 1.2) line(level, muzzle, end, ahead, length, look);
+        atMuzzle(level, muzzle, kicked, ahead, look, own);
+        if (length > 1.2) line(level, muzzle, ahead, length, look);
         if (hitEntity) inBody(level, end, ahead, look);
         else inBlock(level, shooter, end, ahead, look);
         SMOKING.removeIf(s -> s.shooter == shooter && s.right == right);
@@ -81,11 +78,12 @@ public final class RevolverFx {
         if (motion != null) motion.dry(player.tickCount);
     }
 
-    private static void atMuzzle(Level level, Vec3 muzzle, Vec3 ahead, RevolverLooks.Look look, boolean own) {
+    /** 'kicked': where the muzzle is a moment later, thrown up by the shot (your own view shows that at once). */
+    private static void atMuzzle(Level level, Vec3 muzzle, Vec3 kicked, Vec3 ahead, RevolverLooks.Look look, boolean own) {
         RandomSource random = level.getRandom();
         float size = look.size();
         // in your own view the cloud is thinner and thrown further, so that you still see what you shot at
-        ParticleShapes.spawn(level, GLARE.color(look.fire()).endColor(look.fire() & 0xFFFFFF).size((own ? .24f : .55f) * size), muzzle);
+        ParticleShapes.spawn(level, GLARE.color(look.fire()).endColor(look.fire() & 0xFFFFFF).size((own ? .20f : .55f) * size).endSize((own ? .06f : .12f) * size).lifetime(own ? 2 : 3), kicked);
         ParticleFx puff = POWDER.color(alpha(look.smoke(), own ? .5f : .8f)).endColor(alpha(look.smoke(), .25f)).size(.10f * size).endSize(.30f * size).lifetime(16, 14);
         for (int i = 0, n = own ? 5 : 8; i < n; i++) {
             Vec3 way = ParticleShapes.randomDirectionInCone(random, ahead, own ? 34 : 46).scale((own ? .16 : .06) + random.nextDouble() * .20);
@@ -93,25 +91,25 @@ public final class RevolverFx {
         }
         // the gap between the drum and the barrel spits to both sides
         Vec3 aside = ahead.cross(new Vec3(0, 1, 0)).normalize();
-        for (int side = -1; side <= 1; side += 2)
-            ParticleShapes.spawn(level, puff.size(.05f * size).endSize(.13f * size).lifetime(8, 6), muzzle.subtract(ahead.scale(own ? .45 : .5)), aside.scale(side * .09).add(0, .015, 0));
+        for (int side = -1; side <= 1 && !own; side += 2)
+            ParticleShapes.spawn(level, puff.size(.05f * size).endSize(.13f * size).lifetime(8, 6), muzzle.subtract(ahead.scale(.5)), aside.scale(side * .09).add(0, .015, 0));
         ParticleShapes.cone(level, SPARK.color(look.spark()).endColor(look.ember()), muzzle, ahead, own ? 26 : 40, Math.round(9 * size), .15, .75);
         if (look.ghosts() > 0) {
-            ParticleShapes.spawn(level, TOLL.color(alpha(look.fire(), .8f)).endColor(look.fire() & 0xFFFFFF).endSize(own ? .5f : .9f), muzzle.add(ahead.scale(.35)));
+            ParticleShapes.spawn(level, TOLL.color(alpha(look.fire(), .8f)).endColor(look.fire() & 0xFFFFFF).endSize(own ? .42f : .6f), muzzle.add(ahead.scale(.35)));
             for (int i = 0; i < 2; i++)
                 ParticleShapes.spawn(level, ghost(look), muzzle.add(ahead.scale(.4)), ParticleShapes.randomDirectionInCone(random, ahead, 60).scale(.10 + random.nextDouble() * .08));
         }
     }
 
-    private static void line(Level level, Vec3 muzzle, Vec3 end, Vec3 ahead, double length, RevolverLooks.Look look) {
-        float wide = .055f * look.size();
+    private static void line(Level level, Vec3 muzzle, Vec3 ahead, double length, RevolverLooks.Look look) {
+        float wide = .075f * look.size();
         ModelFx strip = ModelFx.of("gear/tracer_" + look.tracer()).pivot(8, 0, 8).color(look.tint()).glow().unshaded().seeThrough();
         // the bullet: a short bright streak that runs down the line
         float streak = (float) Math.min(length * .55, 6);
         ParticleShapes.modelAlong(level, strip.scale(wide * 1.5f, streak, wide * 1.5f).lifetime(4).fade(0, 1)
                 .key(2, ModelFx.pose().up((float) length - streak)).key(4, ModelFx.pose().up((float) length - streak).scale(.6f)), muzzle, ahead);
         // and the air it cut, which hangs there a moment
-        ParticleShapes.modelAlong(level, strip.scale(wide * .55f, (float) length, wide * .55f).color(alpha(look.tint(), .5f)).lifetime(look.lingers()).fade(0, look.lingers() - 1), muzzle, ahead);
+        ParticleShapes.modelAlong(level, strip.scale(wide * .6f, (float) length, wide * .6f).color(alpha(look.tint(), .65f)).lifetime(look.lingers()).fade(0, look.lingers() - 1), muzzle, ahead);
         RandomSource random = level.getRandom();
         for (int i = 0; i < Math.min(look.ghosts(), length / 3); i++)
             ParticleShapes.spawn(level, ghost(look), muzzle.add(ahead.scale(1.5 + random.nextDouble() * Math.max(0, length - 2))), ahead.scale(.05).add(spread(random, .02)));
@@ -153,7 +151,7 @@ public final class RevolverFx {
 
     private static void ghosts(Level level, Vec3 at, RevolverLooks.Look look) {
         if (look.ghosts() <= 0) return;
-        ParticleShapes.spawn(level, TOLL.color(alpha(look.fire(), .9f)).endColor(look.fire() & 0xFFFFFF).endSize(1.3f), at);
+        ParticleShapes.spawn(level, TOLL.color(alpha(look.fire(), .9f)).endColor(look.fire() & 0xFFFFFF).endSize(.8f), at);
         RandomSource random = level.getRandom();
         for (int i = 0; i < look.ghosts(); i++) ParticleShapes.spawn(level, ghost(look), at.add(spread(random, .15)), new Vec3(0, .06 + random.nextDouble() * .06, 0).add(spread(random, .06)));
     }

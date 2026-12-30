@@ -94,8 +94,8 @@ public final class RevolverMotion {
     }
 
     /**
-     * What the stack shows now, once a tick or oftener: whether it is being reloaded and how many rounds are in it. 'opens': ticks before the first round goes in,
-     * 'each': ticks for each round, 'closes': ticks to close it.
+     * What the stack shows now, once a tick or oftener: whether it is being reloaded and how many rounds are in it. 'opens': ticks until the first round
+     * is in, 'each': ticks for each one after it, 'closes': ticks to close it.
      */
     public void see(float age, boolean reloadingNow, int roundsNow, float opens, float each, float closes) {
         this.opens = Math.max(1, opens);
@@ -218,7 +218,7 @@ public final class RevolverMotion {
             f.cartridge[i] = f.nose[i] || ahead >= CHAMBERS - spent;
         }
         if (openAt == LONG_AGO) return;
-        float open = (age - openAt) / opens, shut = closeAt == LONG_AGO ? 0 : (age - closeAt) / closes;
+        float open = (age - openAt) / Math.max(1, opens - takes()), shut = closeAt == LONG_AGO ? 0 : (age - closeAt) / closes;
         if (shut >= 1.6f) return;
 
         f.busy = inOut(clamp(open / .45f)) * (1 - inOut(clamp((shut - .45f) / .8f)));
@@ -229,7 +229,7 @@ public final class RevolverMotion {
         f.up += f.busy * .12f;
         f.hammer *= 1 - f.busy;
 
-        f.crane = OUT * back(clamp((open - .28f) / .34f)) * (1 - in(clamp((shut - .05f) / .30f)));
+        f.crane = OUT * back(clamp((open - .22f) / .33f)) * (1 - in(clamp((shut - .05f) / .30f)));
         float snap = shut > .35f ? (float) Math.exp(-(shut - .35f) * closes / 1.6f) : 0;       // the wrist flicks it shut
         f.roll += snap * 13;
         f.pitch += snap * 5;
@@ -243,7 +243,7 @@ public final class RevolverMotion {
             boolean empty = ahead >= CHAMBERS - fallen && ahead >= before;
             if (ahead < before) f.slide[i] = struck * 1.7f;
             else if (empty) {
-                float fell = (open - .68f) * opens / 7;
+                float fell = (age - openAt - .68f * Math.max(1, opens - takes())) / 7;
                 f.cartridge[i] = fell < 1 && ahead >= live;
                 f.nose[i] = false;
                 if (fell > 0) f.slide[i] = 1.7f * clamp(fell * 6) + fell * fell * (15 + 3 * (i % 3));
@@ -254,15 +254,18 @@ public final class RevolverMotion {
             }
         }
 
-        // the round going in now: it comes from behind, meets its chamber and is pushed home
-        float at = (age - openAt - opens) / each;
-        int next = (int) Math.floor(at);
-        if (at >= 0 && closeAt == LONG_AGO && before + next == live && live < CHAMBERS) {
+        // the round going in now: it comes from behind, meets its chamber and is pushed home the moment it is counted
+        if (reloading && closeAt == LONG_AGO && live < CHAMBERS && live >= before) {
             int i = Math.floorMod(step + live, CHAMBERS);
-            float t = at - next;
-            f.cartridge[i] = f.nose[i] = t > .12f;
-            f.slide[i] = t < .62f ? 11 - 6.4f * out(clamp((t - .12f) / .5f)) : 4.6f * (1 - in(clamp((t - .62f) / .26f)));
+            float takes = takes(), t = clamp(1 - (openAt + opens + (live - before) * each - age) / takes);
+            f.cartridge[i] = f.nose[i] = t > .04f;
+            f.slide[i] = t < .6f ? 11 - 6.4f * out(t / .6f) : 4.6f * (1 - in(clamp((t - .6f) / .36f)));
         }
+    }
+
+    /** How long a round's way in is (ticks): it is quick even when there is time. */
+    private float takes() {
+        return Math.min(each, 4.5f);
     }
 
     // ---- easing

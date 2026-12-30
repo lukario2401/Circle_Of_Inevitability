@@ -35,11 +35,12 @@ RUBY = Mat(['4a0512', '7d0c20', 'a8152b', 'd42a3c', 'f0575f', 'ffb0ac'], 'cast',
 SOUL = Mat(['3fae8f', '6fdcb4', 'a4f6d6', 'd3ffee', 'f4fffa'], 'cast', .35, .1, .0, .55, glow=15)
 VOID = Mat(['030304', '060608', '0a0a0d'], 'none', 0, 0, .5, .5)
 
-# ---- special bullets as they look in the drum: the bullet, the ring round its base. client/revolver/RevolverLooks.BULLETS names the item of each
+# ---- special bullets as they look in the drum: the bullet, the ring round its base; and the fire they make (white-hot to its edge). client/revolver/RevolverLooks.BULLETS names the item of each
 
 BLOOD = Mat(['4a0710', '7d0c20', 'a81a2c', 'd42a3c', 'f0626a', 'ffb0a8'], 'cast', .22, .2, .0, .58, glow=9)
 IMPLODING = Mat(['0b0612', '1c0f30', '341a5c', '5a2f96', '8b58d0', 'c9a4ff'], 'cast', .30, .3, .0, .50, glow=9)
-BULLETS = {'life': (BLOOD, BLOOD), 'implosion': (IMPLODING, IMPLODING)}
+BULLETS = {'life': (BLOOD, BLOOD, ('fff2ee', 'ff9a92', 'ee3346', '9c1226')),
+           'implosion': (IMPLODING, IMPLODING, ('ffffff', 'd9c2ff', '9b5cf2', '4d2193'))}
 
 # ---- tiers: change or copy an entry to change or add one
 
@@ -124,7 +125,10 @@ def revolver(tier):
     h.strip((2.15, 5.3), (2.2, 6.15), .4, .78, H, over=.05)
     if knell:
         h.strip((2.15, 6.0), (1.75, 6.75), .3, .5, H, over=.08)
-    muzzle_flash(g, end - (.75 if knell else 0), o['fire'], 1.25 if knell else 1.1 if night else 1.0)
+    size = 1.25 if knell else 1.1 if night else 1.0
+    muzzle_flash(g, end - (.75 if knell else 0), o['fire'], size)
+    for i, (kind, (_, _, fire)) in enumerate(BULLETS.items()):
+        muzzle_flash(g, end - (.75 if knell else 0), fire, size, 'skin_flash_{}_' + kind, 40 + 30 * i)
     if night:
         nighthawk(g, f, plates, end, o)
     if knell:
@@ -132,15 +136,15 @@ def revolver(tier):
     return g
 
 
-def muzzle_flash(g, z, fire, size):
+def muzzle_flash(g, z, fire, size, name='flash_{}', aside=0):
     """Two looks of the flash at the muzzle (flash_0, flash_1): a star across the bore and two crossed tongues of fire. Only drawn in the hand."""
     white = Mat([fire[0], fire[0]], 'none', glow=15)
     for k in (0, 1):
-        p = g.part(f'flash_{k}', pivot=(0, 0, z), item=False)
+        p = g.part(name.format(k), pivot=(aside, 0, z), item=False)
         r, long = (6.4 if k == 0 else 5.4) * size, (10 if k == 0 else 13) * size
-        p.box((-r, -r, z - .62), (r, r, z - .6), white, only=('north', 'south')).draw(('north', 'south'), lambda c, k=k: burst(c, fire, 5 + 2 * k, k))
-        p.box((-.01, -r * .45, z - long), (.01, r * .45, z), white, only=('east', 'west')).draw(('east', 'west'), lambda c, k=k: tongue(c, fire, c.face == 'east', k))
-        p.box((-r * .45, -.01, z - long), (r * .45, .01, z), white, only=('up', 'down')).draw(('up', 'down'), lambda c, k=k: tongue(c, fire, c.face == 'down', k, True))
+        p.box((aside - r, -r, z - .62), (aside + r, r, z - .6), white, only=('north', 'south')).draw(('north', 'south'), lambda c, k=k: burst(c, fire, 5 + 2 * k, k))
+        p.box((aside - .01, -r * .45, z - long), (aside + .01, r * .45, z), white, only=('east', 'west')).draw(('east', 'west'), lambda c, k=k: tongue(c, fire, c.face == 'east', k))
+        p.box((aside - r * .45, -.01, z - long), (aside + r * .45, .01, z), white, only=('up', 'down')).draw(('up', 'down'), lambda c, k=k: tongue(c, fire, c.face == 'down', k, True))
 
 
 def burst(c, fire, points, seed):
@@ -237,7 +241,7 @@ def drum(g, tier, o):
         x, y = chamber(i)
         r = g.part(f'round_{i}', pivot=(x, y, 0), parent='drum')
         cartridge(r, g.part(f'tip_{i}', pivot=(x, y, 0), parent=f'round_{i}'), x, y, o['tip'])
-    for i, (kind, (tip, primer)) in enumerate(BULLETS.items()):                   # lies beside the gun, only its faces are borrowed
+    for i, (kind, (tip, primer, _)) in enumerate(BULLETS.items()):                   # lies beside the gun, only its faces are borrowed
         x, y = 14 + 3 * i, 0
         cartridge(g.part(f'skin_round_{kind}', pivot=(x, y, 0), item=False), g.part(f'skin_tip_{kind}', pivot=(x, y, 0), item=False), x, y, tip, primer)
     return d
@@ -368,9 +372,8 @@ def death_knell(g, f, plates, end, o):
 
 
 DISPLAY = {
-    'gui': {'rotation': [16, 128, 0], 'translation': [0, 0, 0], 'scale': [.72, .72, .72]},
-    'ground': {'rotation': [0, 90, 0], 'translation': [0, 2, 0], 'scale': [.45, .45, .45]},
-    'fixed': {'rotation': [0, 90, 0], 'translation': [0, 0, 0], 'scale': [.8, .8, .8]},
+    'ground': {'rotation': [0, 90, 0], 'translation': [0, 2, 0], 'scale': [.55, .55, .55]},
+    'fixed': {'rotation': [0, 90, 0], 'translation': [0, 0, 0], 'scale': [1.1, 1.1, 1.1]},
     'head': {'rotation': [0, 0, 0], 'translation': [0, 12, 0], 'scale': [.7, .7, .7]},
     'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 2.5, -1.5], 'scale': [.6, .6, .6]},
     'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 2.5, -1.5], 'scale': [.6, .6, .6]},
@@ -400,7 +403,7 @@ def main():
             g.image.resize((g.image.width * 4, g.image.height * 4), 0).save(os.path.join(a.look, f'revolver_{tier}_texture.png'))
         else:
             g.save_texture()
-            g.save_item(DISPLAY, offset=TO_WORLD)
+            g.save_item({**DISPLAY, 'gui': g.in_slot(16, 128, -24, offset=TO_WORLD, up=.6)}, offset=TO_WORLD)
             g.save_mesh()
 
 

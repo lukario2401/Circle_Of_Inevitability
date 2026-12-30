@@ -1,11 +1,13 @@
 package net.lukario.circleofinevitability.client.revolver;
 
+import net.lukario.circleofinevitability.item.revolver.RevolverItem;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -41,8 +43,6 @@ public final class RevolverLooks {
             "life_drinking_bullet", new Bullet("life", 0xFFFF4A54, 0xFFFFB0A8, 0x60A81A2C, 0xFFB98C8C, 0xFFFF6A6A, 2),
             "implosion_bullet", new Bullet("implosion", 0xFF9B63F0, 0xFFD9C2FF, 0x60341A5C, 0xFF6E5F86, 0xFFA77BFF, 2));
 
-    public static final int TIERS = LOOKS.length;
-
     static Look look(int tier, Item round) {
         Look look = LOOKS[Math.max(0, Math.min(LOOKS.length, tier) - 1)];
         Bullet bullet = bullet(round);
@@ -59,11 +59,15 @@ public final class RevolverLooks {
     // ---- off the stack
 
     /** 1, 2, 3...: which revolver this is; 0 for anything else. */
-    static int tier(ItemStack stack) { return 0; }
-    static int rounds(ItemStack stack) { return 0; }
-    static boolean reloading(ItemStack stack) { return false; }
-    static List<Item> loaded(ItemStack stack) { return List.of(); }
-    static float opens(int tier) { return 10; }
-    static float perRound(int tier) { return 10; }
-    static float closes(int tier) { return 8; }
+    static int tier(ItemStack stack) {
+        return stack != null && stack.getItem() instanceof RevolverItem gun ? gun.tier : 0;
+    }
+
+    /** The round that a reload puts in next, as far as this client can know: what it takes first is in the off hand, then in the inventory. */
+    static Item next(Player holder) {
+        if (RevolverItem.isAmmo(holder.getOffhandItem())) return holder.getOffhandItem().getItem();
+        if (holder == Minecraft.getInstance().player)
+            for (ItemStack stack : holder.getInventory()) if (RevolverItem.isAmmo(stack)) return stack.getItem();
+        return null;
+    }
 }

@@ -1,6 +1,9 @@
 package net.lukario.circleofinevitability.client.gear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.item.accessory.Accessories;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -9,7 +12,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 /**
@@ -22,6 +30,7 @@ import org.joml.Matrix4f;
  *   flap                bounces a little on a run
  *   mote_0, mote_1 ...  float round where they are
  */
+@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class WornGear {
     private WornGear() {}
 
@@ -56,5 +65,13 @@ public final class WornGear {
         }
         // the body part: y down from the shoulders, its back at z = 2, the wearer's right at -x
         GearDraw.onPart(pose, collector, light, model.body, mesh, p, new Matrix4f().translate(0, 12, 2).scale(-1, -1, 1));
+    }
+
+    /** A pack on the back leaves no room for a cape. */
+    @SubscribeEvent
+    public static boolean onWornGearCape(RenderLivingEvent.Pre<?, ?, ?> event) {
+        if (event.getState() instanceof AvatarRenderState state && state.showCape && Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getEntity(state.id) instanceof Player wearer && of(Accessories.worn(wearer, Accessories.BACK)) != null) state.showCape = false;
+        return false;
     }
 }

@@ -7,6 +7,8 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.item.revolver.RevolverItem;
+import net.lukario.circleofinevitability.item.revolver.RevolverRound;
 import net.lukario.circleofinevitability.status.HiddenBody;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.minecraft.core.component.DataComponents;
@@ -84,7 +86,7 @@ public final class ChaosMistPathwayGoods {
     // =========================
 
     /** Takes 20% of the target's health and gives it to the shooter. */
-    public static final class LifeDrinkingBullet extends Consumed {
+    public static final class LifeDrinkingBullet extends Consumed implements RevolverRound {
         public LifeDrinkingBullet(Properties properties) {
             super(properties);
         }
@@ -98,6 +100,17 @@ public final class ChaosMistPathwayGoods {
             shoot(player, sl);
             return true;
         }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            return RevolverItem.inOtherHand(player, hand) ? InteractionResult.PASS : super.use(level, player, hand);      // it is for the gun
+        }
+
+        /** Out of a revolver (item/revolver): the gun's damage, and this. */
+        @Override
+        public void landed(ServerPlayer shooter, ServerLevel sl, Vec3 at, LivingEntity target) {
+            if (target != null && target.isAlive()) drink(shooter, sl, target);
+        }
     }
 
     static void drink(LivingEntity shooter, ServerLevel sl, LivingEntity target) {
@@ -109,7 +122,7 @@ public final class ChaosMistPathwayGoods {
     }
 
     /** Drags enemies together where it ends, then bursts. */
-    public static final class ImplosionBullet extends Consumed {
+    public static final class ImplosionBullet extends Consumed implements RevolverRound {
         public ImplosionBullet(Properties properties) {
             super(properties);
         }
@@ -122,6 +135,17 @@ public final class ChaosMistPathwayGoods {
                     .fire(player, sl, from, Spells.aimFrom(player, sl, from, SHOT_RANGE));
             shoot(player, sl);
             return true;
+        }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            return RevolverItem.inOtherHand(player, hand) ? InteractionResult.PASS : super.use(level, player, hand);      // it is for the gun
+        }
+
+        /** Out of a revolver (item/revolver): the gun's damage, and this. */
+        @Override
+        public void landed(ServerPlayer shooter, ServerLevel sl, Vec3 at, LivingEntity target) {
+            implode(shooter, sl, at);
         }
     }
 

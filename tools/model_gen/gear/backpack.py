@@ -279,14 +279,13 @@ def astral(tier=3):
 TIERS = {1: traveller, 2: expedition, 3: astral}
 
 DISPLAY = {
-    'gui': {'rotation': [22, 212, 0], 'translation': [0, -.25, 0], 'scale': [.80, .80, .80]},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [.55, .55, .55]},
-    'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [.85, .85, .85]},
+    'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1.15, 1.15, 1.15]},
     'head': {'rotation': [0, 180, 0], 'translation': [0, 12, 0], 'scale': [.8, .8, .8]},
     'thirdperson_righthand': {'rotation': [70, 180, 0], 'translation': [0, 1.5, 2.5], 'scale': [.5, .5, .5]},
     'thirdperson_lefthand': {'rotation': [70, 180, 0], 'translation': [0, 1.5, 2.5], 'scale': [.5, .5, .5]},
-    'firstperson_righthand': {'rotation': [6, 212, 0], 'translation': [1.5, 1.5, 0], 'scale': [.55, .55, .55]},
-    'firstperson_lefthand': {'rotation': [6, 212, 0], 'translation': [1.5, 1.5, 0], 'scale': [.55, .55, .55]},
+    'firstperson_righthand': {'rotation': [6, 24, 0], 'translation': [1.5, 1.5, 0], 'scale': [.55, .55, .55]},
+    'firstperson_lefthand': {'rotation': [6, 24, 0], 'translation': [1.5, 1.5, 0], 'scale': [.55, .55, .55]},
 }
 
 
@@ -311,7 +310,7 @@ def main():
             sheet(views(g), 4).save(os.path.join(a.look, f'backpack_{tier}.png'))
         else:
             g.save_texture()
-            g.save_item(DISPLAY, offset=(8, 2.5, 5.5))
+            g.save_item({**DISPLAY, 'gui': g.in_slot(22, -32, offset=(8, 2.5, 5.5))}, offset=(8, 2.5, 5.5))
             g.save_mesh(folder='accessory', name='worn', leave=('slings',))
 
 

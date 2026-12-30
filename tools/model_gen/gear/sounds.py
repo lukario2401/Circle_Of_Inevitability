@@ -146,9 +146,9 @@ def reload_open():
     out = silence(1.15)
     put(out, clack(.55), 0, .5)
     put(out, scrape(.12, 1400, 5200, 45), .10, .22)
-    put(out, clack(1.9), .215, .75)
-    put(out, scrape(.05, 2200, 7000, 90), .31, .4)
-    put(out, clack(.9), .345, .8)
+    put(out, clack(1.9), .245, .75)
+    put(out, scrape(.05, 2200, 7000, 90), .295, .4)
+    put(out, clack(.9), .325, .8)
     at = .50
     for i in range(6):
         put(out, tinkle(chance(.86, 1.14)), at, chance(.25, .55))
@@ -250,11 +250,11 @@ def ring(up):
 #   event: how loud its loudest 0.4 s should be (dB), how far it is heard (blocks; 16 is the game's own), its subtitle, its takes
 SOUNDS = {
     'revolver.fire_1': (-18, 64, 'Revolver fires', [lambda: shot(1)] * 3),
-    'revolver.fire_2': (-17.5, 72, 'Silver revolver fires', [lambda: shot(2)] * 3),
-    'revolver.fire_3': (-17, 96, 'Death Knell tolls', [lambda: shot(3)] * 3),
-    'revolver.empty': (-30, 0, 'Hammer clicks', [empty] * 2),
+    'revolver.fire_2': (-17.5, 72, 'Nighthawk revolver fires', [lambda: shot(2)] * 3),
+    'revolver.fire_3': (-17, 96, 'Requiem tolls', [lambda: shot(3)] * 3),
+    'revolver.empty': (-30, 0, 'Revolver clicks empty', [empty] * 2),
     'revolver.reload_open': (-28, 0, 'Cylinder swings out', [reload_open] * 2),
-    'revolver.reload_round': (-30, 0, 'Round loaded', [reload_round] * 3),
+    'revolver.reload_round': (-30, 0, 'Bullet slides in', [reload_round] * 3),
     'revolver.reload_close': (-27, 0, 'Cylinder snaps shut', [reload_close] * 2),
     'revolver.spin': (-31, 0, 'Cylinder spins', [spin] * 2),
     'revolver.hit': (-22, 32, 'Bullet strikes', [lambda: hit(0), lambda: hit(2350), lambda: hit(0), lambda: hit(3050)]),
@@ -264,6 +264,9 @@ SOUNDS = {
     'accessories.open': (-30, 0, 'Ring chimes', [lambda: ring(True)]),
     'accessories.close': (-31, 0, 'Ring chimes', [lambda: ring(False)]),
 }
+
+# silence before a sound that starts together with another one and should follow it (seconds)
+LEAD = {'revolver.spin': .13}
 
 
 def finish(s, loud):
@@ -341,7 +344,7 @@ def main():
             continue
         for i, (name, make) in enumerate(zip(file_names(event, takes), takes)):
             kit.seed(zlib.crc32(event.encode()) + i)
-            s = finish(make(), loud)
+            s = np.concatenate([silence(LEAD.get(event, 0)), finish(make(), loud)])
             write(os.path.join(ASSETS, 'sounds', name + '.ogg'), s)
             begins = np.nonzero(np.abs(s) > .02 * np.max(np.abs(s)))[0][0] / SR * 1000
             print(f'{name:30s} {len(s) / SR:5.2f} s  peak {np.max(np.abs(s)):.2f}  loud {kit.decibels(kit.loudness(s)):6.1f} dB (asked {loud})  begins {begins:3.0f} ms')

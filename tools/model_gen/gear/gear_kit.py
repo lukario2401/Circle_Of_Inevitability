@@ -523,6 +523,20 @@ class Gear:
         self.image.save(path, optimize=True)
         return path
 
+    def in_slot(self, tip, yaw, roll=0, size=15.4, offset=(8, 8, 8), up=0.0):
+        """The 'gui' entry of a display that fills the inventory slot: turned by yaw, tipped to the viewer, then rolled on the screen (degrees,
+        negative: its left side up). 'size': how much of the slot's 16 pixels it takes, 'up': moves it (room for the bar under it)."""
+        turn = turned(0, 0, roll) @ turned(tip, 0, 0) @ turned(0, yaw, 0)
+        p = (np.concatenate([b.corners(f) for b in self.boxes(item_only=True) for f in b.mats]) + np.array(offset) - 8) @ turn.T
+        low, high = p[:, :2].min(0), p[:, :2].max(0)
+        scale = size / max(high - low)
+        # the same turn as the game's x, y, z (z first)
+        y = math.asin(max(-1.0, min(1.0, turn[0, 2])))
+        x, z = math.atan2(-turn[1, 2], turn[2, 2]), math.atan2(-turn[0, 1], turn[0, 0])
+        middle = (low + high) / 2 * scale
+        return {'rotation': [round(math.degrees(v), 2) for v in (x, y, z)], 'translation': [round(float(-middle[0]), 2), round(float(up - middle[1]), 2), 0],
+                'scale': [round(float(scale), 3)] * 3}
+
     def save_item(self, display, offset=(8, 8, 8), scale=1.0, texture=None, light='front', id=None):
         """models/item/<id>.json and items/<id>.json: the gear with every part at rest."""
         w, h = self.image.size
