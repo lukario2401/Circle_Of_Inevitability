@@ -106,24 +106,28 @@ def letters_fall():
     return frames('the letters fall', 7, build)
 
 
-WAVES = {'calm': ('silver_thin', 'letter_thin', 'What brings peace: a silver wave, smooth as water'),
-         'horror': ('crimson_thin', 'crimson_glow', 'What frightens: a crimson wave with ragged teeth'),
-         'death': ('shadow_thin', 'soul_dim', 'Elegy: a grey wave with cold lights on it'),
-         'dusk': ('dusk_thin', 'dusk', 'Evensong: the light of the evening')}
+WAVES = {'tranquilize': 'calm', 'lullaby': 'calm', 'pacify': 'calm', 'the_threat_of_horror': 'horror', 'agitate': 'horror', 'elegy': 'death', 'evensong': 'dusk'}
+_LIGHT = {'calm': ('letter_thin', 'silver_thin'), 'horror': ('crimson_light', 'crimson_thin'), 'death': ('soul_dim', 'shadow_thin'), 'dusk': ('dusk', 'dusk_thin')}
+_SAYS = {'calm': 'What brings peace: water under the moon', 'horror': 'What frightens: crimson teeth', 'death': 'Grave mist with cold lights in it', 'dusk': 'The last light of the evening'}
 
-for _n, (_a, _b, _s) in WAVES.items():
-    def _line(n=_n, a=_a, b=_b):
+for _poem, _kind in [*WAVES.items(), *((k, k) for k in _SAYS)]:           # the seven poems, and the same four waves without words
+    def _line(poem=_poem, kind=_kind):
         def build(m, f):
             t = f / 7
-            k = math.sin(math.pi * min(1, .1 + t * .9))
-            r = 10 + 38 * t
-            for i in range(36):
-                p, q = polar(i / 36, r, 1.2), polar((i + 1) / 36, r, 1.2)
-                h = (3.4 + (2.4 * abs(math.sin(i * 1.7)) if n == 'horror' else 1.0 * math.sin(i / 36 * TAU * 6 + t * 5))) * k + .1
-                m.panel(f'w{i}', (p + q) / 2 + V((0, h / 2, 0)), unit(V((0, 1, 0)) + unit((p + q) / 2 * (1, 0, 1)) * .5), unit((p + q) / 2 * (1, 0, 1)), float(np.linalg.norm(p - q)) * 1.02, h, a, a)
-                m.slab(f'l{i}', p + V((0, h * .98, 0)) + polar((i + .5) / 36, h * .42), q + V((0, h * .98, 0)) + polar((i + .5) / 36, h * .42), .5 * k + .05, .4 * k + .05, (0, 1, 0), b)
-        return frames(f'a line of a poem goes out: {n}', 8, build)
-    add(poems, 'line_' + _n, _line, f'A line works: a wave over the ground round you. {_s}. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger.')
+            k = min(1, .25 + t * 2.2) * (1 - .55 * max(0, t - .55) / .45)
+            r, h, n = 9 + 39 * t, 5.2 * k, 24
+            for i in range(n):                                        # the surf, leaning outward; four times round
+                a = (i + .5) / n
+                out, wide = polar(a, 1), 2 * r * math.tan(math.pi / n) * 1.01
+                u = (i % 6) / 6
+                up = unit(V((0, 1, 0)) + out * .35)
+                m.panel(f'w{i}', polar(a, r) + up * h / 2, up, out, wide * 1.02, h, (f'@surf_{kind}', u, 0, u + 1 / 6, 1), (f'@surf_{kind}', u + 1 / 6, 0, u, 1))
+            m.ring_of('a', (0, .15, 0), r * 1.004, .7 * k + .05, .18, _LIGHT[kind][0], n)
+            m.ring_of('b', (0, .1, 0), max(.5, r * .86), .4 * k + .05, .12, _LIGHT[kind][1], n)
+            if poem != kind:
+                verse(m, 'v', poem, 0, r * 1.05 + .8, h * .95 + .4, h * .95, 24, .02 * f, 0, .25)    # the words themselves ride on it
+        return frames(f'a line of a poem goes out: {poem}', 8, build)
+    add(poems, 'line_' + _poem, _line, (f'A line of {_poem.replace("_", " ").title()} works: its words run outward over the ground.' if _poem != _kind else 'A wave over the ground, without words.') + f' {_SAYS[_kind]}. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger.')
 
 
 # ------------------------------------------------------------------ A Single Line

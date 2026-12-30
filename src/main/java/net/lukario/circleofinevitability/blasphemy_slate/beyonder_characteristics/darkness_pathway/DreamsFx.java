@@ -162,7 +162,7 @@ public final class DreamsFx {
     /** They dream now. Over their brow a great eye grows heavy and shuts, and mist lies over their eyes for 'ticks'. */
     public static void fallsAsleep(Eyes eyes, LivingEntity target, int ticks, String tag) {
         eyes.onHead(SHELF.run("eyelids", 22).scale(.8f * bodySize(target)).key(0, pose().forward(.45f * wideSize(target))), target, .2);
-        eyes.onHead(SHELF.living("dream_mist", ticks, 7).scale(wideSize(target)).tag(tag).delay(12).fade(8, 8), target, -(target.getBbHeight() - target.getEyeHeight()));
+        eyes.worn(SHELF.living("dream_mist", ticks, 7).scale(bodySize(target)).tag(tag).delay(12).fade(8, 8), target, 0);
         DarknessSounds.play(eyes, top(target), "falls_asleep", .9f, 1f);
     }
 
@@ -263,7 +263,7 @@ public final class DreamsFx {
     /** You lie down, your soul leaves, and a ring of mist stays round your body for 'ticks'. */
     public static void soulLeaves(Eyes eyes, LivingEntity body, int ticks, String tag) {
         eyes.at(SHELF.living("body_left", ticks, 9).tag(tag).fade(14, 14), body.position().add(0, .02, 0), body.yBodyRot);
-        eyes.at(SHELF.living("soul_walker", 24, 6).fade(6, 10).during(0, 24, pose().up(2.6f).forward(1.2f), Ease.IN), chest(body), body.yBodyRot, 55, 0);
+        eyes.at(SHELF.living("soul_walker", 24, 6).fade(6, 10).during(0, 24, pose().up(2.6f).forward(1.2f), Ease.IN), body.position().add(0, .3, 0), body.yBodyRot, -50, 0);
         DarknessSounds.play(eyes, chest(body), "soul_leaves", 1f, 1f);
     }
 

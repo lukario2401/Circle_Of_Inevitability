@@ -39,7 +39,7 @@ A new model is one function in the script of its shelf. Its name, its frames and
 
 | New | Where |
 |---|---|
-| A poem | One line in `pictures.VERSES` makes its verse, `poem_<id>` comes by itself |
+| A poem | One line in `pictures.VERSES` makes its verse, `poem_<id>` comes by itself; one word in `poems.WAVES` says which wave carries it, for `line_<id>` |
 | A dream | One more function under `@dream` in `scenes.py` draws its picture, `dream_<id>` comes by itself |
 | A fear | One more function in `fears.py` |
 | A spirit | One more function in `spirits.py` |
@@ -176,10 +176,17 @@ Sizes are for scale 1.
 | `poem_elegy` | 4 | 2.1 x 2.0 x 2.1 | The verses of Elegy round whoever recites it, in silver letters. Frame n: n + 1 lines are spoken. Let it turn. |
 | `poem_evensong` | 4 | 2.1 x 2.0 x 2.1 | The verses of Evensong round whoever recites it, in silver letters. Frame n: n + 1 lines are spoken. Let it turn. |
 | `letters_fall` | 7 | 2.5 x 1.9 x 2.5 | You stop reciting: the silver letters lose hold of each other and fall. Frames 0 to 6 round you. |
-| `line_calm` | 8 | 6.0 x 0.3 x 6.0 | A line works: a wave over the ground round you. What brings peace: a silver wave, smooth as water. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
-| `line_horror` | 8 | 6.0 x 0.4 x 6.0 | A line works: a wave over the ground round you. What frightens: a crimson wave with ragged teeth. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
-| `line_death` | 8 | 6.0 x 0.3 x 6.0 | A line works: a wave over the ground round you. Elegy: a grey wave with cold lights on it. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
-| `line_dusk` | 8 | 6.0 x 0.3 x 6.0 | A line works: a wave over the ground round you. Evensong: the light of the evening. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_tranquilize` | 8 | 6.4 x 0.5 x 6.4 | A line of Tranquilize works: its words run outward over the ground. What brings peace: water under the moon. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_lullaby` | 8 | 6.4 x 0.5 x 6.4 | A line of Lullaby works: its words run outward over the ground. What brings peace: water under the moon. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_pacify` | 8 | 6.4 x 0.5 x 6.4 | A line of Pacify works: its words run outward over the ground. What brings peace: water under the moon. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_the_threat_of_horror` | 8 | 6.4 x 0.5 x 6.4 | A line of The Threat Of Horror works: its words run outward over the ground. What frightens: crimson teeth. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_agitate` | 8 | 6.4 x 0.5 x 6.4 | A line of Agitate works: its words run outward over the ground. What frightens: crimson teeth. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_elegy` | 8 | 6.4 x 0.5 x 6.4 | A line of Elegy works: its words run outward over the ground. Grave mist with cold lights in it. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_evensong` | 8 | 6.4 x 0.5 x 6.4 | A line of Evensong works: its words run outward over the ground. The last light of the evening. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_calm` | 8 | 6.1 x 0.3 x 6.1 | A wave over the ground, without words. What brings peace: water under the moon. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_horror` | 8 | 6.1 x 0.3 x 6.1 | A wave over the ground, without words. What frightens: crimson teeth. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_death` | 8 | 6.1 x 0.3 x 6.1 | A wave over the ground, without words. Grave mist with cold lights in it. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
+| `line_dusk` | 8 | 6.1 x 0.3 x 6.1 | A wave over the ground, without words. The last light of the evening. Frames 0 to 7, 6 blocks wide at the end: the game plays it larger. |
 | `single_line` | 8 | 3.9 x 1.3 x 3.9 | A Single Line: a strip of silver words that shoots out and closes round somebody like a noose. Frames 0 to 3 it flies in, 4 it snaps shut, 7 it lets go. Worn at the breast. |
 | `broken_cast` | 7 | 1.5 x 2.2 x 0.2 | What somebody was casting breaks off: a ring of light in front of them cracks and falls to pieces. Frames 0 to 6. |
 | `line_slides` | 6 | 1.6 x 2.0 x 1.5 | Somebody resists a line: the letters slide off them like rain off a coat. Frames 0 to 5, worn. |
@@ -270,7 +277,7 @@ Sizes are for scale 1.
 | `spirit_mud_wrap` | 4 | 2.0 x 1.0 x 2.0 | The Mud Spirit round you while you move through the ground: a collar of wet mud that carries you along. Worn, frames ooze. |
 | `requiem_point` | 7 | 2.5 x 2.5 x 0.3 | Requiem: a point of light in front of your hand is put out: it burns, bends, is gone, and a ring of stillness runs from it. Frames 0 to 6; 3 it goes out. |
 | `requiem_rest` | 4 | 1.6 x 2.1 x 1.5 | Somebody laid to rest by a Requiem: five candles whose flames are dark stand round their feet, a grey veil hangs from above. Worn, frames glide. |
-| `requiem_ball` | 6 | 4.3 x 3.9 x 4.4 | Sequence 4: a ball of the deepest darkness in which voices recite: black, with mouths that open in it. 4 blocks wide, scale it up to its 16. Frames glide. |
+| `requiem_ball` | 6 | 5.0 x 3.7 x 5.0 | Sequence 4: a ball of the deepest darkness in which voices recite: black, with mouths that open in it. 4 blocks wide, scale it up to its 16. Frames glide. |
 | `hum` | 4 | 1.3 x 1.3 x 1.2 | You hum: soft dark rings that open from your breast to the front. Frames glide. |
 | `knell_bell` | 9 | 2.8 x 1.9 x 1.5 | Knell: a bell that nobody can see: black, cracked, a crescent for its crown, swinging once beside its victim. 2 blocks high, hung at the pivot. Frames 0 to 8; at 4 it strikes. |
 | `knell_toll` | 8 | 5.2 x 2.1 x 5.2 | The toll itself: rings of dark and crimson that run through everything, from the bell outward. Frames 0 to 7, 5 blocks at the end. |

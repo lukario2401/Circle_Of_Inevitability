@@ -150,19 +150,22 @@ public final class SpiritsFx {
     // What they do when you tap
     // =========================
 
+    /** The hands are built round a person's chest, this high. */
+    private static final double HANDS = 1.1;
+
     /** Severed Hands: two pale hands hold somebody. */
     public static void handsHold(Eyes eyes, LivingEntity target, int ticks, String tag) {
-        eyes.worn(SHELF.living("hands_hold", ticks, 9).scale(bodySize(target)).tag(tag).fade(3, 6).during(0, 0, pose().scale(1.7f)).during(0, 5, pose().scale(1f), Ease.IN), target, target.getBbHeight() * .5);
+        eyes.worn(SHELF.living("hands_hold", ticks, 9).scale(bodySize(target)).tag(tag).fade(3, 6).during(0, 0, pose().scale(1.7f)).during(0, 5, pose().scale(1f), Ease.IN), target, 0);
     }
 
     /** ...or a thing: a door, a portal, a falling block. 'size' 1 is for something a block wide. */
     public static void handsHold(Eyes eyes, Vec3 thing, float yaw, float size, int ticks, String tag) {
-        eyes.at(SHELF.living("hands_hold", ticks, 9).scale(size).tag(tag).fade(3, 6).during(0, 0, pose().scale(1.7f)).during(0, 5, pose().scale(1f), Ease.IN), thing, yaw);
+        eyes.at(SHELF.living("hands_hold", ticks, 9).scale(size).tag(tag).fade(3, 6).during(0, 0, pose().scale(1.7f)).during(0, 5, pose().scale(1f), Ease.IN), thing.add(0, -HANDS * size, 0), yaw);
     }
 
     /** ...or bring something to you: they fly with it. */
     public static void handsBring(Eyes eyes, Vec3 from, Vec3 to, int ticks) {
-        eyes.at(SHELF.living("hands_hold", ticks, 5).scale(.7f).key(ticks, pose().forward((float) to.subtract(from).horizontalDistance()).up((float) (to.y - from.y)), Ease.IN_OUT), from, yaw(from, to));
+        eyes.at(SHELF.living("hands_hold", ticks, 5).scale(.7f).key(ticks, pose().forward((float) to.subtract(from).horizontalDistance()).up((float) (to.y - from.y)), Ease.IN_OUT), from.add(0, -HANDS * .7, 0), yaw(from, to));
     }
 
     /** Mud Spirit: a collar of wet mud carries you through the ground. */
@@ -210,7 +213,7 @@ public final class SpiritsFx {
     /** Wraith: it is in somebody. */
     public static void wraithIn(Eyes eyes, LivingEntity target, int ticks, String tag) {
         eyes.at(Spirit.WRAITH.fx(12).fade(1, 6).during(0, 10, pose().forward(1.4f).scale(.6f), Ease.IN), beside(target, target.yBodyRot, -1.4, 0), target.yBodyRot);
-        eyes.onHead(SHELF.living("wraith_inside", ticks, 8).scale(wideSize(target)).tag(tag).delay(8), target, -.45 * wideSize(target));
+        eyes.worn(SHELF.living("wraith_inside", ticks, 8).scale(bodySize(target)).tag(tag).delay(8), target, 0);
     }
 
     /** Lamplighter: it collects a light. */
@@ -392,7 +395,7 @@ public final class SpiritsFx {
 
     /** Death: a collar of small bones round the neck of the spirit that serves you. */
     public static void bloodCollar(Eyes eyes, LivingEntity spirit, int ticks, String tag) {
-        eyes.worn(SHELF.living("blood_collar", ticks, 9).scale(wideSize(spirit)).tag(tag).fade(4, 8), spirit, spirit.getBbHeight() * .78);
+        eyes.worn(SHELF.living("blood_collar", ticks, 9).scale(bodySize(spirit)).tag(tag).fade(4, 8), spirit, 0);
     }
 
     /** Eternal Blazing Sun: one beam of clean light, from your hand to where it ends. */

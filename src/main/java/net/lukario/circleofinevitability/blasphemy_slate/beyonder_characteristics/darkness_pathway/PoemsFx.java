@@ -23,7 +23,7 @@ public final class PoemsFx {
     // A poem and its four lines
     // =========================
 
-    /** What the lines of a poem look and sound like as they run over the ground. */
+    /** What runs over the ground when a line works: its colours, its dust, its voice. The model line_&lt;id of the poem&gt; carries the words of the poem, line_calm and so on have none. */
     public enum Wave {
         CALM("line_calm", "verse"), HORROR("line_horror", "verse"), DEATH("line_death", "elegy"), DUSK("line_dusk", "evensong");
 
@@ -73,7 +73,7 @@ public final class PoemsFx {
 
     /** Line 0 to 3 is spoken: a wave runs 'radius' blocks over the ground. The last one is larger. */
     public static void line(Eyes eyes, LivingEntity who, Poem poem, int line, double radius) {
-        wave(eyes, who.position(), poem.wave, radius, line == Poem.LINES - 1);
+        wave(eyes, who.position(), "line_" + poem.id, poem.wave, radius, line == Poem.LINES - 1);
         eyes.at(SHELF.living("voice", 14, 3).scale(bodySize(who)), mouth(who), who.getYRot());
         if (poem.wave == Wave.DEATH || poem.wave == Wave.DUSK) {
             if (line == 0) DarknessSounds.play(eyes, mouth(who), poem.wave.sound, 2.4f, 1f);                     // one piece of music for the whole poem
@@ -90,10 +90,15 @@ public final class PoemsFx {
 
     private static final int WAVE = 14;
 
+    /** The same without words, for whatever else goes out from somebody. */
     public static void wave(Eyes eyes, Vec3 at, Wave wave, double radius, boolean last) {
-        eyes.at(widened(SHELF.run(wave.model, WAVE + 6), (float) radius / 3), at.add(0, .05, 0), 0);
+        wave(eyes, at, wave.model, wave, radius, last);
+    }
+
+    private static void wave(Eyes eyes, Vec3 at, String model, Wave wave, double radius, boolean last) {
+        eyes.at(widened(SHELF.run(model, WAVE + 6), (float) radius / 3), at.add(0, .05, 0), 0);
         eyes.ring(wave.dust(), at.add(0, .3, 0), 1.2, last ? 40 : 20, Math.min(1.2, radius / 20));
-        if (last) eyes.at(widened(SHELF.run(wave.model, WAVE + 10), (float) radius / 3).delay(5), at.add(0, .05, 0), 30);
+        if (last) eyes.at(widened(SHELF.run(model, WAVE + 10), (float) radius / 3).delay(5), at.add(0, .05, 0), 30);
     }
 
     /** You have heard enough: the letters lose hold of each other. */
@@ -314,7 +319,7 @@ public final class PoemsFx {
         float size = bodySize(target);
         eyes.at(SHELF.living("voice", 8, 2).scale(.8f * bodySize(who)), mouth(who), who.getYRot());
         eyes.on(SHELF.of("single_line").lifetime(32).fade(1, 5).scale(size).key(0, pose().frame(0)).key(LINE_SHUTS - 1, pose().frame(3)).key(LINE_SHUTS, pose().frame(4)).key(24, pose().frame(5)).key(32, pose().frame(7)),
-                target, new Vec3(0, target.getBbHeight() * .6, 0), Eyes.facingYaw(target, who));
+                target, Vec3.ZERO, Eyes.facingYaw(target, who));
         eyes.later(LINE_SHUTS, () -> {
             if (breaks) breaksOff(eyes, target);
         });

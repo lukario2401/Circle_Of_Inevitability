@@ -355,10 +355,10 @@ def nightfall():
         m.panel('g', (0, y, 1), (0, 1, 0), (0, 0, -1), r * 5, r * 5, '@moon_glow', '@moon_glow')
         for s in (-1, 1):
             for i in range(6):                                         # curtains of night that fall to both sides
-                a = s * (.06 + i * .085)
+                a = s * (i + .5) / 12
                 h = 96 * ease(.1 + i * .04, .75 + i * .04, t) + 1
                 p = polar(a, 58, y + 20)
-                m.panel(f'c{s}{i}', p - V((0, h / 2, 0)), (0, 1, 0), polar(a, 1), 34, h, ('@night_wall', i / 6, 1, i / 6 + .5, 0), ('@night_wall', i / 6 + .5, 1, i / 6, 0))
+                m.panel(f'c{s}{i}', p - V((0, h / 2, 0)), (0, 1, 0), polar(a, 1), 31.4, h, ('@night_wall', i / 6, 1, i / 6 + .5, 0), ('@night_wall', i / 6 + .5, 1, i / 6, 0))
     return frames('night falls', 10, build)
 
 

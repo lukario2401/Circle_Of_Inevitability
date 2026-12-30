@@ -172,7 +172,7 @@ public final class ConcealmentFx {
 
     /** It is a drawing that is rubbed out, and it stays gone for 'ticks'. */
     public static void erasePart(Eyes eyes, LivingEntity target, Part part, int ticks, String tag) {
-        eyes.worn(SHELF.comes("erase_" + part.id, 14, ticks).fade(1, 6).scale(bodySize(target)).tag(tag), target, 0);
+        eyes.worn(SHELF.comes("erase_" + part.id, 14, ticks).fade(1, 6).scale(1.12f * bodySize(target)).tag(tag), target, 0);
         eyes.later(3, () -> eyes.about(CRUMB, target.position().add(0, target.getBbHeight() * (part == Part.HEAD ? .9 : part == Part.LEGS ? .25 : .6), 0), .8, .3, 12));
         DarknessSounds.play(eyes, chest(target), "part_erased", 1.1f, 1f);
     }

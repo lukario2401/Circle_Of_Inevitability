@@ -573,7 +573,7 @@ public final class DarknessFxPreview {
         for (ConcealmentFx.Part part : ConcealmentFx.Part.values()) {
             GALLERY.show("erase_the_" + part.id, 60, s -> ConcealmentFx.erasePart(s.eyes(), s.target(), part, 55, s.tag()));
         }
-        GALLERY.show("erase_a_shot", 20, s -> ConcealmentFx.eraseShot(s.eyes(), up(s.spot(), 1.4), look(s).scale(-1)))
+        GALLERY.show("erase_a_shot", 20, s -> ConcealmentFx.eraseShot(s.eyes(), up(s.near(0, 2), 1.4), look(s).scale(-1)))
                 .show("erase_the_ground", 80, s -> {
                     ConcealmentFx.eraseGround(s.eyes(), up(s.near(4, 0), .05), 70, s.tag());
                     s.later(66, () -> ConcealmentFx.groundBack(s.eyes(), s.near(4, 0), s.tag()));

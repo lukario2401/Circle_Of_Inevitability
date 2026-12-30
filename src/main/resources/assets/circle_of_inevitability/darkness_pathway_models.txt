@@ -1,4 +1,5 @@
 # Made by tools/model_gen/darkness_pathway, read by particles/fx/ModelShelf.java.
+# materials 163 1443080705 (where they lie on materials.png)
 # name shelf frames smooth width height depth bottom (blocks) look (g glows, u unshaded, s see-through)
 danger signs 4 1 0.38 0.05 0.78 -0.02 gu
 emblem signs 5 1 3.48 3.48 0.16 -1.74 gu
@@ -62,7 +63,7 @@ light_watch night 4 0 0.74 0.65 0.62 -0.05 s
 night_answers night 10 1 2.25 2.22 0.63 -0.64 -
 night_moon night 1 0 15.62 15.62 5.71 -7.81 gus
 night_scythe night 4 1 2.71 4.52 0.29 -1.41 s
-nightfall night 10 1 7.5 9.47 7.47 0.56 gus
+nightfall night 10 1 7.51 9.47 7.51 0.56 gus
 reap night 7 1 6.82 0.25 5.45 0.64 s
 reap_windup night 8 1 6.52 7.62 6.64 0.05 s
 reaped night 6 1 2.75 2.07 0.55 -0.05 s
@@ -94,11 +95,18 @@ giant_of_dusk poems 4 1 3.22 5.89 3.39 -0.16 gus
 grave poems 8 1 1.0 2.63 1.5 -1.41 -
 letters_fall poems 7 1 2.46 1.92 2.46 -0.03 gu
 limp poems 6 1 1.14 1.6 1.23 0.13 -
-line_calm poems 8 1 6.01 0.28 6.01 0.07 gus
-line_death poems 8 1 6.01 0.28 6.01 0.07 gus
-line_dusk poems 8 1 6.01 0.28 6.01 0.07 gus
-line_horror poems 8 1 6.01 0.38 6.01 0.07 gus
+line_agitate poems 8 1 6.43 0.52 6.43 -0.01 gus
+line_calm poems 8 1 6.1 0.33 6.1 -0.01 gus
+line_death poems 8 1 6.1 0.33 6.1 -0.01 s
+line_dusk poems 8 1 6.1 0.33 6.1 -0.01 gus
+line_elegy poems 8 1 6.43 0.52 6.43 -0.01 s
+line_evensong poems 8 1 6.43 0.52 6.43 -0.01 gus
+line_horror poems 8 1 6.1 0.33 6.1 -0.01 gus
+line_lullaby poems 8 1 6.43 0.52 6.43 -0.01 gus
+line_pacify poems 8 1 6.43 0.52 6.43 -0.01 gus
 line_slides poems 6 1 1.56 2.04 1.52 0.09 gus
+line_the_threat_of_horror poems 8 1 6.43 0.52 6.43 -0.01 gus
+line_tranquilize poems 8 1 6.43 0.52 6.43 -0.01 gus
 poem_agitate poems 4 0 2.11 2.05 2.11 0.36 gu
 poem_elegy poems 4 0 2.11 2.05 2.11 0.36 gu
 poem_evensong poems 4 0 2.11 2.05 2.11 0.36 gu
@@ -189,7 +197,7 @@ knell_bell spirits 9 1 2.79 1.9 1.53 -1.84 -
 knell_toll spirits 8 1 5.15 2.1 5.15 -1.05 gus
 lights_thrown spirits 4 1 0.76 0.78 1.18 -0.38 gus
 mirror_opens spirits 7 1 3.19 4.34 0.37 -0.75 s
-requiem_ball spirits 6 1 4.34 3.9 4.39 -1.95 s
+requiem_ball spirits 6 1 4.99 3.68 5.0 -1.84 -
 requiem_point spirits 7 1 2.5 2.5 0.31 -1.25 gus
 requiem_rest spirits 4 1 1.57 2.1 1.52 -0.0 s
 seal_spirit spirits 6 1 0.58 0.54 1.06 -0.27 gus

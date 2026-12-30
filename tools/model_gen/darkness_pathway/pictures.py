@@ -54,6 +54,60 @@ for _poem, _lines in VERSES.items():
         shining(plate(_paint))
 
 
+# ------------------------------------------------------------------ the wave a line sends over the ground (it closes at its ends)
+
+def _surf(w, h, tops, colors, foot=.85, veil=.55, foam=1.0, streaks=.35, seed=0):
+    """A band that is thick at its foot and thin at its top. tops: how high it reaches at every column (0..1); colors: from the foot up; foam: how bright its upper edge is."""
+    y = 1 - (np.mgrid[0:h, 0:w][0] + .5) / h                             # 0 the ground .. 1 the top
+    rel = y / np.maximum(tops, .05)
+    grain = soft_noise(w, h, 5, seed, wrap=True)
+    a = np.where(rel <= 1, veil + (foot - veil) * (1 - rel) ** 2 - streaks * grain * rel, 0)
+    line = np.exp(-((rel - .94) / .1) ** 2)
+    return picture(ramp(np.clip(rel * .8 + grain * .25, 0, 1), *colors), np.clip(np.maximum(a, line * foam * (rel <= 1.02)), 0, 1))
+
+
+def _turns(w, *parts):
+    """A sum of waves that closes: (how many times round, how much, where it begins)."""
+    x = (np.arange(w) + .5) / w * TAU
+    return sum(k * np.sin(n * x + at) for n, k, at in parts)
+
+
+@shining
+@plate
+def surf_calm():
+    """Peace: water under the moon, even as breath."""
+    return _surf(192, 24, .8 + _turns(192, (6, .1, 0), (12, .04, 1)), ('8E9DBD', 'BFC9DE', 'E9EEFA', 'FFFFFF'), .6, .3, .95, .3, 3)
+
+
+@shining
+@plate
+def surf_horror():
+    """What frightens: teeth."""
+    x = np.arange(192)
+    teeth = np.abs(((x / 192 * 24) % 1) * 2 - 1) ** 1.3
+    return _surf(192, 24, .42 + .5 * teeth * (.7 + .3 * np.sin(x / 192 * TAU * 5)), ('3A0410', '8C0E26', 'D8152E', 'FF6B78'), .95, .75, 1.0, .2, 5)
+
+
+@plate
+def surf_death():
+    """The Elegy: grave mist, and cold lights in it."""
+    img = np.array(_surf(192, 24, .75 + _turns(192, (5, .12, 0), (9, .08, 2)), ('0C0D13', '1C1F2A', '3D4354', '8C97AC'), .95, .7, .55, .3, 7)).astype(float)
+    rnd = np.random.RandomState(9)
+    yy, xx = np.mgrid[0:24, 0:192]
+    for _ in range(18):
+        cx, cy = rnd.randint(4, 188), rnd.randint(7, 17)
+        k = np.clip(np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / 3.2)), 0, 1)[..., None]
+        img = img * (1 - k) + np.array([206, 224, 240, 255]) * k
+    return Image.fromarray(img.astype('uint8'))
+
+
+@shining
+@plate
+def surf_dusk():
+    """The Evensong: the last light, orange at the ground and violet over it."""
+    return _surf(192, 24, .82 + _turns(192, (4, .08, 0), (7, .05, 1)), ('FFD98A', 'F29A4A', 'B4567A', '6E4A8C'), .8, .4, .6, .3, 11)
+
+
 # ------------------------------------------------------------------ the crimson signs
 
 GLYPHS = 12

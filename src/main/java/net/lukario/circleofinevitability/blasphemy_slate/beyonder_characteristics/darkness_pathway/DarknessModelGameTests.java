@@ -88,7 +88,7 @@ public final class DarknessModelGameTests {
                 Arrays.stream(TideFx.Mood.values()).map(mood -> mood.model),
                 Arrays.stream(NightFx.Water.values()).map(water -> "domain_" + water.id),
                 Arrays.stream(NightFx.Meaning.values()).map(meaning -> meaning.model),
-                Arrays.stream(PoemsFx.Poem.values()).map(poem -> "poem_" + poem.id),
+                Arrays.stream(PoemsFx.Poem.values()).flatMap(poem -> Stream.of("poem_" + poem.id, "line_" + poem.id)),
                 Arrays.stream(PoemsFx.Wave.values()).map(wave -> wave.model),
                 PoemsFx.WORDS.stream().map(word -> "word_" + word),
                 Arrays.stream(DreamsFx.Limbs.values()).flatMap(limbs -> Stream.of("limbs_" + limbs.id, limbs.line())),

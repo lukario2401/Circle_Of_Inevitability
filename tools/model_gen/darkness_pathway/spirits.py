@@ -410,15 +410,16 @@ def requiem_ball():
     def build(m, f):
         t = f / 6 * TAU
         ball(m, 'a', (0, 0, 0), 30, 'void', 18, 9)
-        ball(m, 'b', (0, 0, 0), 33 + .6 * math.sin(t), 'shadow_veil', 16, 8)
+        for i in range(18):                                            # threads of dark that come off it (no second shell round it: the game would cut holes into the ball behind it)
+            m.ray(f't{i}', polar(i / 18 + f / 6 / 18, 29, 3 * math.sin(i * 2.4)), polar(i / 18 + f / 6 / 18 + .06, 38 + 2 * math.sin(t + i), 9 * math.sin(i * 2.4)), 1.6, 'shadow', .4, parts=2)
         for i in range(12):                                            # pale mouths that say the words
             y = 1 - 2 * (i + .5) / 12
             a = i * 2.39996
             d = V((math.cos(a) * math.sqrt(1 - y * y), y, math.sin(a) * math.sqrt(1 - y * y)))
             o = .35 + .65 * abs(math.sin(t / 2 + i * 1.3))
             with m.turned(front_to(tuple(d * 31), d)):
-                m.slab(f'u{i}', (-3.6, 1.0 * o + .3, 0), (3.6, 1.0 * o + .3, 0), .8, .8, (0, 0, -1), 'mist_pale')
-                m.slab(f'l{i}', (-3.0, -1.0 * o - .3, 0), (3.0, -1.0 * o - .3, 0), .9, .8, (0, 0, -1), 'mist_pale')
+                m.slab(f'u{i}', (-3.6, 1.0 * o + .3, 0), (3.6, 1.0 * o + .3, 0), .8, .8, (0, 0, -1), 'letter_dim')
+                m.slab(f'l{i}', (-3.0, -1.0 * o - .3, 0), (3.0, -1.0 * o - .3, 0), .9, .8, (0, 0, -1), 'letter_dim')
                 m.slab(f'i{i}', (-3.0, 0, .1), (3.0, 0, .1), 2.0 * o + .1, .4, (0, 0, -1), 'maw')
         m.ring_of('r', (0, 0, 0), 35, .5, .5, 'letter_dim', 30, (.2, 1, .1))
     return frames('a ball of the deepest darkness', 6, build)

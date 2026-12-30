@@ -99,7 +99,7 @@ public final class NightFx {
     public static void hiddenWound(ServerPlayer you, LivingEntity target, int wounds, int ticks, String tag) {
         Eyes only = Eyes.only(you);
         only.clear(target, tag);
-        only.on(SHELF.still("hidden_wound", 1, ticks).scale(.5f * bodySize(target) * (1 + .15f * wounds)).tag(tag).key(0, pose().forward(target.getBbWidth() * .6f)), target, new Vec3(0, target.getBbHeight() * .6, 0), Eyes.facingYaw(target, you));
+        only.on(SHELF.still("hidden_wound", Math.min(2, wounds / 2), ticks).scale(.7f * bodySize(target) * (1 + .12f * Math.min(wounds, 6))).tag(tag).key(0, pose().forward(target.getBbWidth() * .6f)), target, new Vec3(0, target.getBbHeight() * .6, 0), Eyes.facingYaw(target, you));
     }
 
     /** ...and all of them open together. */
