@@ -885,6 +885,18 @@ public final class Spells {
         return !SPELL_HITS.isEmpty() && SPELL_HITS.contains(entity.getUUID());
     }
 
+    /**
+     * A strike that does not push: for what hurts every second (a cold, a fire, a battlefield). An ordinary strike
+     * knocks its target back, so a few beats of it would carry everybody out of the very place that hurts them.
+     */
+    public static void strikeStill(LivingEntity caster, LivingEntity target, float damage) {
+        Vec3 before = target.getDeltaMovement();
+        boolean marked = target.hurtMarked;
+        strike(caster, target, damage);
+        target.setDeltaMovement(before);
+        target.hurtMarked = marked;
+    }
+
     /** The entities a strikeThrough is landing on right now (only during the strike itself). */
     private static final Set<UUID> PIERCING = new HashSet<>();
 

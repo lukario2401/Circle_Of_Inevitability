@@ -95,7 +95,7 @@ final class TakeThreads {
 
     /** Aim at somebody. When you are already taking theirs, you let them go. */
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {
-        LivingEntity target = Spells.aimLiving(player, sl, reach(player), at(player) <= 3, one -> Spells.isEnemy(player, one) || one instanceof Mob && !Spells.isFriend(player, one));
+        LivingEntity target = Spells.aimLiving(player, sl, reach(player), at(player) <= 3, one -> Spells.isEnemy(player, one) || CallItUp.isOf(one, player) || one instanceof Mob && !Spells.isFriend(player, one));
         if (target == null) {
             if (by(player).isEmpty()) return FoolPathway.refuse(player, "Look at somebody within " + (int) reach(player) + " blocks");
             for (Hold hold : by(player)) ends(hold, false);

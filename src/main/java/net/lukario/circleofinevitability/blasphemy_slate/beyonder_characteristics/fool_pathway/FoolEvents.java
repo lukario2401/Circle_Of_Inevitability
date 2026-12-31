@@ -74,6 +74,9 @@ final class FoolEvents {
         MakeAWish.tick(time);
         TheCurtain.tick();
         Kingdom.tick();
+        CallItUp.tick();
+        FogAndFrost.tick();
+        Scenes.tick();
         if (time % 200 != 0) return;
         long now = server.overworld().getGameTime();
         Deck.sweep(now);
@@ -84,6 +87,8 @@ final class FoolEvents {
     public static void onFoolPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
         SleightOfHand.tick(player, player.tickCount);
+        Yesterday.tick(player);
+        HideInTheFog.tick(player, sl);
         if (!FoolPathway.isFool(player, 9)) {
             if (player.tickCount % 20 == 0) FoolPassives.left(player);
             if (BodyAndSpirit.is(player)) BodyAndSpirit.ends(player);
@@ -110,6 +115,7 @@ final class FoolEvents {
         WormOfSpirit.tick(player);
         GoUnseen.tick(player, sl);
         GrantAWish.tick(player, sl);
+        Acquaintances.tick(player, sl);
         if (time % 20 == 0) StruckByAMiracle.shows(player);
         if (time % 40 == 0 && FoolPathway.isFool(player, 5) && !Bookmark.is(player)) for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16), one -> one != player && one.isAlive() && player.hasLineOfSight(one) && !Puppets.is(one) && FiveEyes.most(player, one) > 1)) ThreadsFx.threads(player, one, 45, FoolPathway.tag("seen", one));
     }
@@ -133,7 +139,7 @@ final class FoolEvents {
         if (victim.level().isClientSide() || Smile.billing || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (event.getSource().is(DamageTypeTags.IS_FIRE) && (FlamingJump.unburnt(victim) || ControlFlames.spares(victim, event.getSource()))) return true;
         if (Coin.trapless(victim, event.getSource())) return true;
-        if (BodyAndSpirit.goesThrough(attacker, victim)) return true;
+        if (BodyAndSpirit.goesThrough(attacker, victim) || HideInTheFog.unreachable(attacker, victim)) return true;
         if (attacker == null) return false;
         FiveEyes.deed(attacker);
         ChangeThePlace.loud(attacker);
@@ -154,7 +160,7 @@ final class FoolEvents {
         LivingEntity attacker = by(event.getSource(), victim);
         float amount = event.getAmount();
         if (attacker != null) {
-            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker) * TakeThreads.strikes(attacker) * Bookmark.strikes(attacker) * MakeAWish.strikes(attacker) * TheCurtain.strikes(attacker, victim);
+            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker) * TakeThreads.strikes(attacker) * Bookmark.strikes(attacker) * MakeAWish.strikes(attacker) * TheCurtain.strikes(attacker, victim) * Yesterday.strikes(attacker) * CallItUp.strikes(attacker);
             if (WipeTheFace.noHands(attacker)) amount *= .5f;
             if (SevenLights.leaden(attacker)) amount *= .5f;
         }
@@ -189,6 +195,7 @@ final class FoolEvents {
         JamFate.wears(victim, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         if (attacker == null) return;
         GoUnseen.struck(attacker);
+        Acquaintances.fought(attacker, victim);
         Deck.hurt(victim, attacker, amount);
         ChangeThePlace.blow(attacker, victim);
         JamFate.wears(attacker, EquipmentSlot.MAINHAND);
@@ -231,6 +238,13 @@ final class FoolEvents {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl)) return;
         TakeThreads.forget(victim);
+        FogAndFrost.died(victim);
+        Acquaintances.died(victim, event.getSource().getEntity());
+        CallItUp.died(victim, event.getSource().getEntity() instanceof LivingEntity by ? by : null);
+        Yesterday.forget(victim);
+        FogAndFrost.forget(victim);
+        Scenes.forget(victim);
+        CallItUp.forget(victim);
         GrantAWish.died(victim, event.getSource().getEntity(), sl);
         GoUnseen.forget(victim);
         SomethingIsWrong.forget(victim);
@@ -241,6 +255,7 @@ final class FoolEvents {
             BodyAndSpirit.forget(player);
             NoFace.forget(player);
             ChangeThePlace.forget(player);
+            HideInTheFog.forget(player);
         } else if (victim instanceof Mob mob) {
             OldThreads.died(mob, sl);
             if (Puppets.is(mob)) Puppets.died(mob);
@@ -251,9 +266,25 @@ final class FoolEvents {
     public static void onFoolDrops(LivingDropsEvent event) {
         LivingEntity died = event.getEntity();
         if (!(died.level() instanceof ServerLevel sl)) return;
+        if (CallItUp.is(died)) {                                                                          // it was never really here
+            event.getDrops().clear();
+            return;
+        }
         ItemStack more = JamFate.worthIt(died, sl);
         if (!more.isEmpty()) event.getDrops().add(new ItemEntity(sl, died.getX(), died.getY() + .5, died.getZ(), more));
         event.getDrops().removeIf(drop -> SleightOfHand.isLent(drop.getItem()));
+    }
+
+    @SubscribeEvent
+    public static boolean onFoolExperience(net.minecraftforge.event.entity.living.LivingExperienceDropEvent event) { return CallItUp.is(event.getEntity()); }
+
+    /** From Sequence 1 on nobody blinks out of the fog of a Scholar of Yore. */
+    @SubscribeEvent
+    public static void onFoolBlinks(net.minecraftforge.event.entity.EntityTeleportEvent event) {
+        if (event instanceof net.minecraftforge.event.entity.EntityTeleportEvent.TeleportCommand || !(event.getEntity() instanceof LivingEntity who) || !(FogAndFrost.blinks(who, event.getTarget()) instanceof net.minecraft.world.phys.Vec3 to)) return;
+        event.setTargetX(to.x);
+        event.setTargetY(to.y);
+        event.setTargetZ(to.z);
     }
 
     // ---------- whom creatures want ----------
@@ -286,7 +317,7 @@ final class FoolEvents {
     @SubscribeEvent
     public static boolean onFoolThanks(PlayerInteractEvent.EntityInteractSpecific event) {
         if (!(event.getEntity() instanceof ServerPlayer you)) return false;
-        if (event.getHand() == InteractionHand.MAIN_HAND && (Bookmark.touches(you, event.getTarget()) || TakeAFace.isYours(you, event.getTarget()))) return true;
+        if (event.getHand() == InteractionHand.MAIN_HAND && (Bookmark.touches(you, event.getTarget()) || TakeAFace.isYours(you, event.getTarget()) || CallItUp.touches(you, event.getTarget()))) return true;
         return GrantAWish.gives(you, event.getTarget(), event.getHand()) || Sentences.thanks(you, event.getTarget(), event.getHand());
     }
 
@@ -310,6 +341,7 @@ final class FoolEvents {
     public static void onFoolComes(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
         if (Puppets.is(event.getEntity())) Puppets.joins((Mob) event.getEntity());
+        if (event.getEntity() instanceof Mob mob) CallItUp.joins(mob);
         Kingdom.joins(event.getEntity());
     }
 
@@ -342,7 +374,7 @@ final class FoolEvents {
 
     @SubscribeEvent
     public static void onFoolDrinks(MobEffectEvent.Applicable event) {
-        if (!event.getEntity().level().isClientSide() && LendAConcept.dry(event.getEntity())) event.setResult(Result.DENY);
+        if (!event.getEntity().level().isClientSide() && (LendAConcept.dry(event.getEntity()) || Yesterday.refuses(event.getEntity(), event.getEffectInstance()))) event.setResult(Result.DENY);
     }
 
     // ---------- feet, fire and the world ----------
@@ -415,6 +447,12 @@ final class FoolEvents {
         GoUnseen.forget(player);
         GrantAWish.forget(who);
         MakeAWish.forget(player);
+        Yesterday.forget(player);
+        CallItUp.forget(player);
+        HideInTheFog.forget(player);
+        FogAndFrost.forget(player);
+        Scenes.forget(player);
+        Acquaintances.forget(who);
         StruckByAMiracle.forget(who);
         FoolPathway.forget(who);
     }
@@ -426,6 +464,7 @@ final class FoolEvents {
         Kingdom.stops();
         HideAThing.stops();
         SleightOfHand.stops();
+        CallItUp.stops();
     }
 
     @SubscribeEvent
@@ -473,5 +512,10 @@ final class FoolEvents {
         MakeAWish.stops();
         StruckByAMiracle.stops();
         TheCurtain.stops();
+        Yesterday.stops();
+        HideInTheFog.stops();
+        FogAndFrost.stops();
+        Scenes.stops();
+        Acquaintances.stops();
     }
 }

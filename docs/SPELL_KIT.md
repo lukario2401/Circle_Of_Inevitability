@@ -277,6 +277,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A boon that opens at a Sequence, without naming its uniqueness | [`SequenceGate`](#sequencegate-a-boon-gated-by-sequence) | `item/artifacts/uniqueness/` |
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
 | Let what was broken, blown up or burned down in the last day stand again | [`Unbroken`](#unbroken-it-had-never-been-broken) | `combat/` |
+| How much somebody has suffered lately, or since the fight began, and what kinds of wounds these were (burnt, poisoned, a fall), whoever did it | [`Wounds`](#wounds-what-they-have-suffered) | `combat/` |
+| Record a place under a name and let it stand somewhere else later, with everything in it, also when the real one is gone | [`KeptPlaces`](#keptplaces-a-place-recorded) | `combat/` |
 | Put someone back as they were some seconds ago, or at a moment you marked: health, absorption, effects, fire, air, hunger (never their place or their items) | [`Rewind`](#rewind-a-moment-to-go-back-to) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
@@ -527,6 +529,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 | `pierce(target, true)` ... `pierce(target, false)` | The same for a blow that is already on its way (an ordinary swing): call it as the blow comes, and take it back when it has landed |
 | `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`DukeOfEntropySovereign`) |
 | `strikeWhole(player, target, damage)` | A `strikeTrue` that whatever saves from death may still answer: nothing softens it, but a `Substitute`, a `DeathWard` or a totem has its say. For harm past armor to a player, who can always still be saved ([`Executions`](#executions-who-may-be-ended-outright)) |
+| `strikeStill(player, target, damage)` | A `strike` that does not push. For what hurts every second in a place (cold, fire, a battlefield): with ordinary strikes a few beats of it carry everybody out of there |
 | `isSpellHit(entity)` | `true` while any of the three strikes above is landing on it. Such a hit looks like a player's attack to the game; this tells it from a swing in a hurt event (an Imperative: Reality halves only abilities) |
 | `cleanse(entity)` | Every harmful potion effect off, the fire out, and every status that listens to [`Cleansing`](#cleansing) (Corrosion, and any of your own) |
 | `lightNear(sl, center, radius, minLight)` | The blocks giving off at least `minLight` light (torch 14, lantern and glowstone 15) within `radius` (8 at most: every block is looked at), nearest first |
@@ -2270,6 +2273,27 @@ Unbroken.broke(sl, pos, state, who);     // your power has taken a block away fo
 ```
 
 `by` is the player who did it, or null for a blast, a fire or a creature. Leave out whoever would get the blocks they dug a second time. Only empty places are filled, and chests come back empty.
+
+## Wounds: what they have suffered
+
+```java
+Wounds.suffered(target, 400);        // health lost in the last 20 seconds (at most a minute back)
+Wounds.sinceFightBegan(target);      // a fight is over when nothing has hurt them for 20 seconds
+Wounds.kinds(target, 400);           // Set of BURN, POISON, FALL, FROST, OTHER
+Wounds.forget(target);
+```
+
+For everybody, creatures and players, after armour and shields. Healing changes nothing here: compare with the missing health if only open wounds count. Not saved. One more kind: a value in `Kind` and a line in `kindOf`. Used by the Fool's Old Wounds.
+
+## KeptPlaces: a place, recorded
+
+```java
+KeptPlaces.keep(sl, player.position(), 16, "my_pathway/" + player.getUUID());     // the same name again replaces it
+KeptPlaces.has(server, name);     KeptPlaces.forget(server, name);
+KeptPlaces.stands(caster, sl, here, name, 800);      // 40 seconds, through BorrowedBlocks. How many blocks change
+```
+
+Saved with the world. At most 24 blocks each way and 12 creatures, which are only looks (`Guise`). Chests, signs and bosses are left out. To end it early: `BorrowedBlocks.giveBack(sl, here)`. Used by the Fool's own Scene from the Past.
 
 ## LentForm: a form that is not theirs
 

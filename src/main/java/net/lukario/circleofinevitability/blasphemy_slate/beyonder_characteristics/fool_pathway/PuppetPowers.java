@@ -39,6 +39,11 @@ final class PuppetPowers {
             LetThemOut.out(puppet, sl);
             return true;
         });
+        power("old_wounds", 3, 32, 160, (puppet, target, sl) -> {
+            if (OldWounds.counts(target, FoolPathway.sequenceOf(puppet)) <= 0) return false;
+            OldWounds.opens(puppet, sl, target);
+            return true;
+        });
         power("no_distance", 1, 64, 160, (puppet, target, sl) -> {
             NoDistance.strikes(puppet, sl, target);
             return true;

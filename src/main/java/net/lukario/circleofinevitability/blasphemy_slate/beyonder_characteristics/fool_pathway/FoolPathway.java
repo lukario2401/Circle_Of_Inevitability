@@ -32,7 +32,7 @@ import java.util.UUID;
 
 /**
  * The Fool Pathway: what you say becomes true as soon as somebody believes it. Not the Miracle Invoker, which is the old Fool. Here are key 1 Destiny and the
- * Spirit World (Sequence 9), key 2 Fooling (8), key 3 Grafting (7), key 4 Shapeshifting (6), key 5 Puppetry (5) and key 6 Miracles and Mysteries (4). The book: docs/pathways/fool_pathway/FOOL.md.
+ * Spirit World (Sequence 9), key 2 Fooling (8), key 3 Grafting (7), key 4 Shapeshifting (6), key 5 Puppetry (5), key 6 Miracles and Mysteries (4) and key 7 History (3). The book: docs/pathways/fool_pathway/FOOL.md.
  *
  *   FiveEyes                       what a mind that is fooled cannot answer any more, 0 to 5
  *   Lies                           something false that comes true for whoever believes it
@@ -44,6 +44,7 @@ import java.util.UUID;
  *   Puppets, Orders, PuppetPowers      the puppets, what they do all day, and which of your abilities they can use (one more: one block)
  *   TakeThreads, PullAThread, GiveAnOrder, ThroughItsEyes, WormOfSpirit, ChangePlaces, OldThreads, ThreadsOfAConcept      key 5
  *   SomethingIsWrong, LetThemOut, GoUnseen, GrantAWish, MakeAWish, StruckByAMiracle, TheCurtain      key 6 (one more wish, miracle or door: one block)
+ *   Yesterday, CallItUp, HideInTheFog, FogAndFrost, OldWounds, Scenes      key 7 (one more scene, depth or question: one block)
  *   Wishes, City, Kingdom          what has been earned, the city one can wish for, and the palace behind the Curtain
  *   FoolPassives, FoolEvents       what one has without doing anything, and everything that listens to the world
  *   FoolMobs, FoolGuide            the creatures of this Pathway; what /beyonder guide says
@@ -69,6 +70,7 @@ public final class FoolPathway {
     static final AbilityWheel SHAPES_KEY = shapesKey();
     static final AbilityWheel PUPPETS_KEY = puppetsKey();
     static final AbilityWheel MYSTERIES_KEY = mysteriesKey();
+    static final AbilityWheel HISTORY_KEY = historyKey();
 
     static {
         FiveEyes.init();
@@ -96,6 +98,11 @@ public final class FoolPathway {
         GrantAWish.init();
         MakeAWish.init();
         TheCurtain.init();
+        Yesterday.init();
+        CallItUp.init();
+        HideInTheFog.init();
+        FogAndFrost.init();
+        Scenes.init();
     }
 
     private FoolPathway() {}
@@ -257,6 +264,26 @@ public final class FoolPathway {
         return key;
     }
 
+    private static AbilityWheel historyKey() {
+        AbilityWheel key = wheel("fool_past", "History");
+        add(key, "borrow_from_yesterday", "Borrow from Yesterday", 3, 12000, Yesterday::cast,
+                "The you of yesterday stands behind you. For 30 seconds you have their full health on top of yours, do 30% more damage, and nothing bad sticks to you. Yesterday has only so much: ten times in a Minecraft day.")
+                .opens(Yesterday::choose).needs(Yesterday::lacks).notCopyable();
+        add(key, "call_it_up", "Call It Up", 3, 14000, CallItUp::cast,
+                "Pull somebody or something out of the fog that you know: a thing you once held, a creature you have killed, a friend, yourself an hour ago, somebody stronger than you. They are gray, they are as strong as they were then, and they are on your side. 3 at the same time.")
+                .opens(CallItUp::choose).notCopyable();
+        add(key, "hide_in_the_fog", "Hide in the Fog", 3, 9000, HideInTheFog::cast,
+                "Step into a gap in history. Nobody reaches you there, and you come out exactly where you went in. It costs from 1000 a second, and more the deeper you hide. You can call somebody up from in there.")
+                .opens(HideInTheFog::choose).free(HideInTheFog::is).notCopyable();
+        add(key, "fog_and_frost", "Fog and Frost", 3, 12000, FogAndFrost::cast,
+                "Gray fog pours out, 24 blocks wide, for 30 seconds. Nobody but you sees farther than 3 blocks in it. Every enemy in there gets a third slower and loses 3 health a second, no eye opens, and every Lie is believed on sight.").notCopyable();
+        add(key, "old_wounds", "Old Wounds", 3, 9000, OldWounds::cast,
+                "Every wound somebody ever had is still somewhere in the fog. You reach in, up to 32 blocks away, and the last ones open again: on top of its own damage comes a part of everything the target has suffered in the last 20 seconds, whoever did it, but never more than twice the first number.");
+        add(key, "a_scene_from_the_past", "A Scene from the Past", 2, 28000, Scenes::cast,
+                "Not a person this time. A whole piece of the past comes back, 32 blocks wide, for 40 seconds: a hall, a battlefield, a sea, a city without a sun, a harbour, or a place you have recorded yourself.").opens(Scenes::choose).notCopyable();
+        return key;
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next. Its price follows the bar, or its own table (FoolGrowth.PRICES). */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -267,6 +294,7 @@ public final class FoolPathway {
 
     /** Nothing ever becomes free: a fiftieth of the whole bar at least, a twentieth once it has changed form. A direct attack has a price for every Sequence instead. */
     static int price(Player player, String id, double price) {
+        if (Yesterday.free(player, id)) return 0;
         GrowthOwn own = own(id);
         if (own != null) return (int) Math.round(own.now(player) * price / own.first());
         double least = Spells.maxSpiritualityOf(player) / (FoolGrowth.GROWTH.hasForm(id, sequenceOf(player)) ? 20 : 50);
@@ -322,7 +350,10 @@ public final class FoolPathway {
         }
     }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{DESTINY_KEY, FOOLING_KEY, GRAFTING_KEY, SHAPES_KEY, PUPPETS_KEY, MYSTERIES_KEY}; }
+    /** Key 7: History. */
+    public static void foolKeySeven(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 3)) HISTORY_KEY.press(player); }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{DESTINY_KEY, FOOLING_KEY, GRAFTING_KEY, SHAPES_KEY, PUPPETS_KEY, MYSTERIES_KEY, HISTORY_KEY}; }
 
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {
@@ -411,8 +442,8 @@ public final class FoolPathway {
     /** The most one blow may do to them: half of a player's full health, three quarters from Sequence 2 on. */
     static float most(LivingEntity you, LivingEntity target) { return target instanceof Player ? target.getMaxHealth() * (sequenceOf(you) <= 2 ? .75f : .5f) : Float.MAX_VALUE; }
 
-    /** PLAIN, past wards and shields, or past armour as well. */
-    enum How { PLAIN, THROUGH, TRUE }
+    /** PLAIN, past wards and shields, or past armour as well; STILL is plain and does not push (what hurts by the second in a place). */
+    enum How { PLAIN, THROUGH, TRUE, STILL }
 
     /** While one of these blows lands: whose it is. FoolEvents holds it to most(...). */
     static @Nullable LivingEntity striker;
@@ -441,6 +472,7 @@ public final class FoolPathway {
                 case PLAIN -> Spells.strike(you, target, most);
                 case THROUGH -> Spells.strikeThrough(you, target, most);
                 case TRUE -> Spells.strikeTrue(you, target, most);
+                case STILL -> Spells.strikeStill(you, target, most);
             }
         } finally {
             striker = before;

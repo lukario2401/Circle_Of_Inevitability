@@ -133,6 +133,28 @@ public final class FoolMobs {
             TheCurtain.falls(mob, sl);
             return true;
         }));
+        // it reaches into the fog, and what you have suffered lately opens again: heal, or stay out of its sight for a while
+        add(7, "Old Wounds", "old_wounds", 3, 180, 32, (mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            OldWounds.opens(mob, sl, target);
+            return true;
+        });
+        // the last three bosses you have killed step out of the fog, all gray, and stay two minutes: you have to last
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 7, false, "Call It Up", 3, 3600, 24).entry("call_it_up").when((mob, target, sl) -> !CallItUp.is(mob) && CallItUp.of(mob).isEmpty()).cast(CallItUp::against));
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 7, false, "Fog and Frost", 3, 1400, 12).entry("fog_and_frost").when((mob, target, sl) -> !FogAndFrost.stands(mob)).cast((mob, target, sl) -> {
+            FogAndFrost.pours(mob, sl, mob.position());
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 7, false, "Borrow from Yesterday", 3, 1800, 24).entry("borrow_from_yesterday").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .5f && !Yesterday.is(mob)).cast((mob, target, sl) -> {
+            Yesterday.borrows(mob, mob, sl, false);
+            return true;
+        }));
+        // a piece of the past stands around it: a roof helps in the harbour, a lamp in the city, and outside nothing happens at all
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 7, false, "A Scene from the Past", 2, 1600, 14).entry("a_scene_from_the_past").when((mob, target, sl) -> Scenes.of(mob).isEmpty()).cast((mob, target, sl) -> {
+            HistoryFx.Scene[] all = {HistoryFx.Scene.CONSULS, HistoryFx.Scene.BATTLEFIELD, HistoryFx.Scene.SILVER, HistoryFx.Scene.HARBOUR};
+            Scenes.comes(mob, sl, all[mob.getRandom().nextInt(all.length)], mob.position());
+            return true;
+        }));
         // everybody is drawn to it: one hard blow puts it out in its own hands
         MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 3, false, "The Star", 0, 2400, 24).entry("the_star").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .5f && !TheStar.is(mob)).cast((mob, target, sl) -> {
             TheStar.shines(mob, sl);

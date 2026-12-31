@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/fool_pathway/`. Looks and sounds
 
 Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`FoolGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** the five eyes, Lies, keys 1 to 6 at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** key 7, the Permissions, the other passives, the Pathway's own Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
+**Built:** the five eyes, Lies, all seven keys at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** the Permissions, the other passives, the Pathway's own Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
 
 ## Built
 
@@ -22,6 +22,7 @@ Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 4, Shapeshifting (6) | `TakeAFace`, `GiveAFace` (on `combat/Guise`), `NoFace`, `WipeTheFace`, `Bookmark`, `BodyAndSpirit`, `ChangeThePlace` (on `combat/BorrowedBlocks`) |
 | Key 5, Puppetry (5) | `Puppets`, `Orders`, `PuppetPowers` (on `status/Marionette`), `TakeThreads`, `PullAThread`, `GiveAnOrder`, `ThroughItsEyes` (on `status/Parasite`), `WormOfSpirit`, `ChangePlaces`, `OldThreads`, `ThreadsOfAConcept` (on `combat/Works`) |
 | Key 6, Miracles and Mysteries (4) | `SomethingIsWrong`, `LetThemOut`, `GoUnseen`, `GrantAWish` and `Wishes`, `MakeAWish` (with `City`, on `combat/Unbroken`, `Rewind`, `Silence`), `StruckByAMiracle`, `TheCurtain` and `Kingdom` (on `combat/Dome`, `Seclusion`, `BorrowedBlocks`) |
+| Key 7, History (3) | `Yesterday`, `Acquaintances` (whom and what you know) and `CallItUp`, `HideInTheFog` (on `combat/Seclusion`), `FogAndFrost`, `OldWounds` (on `combat/Wounds`), `Scenes` (on `combat/BorrowedBlocks`, `KeptPlaces`) |
 | By itself, Sequence 9 to 7 | `FoolPassives` |
 | What you chose last, and what you keep | `Kept` (saved with the player) |
 | Creatures, guide, events | `FoolMobs`, `FoolGuide`, `FoolEvents` |
@@ -400,6 +401,48 @@ Only wishes worth 3 and more twist, one time in three, and never with a limit. A
 | The painted door | A wall. It closes an eye. |
 | The right one | You. |
 
+## Key 7: History
+
+Everything that ever happened is still there, as points of light in a gray fog. You borrow from it, call people out of it and hide in it.
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Borrow from Yesterday** | 3 | 12 000 | The you of yesterday stands behind you. For 30 seconds you have their full health on top of yours, do 30% more damage, and nothing bad sticks to you. Ten times in a Minecraft day. |
+| **Call It Up** | 3 | 14 000 | Pull somebody or something you know out of the fog. They are gray, as strong as they were then, and they do what you say. Three at the same time. |
+| **Hide in the Fog** | 3 | 9 000, then by the second | You step into a gap in history. Nobody reaches you there. One more press, and you stand where you went in. |
+| **Fog and Frost** | 3 | 12 000 | Gray fog, 24 blocks wide, for 30 seconds. Nobody but you sees farther than 3 blocks in it. Every enemy gets a third slower and loses 3 health a second, no eye opens, and every Lie is believed on sight. |
+| **Old Wounds** | 3 | see below | Whatever the enemy you look at has suffered in the last 20 seconds opens again: a blow, and 30% of all of it on top, at most as much again as the blow. |
+| **A Scene from the Past** | 2 | 28 000 | A whole piece of the past stands around you, 32 blocks wide, for 40 seconds. |
+
+**Whom and what you can call up.** It counts as a Lie and can become your puppet. Every one of its kind you have met makes it stay a little longer, up to twice the time.
+
+| Who or what | Stays | What to know |
+|---|---|---|
+| A thing you once held | 5 minutes | With all its enchantments. Sealed artifacts too, but nothing that belongs to a uniqueness. The last 24 |
+| A creature you have killed | 2 minutes | It fights without thinking much. A pet you have lost is in here too |
+| A friend | 2 minutes | As strong as when you last saw them. If they are dead or far away, they can slip into it and steer it |
+| Yourself, an hour ago | 1 minute | It has the abilities you had |
+| Somebody stronger than you, or a boss | 30 seconds | A third of their strength. One at a time, three from Sequence 2 on |
+
+**How deep you can hide.** No spirituality comes back in there, and when it runs out you fall out with half of your health. You can call somebody up from in there.
+
+| Where | A second | Who can follow you |
+|---|---|---|
+| Last week | 1 000 | Every other Scholar of Yore (Sequence 3 and above) |
+| When the oldest house here was new | 2 000 | Only one who has hidden in this place before (the same 64 blocks) |
+| Before there were people | 4 000 | Nobody |
+
+**The scenes.** An enemy who takes a step in one believes it, and closes an eye.
+
+| Scene | What it does |
+|---|---|
+| The Hall of Consuls of the Tudor-Trunsoest Empire | Every second ability of an enemy goes wrong and hits one of its own side, 30 damage |
+| A battlefield of the Fourth Epoch | The dead strike everybody who is not your friend, 10 damage a second |
+| Before the land rose | The sea is back, 6 blocks deep. You and your friends breathe it, and iron sinks |
+| The City of Silver | Every light goes out, and whoever stands in the dark for 3 seconds is found, 40 damage. A new lamp helps |
+| The harbour when the weather changed | Whoever is under the open sky is struck, 25 damage every 2 seconds. A roof helps |
+| Your own | A place you have recorded, with what stood in it. Recording is free, and a new one replaces the old |
+
 ## By itself
 
 | Passive | From | What it does |
@@ -429,6 +472,11 @@ Each can be beaten by noticing one thing.
 | 4 | The lamps flicker, and your friend strikes you | Leave the light |
 | 4 | It opens its sleeve | Do not stand in front of it |
 | 2 | A shadow falls on you: a whale, a train, a piano | Step aside, and look up |
+| 3 | What you have suffered lately opens again | Heal, or stay out of its sight for a while |
+| 3 | The last three bosses you have killed step out of the fog, all gray | Last two minutes. They have a third of their strength |
+| 3 | Fog in which you see 3 blocks | Walk out of it, always in one direction |
+| 3 | Below half of its health it has a second life | 30 seconds, then it is over |
+| 2 | A piece of the past stands around it | A roof helps in the harbour, a lamp in the City of Silver, and outside nothing happens at all |
 | 1 | A curtain falls around you | Strike whoever has drawn it. It falls with them |
 | 1 | What was alive once grabs you: wood, leather, bones | Fight it on stone |
 | 7, 4 | It reveals and lays thoughts into heads whose eyes are closed | Stand still and think |
@@ -458,6 +506,10 @@ Each can be beaten by noticing one thing.
 | Price | | | | | 1600 | 3400 | 6200 | 9500 | 13000 | 17000 |
 | Let Them Out: damage | | | | | | 36 | 50 | 68 | 92 | 124 |
 | Price | | | | | | 4500 | 8000 | 12000 | 16000 | 21000 |
+| Old Wounds: damage | | | | | | | 45 | 61 | 83 | 112 |
+| of what they have suffered | | | | | | | .3 | .35 | .4 | .5 |
+| Price | | | | | | | 9000 | 13000 | 18000 | 24000 |
+| Borrow from Yesterday: times a day | | | | | | | 10 | 12 | 15 | 20 |
 | Struck by a Miracle: damage | | | | | | | | 90 | 120 | 160 |
 | Price | | | | | | | | 16000 | 22000 | 30000 |
 | No Distance: damage |  |  |  |  |  |  |  |  | 85 | 115 |
@@ -786,6 +838,35 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 **The Curtain**
 - 0: It opens into your kingdom: a palace in the gray fog with nothing in it but rooms and doors, for two minutes. Everybody within 32 blocks is inside, and they have to find you.
 
+**Borrow from Yesterday**
+- 2: 12 times a day, and a friend you look at can borrow from their own.
+- 1: 15 times a day, and the next ability you have already used today is free.
+- 0: 20 times a day, and from tomorrow as well. That is twice as much, but tomorrow you will have a tenth less.
+
+**Call It Up**
+- 2: 9 at once, 3 of them bosses or angels.
+- 1: They come with a mind of their own, fight cleverly and answer one question: touch them.
+- 0: For 60000 one of them stays for good, as if it had never died: look at it and use this once more. A dog that you lost comes home.
+
+**Hide in the Fog**
+- 2: Curses lose you in there.
+- 1: You come out wherever you look, within 64 blocks.
+- 0: You can leave an enemy in there for 10 seconds.
+
+**Fog and Frost**
+- 2: People walk through it whom you have fought, and whoever sees one closes an eye.
+- 1: Whoever teleports out of the fog comes out in it.
+- 0: It covers a village, and whoever dies in it can be called up at once.
+
+**Old Wounds**
+- 2: They remember how. The fire burns again, the poison poisons again, the broken leg is broken again.
+- 1: They can be given away: the wounds of whoever has suffered most open on the one you look at.
+- 0: All the way back. It counts everything since the fight began, and what has healed opens too.
+
+**A Scene from the Past**
+- 1: The people of that time are there too, and they are on your side.
+- 0: Two at the same time.
+
 **Feeling for danger**
 - 8: A whole second, and deep falls too.
 - 5: You also feel who is about to do it.
@@ -845,11 +926,19 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 - With a worm the keys 1 to 5 come out of the puppet you steer, if it is something a puppet can do (`PuppetPowers`); everything else is cast by you.
 - Change Places: "without what you wear" means that you and the puppet exchange armour.
 - Old Threads at Sequence 0 remembers the last 600 deaths since the server started, and 20 get up at once. No boss.
+- Call It Up: things are tools, weapons, armour and sealed artifacts. They come back as they were made, with their enchantments, name and trim, but with nothing inside and nothing learnt. The ender dragon stays where it is (tag `fool_never_called_up`), and those called up do not count toward your Lies.
+- A Scholar of Yore among the creatures falls back on what you have killed lately when it does not know three bosses of yours.
+- Hide in the Fog: "whoever knows that piece of history" is a Scholar of Yore who has hidden in the same 64 blocks before.
+- Fog and Frost: your friends see no farther than anybody else, but it does not hurt them.
+- Old Wounds opens only what has not healed until Sequence 0. From Sequence 1 on it takes the wounds of whoever has suffered most within 32 blocks by itself.
+- Before the land rose: the water fills the ground, 6 blocks deep, it does not stand on it.
+- Your own scene leaves out chests, signs and bosses, and the creatures in it are only looks.
+- What hurts by the second in a place does not push anybody (`FoolPathway.How.STILL`), or it would carry them out of it.
 - A place you change lets nothing in it change for good: every block is back after the minute, or when the server stops.
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
+`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 38 for key 7 in `FoolHistoryGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
 
 ## One more of something
 
@@ -873,11 +962,15 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 | Door of the kingdom | One value in `KingdomFx.Door` and one `behind(...)` in `Kingdom` |
 | Building of the city | One method and one line in `City` |
 | Mythical Form that can be lent | One line in `status/LentForm` |
+| Piece of the past | One value in `HistoryFx.Scene` and one `scene(...)` in `Scenes` |
+| Depth of the fog | One value in `HistoryFx.Depth` and one line in `HideInTheFog.DEPTHS` |
+| Question for whoever you call up | One line in `CallItUp.QUESTIONS` |
+| What a wound remembers | One value and one line in `combat/Wounds`, one line in `OldWounds.AGAIN` |
 | Trade for puppets that work | One line in `Orders.TRADES` |
 | Word for a strange creature | One line in `GiveAnOrder.WORDS` |
 | Ability a puppet can use | One `power(...)` in `PuppetPowers` |
 | Passive | One line in `FoolPassives.tick`, one in `FoolGuide` |
 | Creature | One `register(...)` in `FoolMobs` |
-| What a sleeve holds, what fate puts, who has instinct, what is a machine | One line in a data pack tag: `fool_sleeve_holds`, `fool_fate_can_put` (items), `fool_instinct`, `fool_machines` (creatures) |
+| What a sleeve holds, what fate puts, who has instinct, what is a machine, who is never called up | One line in a data pack tag: `fool_sleeve_holds`, `fool_fate_can_put` (items), `fool_instinct`, `fool_machines`, `fool_never_called_up` (creatures) |
 
 The guide shows gifts of a face, places, orders, words, wishes, miracles, doors, cards, questions, dreams, lights, pictures, thoughts, tricks and ideas by itself.

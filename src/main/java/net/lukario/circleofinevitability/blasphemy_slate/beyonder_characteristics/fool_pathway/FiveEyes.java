@@ -94,7 +94,7 @@ public final class FiveEyes {
     private static TagKey<EntityType<?>> tag(String name) { return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, name)); }
 
     static void init() {
-        Cleansing.addListener(one -> open(one, 2));
+        Cleansing.addListener(one -> { if (!FogAndFrost.noEyeOpens(one)) open(one, 2); });
         Information.addMisreading((reader, target) -> reader instanceof LivingEntity one && target instanceof LivingEntity other && of(one, other) >= 2);
         HitForecast.addUnwarned(one -> of(one) >= 3);
         AbilityWheel.addTwist((player, sl, wheel, wanted) -> {
@@ -282,6 +282,11 @@ public final class FiveEyes {
         LivingEntity who = mind.who;
         if (mind.shut == 0) {
             own(mind, 0);
+            return;
+        }
+        if (FogAndFrost.noEyeOpens(who)) {                                                           // nobody thinks in there
+            mind.still = mind.away = 0;
+            mind.at = who.position();
             return;
         }
         if (mind.thinkUntil > 0) {

@@ -130,6 +130,7 @@ final class Puppets {
         String from = came(mob);
         LivingEntity old = master(mob);
         if (old instanceof Player player) list(player).remove(mob.getStringUUID());
+        CallItUp.becomesPuppet(mob);
         if (Marionette.isMarionette(mob)) Marionette.release(mob);
         if (!mob.isAlive() || mob.isRemoved() || !Marionette.controlInGroup(mob, you, Integer.MAX_VALUE, GROUP, Integer.MAX_VALUE)) return false;
         mob.setPersistenceRequired();

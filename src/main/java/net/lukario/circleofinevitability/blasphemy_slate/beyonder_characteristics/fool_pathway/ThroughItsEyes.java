@@ -40,7 +40,7 @@ final class ThroughItsEyes {
         @Override public boolean allowsKey(int key) { return key <= 5; }
         @Override public ParasiteControl.Settings control(LivingEntity host) { return STEERS; }
         @Override public void tick(ServerPlayer you, LivingEntity host, ServerLevel sl, int inside) {
-            if (!Puppets.isOf(host, you)) Parasite.leave(you, Parasite.End.LEFT);
+            if (!Puppets.isOf(host, you) && !CallItUp.steers(you, host)) Parasite.leave(you, Parasite.End.LEFT);
             else if (inside % 20 == 1) {
                 FoolHud.sign(you, FoolHud.Sign.PUPPET, 25);
                 if (FoolPathway.sequenceOf(you) <= 2) for (Mob one : Puppets.near(you, 512)) EntitySight.show(you, one, 25);   // all of them, as lights
@@ -88,6 +88,26 @@ final class ThroughItsEyes {
             }
         }
         return best;
+    }
+
+    /** Anybody slips into a body that is not theirs (one that was called up) and steers it. Their own stands where it is, with closed eyes, and they are back in it afterwards. */
+    static boolean slips(ServerPlayer who, ServerLevel there, Mob mob) {
+        if (Parasite.isInside(who) || !(who.level() instanceof ServerLevel from)) return false;
+        Vec3 here = who.position();
+        CompoundTag home = new CompoundTag();
+        home.putString("world", from.dimension().toString());
+        home.store("at", Vec3.CODEC, here);
+        home.putFloat("yaw", who.getYRot());
+        home.putInt("until", who.tickCount + 100);
+        Kept.of(who).put(HOME, home);
+        LivingEntity body = body(who, from, here);
+        if (!Teleport.of(who).ignoringTeleportRoots().goTo(there, mob.position())) {
+            if (body != null) FalseBody.end(body);
+            Kept.of(who).remove(HOME);
+            return false;
+        }
+        Later.run(there, 1, () -> { if (who.isAlive() && mob.isAlive()) enters(who, there, from, here, mob); });
+        return true;
     }
 
     static double reach(LivingEntity you) { return FoolPathway.sequenceOf(you) <= 3 ? Double.MAX_VALUE : NEAR; }

@@ -158,7 +158,7 @@ final class SleightOfHand {
         return null;
     }
 
-    private static void gives(ServerPlayer you, ItemStack stack) { if (!you.getInventory().add(stack) && !stack.isEmpty()) you.drop(stack, false); }
+    static void gives(ServerPlayer you, ItemStack stack) { if (!you.getInventory().add(stack) && !stack.isEmpty()) you.drop(stack, false); }
 
     static void opened(Player player, BlockPos pos) { if (FoolPathway.isFool(player, 7) && player.level().getBlockEntity(pos) instanceof Container) OPEN.put(player.getUUID(), new Opened(pos.immutable(), player.level().getGameTime() + OPENED)); }
 
@@ -208,10 +208,16 @@ final class SleightOfHand {
         return "";
     }
 
-    static void pulls(ServerPlayer you, ServerLevel sl, ItemStack stack) {
-        CompoundTag lent = new CompoundTag();
-        lent.putLong(LENT, sl.getGameTime() + FIVE_MINUTES);
+    /** From now on it is only there until then. */
+    static ItemStack lends(ItemStack stack, long until) {
+        CompoundTag lent = stack.get(DataComponents.CUSTOM_DATA) instanceof CustomData data ? data.copyTag() : new CompoundTag();
+        lent.putLong(LENT, until);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(lent));
+        return stack;
+    }
+
+    static void pulls(ServerPlayer you, ServerLevel sl, ItemStack stack) {
+        lends(stack, sl.getGameTime() + FIVE_MINUTES);
         GraftFx.outOfTheHat(Eyes.all(sl), you);
         Later.run(sl, GraftFx.OUT_OF_THE_HAT, () -> { if (you.isAlive()) gives(you, stack); });
     }

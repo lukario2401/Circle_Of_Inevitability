@@ -77,21 +77,8 @@ final class ChangeThePlace {
 
     static {
         place(FacesFx.Place.SEA, "The ground is deep water, and whoever wears iron sinks first. You and your friends breathe it.", (here, sl) -> {
-            int ground = BlockPos.containing(here.at.add(0, -.1, 0)).getY();
-            BorrowedBlocks.turn(here.you, sl, here.at, here.radius, (int) (here.until - sl.getGameTime()), (pos, was) -> pos.getY() <= ground && pos.getY() > ground - DEEP ? Blocks.WATER.defaultBlockState() : null);
-        }, (here, sl) -> {
-            for (LivingEntity one : here.enemies()) if (one.isInWater()) {
-                double down = iron(one) ? .35 : .12;
-                one.setDeltaMovement(one.getDeltaMovement().multiply(.6, 0, .6).add(0, -down, 0));
-                one.hurtMarked = true;
-                one.setAirSupply(Math.max(0, one.getAirSupply() - (iron(one) ? 40 : 15)));
-                if (one.getAirSupply() <= 0 && here.age % 20 == 0) FoolPathway.strikeFlat(here.you, one, 6, FoolPathway.How.TRUE);
-            }
-            for (LivingEntity one : Spells.alliesAround(here.you, sl, here.at, here.radius)) {
-                Spells.keepEffect(one, MobEffects.WATER_BREATHING, 0, 30);
-                Spells.keepEffect(one, MobEffects.DOLPHINS_GRACE, 0, 30);
-            }
-        });
+            sea(here.you, sl, here.at, here.radius, (int) (here.until - sl.getGameTime()), DEEP);
+        }, (here, sl) -> drowns(here.you, sl, here.at, here.radius, here.enemies(), here.age % 20 == 0));
         place(FacesFx.Place.SKY, "There is no ground. Your enemies fall until the minute is over, and only you and your friends stand.", (here, sl) -> {}, (here, sl) -> {
             for (LivingEntity one : here.enemies()) falls(here, one, sl);
         });
@@ -99,7 +86,7 @@ final class ChangeThePlace {
             if (here.you instanceof ServerPlayer) BorrowedBlocks.turn(here.you, sl, here.at, here.radius, (int) (here.until - sl.getGameTime()), (pos, was) -> was.is(Blocks.WATER) ? Blocks.SAND.defaultBlockState() : null);
         }, (here, sl) -> {
             if (here.age % 20 == 0) for (LivingEntity one : here.enemies()) {
-                FoolPathway.strikeFlat(here.you, one, DESERT, FoolPathway.How.PLAIN);
+                FoolPathway.strikeFlat(here.you, one, DESERT, FoolPathway.How.STILL);
                 NoHeal.apply(one, 30);
             }
         });
@@ -130,6 +117,29 @@ final class ChangeThePlace {
     static void init() {}
 
     private static void place(FacesFx.Place place, String says, Does begins, Does goesOn) { PLACES.put(place, new Is(says, begins, goesOn)); }
+
+    /** The ground is water, so many blocks deep, and everything is back afterwards. For any piece of sea a Fool brings along (Scenes). */
+    static void sea(LivingEntity you, ServerLevel sl, Vec3 at, double radius, int ticks, int deep) {
+        int ground = BlockPos.containing(at.add(0, -.1, 0)).getY();
+        BorrowedBlocks.turn(you, sl, at, radius, ticks, (pos, was) -> pos.getY() <= ground && pos.getY() > ground - deep ? Blocks.WATER.defaultBlockState() : null);
+    }
+
+    /** Twice a second: enemies sink in it, iron first, and your side breathes it. */
+    static void drowns(LivingEntity you, ServerLevel sl, Vec3 at, double radius, List<LivingEntity> enemies, boolean second) {
+        for (LivingEntity one : enemies) if (one.isInWater()) {
+            double down = iron(one) ? .35 : .12;
+            one.setDeltaMovement(one.getDeltaMovement().multiply(.6, 0, .6).add(0, -down, 0));
+            one.hurtMarked = true;
+            one.setAirSupply(Math.max(0, one.getAirSupply() - (iron(one) ? 40 : 15)));
+            if (one.getAirSupply() <= 0 && second) FoolPathway.strikeFlat(you, one, 6, FoolPathway.How.TRUE);
+        }
+        List<LivingEntity> friends = new ArrayList<>(Spells.alliesAround(you, sl, at, radius));
+        friends.add(you);
+        for (LivingEntity one : friends) {
+            Spells.keepEffect(one, MobEffects.WATER_BREATHING, 0, 30);
+            Spells.keepEffect(one, MobEffects.DOLPHINS_GRACE, 0, 30);
+        }
+    }
 
     static boolean iron(LivingEntity one) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {

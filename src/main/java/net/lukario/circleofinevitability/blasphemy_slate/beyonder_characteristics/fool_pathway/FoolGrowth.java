@@ -38,12 +38,15 @@ final class FoolGrowth {
             MIRACLE_COST = from(2, 16000, 22000, 30000),
             SLEEVE = from(7, 2, 3, 4, 6, 8, 10, 12, 16),
             JUMP = from(7, 30, 40, 50, 256, 1000, 1000, 100000, 100000),
+            WOUNDS = from(3, 45, 61, 83, 112),
+            WOUNDS_SHARE = from(3, .3, .35, .4, .5),
+            WOUNDS_COST = from(3, 9000, 13000, 18000, 24000),
+            YESTERDAYS = from(3, 10, 12, 15, 20),
             /** Which part of the bill behind a Smile is left. */
             BILL = from(8, .8, .7, .6, .5, .4, .3, .2, .1, 0);
 
     /** The direct attacks have a price for every Sequence: it is never raised to a share of the bar. */
-    static final java.util.Map<String, GrowthList.Numbers> PRICES = java.util.Map.of("throw_a_card", CARD_COST, "let_them_out", WORMS_BITE_COST, "struck_by_a_miracle", MIRACLE_COST, "paper_daggers", DAGGERS_COST, "air_bullet", BULLET_COST, "reveal", REVEAL_COST,
-            "no_distance", NO_DISTANCE_COST, "the_star", STAR_COST, "wipe_the_face", WIPES_COST, "pull_a_thread", PULLS_COST);
+    static final java.util.Map<String, GrowthList.Numbers> PRICES = java.util.Map.ofEntries(java.util.Map.entry("throw_a_card", CARD_COST), java.util.Map.entry("let_them_out", WORMS_BITE_COST), java.util.Map.entry("struck_by_a_miracle", MIRACLE_COST), java.util.Map.entry("paper_daggers", DAGGERS_COST), java.util.Map.entry("air_bullet", BULLET_COST), java.util.Map.entry("reveal", REVEAL_COST), java.util.Map.entry("no_distance", NO_DISTANCE_COST), java.util.Map.entry("the_star", STAR_COST), java.util.Map.entry("wipe_the_face", WIPES_COST), java.util.Map.entry("pull_a_thread", PULLS_COST), java.util.Map.entry("old_wounds", WOUNDS_COST));
 
     static {
         GROWTH.grow("lies", "Lies and eyes")
@@ -311,6 +314,30 @@ final class FoolGrowth {
                 .at(0, "Somebody who saw it will tell the story, and that is worth a Wish to you.");
         GROWTH.grow("the_curtain", "The Curtain")
                 .at(0, "It opens into your kingdom: a palace in the gray fog with nothing in it but rooms and doors, for two minutes. Everybody within 32 blocks is inside, and they have to find you.");
+        // key 7
+        GROWTH.grow("borrow_from_yesterday", "Borrow from Yesterday")
+                .at(2, "12 times a day, and a friend you look at can borrow from their own.")
+                .at(1, "15 times a day, and the next ability you have already used today is free.")
+                .at(0, "20 times a day, and from tomorrow as well. That is twice as much, but tomorrow you will have a tenth less.");
+        GROWTH.grow("call_it_up", "Call It Up")
+                .at(2, "9 at once, 3 of them bosses or angels.")
+                .at(1, "They come with a mind of their own, fight cleverly and answer one question: touch them.")
+                .at(0, "For 60000 one of them stays for good, as if it had never died: look at it and use this once more. A dog that you lost comes home.");
+        GROWTH.grow("hide_in_the_fog", "Hide in the Fog")
+                .at(2, "Curses lose you in there.")
+                .at(1, "You come out wherever you look, within 64 blocks.")
+                .at(0, "You can leave an enemy in there for 10 seconds.");
+        GROWTH.grow("fog_and_frost", "Fog and Frost")
+                .at(2, "People walk through it whom you have fought, and whoever sees one closes an eye.")
+                .at(1, "Whoever teleports out of the fog comes out in it.")
+                .at(0, "It covers a village, and whoever dies in it can be called up at once.");
+        GROWTH.grow("old_wounds", "Old Wounds")
+                .at(2, "They remember how. The fire burns again, the poison poisons again, the broken leg is broken again.")
+                .at(1, "They can be given away: the wounds of whoever has suffered most open on the one you look at.")
+                .at(0, "All the way back. It counts everything since the fight began, and what has healed opens too.");
+        GROWTH.grow("a_scene_from_the_past", "A Scene from the Past")
+                .at(1, "The people of that time are there too, and they are on your side.")
+                .at(0, "Two at the same time.");
         // without doing anything
         GROWTH.grow("feeling_for_danger", "Feeling for danger")
                 .at(8, "A whole second, and deep falls too.")

@@ -60,7 +60,7 @@ final class Kingdom {
         });
         behind(Door.LOW, "The same room, again.", (palace, one, door) -> palace.puts(one, palace.room(one)));
         behind(Door.WARM, "A room full of fire, " + (int) FIRE + " damage.", (palace, one, door) -> {
-            FoolPathway.strikeFlat(palace.you, one, FIRE, FoolPathway.How.PLAIN);
+            FoolPathway.strikeFlat(palace.you, one, FIRE, FoolPathway.How.STILL);
             one.igniteForTicks(60);
         });
         behind(Door.GLASS, "Themselves. A likeness steps out and strikes first.", (palace, one, door) -> {

@@ -26,7 +26,7 @@ public final class FoolGuide {
         cards.add(card("Puppets", "Your puppets", "take_the_threads", "Whoever you hold all threads of is your puppet for good: with its health, its strength, its abilities and its own spirituality. It does not drown, and nothing that works on the mind works on it.",
                 FoolGrowth.GROWTH.all("puppets"), 5));
         for (Key key : List.of(new Key("Destiny and the Spirit World", 1, FoolPathway.DESTINY_KEY), new Key("Fooling", 2, FoolPathway.FOOLING_KEY), new Key("Grafting", 3, FoolPathway.GRAFTING_KEY),
-                new Key("Shapeshifting", 4, FoolPathway.SHAPES_KEY), new Key("Puppetry", 5, FoolPathway.PUPPETS_KEY), new Key("Miracles and Mysteries", 6, FoolPathway.MYSTERIES_KEY)))
+                new Key("Shapeshifting", 4, FoolPathway.SHAPES_KEY), new Key("Puppetry", 5, FoolPathway.PUPPETS_KEY), new Key("Miracles and Mysteries", 6, FoolPathway.MYSTERIES_KEY), new Key("History", 7, FoolPathway.HISTORY_KEY)))
             for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, FoolPathway.DOES.getOrDefault(entry.key(), ""), FoolGrowth.GROWTH.all(entry.key())));
         for (CardsFx.Card one : CardsFx.Card.values()) cards.add(card("The tarot deck", one.title, "card_" + one.id, Deck.says(one), "", 9));
         for (Coin.Question one : Coin.QUESTIONS.values()) cards.add(card("Questions for the coin", one.words(), one.icon(), one.turn() == null ? "The coin only answers." : "From Sequence 6 on you can turn the coin over, and the answer changes.", "", one.from()));
@@ -49,6 +49,9 @@ public final class FoolGuide {
         for (MysteriesFx.Wish one : MysteriesFx.Wish.values()) cards.add(card("Make a Wish", one.words, "wish_" + one.id, MakeAWish.WISHES.get(one).says(), "Costs " + one.price + (one.price == 1 ? " Wish." : " Wishes, 1 less from Sequence 1 on.") + (MakeAWish.WISHES.get(one).twists().isEmpty() ? "" : " When it twists: " + MakeAWish.WISHES.get(one).twists()), 2));
         for (MysteriesFx.Miracle one : MysteriesFx.Miracle.values()) cards.add(card("Struck by a Miracle", one.title, "miracle_" + one.id, StruckByAMiracle.MIRACLES.get(one).says(), "", 2));
         for (KingdomFx.Door one : KingdomFx.Door.values()) cards.add(card("Your kingdom", one.title, "door_" + one.id, Kingdom.BEHIND.get(one).says(), "The right one is the only one that throws no shadow. Whoever breaks a door gets everything behind it at once: 80 damage and two closed eyes.", 0));
+        for (CallItUp.What one : CallItUp.What.values()) cards.add(card("Call It Up", one.title, "call_" + one.id, one.says, one == CallItUp.What.THING ? "" : "Up to twice as long the more of its kind you have met.", 3));
+        for (HistoryFx.Depth one : HistoryFx.Depth.values()) cards.add(card("How deep you can hide", one.title, "fog_" + one.id, HideInTheFog.DEPTHS.get(one).says(), HideInTheFog.DEPTHS.get(one).price() + " a second.", 3));
+        for (HistoryFx.Scene one : HistoryFx.Scene.values()) cards.add(card("A Scene from the Past", one.title, "scene_" + one.id, Scenes.SCENES.get(one).says(), "", 2));
         passive(cards, 9, "feeling_for_danger", "Feeling for danger", "Half a second before something hits you, the edge of your screen turns yellow on that side.", "feeling_for_danger");
         passive(cards, 9, "a_spark", "A spark between two fingers", "Touch a candle or a campfire with an empty hand, and it burns. Paper in your hand burns where you put it.", "a_spark");
         passive(cards, 8, "acrobat", "Acrobat", "Two more hearts, a quarter faster on your feet, and you fall 8 blocks without a scratch.", "acrobat");
