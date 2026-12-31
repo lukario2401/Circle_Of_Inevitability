@@ -21,7 +21,7 @@ import net.minecraft.world.entity.Mob;
 import java.util.HashSet;
 
 /**
- * Creatures of the Darkness Pathway, for what keys 1 to 6 can do. Each can be beaten by noticing one thing (DARKNESS.md says which). Another power: one
+ * Creatures of the Darkness Pathway, for what the seven keys can do. Each can be beaten by noticing one thing (DARKNESS.md says which). Another power: one
  * more register(...) with an .entry of its own.
  */
 public final class DarknessMobs {
@@ -144,6 +144,31 @@ public final class DarknessMobs {
             net.minecraft.world.phys.Vec3 way = target.position().subtract(mob.position()).multiply(1, 0, 1);
             if (way.lengthSqr() < .01) return false;
             BlackCharge.charges(mob, sl, way.normalize());
+            return true;
+        }));
+        // it looks at you: stand still for three seconds, the hardest thing to do is the right one
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 7, false, "The Look", 3, 300, 24).entry("the_look").sight().cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            TheLook.looks(mob, sl, List.of(target));
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 7, false, "Your Deepest Fear", 3, 500, 24).entry("your_deepest_fear").sight().when((mob, target, sl) -> !DeepestFear.haunts(target)).cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            DeepestFear.comes(mob, sl, target);
+            return true;
+        }));
+        // stay in the light, and keep it burning
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 7, false, "Something in the Dark", 3, 900, 24).entry("something_in_the_dark").when((mob, target, sl) -> !InTheDark.isThere(mob)).cast((mob, target, sl) -> {
+            InTheDark.comes(mob, sl);
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 7, false, "Dead of Fright", 2, 240, 16).entry("dead_of_fright").when((mob, target, sl) -> Moods.isInHorror(target)).cast((mob, target, sl) -> {
+            DeadOfFright.stops(mob, sl, DeadOfFright.afraid(mob, sl));
+            return true;
+        }));
+        // something opens one eye: do not move while it looks
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 7, false, "The Night Looks Back", 0, 900, 40).entry("the_night_looks_back").when((mob, target, sl) -> !NightLooksBack.isOpen(mob)).cast((mob, target, sl) -> {
+            NightLooksBack.opens(mob, sl, mob.position(), NightLooksBack.WIDE);
             return true;
         }));
         MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 1, false, "Reap", 0, 500, 40).entry("reap").sight().cast((mob, target, sl) -> {

@@ -633,6 +633,8 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyFive(player, level, sl, true)),
             new Ability("Darkness", 6, "Misfortune", 4, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeySix(player, level, sl, true)),
+            new Ability("Darkness", 7, "Horror", 3, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeySeven(player, level, sl, true)),
             // Patriarch (docs/pathways/patriarch/PATRIARCH.md)
             new Ability("Patriarch", 1, "Scrooge", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchScrooge(player, level, sl, true)),

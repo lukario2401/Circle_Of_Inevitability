@@ -105,6 +105,8 @@ public final class DarknessKeysGameTests {
         SoulCore.setPathway(p, DarknessPathway.PATHWAY);
         SoulCore.setSequence(p, sequence);
         SoulCore.setSpirituality(p, 1000000);
+        SoulCore.setDigestion(p, HorrorAura.DIGESTED);
+        HorrorAura.sets(p, HorrorAura.Feels.NOBODY);                                                                 // the tests of key 7 let it out
         DarknessPassives.hearts(p, sequence);
         p.setHealth(p.getMaxHealth());
         look(p, 0, 0);
@@ -174,7 +176,7 @@ public final class DarknessKeysGameTests {
     // ---------- all of it, at every Sequence ----------
 
     /** What reaches the tests beside this one. */
-    private static final Set<String> NOT_HERE = Set.of("nightfall", "it_was_only_a_dream", "commander_of_spirits", "symbols_of_concealment_and_terror", "tenebrous_heaven", "concealed_world", "reveal", "a_nations_misfortune", "catastrophe", "black_charge");
+    private static final Set<String> NOT_HERE = Set.of("nightfall", "it_was_only_a_dream", "commander_of_spirits", "symbols_of_concealment_and_terror", "tenebrous_heaven", "concealed_world", "reveal", "a_nations_misfortune", "catastrophe", "black_charge", "the_night_looks_back");
 
     private static void everything(GameTestHelper h, int sequence) {
         ServerPlayer p = player(h, sequence);
@@ -183,7 +185,7 @@ public final class DarknessKeysGameTests {
         List<AbilityWheel.Entry> all = new ArrayList<>();
         for (AbilityWheel wheel : DarknessPathway.keys()) for (AbilityWheel.Entry entry : wheel.entries()) {
             h.assertTrue(!entry.description(p).isBlank(), entry.key() + " says what it does");
-            h.assertTrue(entry.costFor(p, 1) > 0, entry.key() + " costs something");
+            h.assertTrue((entry.costFor(p, 1) > 0) != entry.key().equals("horror_aura"), entry.key() + " costs something");
             if (sequence <= entry.sequence() && !NOT_HERE.contains(entry.key()) && (sequence > 0 || !entry.key().equals("lights_out"))) all.add(entry);
         }
         for (AbilityWheel.Entry entry : all) h.runAfterDelay(2 + 15 * at[0]++, () -> {

@@ -199,6 +199,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | See and count what a class of looks does without starting the game | [`tools/fx_stage`](#the-stage-looks-without-the-game) | `tools/` |
 | A false death, a weave, three fates, the river, one of the three women...: a look of the Eternal Edict Pathway for something that is not the Pathway | `EternalEdictLooks` (its class lists them; none of them makes a sound) | `eternal_edict/` |
 | Who is looking at a point or an entity, and a stare that has to be held (pictures that take whoever looks, "do not look at it") | `Gaze.looking`, `Gaze.lookingAt`, `Gaze.watchers`, `Gaze.stare` (see its class comment) | `combat/` |
+| How far somebody has walked since you last asked (what hears every step, an eye that only sees what moves) | [`Paces`](#paces-every-step) | `combat/` |
+| What has killed a player most often | [`Nemesis`](#nemesis-what-has-killed-them) | `combat/` |
 | "I have studied you": levels one watcher builds on one enemy by keeping it in sight (it cannot hide, hits lead it and do more, it cannot teleport) | `Observation.watch`, `raise`, `level`, `spend`, `addListener` (see its class comment) | `status/` |
 | A picture hung in the world that takes hold of the enemy who keeps it in view, fading over its life; or a field that works from the moment it hangs | `Painting.of(kind)...hang(owner, sl, spot, facing, max)`, `Painting.near`, `Painting.addStareRule` (see its class comment) | `combat/` |
 | Take a hung picture down whole and hang it again later with the life it had left (folded, carried, rolled up) | `hung.age()`, `hung.takeDown()`, `Painting...aged(ticks)` (see `Painting`'s class comment), with a [`Scrolls` pouch](#scrolls) to carry it | `combat/` |
@@ -1032,6 +1034,30 @@ EffectBan.isBanned(entity, effect)      EffectBan.end(owner)
 It holds for everybody, its owner too. It ends with its owner. Not saved.
 
 Used by the Darkness Pathway's Erase a Part at Sequence 0.
+
+## Paces: every step
+
+How far somebody has walked since you last asked, for players and mobs. One for each ability; ask at a steady beat:
+
+```java
+private final Paces paces = new Paces();
+
+if (paces.walked(one) > .15) touches(one);      // every 5 ticks for example; blocks, sideways only
+paces.forget(one.getUUID());
+```
+
+0 the first time, after a pause of 3 seconds, and for whoever does not walk by themselves: a rider, somebody thrown (`Deeds.thrown`), somebody teleported. Used by Something in the Dark and The Night Looks Back (Darkness). Running, striking, casting and jumping: `Deeds`.
+
+## Nemesis: what has killed them
+
+The kind of creature that has killed a player most often in this world, from the game's own statistics, so it holds for old worlds too:
+
+```java
+EntityType<?> kind = Nemesis.of(player);        // null: nothing has ever killed them
+int deaths = Nemesis.deaths(player, kind);
+```
+
+Used by Your Deepest Fear (Darkness). Good for a ritual that asks them to face it.
 
 ## WhatHappened: the ground remembers
 

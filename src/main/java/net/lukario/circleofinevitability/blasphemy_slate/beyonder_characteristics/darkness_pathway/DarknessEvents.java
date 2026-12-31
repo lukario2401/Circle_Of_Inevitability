@@ -64,6 +64,9 @@ final class DarknessEvents {
         Curse.tick(server.getTickCount());
         IllFated.tick();
         Nation.tick();
+        DeepestFear.tick();
+        InTheDark.tick();
+        NightLooksBack.tick();
         for (ServerLevel sl : server.getAllLevels()) Endings.tick(sl);
         if (server.getTickCount() % 200 != 0) return;
         long now = server.overworld().getGameTime();
@@ -72,6 +75,7 @@ final class DarknessEvents {
         OnlyADream.sweep(now);
         Bloodlines.sweep(now);
         CutTheTies.sweep();
+        HorrorAura.sweep(now);
     }
 
     @SubscribeEvent
@@ -87,6 +91,7 @@ final class DarknessEvents {
         DreamWalk.tick(player, sl);
         DemonicWolf.tick(player);
         ErasePart.tick(player, sl);
+        HorrorAura.tick(player, sl);
         if (player.tickCount % 5 == 0) Tide.gauge(player, sl);
         if (player.tickCount % 20 != 0) return;
         SwordOfDarkness.second(player);
@@ -112,6 +117,7 @@ final class DarknessEvents {
         if (event.getSource().is(DamageTypeTags.IS_LIGHTNING) && NightDomain.swallowsLightning(victim)) return true;
         if (attacker == null) return false;
         if (DreamShapes.trusts(attacker, victim)) return true;
+        if (HorrorAura.holdsBack(attacker)) return true;
         Moods.deed(attacker);
         return false;
     }
@@ -150,6 +156,7 @@ final class DarknessEvents {
         Poems.struck(victim);
         if (attacker == null) return;
         DarkMist.struck(victim, attacker);
+        HorrorAura.struck(attacker, victim);
         NightmareLimbs.struck(victim, event.getAmount());
         if (DarknessPathway.striker != attacker && event.getSource().getDirectEntity() == attacker) DemonicWolf.bites(attacker, victim);
     }
@@ -265,6 +272,10 @@ final class DarknessEvents {
         IllFated.forget(player);
         BlackCharge.forget(player);
         Nation.ends(player);
+        HorrorAura.forget(player);
+        DeepestFear.forget(player);
+        InTheDark.forget(player);
+        NightLooksBack.forget(player);
         Symbols.forget(player);
         TenebrousHeaven.forget(player);
         Spirits.forget(player);
@@ -333,5 +344,9 @@ final class DarknessEvents {
         BlackCharge.stops();
         MisfortuneIsMe.stops();
         Nation.stops();
+        HorrorAura.stops();
+        DeepestFear.stops();
+        InTheDark.stops();
+        NightLooksBack.stops();
     }
 }

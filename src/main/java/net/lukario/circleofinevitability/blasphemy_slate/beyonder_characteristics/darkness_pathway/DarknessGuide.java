@@ -25,7 +25,7 @@ public final class DarknessGuide {
                 "Light, fire and milk make it fall. " + DarknessGrowth.GROWTH.all("the_tide"), 9));
         cards.add(card("The Night and the Tide", "Calm and Horror", "passive_calm", "Calm: creatures do not attack, players strike 30% weaker, and the water rises while they rest. A blow ends it. Horror: they tremble and run, and the water rises while they struggle. Standing still for 3 seconds ends it.",
                 "Each takes the place of the other. From Sequence 3 on some abilities give both at once.", 8));
-        for (Key key : List.of(new Key("Night", 1, DarknessPathway.NIGHT_KEY), new Key("Midnight Poems", 2, DarknessPathway.POEMS_KEY), new Key("Dreams", 3, DarknessPathway.DREAMS_KEY), new Key("Spirits", 4, DarknessPathway.SPIRITS_KEY), new Key("Concealment", 5, DarknessPathway.CONCEALMENT_KEY), new Key("Misfortune", 6, DarknessPathway.MISFORTUNE_KEY)))
+        for (Key key : List.of(new Key("Night", 1, DarknessPathway.NIGHT_KEY), new Key("Midnight Poems", 2, DarknessPathway.POEMS_KEY), new Key("Dreams", 3, DarknessPathway.DREAMS_KEY), new Key("Spirits", 4, DarknessPathway.SPIRITS_KEY), new Key("Concealment", 5, DarknessPathway.CONCEALMENT_KEY), new Key("Misfortune", 6, DarknessPathway.MISFORTUNE_KEY), new Key("Horror", 7, DarknessPathway.HORROR_KEY)))
             for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, DarknessPathway.DOES.getOrDefault(entry.key(), ""), DarknessGrowth.GROWTH.all(entry.key())));
         cards.add(card("Midnight Poems", "How a poem works", "lullaby", "Four lines, one a second. Each works at once on everybody in reach. Press the key again when they have heard enough: lines you do not speak are paid back.",
                 "They can resist: 20% for each Sequence above yours, 40% more for whoever crouches or has a honeycomb in the ear. Each line they resist makes the next 20% surer. " + DarknessGrowth.GROWTH.all("poems"), 8));
@@ -45,6 +45,10 @@ public final class DarknessGuide {
             case THE_FLOOD -> "Black water rolls over 96 blocks from behind you: 120 damage and 6 Tide.";
             case THE_FALLING_MOON -> "The crimson moon comes down where you look: 250 damage within 24 blocks, 120 within 48.";
         }, "It comes when all their Misfortune adds up to " + one.from + " or more.", 0));
+        cards.add(card("Your Deepest Fear", "Players", "fear_warden", "Whatever has killed them most often in this world. The game keeps count of that.", "A player whom nothing has killed yet fears what they would become if they lost control, and without a Pathway a Warden.", 3));
+        for (DeepestFear.Afraid one : DeepestFear.FEARS) if (one.of() != HorrorFx.Fear.LOST_CONTROL) cards.add(card("Your Deepest Fear", one.who(), "fear_" + one.of().id, one.of().title + ".", "", 3));
+        cards.add(card("Your Deepest Fear", "Beyonder creatures", "fear_lost_control", "What they would become if they lost control.", "", 3));
+        cards.add(card("Your Deepest Fear", "Everybody else", "fear_own_corpse", "Themselves, dead.", "", 3));
         passive(cards, 9, "passive_sleepless", "Sleepless", "You never have to sleep, and Phantoms leave you alone. If you lie down anyway, 3 seconds count as a whole night.", "sleepless");
         passive(cards, 9, "passive_eyes_of_the_night", "Eyes of the night", "You see in the dark as if it were day.", "eyes_of_the_night");
         passive(cards, 9, "passive_feeling_for_danger", "Feeling for danger", "When something in the dark is hunting you, the edge of your screen turns crimson on that side, 16 blocks far.", "feeling_for_danger");

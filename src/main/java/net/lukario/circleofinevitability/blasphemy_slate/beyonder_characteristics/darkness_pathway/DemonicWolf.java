@@ -37,7 +37,6 @@ final class DemonicWolf {
     static final float TAKEN = .75f, FASTER = .5f, BITE = 1 / 3f, REAPS = 250 / 3f;
     static final int BITES = 40, RENEW = 10, MAD = 5, HANDS = 4, WEAK = 400, REAP = 10, HORROR = 80, WITNESS = 60;
     static final double HOWLS = 24, LOOKS = 24, REAP_FAR = 48;
-    private static final double LOOKED_AT = Math.cos(Math.toRadians(25));
     private static final net.minecraft.resources.Identifier SPEED = Physique.id("darkness_wolf_speed");
 
     private static final class Worn {
@@ -134,10 +133,9 @@ final class DemonicWolf {
 
     /** Whoever looks at it trembles for as long as they look; whoever sees the eyes of Darkness is at peace and afraid at once. */
     private static void trembles(LivingEntity you, ServerLevel sl, int sequence) {
-        Vec3 middle = you.getBoundingBox().getCenter();
         boolean seen = false;
         for (LivingEntity one : Spells.enemiesAround(you, sl, you.position(), sequence == 0 ? 2 * LOOKS : LOOKS)) {
-            if (Vec3.directionFromRotation(one.getXRot(), one.getYHeadRot()).dot(middle.subtract(one.getEyePosition()).normalize()) < LOOKED_AT || !one.hasLineOfSight(you)) continue;
+            if (!HorrorAura.looksAt(one, you, sequence == 0 ? 2 * LOOKS : LOOKS)) continue;
             seen = true;
             if (sequence == 0) Moods.both(you, one, 50);
             else Moods.horror(you, one, 50);

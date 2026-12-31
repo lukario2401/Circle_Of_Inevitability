@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/darkness_pathway/`. Looks and so
 
 Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DarknessGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** keys 1 to 6 with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the spirits that wander at night, the passives of Sequences 9, 8 and 6 and what they grow into, and the creatures for these keys. **To come:** key 7 (horror), the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The keys that are there do not wait for them.
+**Built:** all seven keys with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the spirits that wander at night, the passives of Sequences 9, 8 and 6 and what they grow into, and the creatures for these keys. **To come:** the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The keys that are there do not wait for them.
 
 ## Built
 
@@ -27,6 +27,7 @@ Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a
 | The ones that wander at night | `WildSpirits` (on `status/SeenBySome`) |
 | Key 5, Concealment (4) | `DarkMist`, `CutTheTies`, `CrossOut` (on `combat/Stroke`), `Erase`, `ErasePart` (on `combat/HiddenBlocks`, `EatenBlocks`, `status/EffectBan`), `Unwritten` (on `combat/Unspoken`), `Reveal` (on `combat/WhatHappened`), `ConcealedWorld`, `Symbols`, `TenebrousHeaven` |
 | Key 6, Misfortune (4) | `Curse` (the star, Let It Happen, and the one door for all Misfortune of this Pathway), `IllFated`, `BlackCharge`, `MisfortuneIsMe` (on `status/Phase`), `Nation` (the five disasters), `AddedUp` (Catastrophe), `Broken` (what they do to blocks) |
+| Key 7, Horror (3) | `HorrorAura`, `TheLook`, `DeepestFear` (on `combat/Nemesis`, `Fleeing`, `Gaze`), `InTheDark` and `NightLooksBack` (on `combat/Paces`, `Deeds`), `DeadOfFright` |
 | By itself | `DarknessPassives` |
 | What you chose last, and whom you have met | `Kept` (saved with the player) |
 | Beyonder mobs | `DarknessMobs` |
@@ -212,6 +213,37 @@ It begins to decline at once, and the disaster comes after 5 seconds. The overla
 | 150 | **The Flood.** Black water rolls over 96 blocks, from 24 behind you: 120 damage and 6 Tide |
 | 250 | **The Falling Moon.** Where you look: 250 damage within 24 blocks, 120 within 48 |
 
+## Key 7: Horror
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Horror Aura** | 3 | nothing | It is simply there. Whoever looks at you within 8 blocks, and whoever you strike, is in Horror for 2 seconds. Creatures with less than 20 health die of it when it lasts longer than 5 seconds, and Beyonders five Sequences below you lose control. Villagers and animals run away too. You can only hold it back once half of your potion is digested. It costs nothing. |
+| **The Look** | 3 | 12 000 | You look one enemy within 24 blocks in the eyes. Whatever it is doing breaks off, it is in Horror for 6 seconds, and it gets 3 Tide. |
+| **Your Deepest Fear** | 3 | 16 000 | What an enemy within 24 blocks fears most steps out of the dark in front of it and strikes once: 50 damage. It stays for 8 seconds, players and bosses 4, and whoever runs from it gets 1 Tide a second. Whoever stands still and looks at it for 2 seconds sees through it and is rid of it. Creatures only run. |
+| **Something in the Dark** | 3 | 18 000 | For 20 seconds something is there, within 24 blocks of you, and nobody can see it, not even you. Whenever an enemy moves where the light is below 7, it touches them: 25 damage and 1 Tide, once every 2 seconds for each at most. In the light nothing happens. |
+| **Dead of Fright** | 2 | 24 000 | Every enemy within 16 blocks who is in Horror feels their heart stop. Creatures with less than a quarter of their health die. Everybody else takes 45 damage that no armour helps against. |
+| **The Night Looks Back** | 0 | 70 000 | The sky opens one eye. For 5 seconds, within 96 blocks: whoever does anything is struck for 60, and every step, blow and cast counts, twice a second at most. Whoever keeps still gets 2 Tide a second. Whoever crouches closes their eyes: it does not see their steps, but they see nothing either. |
+
+**Horror Aura** is a switch, saved with you: the key lets it out and holds it back. From Sequence 2 on its list says who feels it: everybody, whoever is against you, everybody but villagers and animals, only players, only creatures, nobody. Nobody feels it while you cannot be seen.
+
+| Who | What they fear most |
+|---|---|
+| A player | What has killed them most often in this world (`Nemesis`). A Beyonder whom nothing has killed yet: what they would become if they lost control. Everybody else a Warden |
+| Beyonder creatures | What they would become if they lost control |
+| Creeper, Phantom | A cat |
+| Skeletons | A wolf |
+| Spiders | An armadillo |
+| Enderman, Blaze, Strider | Water |
+| Piglins | A piglin that carries its own face |
+| Villagers, Pillagers and their like | A Ravager |
+| Ravager | A witch |
+| Zombie, Drowned, Husk | The sun |
+| Warden | Silence: it hears nothing and stands still, 4 seconds |
+| Wither, Ender Dragon | You, as you will look one day |
+| Everybody else | Their own body |
+
+How to get rid of it: run, 16 blocks away it is gone, but running from it gives Tide. Or, up to your Sequence 2, stand still and look at it for 2 seconds. It strikes shortly after it has come, and only within 8 blocks.
+
 ## Numbers
 
 | Sequence | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
@@ -249,6 +281,10 @@ It begins to decline at once, and the disaster comes after 5 seconds. The overla
 | Black Charge: damage | | | | | | | | | 75 | 100 |
 | Black Charge: price | | | | | | | | | 18000 | 24000 |
 | Your Misfortune Is Me: damage | | | | | | | | | 60 | 80 |
+| Horror Aura: blocks | | | | | | | 8 | 12 | 24 | 48 |
+| Your Deepest Fear: damage | | | | | | | 50 | 68 | 92 | 124 |
+| Something in the Dark: damage of a touch | | | | | | | 25 | 34 | 46 | 62 |
+| Dead of Fright: damage | | | | | | | | 45 | 60 | 80 |
 | Pull into a Dream: reach | | | 16 | 24 | 32 | 40 | 48 | 56 | 64 | everywhere |
 | Pull slowly: reach | | | 48 | 72 | 96 | 160 | 192 | 224 | 256 | everywhere |
 | Walk in Dreams: how far | | | 96 | 128 | 160 | 512 | 640 | 768 | 1000 | 1000 |
@@ -282,6 +318,10 @@ Each can be beaten by noticing one thing.
 | 4 | A black star over your head, and then it closes its hand | Let the mishaps come while you stand somewhere safe. From Sequence 3 on keep away from your friends as long as the star is there |
 | 2 | The ground under you is ill-fated: no potion, no pearl, no ladder is any good on it | Leave it. From Sequence 1 on it follows whoever has the most Misfortune |
 | 1 | You stumble, a stone falls, and it rides over you | The ground trembles for half a second, and it rides straight ahead: step to the side |
+| 3 | It looks at you, and then what you fear most stands before you | Stand still for 3 seconds: that ends Horror. Look what you fear in the face for 2 seconds |
+| 3 | Something touches you in the dark, and nobody is there | Stand in the light, and keep it burning. It only finds whoever moves |
+| 2 | Your heart stops, 45 damage | It only reaches whoever is in Horror |
+| 0 | The sky opens one eye | Do not move while it looks. Crouch to close your eyes, and it sees no step |
 | 0 | Lifts a scythe for a second, then half a circle of 48 blocks | Get behind it |
 
 ## Add your own
@@ -327,7 +367,13 @@ disaster(Disaster.DROUGHT, (sl, at) -> sl.getBiome(at).value().getBaseTemperatur
 
 **Another power for its creatures** is one `MobAbilities.register(...)` in `DarknessMobs`, with an `.entry` of its own. **Another Pathway or a sealed artifact** can use `Tide`, `Moods` and `Night`: all three are public, with examples at the top of the class. `Tide.addFlow` makes the water rise or fall for a reason of yours, `Tide.addFloor` says who never goes under.
 
-**A key** (for key 7): a wheel like `nightKey()`, its place in `DarknessPathway.keys()`, its method beside `darknessKeyOne`, one line in `PathwayAbilities`, `SKeyPressAbility…Used` and `AbilityCatalogBootstrap`, its cards in `DarknessGuide`.
+**Who fears what** is one line in `DeepestFear`, the first that fits counts; the guide shows it by itself. A new thing to be afraid of is one value in `HorrorFx.Fear` (model `fear_<id>`, icon `fear_<id>`). Which killer of a player has a figure of its own: `DeepestFear.KILLERS`.
+
+```java
+fears("Creepers and Phantoms", Fear.CAT, EntityTypes.CREEPER, EntityTypes.PHANTOM);
+```
+
+**One more choice of who feels the Horror Aura** is one value in `HorrorAura.Feels`: name, text, and who it is true for.
 
 ## Settings of a server
 
@@ -355,6 +401,13 @@ disaster(Disaster.DROUGHT, (sl, at) -> sl.getBiome(at).value().getBaseTemperatur
 - A Nation's Misfortune: cattle, fish, bats and villagers get no Misfortune and no disaster as long as they have nothing against you, or none would be left within a minute. Traders who wander disappear, villagers trade with nobody but you and your friends. It is over when you die or leave the game.
 - Its Flood and the black Flood are a look, no real water. Its Quake opens a crack 10 blocks long and 5 deep. Fire spreads from creature to creature; blocks burn only with `STAY_BROKEN`.
 - At Sequence 0, where only one disaster belongs to a place, the Quake is the second: there is ground everywhere.
+- Horror Aura: villagers and animals only run, they do not die of it, and it leaves whoever is Calm or asleep alone at Sequence 3, because one mood would take away the other. A creature dies of it when Horror has not left it for 5 seconds, whatever keeps it up.
+- "Lose control" is 2 more Madness a second for Beyonders five Sequences below you.
+- The first thing that breaks off at Sequence 0 is what they are casting or drawing when they see you, or else their next blow or ability. It counts again when they have not trembled before you for 30 seconds.
+- Your Deepest Fear stays half as long on players and bosses, and can be stepped away from before it strikes. At Sequence 0 it walks after them, slower than they run, and strikes again every 8 seconds. Creatures never see through it, they only run.
+- A player fears a figure of what killed them if there is one (wolf, Ravager, witch, piglin), else a Warden.
+- Something in the Dark stays around you, not at one spot. Bosses are not carried off.
+- The Night Looks Back leaves cattle and villagers alone. With closed eyes only steps and jumps are not seen: blows and abilities still are.
 - Nightfall always brings the same moon; there is no choice of one.
 - Nightmare Limbs carry somebody, not a chest.
 - Eyes of the night does not take away fog, nor outline the concealed. Ask the Night shows them at Sequence 2.
@@ -362,7 +415,7 @@ disaster(Disaster.DROUGHT, (sl, at) -> sl.getBiome(at).value().getBaseTemperatur
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 135, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5), `DarknessMisfortuneGameTests` (key 6) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss.
+`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 154, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5), `DarknessMisfortuneGameTests` (key 6), `DarknessHorrorGameTests` (key 7) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss. The player holds the Horror Aura back.
 
 ## How each ability grows
 
@@ -676,6 +729,30 @@ disaster(Disaster.DROUGHT, (sl, at) -> sl.getBiome(at).value().getBaseTemperatur
 
 **A Nation's Misfortune**
 - 0: As far as anybody can see, at least 20 Misfortune, and two disasters at once.
+
+**Horror Aura**
+- 2: 12 blocks, and you choose who feels it. Whoever looks into your eyes is Calm and in Horror at once, so they sink whatever they do.
+- 1: 24 blocks, and every time somebody trembles they get 1 Misfortune, 5 at most.
+- 0: 48 blocks, and the first thing anybody does when they see you breaks off.
+
+**The Look**
+- 2: Calm and Horror together, and through walls.
+- 1: Everybody you see in front of you, for half the time.
+- 0: Everybody who sees you, whether you look or not.
+
+**Your Deepest Fear**
+- 2: 68 damage, and nobody else can see it, so nobody can help.
+- 1: 92 damage, and it cannot be seen through any more, only outrun.
+- 0: 124 damage, and it stays until one of you is dead: it goes after them and strikes again every 8 seconds.
+
+**Something in the Dark**
+- 2: 34 damage, and it puts out one light every 2 seconds, so the light does not stay safe.
+- 1: 46 damage, and it carries off whoever it touches three times, about 16 blocks away, alone.
+- 0: 62 damage, and there are as many as there are enemies.
+
+**Dead of Fright**
+- 1: 60 damage, and creatures with less than a third of their health die.
+- 0: 80 damage, creatures with less than half of their health die, and it reaches 48 blocks.
 
 **Sleepless**
 - 6: A nap fills half of your bar, once a night.

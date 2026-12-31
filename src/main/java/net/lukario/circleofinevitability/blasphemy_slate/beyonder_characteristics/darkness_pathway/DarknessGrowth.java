@@ -51,7 +51,11 @@ final class DarknessGrowth {
             HAPPENS = from(4, 22, 30, 40, 54, 73),
             CHARGE = from(1, 75, 100),
             CHARGE_COST = from(1, 18000, 24000),
-            IS_ME = from(1, 60, 80);
+            IS_ME = from(1, 60, 80),
+            AURA = from(3, 8, 12, 24, 48),
+            FEAR = from(3, 50, 68, 92, 124),
+            UNSEEN = from(3, 25, 34, 46, 62),
+            FRIGHT = from(2, 45, 60, 80);
 
     static {
         GROWTH.grow("the_tide", "The Tide")
@@ -318,6 +322,26 @@ final class DarknessGrowth {
         GROWTH.grow("concealed_world", "Concealed World")
                 .at(1, "They are sealed twice as long, and the well moves once.")
                 .at(0, "All enemies you see within 48 blocks.");
+        // key 7
+        GROWTH.grow("horror_aura", "Horror Aura")
+                .at(2, "12 blocks, and you choose who feels it. Whoever looks into your eyes is Calm and in Horror at once, so they sink whatever they do.")
+                .at(1, "24 blocks, and every time somebody trembles they get 1 Misfortune, 5 at most.")
+                .at(0, "48 blocks, and the first thing anybody does when they see you breaks off.");
+        GROWTH.grow("the_look", "The Look")
+                .at(2, "Calm and Horror together, and through walls.")
+                .at(1, "Everybody you see in front of you, for half the time.")
+                .at(0, "Everybody who sees you, whether you look or not.");
+        GROWTH.grow("your_deepest_fear", "Your Deepest Fear")
+                .at(2, "68 damage, and nobody else can see it, so nobody can help.")
+                .at(1, "92 damage, and it cannot be seen through any more, only outrun.")
+                .at(0, "124 damage, and it stays until one of you is dead: it goes after them and strikes again every 8 seconds.");
+        GROWTH.grow("something_in_the_dark", "Something in the Dark")
+                .at(2, "34 damage, and it puts out one light every 2 seconds, so the light does not stay safe.")
+                .at(1, "46 damage, and it carries off whoever it touches three times, about 16 blocks away, alone.")
+                .at(0, "62 damage, and there are as many as there are enemies.");
+        GROWTH.grow("dead_of_fright", "Dead of Fright")
+                .at(1, "60 damage, and creatures with less than a third of their health die.")
+                .at(0, "80 damage, creatures with less than half of their health die, and it reaches 48 blocks.");
         // passives
         GROWTH.grow("sleepless", "Sleepless")
                 .at(6, "A nap fills half of your bar, once a night.")

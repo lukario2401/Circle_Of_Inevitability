@@ -100,7 +100,7 @@ public final class HorrorFx {
 
     /** Where it stands: before them, as far off as it is large. */
     public static Vec3 fearSpot(LivingEntity target, Fear fear) {
-        return target.position().add(ahead(target.yBodyRot, 1.4 + .55 * fear.high + target.getBbWidth() / 2));
+        return target.position().add(ahead(target instanceof net.minecraft.world.entity.player.Player ? target.getYRot() : target.yBodyRot, 1.4 + .55 * fear.high + target.getBbWidth() / 2));
     }
 
     /**

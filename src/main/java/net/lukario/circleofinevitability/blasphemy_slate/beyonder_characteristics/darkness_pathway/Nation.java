@@ -2,9 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.Config;
 import net.lukario.circleofinevitability.combat.Later;
-import net.lukario.circleofinevitability.combat.Provoked;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.particles.fx.Eyes;
 import net.lukario.circleofinevitability.particles.fx.FxPlaces;
@@ -23,12 +21,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ambient.AmbientCreature;
-import net.minecraft.world.entity.animal.fish.WaterAnimal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
@@ -146,13 +139,8 @@ final class Nation {
     /** Everybody it means: cattle, fish and villagers only live here, as long as they have nothing against you. */
     List<LivingEntity> enemies() {
         List<LivingEntity> all = new ArrayList<>(Spells.enemiesAround(you, sl, at, radius));
-        all.removeIf(this::onlyLivesHere);
+        all.removeIf(one -> DarknessPathway.onlyLivesHere(you, one));
         return all;
-    }
-
-    private boolean onlyLivesHere(LivingEntity one) {
-        if (!(one instanceof Mob mob) || one instanceof Enemy || !(one instanceof AgeableMob || one instanceof WaterAnimal || one instanceof AmbientCreature)) return false;
-        return mob.getTarget() != you && !Provoked.within(mob, you, 600) && !BeyonderMobs.isBeyonder(mob);
     }
 
     boolean has(Entity one) { return one.level() == sl && one.position().distanceTo(at) <= radius; }

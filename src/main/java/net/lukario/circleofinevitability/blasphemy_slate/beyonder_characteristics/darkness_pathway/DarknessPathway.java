@@ -10,6 +10,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.AgeableMob;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
+import net.lukario.circleofinevitability.combat.Provoked;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +28,7 @@ import java.util.UUID;
 
 /**
  * The Darkness Pathway: the Night is yours and the Tide is theirs. Not the Servant Of Concealment, which is the old Pathway of that name. Here are key 1
- * Night (Sequence 9), key 2 Midnight Poems (8), key 3 Dreams (7), key 4 Spirits (6), key 5 Concealment (4) and key 6 Misfortune (4). The book: docs/pathways/darkness_pathway/DARKNESS.md.
+ * Night (Sequence 9), key 2 Midnight Poems (8), key 3 Dreams (7), key 4 Spirits (6), key 5 Concealment (4), key 6 Misfortune (4) and key 7 Horror (3). The book: docs/pathways/darkness_pathway/DARKNESS.md.
  *
  *   Night                          how deep the night is for you, 0 to 10, and what that gives
  *   Tide, Moods, Sleepers          the water in an enemy, Calm and Horror, whoever sleeps because of you
@@ -32,6 +39,7 @@ import java.util.UUID;
  *   Spirits, Teeth, WildSpirits, TapTooth, Requiem, Knell, WildHunt, Bloodlines, Commander      key 4 (one more spirit or blood: one block)
  *   DarkMist, CutTheTies, CrossOut, Erase, ErasePart, Unwritten, Reveal, ConcealedWorld, Symbols, TenebrousHeaven      key 5
  *   Curse, IllFated, BlackCharge, MisfortuneIsMe, Nation, AddedUp, Broken      key 6 (one more disaster or catastrophe: one block)
+ *   HorrorAura, TheLook, DeepestFear, InTheDark, DeadOfFright, NightLooksBack      key 7 (who fears what: one line in DeepestFear)
  *   DarknessPassives, DarknessEvents       what one has without doing anything, and everything that listens to the world
  *   DarknessMobs, DarknessGuide    the creatures of this Pathway; what /beyonder guide says
  *
@@ -57,6 +65,7 @@ public final class DarknessPathway {
     static final AbilityWheel SPIRITS_KEY = spiritsKey();
     static final AbilityWheel CONCEALMENT_KEY = concealmentKey();
     static final AbilityWheel MISFORTUNE_KEY = misfortuneKey();
+    static final AbilityWheel HORROR_KEY = horrorKey();
 
     static {
         Moods.init();
@@ -71,6 +80,7 @@ public final class DarknessPathway {
         Curse.init();
         IllFated.init();
         MisfortuneIsMe.init();
+        NightLooksBack.init();
         net.lukario.circleofinevitability.combat.Unspoken.init();
     }
 
@@ -211,6 +221,24 @@ public final class DarknessPathway {
         return key;
     }
 
+    private static AbilityWheel horrorKey() {
+        AbilityWheel key = wheel("darkness_horror", "Horror");
+        add(key, "horror_aura", "Horror Aura", 3, 0, HorrorAura::cast,
+                "It is simply there. Whoever looks at you within 8 blocks, and whoever you strike, is in Horror for 2 seconds. Creatures with less than 20 health die of it when it lasts longer than 5 seconds, and Beyonders five Sequences below you lose control. Villagers and animals run away too. You can only hold it back once half of your potion is digested. It costs nothing.")
+                .opens(HorrorAura::choose).costBy((player, now) -> 0).notCopyable();
+        add(key, "the_look", "The Look", 3, 12000, TheLook::cast,
+                "You look one enemy within 24 blocks in the eyes. Whatever it is doing breaks off, it is in Horror for 6 seconds, and it gets 3 Tide.");
+        add(key, "your_deepest_fear", "Your Deepest Fear", 3, 16000, DeepestFear::cast,
+                "What an enemy within 24 blocks fears most steps out of the dark in front of it and strikes once: 50 damage. It stays for 8 seconds, players and bosses 4, and whoever runs from it gets 1 Tide a second. Whoever stands still and looks at it for 2 seconds sees through it and is rid of it. Creatures only run.").notCopyable();
+        add(key, "something_in_the_dark", "Something in the Dark", 3, 18000, InTheDark::cast,
+                "For 20 seconds something is there, within 24 blocks of you, and nobody can see it, not even you. Whenever an enemy moves where the light is below 7, it touches them: 25 damage and 1 Tide, once every 2 seconds for each at most. In the light nothing happens.").notCopyable();
+        add(key, "dead_of_fright", "Dead of Fright", 2, 24000, DeadOfFright::cast,
+                "Every enemy within 16 blocks who is in Horror feels their heart stop. Creatures with less than a quarter of their health die. Everybody else takes 45 damage that no armour helps against.");
+        add(key, "the_night_looks_back", "The Night Looks Back", 0, 70000, NightLooksBack::cast,
+                "The sky opens one eye. For 5 seconds, within 96 blocks: whoever does anything is struck for 60, and every step, blow and cast counts, twice a second at most. Whoever keeps still gets 2 Tide a second. Whoever crouches closes their eyes: it does not see their steps, but they see nothing either.").notCopyable();
+        return key;
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next, and its price follows the bar and the Night. */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -265,7 +293,10 @@ public final class DarknessPathway {
     /** Key 6: Misfortune. */
     public static void darknessKeySix(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 4)) MISFORTUNE_KEY.press(player); }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY, SPIRITS_KEY, CONCEALMENT_KEY, MISFORTUNE_KEY}; }
+    /** Key 7: Horror. */
+    public static void darknessKeySeven(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 3)) HORROR_KEY.press(player); }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY, SPIRITS_KEY, CONCEALMENT_KEY, MISFORTUNE_KEY, HORROR_KEY}; }
 
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {
@@ -301,6 +332,12 @@ public final class DarknessPathway {
 
     /** Players and bosses: what holds them lasts half as long. */
     static boolean great(LivingEntity who) { return who instanceof Player || Spells.isBoss(who); }
+
+    /** Cattle, fish and villagers only live here, as long as they have nothing against you: what strikes everybody around means them no harm. */
+    static boolean onlyLivesHere(LivingEntity you, LivingEntity one) {
+        if (!(one instanceof Mob mob) || one instanceof Enemy || !(one instanceof AgeableMob || one instanceof WaterAnimal || one instanceof AmbientCreature)) return false;
+        return mob.getTarget() != you && !Provoked.within(mob, you, 600) && !BeyonderMobs.isBeyonder(mob);
+    }
 
     // ---------- how everything grows ----------
 
