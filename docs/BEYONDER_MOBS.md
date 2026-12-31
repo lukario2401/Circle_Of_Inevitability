@@ -109,6 +109,9 @@ The abilities mobs have so far:
 | Fool | Old Threads | 1 | like the player's | 45 s | wood, leather, bones or a field are near its target |
 | Fool | Jam Fate | 2 | like the player's | 35 s | its target is within 32 blocks and in sight: its hits are jammed |
 | Fool | No Way Out | 1 | like the player's | 70 s | its target is within 14 blocks. Stop running |
+| Fool | Mythical Form | 4 | like the player's | 2 min | it has less than 60% health. Step out of the 12 blocks around it |
+| Fool | Getting up | 2 |  |  | it dies: five seconds later it stands up within 12 blocks of its body with half of its health. Four times |
+| Fool | A Hall of People | 0 | like the player's | 1 min | its target is within 20 blocks: eight of it attack for 12 seconds, and the one that does nothing is the real one. Strike it, and the hall is over |
 | Fool | The Star | 0 | like the player's | 2 min | it has less than half of its health. One blow of a quarter of its health puts it out |
 | Darkness | Lights Out | 9 | like the player's | 10 s | a lamp burns within 5 blocks of its target |
 | Darkness | Black Crescent | 9 | like the player's | 2.5 s | its target is within 16 blocks and in sight. It flies straight |

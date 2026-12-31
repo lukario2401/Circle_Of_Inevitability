@@ -25,7 +25,7 @@ Everything below is a JSON file under `src/main/resources/data/circle_of_inevita
 }
 ```
 
-The characteristic is always needed and is not listed. Any item id works as an ingredient.
+The characteristic is always needed and is not listed. Any item id works as an ingredient. `item` can also be a list of ids or a tag (`"#minecraft:skulls"`): any of them will do. With `"different": true` no two may be of the same kind (four different pottery sherds), and `"name"` is what the player reads instead of a list.
 
 ### A ritual: `advancement_ritual/`
 
@@ -52,6 +52,7 @@ The characteristic is always needed and is not listed. Any item id works as an i
 | `offering` | `item`, `count` (1); taken when the player advances |
 | `coordinates` | `count` (4), `apart` in blocks (500), `block` (`minecraft:lodestone`): blocks the player set down and that still stand. Another block than a lodestone also goes into `Milestones.TRACKED` |
 | `visited` | `structures`: the player has stood in each of them since the last potion |
+| `signed_long_ago` | `days` (10): a book the player signed at least so many Minecraft days ago and that nobody else has carried since. It is spent |
 | `legends` | `count` (9), `apart` (200), `dimensions` (any): books the player signed, on lecterns there |
 | `place` | `dimension`, `from_middle` in blocks (0), `lit_beacon` within so many blocks (0: none needed) |
 | `sealed_in` | `blocks`, `most` (6000): a closed room of these, no larger than so many blocks |
@@ -89,15 +90,17 @@ Some things no statistic counts. A rule can name a `deed` instead of a `statisti
 | `lost_found` | they pick up what another player threw away, or open a loot chest nobody has opened |
 | `new_door`, `act_seen`, `image_struck`, `ball_found`, `blow_avoided`, `new_page`, `not_found`, `enemy_hidden`, `scene_brought` | said by the abilities of the [Door](pathways/door_pathway/DOOR.md#becoming-stronger) |
 | `sunrise_seen`, `poem_heard`, `dream_told`, `laid_to_rest`, `friend_soothed`, `new_spirit`, `new_strong_spirit`, `village_watched`, `ran_away`, `stood_still`, `nobody_saw_you`, `searched_in_vain`, `beyonder_mishap` | said by [Darkness](pathways/darkness_pathway/DARKNESS.md#becoming-stronger) |
+| `asked_for_somebody`, `danger_felt`, `smiled_hurt`, `watched_reveal`, `prepared_reveal`, `taken_for_another`, `puppet_won`, `ran_from_nothing`, `wish_fulfilled`, `puppet_town_day`, `divination_failed` | said by the [Fool](pathways/fool_pathway/FOOL.md#becoming-stronger) |
+| `sherd_dug_up` | they brush a pottery sherd out of the ground |
 
-Rules exist for Miracle Invoker (not yet for the new Fool), Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
+Rules exist for Fool, Miracle Invoker, Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
 
 ### In code
 
 - A new kind of condition: a record in `advancing/RitualCondition`, one line in its `TYPES`, its text in `en_us.json`.
 - A new kind of requirement: one entry in `AdvancementRequirement.ALL`.
 - A new deed: `Acting.did(player, "my_deed")` from the code that sees it happen, whoever the player is; `Acting.first(player, "my_deed", what)` when it counts once for each `what`. Then any acting file can name it.
-- Where players have been, what they set down and which books they signed, and anything else since the last potion (`done`, `has`): `advancing/Milestones`.
+- Where players have been, what they set down and which books they signed, and anything else since the last potion (`done`, `has`): `advancing/Milestones`. `Milestones.addDugListener((player, stack) -> ...)` hears what a player brushes out of the ground.
 - Something that happens when somebody advances: `Digestion.addListener((player, sequence) -> ...)`.
 - Acting without a rule: `Digestion.add(player, percent)`.
 

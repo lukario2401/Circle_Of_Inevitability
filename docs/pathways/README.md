@@ -24,7 +24,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Planeswalker (the old Door) | [Design / gameplay](PLANESWALKER.md) |
 | Servant Of Concealment (the old Darkness) | [Design / gameplay](SERVANT_OF_CONCEALMENT.md). The first version, kept as its own pathway and named after its Sequence 2 |
 | Darkness (new) | [Design / gameplay](darkness_pathway/DARKNESS.md), [Effects](darkness_pathway/EFFECTS.md), [Models](darkness_pathway/MODELS.md). Everything of its design is built |
-| Fool (new) | [Design / gameplay](fool_pathway/FOOL.md), [Effects](fool_pathway/EFFECTS.md), [Models](fool_pathway/MODELS.md). Keys 1 to 3 are built |
+| Fool (new) | [Design / gameplay](fool_pathway/FOOL.md), [Effects](fool_pathway/EFFECTS.md), [Models](fool_pathway/MODELS.md). Everything is built |
 | Miracle Invoker (the old Fool) | [Effects](fool_pathway/EFFECTS.md), [Models](fool_pathway/MODELS.md). Models, icons, sounds and effects are there, the abilities follow |
 | Hermit | [Design / gameplay](HERMIT.md) |
 | Mother | [Design / gameplay](mother/MOTHER.md), [Assets](mother/MOTHER_ASSETS.md), [Extension Guide](mother/MOTHER_EXTENSION_GUIDE.md), [Gameplay](mother/MOTHER_GAMEPLAY.md) |

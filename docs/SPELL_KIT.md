@@ -3508,6 +3508,7 @@ DamageLink.clearRedirect(player);
 ```java
 DamageLink.share(enemies, 0.5f, 200, player);      // 10 seconds; 'player' gets the kills (may be null)
 DamageLink.isShared(entity);
+DamageLink.sharedBy(entity);                       // the UUID of whoever tied them together, or null
 DamageLink.sharedWith(entity);                     // the others in its group that are still alive
 DamageLink.unshare(entity);                        // takes one out; the rest stay linked
 DamageLink.addShareListener((from, to, amount, credit) -> ...);   // each time pain passes on: its look (Grave Shackles)
@@ -5246,6 +5247,7 @@ Taunt.brawl(mobs, 200, player.getRandom());    // each mob in the list goes afte
 
 `Taunt.isTaunted(entity)`, `targetOf(entity)` (who it must go after, or `null`), `ticksLeft(entity)`, `remove(mob)`.
 
+- `Taunt.addDurationScale(who -> .5)`, once in a static block: how much of a taunt is left on this one.
 - `Taunt.addImmunity(who -> ...)`, once in a static block: whoever cannot be made to go after somebody.
 - **Only mobs.** A player has no AI to steer, so `apply` returns `false` for one (and for marionettes, and when the target is itself, dead or concealed). Pair it with something that works on players too when that matters: Provocation adds `Vulnerable` to whatever it hits.
 - While it lasts the mob turns down every other target, and it is pointed at its target again every `Taunt.REAIM_EVERY` ticks, also mobs that keep their target in a brain (piglins).
@@ -8247,6 +8249,8 @@ Register each once, in a static block. They came with the Permissions of Darknes
 | `Leaning.addLuckless(one -> ...)` | No chance of theirs comes true, unless it is certain |
 | `Spells.addNoRegen(one -> ...)` | Their spirituality does not come back by itself, players and creatures |
 | `Spells.addSpendListener((who, amount) -> ...)` | Hears of all spirituality that is spent |
+| `MobSpirituality.addRegenScale(one -> .5)` | How fast a creature gets its spirituality back |
+| `Information.addFailedListener((reader, target) -> ...)` | Somebody has tried to learn something about this target and learnt nothing |
 | `MobSpirituality.addCostScale(one -> 2)` | What a creature pays (for players: `Spells.addCostScale`) |
 | `EntitySight.addHidden((viewer, target) -> ...)` | No outline shows them to this viewer |
 | `FogVeil.addClearSight(player -> ...)` | No fog of the mod in front of their eyes |
