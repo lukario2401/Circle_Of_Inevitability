@@ -12,8 +12,9 @@ and the table in the documentation right.
         main('darkness_pathway', SOUNDS, sys.argv[1:])
 
 A maker returns mono samples at 44.1 kHz; mixed(seconds, (sound, at, gain), ...) puts parts together, level(x) makes a part as loud as any other, room(x, seconds, wet, cut) sets
-it in a room. Chance comes from rnd(), seeded by the name of the sound, so a sound always comes out the same. The event has to be named in sounds/ModSounds.java as well:
-main() prints the line. Options of main: --only a,b   --sheet out.png (wave and spectrogram of each: to look at what one cannot hear)   --list page.md (writes the table).
+it in a room. Chance comes from rnd(), seeded by the name of the sound, so a sound always comes out the same. In sounds/ModSounds.java one line for the whole Pathway,
+MY_PATHWAY = allOf("my_pathway"), registers whatever is in sounds.json; an older Pathway names each of its sounds there, and main() prints that line.
+Options of main: --only a,b   --sheet out.png (wave and spectrogram of each: to look at what one cannot hear)   --list page.md (writes the table).
 Needs numpy, scipy and ffmpeg (with libvorbis).
 """
 import importlib.util
@@ -545,4 +546,6 @@ def main(pathway, sounds, args):
     if '--sheet' in args:
         sheet(done, args[args.index('--sheet') + 1])
     print(len(only), 'sounds,', len(done), 'files')
-    print(f'for ModSounds.{pathway.upper()}:', ', '.join(f'"{n}"' for n in sounds))
+    with open(os.path.join(HERE, '../../src/main/java/net/lukario/circleofinevitability/sounds/ModSounds.java'), encoding='utf-8') as f:
+        if f'allOf("{pathway}")' not in f.read():
+            print(f'for ModSounds.{pathway.upper()}:', ', '.join(f'"{n}"' for n in sounds))

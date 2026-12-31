@@ -71,6 +71,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Chests, hands, spots beside somebody, and how large a model has to be for a body | [`FxPlaces`](MODEL_FX.md#fxplaces-where-to-hang-it) | `particles/fx/` |
 | Somebody wears the shape of a beast that gallops when they run and breathes when they stand | [`Gait`](MODEL_FX.md#gait-a-form-that-stands-walks-and-strikes) | `particles/fx/` |
 | A thrown model that cannot miss | [`Eyes.homing`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
+| A mask, a smile or smooth skin that sits exactly on somebody's face, whoever they are, and nods with it | [`Eyes.onFace`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
+| All sounds of a Pathway registered in one line, without a list of names in Java | [`ModSounds.allOf`](#pathwaysounds-what-was-forgotten) | `sounds/` |
 | A command that shows every look of a Pathway | [`FxGallery`](MODEL_FX.md#a-whole-pathway-of-models-modelshelf-fxgallery-shelfcheck) | `particles/fx/` |
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | A hidden spot that springs once when an enemy steps on it (a snare, a mine, a rune) | [`Trap`](#trap-a-hidden-spot-that-springs-once) | `combat/` |
@@ -3393,6 +3395,12 @@ python3 tools/fx_stage/stage.py --tests                               the looks'
 It is set up for `FateSpindleFx`. Another class whose preview is a list of `Show(name, ticks, play)` needs an entry in `PLAYS`, and in `stand_ins.txt` whatever it touches that is not there yet. It does not replace a real build: whether a call exists in the game, and how a client blends and sorts, it cannot know.
 
 ### PathwaySounds: what was forgotten
+
+One line in `ModSounds` registers whatever `sounds.json` has under a Pathway's name, each with the reach that is written there. A new sound then needs no line in Java:
+
+```java
+public static final Map<String, RegistryObject<SoundEvent>> FOOL_PATHWAY = allOf("fool_pathway");       // fool_pathway.coin_lands is FOOL_PATHWAY.get("coin_lands")
+```
 
 A Pathway plays its sounds by name (`TailDevourerFx.play(sl, at, "bite", 1f, 1f)`), and a name that does not exist is simply not heard. Nobody notices that while playing. One game test for each Pathway finds it:
 

@@ -378,6 +378,7 @@ hiddenDoor(Eyes.only(player, friend), at, yaw, 60, tag); // only these two
 |---|---|
 | `at(fx, spot, yaw)`, `facing(fx, spot, direction)` | Stands somewhere; or has its front along a direction, tipped with it |
 | `on(fx, one, offset, yaw)`, `worn(fx, one, above)`, `held(fx, one, above)`, `onHead(fx, one, above)` | Stuck to a body; round it and turning with it (whoever wears it does not have it in their face); the same for something small in their hands (they see it too); on the head |
+| `onFace(fx, one)` | Exactly on somebody's face, turning and nodding with it: for a model that was drawn over the head of a person 32 units high with its feet at 0 (a mask, a smile, skin that runs). Fitted to whoever it is; for the skin of the whole body scale with `FxPlaces.personSize(one)` |
 | `over(fx, one, above, viewer)` | Over the head, its front to `viewer` |
 | `beside(fx, one, viewer, gap, above)` | Beside a body as `viewer` sees it, its front to them: a gauge, a name plate |
 | `homing(fx, from, target, above, ticks)` | Thrown, and it cannot miss: it is stuck to its target and only its way in is animated, so it arrives after `ticks` however they run |
@@ -727,6 +728,12 @@ Useful for other Pathways as they are: the standing Doors (`DoorsFx.stands`), th
 
 Useful for other Pathways as they are: black water that stands on a body at five heights (`TideFx.stands`), thirteen creatures out of somebody's nightmares (`HorrorFx.fearComes`), jaws out of the ground (`NightFx.jaws`), the disasters (`MisfortuneFx.flood`, `quake`, `drought`, `stormCloud`, `fallingMoon`), a pencil line through whatever you like (`ConcealmentFx.crossedOut`), sleep and dreams over a head (`DreamsFx.fallsAsleep`, `dreamLight`).
 
+### Fool (new): models, displays, sounds
+
+475 models, 358 icons and 278 sounds for the new Fool pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/fool_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/fool_pathway/MODELS.md) (every single model, and how to add one). `/foolpathwayfx` shows them in game.
+
+Useful for other Pathways as they are: the 22 tarot cards, each with its own scene (`CardsFx.comesTrue`), a face that runs like wax and becomes another one (`FacesFx.changes`), somebody who is only smooth skin (`FacesFx.noFace`), a whole place that becomes a sea, a stage or a library (`FacesFx.placeChanges`), a train, a whale or a piano out of nowhere (`MysteriesFx.struck`), a curtain round a place (`KingdomFx.curtain`), thick gray fog (`HistoryFx.fogAndFrost`), a thread or a seam between any two things (`ThreadsFx.thread`, `GraftFx.tied`), confetti (`FoolingFx.confettiFalls`).
+
 ### Black Emperor (new): models
 
 222 models for the new Black Emperor pathway, made before its abilities: [the list, the worn forms and how to add one](pathways/black_emperor/MODELS.md). `BlackEmperorModels.of("throne")` gives one of them ready to play, `/blackemperorfx` shows them in game.
@@ -980,7 +987,7 @@ Each model's JSON `"credit"` says what it is, how big it is at scale 1, its pivo
 
 ## A whole Pathway of models: ModelShelf, FxGallery, ShelfCheck
 
-Three helpers for whoever makes the looks of a Pathway. The new Door and the new Darkness pathway use all of them.
+Three helpers for whoever makes the looks of a Pathway. The new Door, Darkness and Fool pathways use all of them.
 
 **`ModelShelf`** reads the catalogue that a generator writes (`assets/circle_of_inevitability/<pathway>_models.txt`, one line for each model: name, shelf, frames, size, look). From then on a model is only its name, with the right frames, smoothing and light already set:
 
@@ -1087,14 +1094,15 @@ Freeze.thaw(target);          // break the ice early (with the shatter effect)
 
 ### The kits that make them
 
-Nothing of the new Door and Darkness was built by hand in Blockbench: Python scripts write the models, the pictures, the icons and the sounds, and what they share is there for the next Pathway. They live in `tools/model_gen/`, each explains itself in its first lines, and `darkness_pathway/` shows a whole Pathway made with them (start at its `kit.py`, `generate.py`, `icons.py` and `sounds.py`).
+Nothing of the new Door, Darkness and Fool was built by hand in Blockbench: Python scripts write the models, the pictures, the icons and the sounds, and what they share is there for the next Pathway. They live in `tools/model_gen/`, each explains itself in its first lines, and `darkness_pathway/` shows a whole Pathway made with them (start at its `kit.py`, `generate.py`, `icons.py` and `sounds.py`).
 
 | Kit | What it gives |
 |---|---|
 | `pathway_kit.py`, `pathway_look.py` | Shapes, frames, materials and picture pages; writes the models and the catalogue for `ModelShelf`. `look` draws any model as a picture without the game. For a dark Pathway, `setup(..., dim=True)` gives whatever does not glow a faint light, so it can be made out at night |
+| `borrowed('darkness_pathway', 'common')` in `pathway_kit.py` | Another Pathway's brushes (`textures`) or parts (`common`) for yours, without its materials, folder or shelves getting mixed up with yours. A part that names a material finds yours of that name |
 | `creature_kit.py` | Beasts: fur, a wolf's head, legs, tails, a horse, wings, long hair, bones, in any pose |
-| `icon_kit.py` | Icons of 32 x 32 from shapes, glows and small signs, and a sheet to look at them all |
-| `sound_kit.py` | Bells, breath, water, wood, voices, howls, rooms; writes the `.ogg` files, `sounds.json`, the subtitles and the table in the docs, all evenly loud |
+| `icon_kit.py` | Icons of 32 x 32 from shapes, glows and small signs (doors, moons, wolves, cards, coins, masks, paper, threads, worms, knots, seams ...), and a sheet to look at them all |
+| `sound_kit.py` | Bells, breath, water, wood, voices, howls, rooms, and from the Fool steps, coins, a pipe organ, a merry-go-round, something heard through walls or cloth, laughter, wings, flames, paper; writes the `.ogg` files, `sounds.json`, the subtitles and the table in the docs, all evenly loud |
 
 ## Troubleshooting
 
