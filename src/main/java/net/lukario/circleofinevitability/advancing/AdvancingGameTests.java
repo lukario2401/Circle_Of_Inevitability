@@ -96,11 +96,12 @@ public final class AdvancingGameTests {
         return item;
     }
 
+    /** With a Pathway that has no files of its own. */
     private static void brewing(GameTestHelper h) {
-        ServerPlayer p = player(h, "Fool", 9, 0);
+        ServerPlayer p = player(h, "Sun", 9, 0);
         h.setBlock(SPOT, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
-        ItemEntity main = drop(h, BeyonderCharacteristicItem.of("Fool", 8));
+        ItemEntity main = drop(h, BeyonderCharacteristicItem.of("Sun", 8));
         ItemEntity shards = drop(h, new ItemStack(Items.AMETHYST_SHARD, 5));
         ItemEntity eyes = drop(h, new ItemStack(Items.SPIDER_EYE, 1));
         bottle(h, p);
@@ -110,7 +111,7 @@ public final class AdvancingGameTests {
                 "A cold cauldron or a missing ingredient takes nothing");
         ItemEntity more = drop(h, new ItemStack(Items.SPIDER_EYE, 1));
         bottle(h, p);
-        h.assertTrue(new BeyonderCharacteristic("Fool", 8).equals(p.getMainHandItem().get(ModDataComponents.SEQUENCE_POTION.get())),
+        h.assertTrue(new BeyonderCharacteristic("Sun", 8).equals(p.getMainHandItem().get(ModDataComponents.SEQUENCE_POTION.get())),
                 "The potion is in the bottle: " + p.getMainHandItem());
         h.assertTrue(!main.isAlive() && !eyes.isAlive() && !more.isAlive() && shards.getItem().getCount() == 1, "Exactly the recipe is used up");
         h.assertTrue(h.getBlockState(SPOT).getValue(LayeredCauldronBlock.LEVEL) == 2, "One bottle of water is gone");
@@ -138,14 +139,14 @@ public final class AdvancingGameTests {
     }
 
     private static void ritual(GameTestHelper h) {
-        ServerPlayer p = player(h, "Fool", 6, 100);
+        ServerPlayer p = player(h, "Sun", 6, 100);
         BlockPos table = h.absolutePos(SPOT);
         var rank = new RitualCondition.AltarRank(2);
         h.assertTrue(AdvancementRitual.table(p) == null, "No table yet");
-        h.assertTrue(drink(p, "Fool", 5).is(ModItems.SEQUENCE_POTION.get()) && SoulCore.getSequence(p) == 6, "No ritual, no Sequence 5");
+        h.assertTrue(drink(p, "Sun", 5).is(ModItems.SEQUENCE_POTION.get()) && SoulCore.getSequence(p) == 6, "No ritual, no Sequence 5");
         h.setBlock(SPOT, RitualTableBlock.TABLE.get());
         h.assertTrue(table.equals(AdvancementRitual.table(p)) && !rank.isMet(p, table), "A bare table is rank 1");
-        drink(p, "Fool", 5);
+        drink(p, "Sun", 5);
         h.assertTrue(SoulCore.getSequence(p) == 6, "The altar is too low");
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) h.setBlock(SPOT.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE);
         h.assertTrue(rank.isMet(p, table), "Rank 2");
@@ -167,11 +168,11 @@ public final class AdvancingGameTests {
         // this test runs alone (its test environment), so it may move the clock
         clock(h, ClockTimeMarkers.DAY);
         h.runAfterDelay(3, () -> {
-            h.assertTrue(drink(p, "Fool", 5).is(ModItems.SEQUENCE_POTION.get()) && SoulCore.getSequence(p) == 6, "Refused by day");
+            h.assertTrue(drink(p, "Sun", 5).is(ModItems.SEQUENCE_POTION.get()) && SoulCore.getSequence(p) == 6, "Refused by day");
             clock(h, ClockTimeMarkers.NIGHT);
         });
         h.runAfterDelay(6, () -> {
-            h.assertTrue(drink(p, "Fool", 5).is(Items.GLASS_BOTTLE) && SoulCore.getSequence(p) == 5, "The whole ritual at night: Sequence 5");
+            h.assertTrue(drink(p, "Sun", 5).is(Items.GLASS_BOTTLE) && SoulCore.getSequence(p) == 5, "The whole ritual at night: Sequence 5");
             clock(h, ClockTimeMarkers.DAY);
             h.succeed();
         });

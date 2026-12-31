@@ -88,7 +88,6 @@ final class FoolPassives {
         hearts(you, sequence);
         Physique.keep(you, Attributes.MOVEMENT_SPEED, ACROBAT, .25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, sequence <= 8);
         Physique.keep(you, Attributes.ATTACK_SPEED, HANDS, sequence <= 1 ? .5 : .25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, sequence <= 7);
-        Physique.keep(you, Attributes.MAX_HEALTH, GOD, god(sequence), AttributeModifier.Operation.ADD_VALUE, god(sequence) > 0);
         if (sequence <= 2) {
             GettingUp.second(you);
             FoolDeeds.second(you);
@@ -100,7 +99,10 @@ final class FoolPassives {
         if (you.tickCount % 400 == 0) FoolHud.emblem(you, authority -> FoolPermissions.point(you, authority));
     }
 
-    static void hearts(ServerPlayer you, int sequence) { Physique.keep(you, Attributes.MAX_HEALTH, ACROBAT, hearts(sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8); }
+    static void hearts(ServerPlayer you, int sequence) {
+        Physique.keep(you, Attributes.MAX_HEALTH, ACROBAT, hearts(sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8);
+        Physique.keep(you, Attributes.MAX_HEALTH, GOD, god(sequence), AttributeModifier.Operation.ADD_VALUE, god(sequence) > 0);
+    }
 
     /** In health, two to a heart: Acrobat. */
     static int hearts(int sequence) { return sequence > 8 ? 0 : sequence > 6 ? 4 : 6; }
