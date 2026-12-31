@@ -40,7 +40,7 @@ opens the gun's cylinder. It hangs by its handle at the side of the main hand (`
 
 ### Hiding what is worn
 
-The two buttons under the slots hide the accessories on the player: in their own view, and for everyone else. Saved with the player
+The two buttons under the slots choose what this player sees: their own accessories, and those of other players. Saved with the player
 (`AccessoryContainer.isHidden`). Anything that draws an accessory asks `client/accessory/AccessoryLooks.shown(wearer)` first.
 
 ### Another slot (a ring, a mask...)

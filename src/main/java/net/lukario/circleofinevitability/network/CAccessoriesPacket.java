@@ -8,7 +8,7 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
-/** Server -> Client: what a player in view wears in the accessory slots, whom it is hidden from, without what is inside (item/accessory/AccessoryEvents). */
+/** Server -> Client: what a player in view wears in the accessory slots, which accessories they do not want to see, without what is inside (item/accessory/AccessoryEvents). */
 public record CAccessoriesPacket(int player, List<ItemStack> worn, int hidden) {
 
     public CAccessoriesPacket(RegistryFriendlyByteBuf buffer) {

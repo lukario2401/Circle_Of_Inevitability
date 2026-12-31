@@ -98,7 +98,7 @@ public final class AccessoryPanel {
         return new int[]{screen.getGuiLeft() + left - 7, screen.getGuiTop() + chestY - 8, 11 - left, bottom - chestY + 34 + 2 * LOOK_HEIGHT};
     }
 
-    /** The two buttons under the slots: what you wear is shown to yourself, and to others. x and y of the first; the second is right under it. */
+    /** The two buttons under the slots: you see your own accessories, and those of others. x and y of the first; the second is right under it. */
     private static int[] looks(AbstractContainerScreen<?> screen) {
         int[] panel = panel(screen);
         return new int[]{screen.getGuiLeft() + AccessorySlot.x(0) - 1, panel[1] + panel[3] - 8 - 2 * LOOK_HEIGHT};
@@ -223,7 +223,7 @@ public final class AccessoryPanel {
 
     // ---- from the server (network/CAccessoriesPacket)
 
-    /** What a player in view wears now, and whom it is hidden from. What is in your own slots comes with your inventory. */
+    /** What a player in view wears now, and which accessories they do not want to see (matters for yourself only). What is in your own slots comes with your inventory. */
     public static void playerWears(int id, List<ItemStack> worn, int hidden) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || !(minecraft.level.getEntity(id) instanceof Player player)) return;

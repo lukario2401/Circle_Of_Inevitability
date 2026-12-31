@@ -3,27 +3,32 @@
     python3 tools/model_gen/gear/gun_belt.py [--look DIR]
 
 Measured on the body as in backpack.py (y = 0 the hips, z = 0 the back, the body at z -4 .. 0, x to the side of the gun).
-Part 'belt': a narrow strap. Part 'clip': a short tab with a band round the handle; it swings about its pivot together with the gun.
-client/gear/BeltGear has the same pivot (CLIP) and the distance to the band (DROP).
+Part 'belt': the strap with its buckle and spare bullets. Part 'clip': a short tab with a band round the handle, right at the belt; it swings
+about its pivot together with the gun. client/gear/BeltGear has the same pivot (CLIP).
 """
 import argparse
 import os
 
-from backpack import BRASS, STRAP
+from backpack import BRASS, STRAP, stitched
 from gear_kit import Gear, sheet, round_view
 
-X, Y, Z, DROP = 5.05, 1.0, -2.4, 2.4
+SEAM = 'b98650'
+X, Y, Z = 5.3, .95, .95
 
 
 def gun_belt():
     g = Gear('gun_belt', 3)
     b = g.part('belt', pivot=(0, 1, -2))
-    b.box((-4.25, .5, -4.25), (4.25, 1.4, .25), STRAP, skip=('up', 'down'))
-    b.box((-.6, .4, -4.45), (.6, 1.5, -4.2), BRASS)
+    b.box((-4.3, .2, -4.3), (4.3, 1.7, .3), STRAP, skip=('up', 'down')).draw(('south', 'east', 'west', 'north'), stitched(SEAM, 0, sides='tb'))
+    b.box((-.95, .05, -4.6), (.95, 1.85, -4.25), BRASS)
+    b.box((-.5, .5, -4.68), (.5, 1.4, -4.55), STRAP.but(tone=.25))
+    for i in range(6):                                                         # spare bullets across the back
+        x = -3.1 + i * 1.24
+        b.box((x - .3, .35, .25), (x + .3, 2.0, .75), BRASS)
+        b.box((x - .42, .65, .25), (x + .42, 1.2, .85), STRAP.but(tone=.62))
     c = g.part('clip', pivot=(X, Y, Z))
-    c.box((4.2, .55, Z - .35), (4.55, 1.35, Z + .35), BRASS)
-    c.box((4.22, Y - DROP, Z - .3), (4.45, .8, Z + .3), STRAP)
-    c.box((X - .8, Y - DROP - .3, Z - 1.0), (X + .8, Y - DROP + .3, Z + 1.0), STRAP.but(tone=.6), skip=('up', 'down'))
+    c.box((4.25, .6, -.9), (4.55, 1.3, 1.1), STRAP.but(tone=.6))
+    c.box((X - .8, Y - 1.05, Z - .3), (X + .8, Y + 1.05, Z + .3), STRAP.but(tone=.6), turn=(-34, 0, 0), about=(X, Y, Z), skip=('south', 'north'))
     return g
 
 

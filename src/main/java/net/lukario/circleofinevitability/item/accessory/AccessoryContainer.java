@@ -11,8 +11,8 @@ public final class AccessoryContainer extends SimpleContainer {
     /** What was worn the last time AccessoryEvents looked (server): copies, as other players see them. */
     final ItemStack[] seen = new ItemStack[Accessories.SLOTS.size()];
 
-    private static final int FROM_SELF = 1, FROM_OTHERS = 2;
-    /** Whom these are hidden from (FROM_...), and what the clients were told last (server; -1: tell them again). */
+    private static final int OWN = 1, OF_OTHERS = 4;
+    /** Which accessories this player does not want to see (OWN, OF_OTHERS), and what their client was told last (server; -1: tell it again). */
     private int hidden;
     int hiddenSeen;
 
@@ -26,13 +26,13 @@ public final class AccessoryContainer extends SimpleContainer {
         return 1;
     }
 
-    /** They are worn but not drawn: in the wearer's own view, or for everyone else. */
-    public boolean isHidden(boolean fromOthers) {
-        return (hidden & (fromOthers ? FROM_OTHERS : FROM_SELF)) != 0;
+    /** This player does not see accessories: their own, or those of others. Only their own view; ask client/accessory/AccessoryLooks. */
+    public boolean isHidden(boolean ofOthers) {
+        return (hidden & (ofOthers ? OF_OTHERS : OWN)) != 0;
     }
 
-    public void hide(boolean fromOthers, boolean hide) {
-        int bit = fromOthers ? FROM_OTHERS : FROM_SELF;
+    public void hide(boolean ofOthers, boolean hide) {
+        int bit = ofOthers ? OF_OTHERS : OWN;
         hidden = hide ? hidden | bit : hidden & ~bit;
     }
 

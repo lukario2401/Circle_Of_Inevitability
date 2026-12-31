@@ -97,7 +97,7 @@ public final class GearGameTests {
         out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.registryAccess());
         p.saveWithoutId(out);
         Accessories.of(q).load(TagValueInput.create(ProblemReporter.DISCARDING, p.registryAccess(), out.buildResult()).childOrEmpty("circle_of_inevitability:accessories"));
-        h.assertTrue(Accessories.of(q).isHidden(true) && !Accessories.of(q).isHidden(false), "Hidden from others only, and saved");
+        h.assertTrue(Accessories.of(q).isHidden(true) && !Accessories.of(q).isHidden(false), "Those of others hidden, not their own, and saved");
         Accessories.of(q).hide(true, false);
         h.assertTrue(Accessories.of(q).hidden() == 0, "Shown again");
 
