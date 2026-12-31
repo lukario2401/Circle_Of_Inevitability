@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.client.gear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.client.accessory.AccessoryLooks;
 import net.lukario.circleofinevitability.item.accessory.Accessories;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
@@ -71,7 +72,7 @@ public final class WornGear {
     @SubscribeEvent
     public static boolean onWornGearCape(RenderLivingEvent.Pre<?, ?, ?> event) {
         if (event.getState() instanceof AvatarRenderState state && state.showCape && Minecraft.getInstance().level != null
-                && Minecraft.getInstance().level.getEntity(state.id) instanceof Player wearer && of(Accessories.worn(wearer, Accessories.BACK)) != null) state.showCape = false;
+                && Minecraft.getInstance().level.getEntity(state.id) instanceof Player wearer && of(Accessories.worn(wearer, Accessories.BACK)) != null && AccessoryLooks.shown(wearer)) state.showCape = false;
         return false;
     }
 }

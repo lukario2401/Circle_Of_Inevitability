@@ -27,7 +27,8 @@ public final class AccessoryEvents {
 
     static void tick(ServerPlayer player) {
         AccessoryContainer worn = Accessories.of(player);
-        boolean changed = false;
+        boolean changed = worn.hiddenSeen != worn.hidden();
+        worn.hiddenSeen = worn.hidden();
         for (int i = 0; i < worn.getContainerSize(); i++) {
             ItemStack now = worn.getItem(i), before = worn.seen[i], look = asSeen(now);
             if (!ItemStack.matches(look, before)) {
@@ -52,7 +53,7 @@ public final class AccessoryEvents {
     }
 
     private static CAccessoriesPacket packet(ServerPlayer player) {
-        return new CAccessoriesPacket(player.getId(), new ArrayList<>(List.of(Accessories.of(player).seen)));
+        return new CAccessoriesPacket(player.getId(), new ArrayList<>(List.of(Accessories.of(player).seen)), Accessories.of(player).hidden());
     }
 
     @SubscribeEvent
@@ -66,5 +67,13 @@ public final class AccessoryEvents {
     public static void onAccessoryClone(PlayerEvent.Clone event) {
         AccessoryContainer from = Accessories.of(event.getOriginal()), to = Accessories.of(event.getEntity());
         for (int i = 0; i < from.getContainerSize(); i++) to.setItem(i, from.removeItemNoUpdate(i));
+        to.setHidden(from.hidden());
+        to.hiddenSeen = -1;
+    }
+
+    /** The client makes itself a new body in another dimension, which knows nothing of what was hidden. */
+    @SubscribeEvent
+    public static void onAccessoryDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        Accessories.of(event.getEntity()).hiddenSeen = -1;
     }
 }

@@ -179,6 +179,29 @@ OUTLINES = {
 }
 
 
+# the buttons that show and hide what is worn, 18 x 11: who, and an open or a shut eye
+LOOK_SELF = ['..##..', '.####.', '.####.', '..##..', '.####.', '######', '######']
+LOOK_OTHERS = ['.#...#.', '###.###', '.#...#.', '###.###', '###.###', '###.###', '#.#.#.#']
+EYE_OPEN = ['........', '..####..', '.#oggo#.', '#ooggoo#', '.#oggo#.', '..####..', '........']
+EYE_SHUT = ['......r.', '..###r..', '.#..r.#.', '#..r...#', '.#r...#.', '..r###..', '.r......']
+
+
+def look(who, shut):
+    img = Image.new('RGBA', (18, 11), rgb('8b8b8b' if shut else 'a9a9a9'))
+    for x in range(18):
+        for y in range(11):
+            if y == 0 or x == 0:
+                img.putpixel((x, y), rgb('373737' if shut else 'e8e8e8'))
+            elif y == 10 or x == 17:
+                img.putpixel((x, y), rgb('e8e8e8' if shut else '555555'))
+    for rows, left in ((who, 1 if len(who[0]) == 7 else 2), (EYE_SHUT if shut else EYE_OPEN, 9)):
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != '.' and left + x < 17:
+                    img.putpixel((left + x, 2 + y), rgb({'#': '5a5a5a' if shut else '2b2b2b', 'o': 'ffffff', 'g': 'b98628', 'r': 'b02a2a'}[ch]))
+    return img
+
+
 def outline(rows):
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(rows):
@@ -196,6 +219,8 @@ def main():
     pictures = {name: ring(name) for name in ('ring', 'ring_hover', 'ring_open', 'ring_open_hover')}
     pictures['panel'] = panel()
     pictures.update({f'slot_{name}': outline(rows) for name, rows in OUTLINES.items()})
+    for who, rows in (('self', LOOK_SELF), ('others', LOOK_OTHERS)):
+        pictures[f'look_{who}'], pictures[f'look_{who}_off'] = look(rows, False), look(rows, True)
     if a.look:
         q = g.quads()
         sheet([round_view(q, g.image, yaw, pitch, (300, 300)) for yaw, pitch in ((20, 18), (90, 10), (180, 40), (20, -30))], 4).save(os.path.join(a.look, 'bullet.png'))

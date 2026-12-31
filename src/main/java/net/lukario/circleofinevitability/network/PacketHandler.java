@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(21)
+            .networkProtocolVersion(22)
             .simpleChannel();
 
     public static void register() {
@@ -417,6 +417,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(SReloadOrderPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SReloadOrderPacket::encode).decoder(SReloadOrderPacket::new)
                 .consumerMainThread(SReloadOrderPacket::handle).add();
+        // Client -> Server: hide or show the worn accessories
+        INSTANCE.messageBuilder(SHideAccessoriesPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SHideAccessoriesPacket::encode).decoder(SHideAccessoriesPacket::new)
+                .consumerMainThread(SHideAccessoriesPacket::handle).add();
         // Client -> Server: the belt key
         INSTANCE.messageBuilder(SBeltPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SBeltPacket::encode).decoder(SBeltPacket::new)
