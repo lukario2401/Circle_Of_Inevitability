@@ -941,3 +941,11 @@ def grass_tuft():
             t = x + (rnd.rand() - .5) * 11
             d.polygon([((x - 1.2) * k, 32 * k), ((x + 1.2) * k, 32 * k), (t * k, (2 + 14 * rnd.rand()) * k)], fill=rgb(('3E5228', '5C7434', '86A04E')[i % 3]))
     return _cut(_draw(48, 32, paint))
+
+
+@plate
+def hollow():
+    """The eyes of a mask with nobody behind it: an almond of black with a darker rim."""
+    def paint(d, k):
+        _almond(d, k, 48, 32, fill=rgb('050407'), outline=rgb('2A2028'), width=int(2.4 * k))
+    return _cut(_draw(48, 32, paint))

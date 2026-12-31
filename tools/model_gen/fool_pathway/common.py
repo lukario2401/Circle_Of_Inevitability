@@ -325,6 +325,7 @@ def seam(m, name, pts, w=2.0, open_=0.0, normal=(0, 0, -1), n=8, twine='twine', 
     """A cut along the points, sewn with thick twine. open_: 0 closed .. 1 the stitches have come out and it gapes 'w' wide. behind: what shows in the gap."""
     line = through([V(p, float) for p in pts], n * 2)
     normal = unit(normal)
+    e = min(w, 4.5)                                                    # the stitches do not grow with a wide gap
     for i in range(n * 2):
         t = (i + .5) / (n * 2)
         d = unit(line[i + 1] - line[i])
@@ -332,20 +333,20 @@ def seam(m, name, pts, w=2.0, open_=0.0, normal=(0, 0, -1), n=8, twine='twine', 
         half = w * open_ * .5 * math.sin(math.pi * t) + w * .05
         m.slab(f'{name}g{i}', line[i], line[i + 1], half * 2, .1, normal, behind or dark, ext=.06)
         for s in (-1, 1):
-            m.slab(f'{name}l{i}{s}', line[i] + across * s * half + normal * .1, line[i + 1] + across * s * half + normal * .1, w * .11, w * .12, normal, lip, ext=.05)
+            m.slab(f'{name}l{i}{s}', line[i] + across * s * half + normal * .1, line[i + 1] + across * s * half + normal * .1, e * .13, e * .14, normal, lip, ext=.05)
     for i in range(n):
         t = (i + .5) / n
         p = line[i * 2 + 1]
         d = unit(line[min(2 * n, i * 2 + 2)] - line[i * 2])
         across = np.cross(normal, d)
         half = w * open_ * .5 * math.sin(math.pi * t) + w * .05
-        lean = d * w * .13 * (1 if i % 2 else -1)
+        lean = d * e * .14 * (1 if i % 2 else -1)
         if open_ < .35:
-            m.slab(f'{name}s{i}', p + across * (half + w * .34) + lean + normal * .16, p - across * (half + w * .34) - lean + normal * .16, w * .14, w * .14, normal, twine)
+            m.slab(f'{name}s{i}', p + across * (half + e * .36) + lean + normal * .16, p - across * (half + e * .36) - lean + normal * .16, e * .15, e * .15, normal, twine)
             m.slab(f'{name}q{i}', p + across * .02, p, .03, .03, normal, twine)
         else:                                                          # torn: two ends that hang
-            m.slab(f'{name}s{i}', p + across * (half + w * .34) + lean + normal * .16, p + across * (half - w * .1) + normal * w * .3, w * .14, w * .14, normal, twine)
-            m.slab(f'{name}q{i}', p - across * (half + w * .34) - lean + normal * .16, p - across * (half - w * .1) + normal * w * .22 - V((0, w * .1, 0)), w * .14, w * .14, normal, twine)
+            m.slab(f'{name}s{i}', p + across * (half + e * .36) + lean + normal * .16, p + across * (half - e * .14) + normal * e * .34, e * .15, e * .15, normal, twine)
+            m.slab(f'{name}q{i}', p - across * (half + e * .36) - lean + normal * .16, p - across * (half - e * .14) + normal * e * .24 - V((0, e * .3, 0)), e * .15, e * .15, normal, twine)
 
 
 def knot(m, name, c, r, look='twine', look2=None, w=None, tight=1.0, flat=False, normal=(0, 0, -1), ends=1.0):
