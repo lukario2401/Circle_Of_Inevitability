@@ -1,0 +1,22 @@
+{
+  "pathway": "Darkness",
+  "sequence": 7,
+  "ingredients": [
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 1
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 3
+    },
+    {
+      "item": "minecraft:open_eyeblossom",
+      "count": 2
+    }
+  ]
+}

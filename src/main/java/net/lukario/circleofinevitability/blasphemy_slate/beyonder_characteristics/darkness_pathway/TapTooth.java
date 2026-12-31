@@ -133,6 +133,7 @@ final class TapTooth {
     }
 
     private static AbilityWheel.Result seals(ServerPlayer player, ServerLevel sl, LivingEntity target, int sequence) {
+        if (target instanceof Mob one && DarknessMatchups.belongsToDeath(player, one)) return DarknessPathway.refuse(player, "It belongs to Death. Only a Knight of Misfortune takes it away.");
         Spirit spirit = WildSpirits.kindOf(target);
         boolean comes = sequence == 0 && net.lukario.circleofinevitability.combat.SequenceGap.of(target, player) <= 0 && !DarknessPathway.great(target);      // it comes when you call it
         if (!comes && !yields(player, target)) return DarknessPathway.refuse(player, "It is still too strong: below " + (sequence <= 3 ? "half" : "a quarter") + " of its health, or asleep.");

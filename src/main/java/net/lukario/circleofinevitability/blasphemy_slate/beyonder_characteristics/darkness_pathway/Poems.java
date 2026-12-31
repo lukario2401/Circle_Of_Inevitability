@@ -364,6 +364,7 @@ final class Poems {
         }
         recital.verse.all.accept(recital, heard);
         recital.heard = heard.size();
+        if (last && you instanceof ServerPlayer player && heard.size() + friends.size() - 1 >= 3) net.lukario.circleofinevitability.advancing.Acting.did(player, "poem_heard");
     }
 
     // ---------- whoever resists ----------

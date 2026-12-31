@@ -1,0 +1,22 @@
+{
+  "pathway": "Darkness",
+  "sequence": 8,
+  "ingredients": [
+    {
+      "item": "minecraft:goat_horn",
+      "count": 1
+    },
+    {
+      "item": "minecraft:lily_of_the_valley",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 7
+    },
+    {
+      "item": "minecraft:crimson_fungus",
+      "count": 1
+    }
+  ]
+}

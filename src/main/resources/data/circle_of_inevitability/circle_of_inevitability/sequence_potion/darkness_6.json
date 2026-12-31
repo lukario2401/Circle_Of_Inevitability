@@ -1,0 +1,22 @@
+{
+  "pathway": "Darkness",
+  "sequence": 6,
+  "ingredients": [
+    {
+      "item": "minecraft:skeleton_skull",
+      "count": 1
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 3
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 7
+    },
+    {
+      "item": "minecraft:soul_soil",
+      "count": 4
+    }
+  ]
+}

@@ -741,7 +741,7 @@ public final class Spells {
      * but not this: it stays the same for everyone and cannot be skipped by sleeping.
      */
     public static boolean isFullMoonNight(ServerLevel sl) {
-        return sl.isDarkOutside() && Math.floorMod(sl.getGameTime() / 24000L, (long) MOON_DAYS) == 0;
+        return sl.isDarkOutside() && Math.floorMod(sl.getGameTime() / 24000L, (long) MOON_DAYS) == 0 && !Moonless.is(sl.getServer());
     }
 
     // =========================
@@ -1179,6 +1179,27 @@ public final class Spells {
     public static boolean paySpirituality(LivingEntity caster, float cost) {
         if (caster instanceof Player player) return paySpirituality(player, cost);
         return MobSpirituality.pay(caster, cost);                              // what its cast covers first
+    }
+
+    /** Somebody has spent spirituality on an ability: (who, how much). */
+    @FunctionalInterface public interface SpendListener { void spent(LivingEntity who, float amount); }
+
+    private static final List<SpendListener> SPENT = new ArrayList<>();
+    private static final List<java.util.function.Predicate<LivingEntity>> DRY = new ArrayList<>();
+
+    /** Once, in a static block: hears of all spirituality anybody spends, players and Beyonder mobs. */
+    public static void addSpendListener(SpendListener listener) { SPENT.add(listener); }
+
+    /** Said by the two bars (SoulCore, MobSpirituality). */
+    public static void spent(LivingEntity who, float amount) { if (amount > 0 && !who.level().isClientSide()) for (SpendListener one : SPENT) one.spent(who, amount); }
+
+    /** Once, in a static block: the spirituality of whoever this names does not come back by itself. */
+    public static void addNoRegen(java.util.function.Predicate<LivingEntity> rule) { DRY.add(rule); }
+
+    /** Does their spirituality come back by itself? */
+    public static boolean regains(LivingEntity who) {
+        for (var rule : DRY) if (rule.test(who)) return false;
+        return true;
     }
 
     /** Spirituality given back (never past the top): a player's, a Beyonder mob's own bar. */

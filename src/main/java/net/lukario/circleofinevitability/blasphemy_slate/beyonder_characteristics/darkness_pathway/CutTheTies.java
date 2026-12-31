@@ -71,6 +71,7 @@ final class CutTheTies {
         if (!(reader instanceof LivingEntity one) || !(target instanceof LivingEntity) || reader == target) return;
         Free free = ALL.get(target.getUUID());
         LivingEntity by = free != null ? free.by : (LivingEntity) target;
+        if (by instanceof ServerPlayer player && Spells.isEnemy(player, one)) net.lukario.circleofinevitability.advancing.Acting.did(player, "searched_in_vain");
         if ((free == null ? DarknessPathway.sequenceOf(by) : free.sequence) > 1 || Spells.isFriend(by, one) || SOUGHT.getOrDefault(reader.getUUID(), 0L) > now(reader)) return;
         SOUGHT.put(reader.getUUID(), now(reader) + SEEKS_AGAIN);
         Curse.gives(by, one, 2, Misfortune.MAX_LEVEL);

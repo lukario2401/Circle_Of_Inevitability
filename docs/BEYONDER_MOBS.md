@@ -127,6 +127,8 @@ The abilities mobs have so far:
 | Darkness | Something in the Dark | 3 | like the player's | 45 s | its target is within 24 blocks. It only touches who moves in light below 7 |
 | Darkness | Dead of Fright | 2 | like the player's | 12 s | its target is within 16 blocks and in Horror |
 | Darkness | The Night Looks Back | 0 | like the player's | 45 s | its target is within 40 blocks. Do not move while the eye is open |
+| Darkness | Nightfall | 0 | night on 96 blocks for 2 min, and the lamps go out | 130 s | its target is within 64 blocks. In the dark it cannot die: bring light |
+| Darkness | Servant of Darkness | 1 | by itself: killed where the light is below 8 it comes back after 3 s with half its health, three times at most | | Kill it where it is bright |
 | Planeswalker | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
 | Planeswalker | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
 | Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |

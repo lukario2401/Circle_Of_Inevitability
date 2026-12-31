@@ -85,6 +85,7 @@ final class Requiem {
             mob.setTarget(null);
             mob.setLastHurtByMob(null);
             if (dead) {
+                if (you instanceof ServerPlayer player && mob.getPersistentData().getStringOr(PEACE, "").isEmpty()) net.lukario.circleofinevitability.advancing.Acting.did(player, "laid_to_rest");
                 Provoked.forgive(mob, you);
                 mob.getPersistentData().putString(PEACE, sequence <= 4 && kind == BodyKind.SPIRIT ? "all" : you.getUUID().toString());
             }
@@ -99,7 +100,8 @@ final class Requiem {
         return !peace.isEmpty() && (peace.equals("all") || peace.equals(who.getUUID().toString()) && !Provoked.within(mob, who, 72000));
     }
 
-    private static void soothes(LivingEntity you, ServerLevel sl, LivingEntity friend) {
+    static void soothes(LivingEntity you, ServerLevel sl, LivingEntity friend) {
+        if (you instanceof ServerPlayer player && (friend.getHealth() < friend.getMaxHealth() || Madness.get(friend) > 0 || Fear.isAfraid(friend))) net.lukario.circleofinevitability.advancing.Acting.did(player, "friend_soothed");
         SpiritsFx.requiem(Eyes.all(sl), you, friend, WIDE);
         Fear.end(friend);
         Moods.ends(friend);

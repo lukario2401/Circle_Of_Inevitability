@@ -1,0 +1,22 @@
+{
+  "pathway": "Darkness",
+  "sequence": 4,
+  "ingredients": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:campfire",
+      "count": 1
+    },
+    {
+      "item": "minecraft:weeping_vines",
+      "count": 4
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 1
+    }
+  ]
+}

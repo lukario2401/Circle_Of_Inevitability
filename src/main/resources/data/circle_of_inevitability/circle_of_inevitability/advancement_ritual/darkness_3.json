@@ -1,0 +1,14 @@
+{
+  "pathway": "Darkness",
+  "sequence": 3,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "now",
+      "what": "deepest_fear"
+    }
+  ]
+}

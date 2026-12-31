@@ -81,6 +81,13 @@ public final class DarknessPathway {
         IllFated.init();
         MisfortuneIsMe.init();
         NightLooksBack.init();
+        DarknessPermissions.init();
+        DarknessMatchups.init();
+        OutOfTheDark.init();
+        Presence.init();
+        Prayers.init();
+        DarknessAscension.init();
+        DarknessRituals.init();
         net.lukario.circleofinevitability.combat.Unspoken.init();
     }
 

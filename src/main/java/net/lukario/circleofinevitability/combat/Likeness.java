@@ -30,6 +30,7 @@ import org.jspecify.annotations.Nullable;
  *   LivingEntity face = Likeness.wear(mob, player);     // from now on; null if it could not be placed. Again: the new face replaces the old
  *   Likeness.faceOf(mob)                                // the likeness it wears now, or null
  *   Likeness.bodyOf(entity)                             // the mob behind a likeness, or null when this is none
+ *   Likeness.addListener((mob, player) -> ...)         // once: somebody is being copied
  *   Likeness.takeOff(mob)                               // its own body is seen again
  *
  * The likeness is only a look (a vanilla Mannequin): no ability picks it or counts it as an enemy, arrows pass it by, and a
@@ -57,6 +58,11 @@ public final class Likeness {
     // API
     // =========================
 
+    private static final java.util.List<java.util.function.BiConsumer<Mob, ServerPlayer>> WORN = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Once, in a static block: hears that a mob begins to look like a player: (mob, whose face it is). */
+    public static void addListener(java.util.function.BiConsumer<Mob, ServerPlayer> listener) { WORN.add(listener); }
+
     /** From now on everyone sees this player where the mob is. */
     public static @Nullable LivingEntity wear(Mob mob, ServerPlayer player) {
         if (!mob.isAlive() || !(mob.level() instanceof ServerLevel sl)) return null;
@@ -66,6 +72,7 @@ public final class Likeness {
         if (!sl.addFreshEntity(face)) return null;
         mob.getPersistentData().putInt(FACE, face.getId());
         HiddenBody.hide(mob, HIDE_TICKS);
+        for (var listener : WORN) listener.accept(mob, player);
         return face;
     }
 

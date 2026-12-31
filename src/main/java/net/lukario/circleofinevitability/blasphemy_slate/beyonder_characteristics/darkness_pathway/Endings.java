@@ -58,7 +58,13 @@ final class Endings {
     // ---------- Nightfall ----------
 
     static AbilityWheel.Result nightfall(ServerPlayer player, ServerLevel sl) {
-        boolean world = DarknessPathway.sequenceOf(player) == 0;
+        falls(player, sl, DarknessPathway.sequenceOf(player) == 0);
+        return AbilityWheel.Result.DONE;
+    }
+
+    static boolean isNight(LivingEntity you) { return NIGHTS.containsKey(you.getUUID()); }
+
+    static void falls(LivingEntity player, ServerLevel sl, boolean world) {
         double radius = world ? 1e7 : FALLS;
         int ticks = world ? WORLD : NIGHT;
         String tag = DarknessPathway.tag("nightfall", player);
@@ -72,7 +78,6 @@ final class Endings {
             int seen = 0;
             for (BlockPos pos : LightsOut.near(sl, at, FALLS, 1024)) if (LightsOut.out(player, sl, pos, ticks) && seen++ < 48) NightFx.lampSpark(Eyes.all(sl), Vec3.atCenterOf(pos), Math.min(ticks, 1200), tag);
         });
-        return AbilityWheel.Result.DONE;
     }
 
     /** The monsters of the night leave you alone, as long as you have not struck them. */
@@ -92,10 +97,9 @@ final class Endings {
             if (sl.getGameTime() % COMES_OUT == 0 && sl.getDifficulty() != Difficulty.PEACEFUL) comesOut(night, sl);
         }
         Set<UUID> dark = new HashSet<>();
-        for (Fallen night : NIGHTS.values()) for (ServerPlayer one : sl.players()) if (night.radius > 1e6 || night.has(one)) {
-            Nocturnality.showNight(one);
-            dark.add(one.getUUID());
-        }
+        for (Fallen night : NIGHTS.values()) for (ServerPlayer one : sl.players()) if (night.radius > 1e6 || night.has(one)) dark.add(one.getUUID());
+        for (ServerPlayer one : sl.players()) if (DarknessAscension.isNow(sl.getServer()) || DarknessPermissions.isTheirNight(one)) dark.add(one.getUUID());
+        for (ServerPlayer one : sl.players()) if (dark.contains(one.getUUID())) Nocturnality.showNight(one);
         for (ServerPlayer one : sl.players()) if (!dark.contains(one.getUUID()) && SHOWN.contains(one.getUUID())) Nocturnality.showTrueSky(one);
         sl.players().forEach(one -> { if (dark.contains(one.getUUID())) SHOWN.add(one.getUUID()); else SHOWN.remove(one.getUUID()); });
     }
@@ -220,7 +224,7 @@ final class Endings {
         return AbilityWheel.Result.DONE;
     }
 
-    static void tick(ServerLevel sl) { if (sl.getGameTime() % 20 == 0 && !(NIGHTS.isEmpty() && SHOWN.isEmpty())) nights(sl); }
+    static void tick(ServerLevel sl) { if (sl.getGameTime() % 20 == 0) nights(sl); }
 
     static void forget(UUID who) {
         SHOWN.remove(who);

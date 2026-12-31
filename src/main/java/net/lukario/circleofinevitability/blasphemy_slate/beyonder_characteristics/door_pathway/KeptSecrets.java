@@ -123,7 +123,7 @@ final class KeptSecrets {
 
     /** True: it has been said already, to those near enough, and to everybody else as small stars. */
     static boolean says(ServerPlayer speaker, Component message) {
-        String written = DoorPermissions.written(message.getString(), speaker, speaker.level().getServer());
+        String written = net.lukario.circleofinevitability.combat.Written.as(message.getString(), speaker, speaker.level().getServer());
         boolean named = !written.equals(message.getString());
         if (named) message = Component.literal(written);
         if (PEOPLE.isEmpty() && !named) return false;

@@ -43,7 +43,7 @@ final class Commander {
 
     /** It serves you for so long, and then it is free again. */
     static boolean serves(LivingEntity you, ServerLevel sl, Mob mob, int ticks, String group, int cap) {
-        if (!Marionette.controlInGroup(mob, you, ticks + 100, group, cap)) return false;
+        if (DarknessMatchups.belongsToDeath(you, mob) || !Marionette.controlInGroup(mob, you, ticks + 100, group, cap)) return false;
         SERVING.put(mob.getUUID(), new Serves(mob, sl.getGameTime() + ticks));
         return true;
     }

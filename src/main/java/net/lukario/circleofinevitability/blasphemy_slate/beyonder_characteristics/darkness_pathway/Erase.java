@@ -45,6 +45,14 @@ final class Erase {
 
     static void init() {}
 
+    private static final java.util.Set<UUID> ERASED = new java.util.HashSet<>();
+
+    /** Somebody a Darkness has rubbed out, and not yet written down again. */
+    static boolean isGone(LivingEntity one) {
+        if (ERASED.contains(one.getUUID()) && !Exile.isExiled(one)) ERASED.remove(one.getUUID());
+        return ERASED.contains(one.getUUID());
+    }
+
     /** The key brings you back. */
     static boolean isErased(ServerPlayer player) { return Phase.isPhased(player) && SELF.equals(Phase.source(player)); }
 
@@ -112,6 +120,7 @@ final class Erase {
                 DarknessHud.sign(player, DarknessHud.Sign.ERASED, ticks);
             }
             if (!Exile.banish(target, ticks, null, (who, level) -> back(you, level, who, sequence, tag))) return;
+            ERASED.add(target.getUUID());
             if (sequence <= 1) Later.run(sl, ticks - 1, () -> elsewhere(you, sl, target));
         });
         return true;
@@ -136,5 +145,8 @@ final class Erase {
         else DarknessHud.sign(player, DarknessHud.Sign.ERASED, 25);
     }
 
-    static void stops() { GONE_FROM.clear(); }
+    static void stops() {
+        GONE_FROM.clear();
+        ERASED.clear();
+    }
 }

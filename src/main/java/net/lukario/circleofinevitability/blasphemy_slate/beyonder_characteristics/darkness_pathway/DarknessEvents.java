@@ -76,12 +76,14 @@ final class DarknessEvents {
         Bloodlines.sweep(now);
         CutTheTies.sweep();
         HorrorAura.sweep(now);
+        DarknessPermissions.sweep(now);
     }
 
     @SubscribeEvent
     public static void onDarknessPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
         TenebrousHeaven.doorway(player, sl);
+        DarknessPermissions.tick(player, sl);
         if (!DarknessPathway.isDarkness(player, 9)) {
             if (player.tickCount % 20 == 0) DarknessPassives.left(player);
             return;
@@ -102,6 +104,9 @@ final class DarknessEvents {
         Spirits.second(player, sl);
         Erase.second(player);
         CutTheTies.second(player);
+        OutOfTheDark.second(player);
+        Presence.second(player, sl);
+        DarknessDeeds.second(player, sl);
         TenebrousHeaven.second(player);
         if (player.tickCount % 100 == 0) ErasePart.outlines(player);
     }
@@ -134,6 +139,7 @@ final class DarknessEvents {
             if (!DarknessPathway.quiet) amount = Sleepers.strikes(victim, amount);
             amount = DarkMist.strikes(attacker, victim, Bloodlines.strikes(victim, attacker, amount, ours));
         }
+        amount = Presence.softens(victim, attacker, amount);
         amount = Commander.strikes(victim, Poems.strikes(victim, attacker, amount));
         if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount = DemonicWolf.softens(victim, NightDomain.softens(victim, amount));
@@ -155,6 +161,7 @@ final class DarknessEvents {
         CrimsonCry.struck(victim);
         Poems.struck(victim);
         if (attacker == null) return;
+        DarknessDeeds.busy(attacker);
         DarkMist.struck(victim, attacker);
         HorrorAura.struck(attacker, victim);
         NightmareLimbs.struck(victim, event.getAmount());
@@ -182,6 +189,7 @@ final class DarknessEvents {
         if (target == null || mob.level().isClientSide()) return false;
         if (Moods.isCalm(mob) && !Moods.isInHorror(mob) && !DarknessPathway.great(mob)) return true;
         if (mob.getType() == EntityTypes.PHANTOM && DarknessPathway.isDarkness(target, 9) && !Provoked.within(mob, target, 600)) return true;
+        if (DarknessPermissions.servesTheDead(mob, target) || DarknessPermissions.overlooks(mob, target) || Presence.atPeace(mob, target)) return true;
         return Requiem.atPeace(mob, target) || Spirits.nobodyBegins(mob, target) || Endings.leavesAlone(mob, target) || mob instanceof Mob one && nobodyMisses(one, target);
     }
 
@@ -198,7 +206,9 @@ final class DarknessEvents {
     public static boolean onDarknessDies(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide()) return false;
-        if (DemonicWolf.saves(victim, event.getSource()) || NightmareWorld.saves(victim) || Poems.saves(victim, event.getSource())) return true;
+        if (DemonicWolf.saves(victim, event.getSource()) || NightmareWorld.saves(victim) || Poems.saves(victim, event.getSource()) || OutOfTheDark.saves(victim, event.getSource())) return true;
+        DarknessPermissions.dies(victim);
+        DarknessDeeds.dies(victim, event.getSource());
         Poems.dies(victim);
         Commander.dies(victim);
         return false;
@@ -253,6 +263,41 @@ final class DarknessEvents {
     @SubscribeEvent
     public static void onDarknessSpiritTicks(LivingEvent.LivingTickEvent event) { if (event.getEntity().tickCount % 100 == 6 && !event.getEntity().level().isClientSide()) WildSpirits.loaded(event.getEntity()); }
 
+    // ---------- lights, names, voices ----------
+
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onDarknessLights(net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel sl) || event.getEntity() == null) return;
+        DarknessPermissions.lights(event.getEntity(), sl, event.getPos());
+        DarknessDeeds.busy(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onDarknessBreaks(net.minecraftforge.event.level.BlockEvent.BreakEvent event) { if (event.getPlayer() instanceof ServerPlayer player) DarknessDeeds.busy(player); }
+
+    /** No luck, no critical hits. */
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onDarknessCrits(net.minecraftforge.event.entity.player.CriticalHitEvent event) { if (!event.getEntity().level().isClientSide() && DarknessPermissions.isLuckless(event.getEntity())) event.setResult(net.minecraftforge.common.util.Result.DENY); }
+
+    /** Before anybody hides it or cancels it: a prayer is heard. */
+    @SubscribeEvent(priority = Priority.HIGHEST)
+    public static void onDarknessChat(net.minecraftforge.event.ServerChatEvent event) {
+        DarknessDeeds.speaks(event.getPlayer());
+        Prayers.says(event.getPlayer(), event.getRawText());
+    }
+
+    @SubscribeEvent
+    public static void onDarknessNamed(PlayerEvent.NameFormat event) { if (!event.getEntity().level().isClientSide() && DarknessPermissions.isNameless(event.getEntity())) event.setDisplayname(net.minecraft.network.chat.Component.literal(DarknessPermissions.SCRIBBLE)); }
+
+    @SubscribeEvent
+    public static void onDarknessListed(PlayerEvent.TabListNameFormat event) { if (!event.getEntity().level().isClientSide() && DarknessPermissions.isNameless(event.getEntity())) event.setDisplayName(net.minecraft.network.chat.Component.literal(DarknessPermissions.SCRIBBLE)); }
+
+    /** A town in which Darkness lives has no monsters. */
+    @SubscribeEvent
+    public static void onDarknessSpawns(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
+        if (event.getLevel() instanceof ServerLevel sl && Presence.isQuiet(sl, event.getEntity(), new net.minecraft.world.phys.Vec3(event.getX(), event.getY(), event.getZ()), event.getSpawnReason())) event.setSpawnCancelled(true);
+    }
+
     // ---------- the end ----------
 
     /** Before anything is saved, everybody is back in the world. */
@@ -301,6 +346,10 @@ final class DarknessEvents {
         Endings.forget(who);
         DarknessPassives.forget(who);
         DarknessPathway.forget(who);
+        DarknessPermissions.forget(who);
+        Presence.forget(who);
+        Prayers.forget(who);
+        DarknessDeeds.forget(who);
     }
 
     @SubscribeEvent
@@ -348,5 +397,11 @@ final class DarknessEvents {
         DeepestFear.stops();
         InTheDark.stops();
         NightLooksBack.stops();
+        DarknessPermissions.stops();
+        DarknessMatchups.stops();
+        Presence.stops();
+        Prayers.stops();
+        DarknessDeeds.stops();
+        DarknessAscension.stops();
     }
 }

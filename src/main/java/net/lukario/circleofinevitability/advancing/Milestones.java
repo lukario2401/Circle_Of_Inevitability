@@ -48,6 +48,19 @@ public final class Milestones {
 
     private Milestones() {}
 
+    // ---------- anything else since the last potion ----------
+
+    /** Something a ritual asks for has happened: the condition "done" with this deed is met until they advance. */
+    public static void done(ServerPlayer player, String deed) { note(player, "done/" + deed); }
+
+    public static boolean has(ServerPlayer player, String deed) { return visited(player, "done/" + deed); }
+
+    private static void note(ServerPlayer player, String what) {
+        CompoundTag since = of(player).getCompoundOrEmpty(SINCE);
+        since.putBoolean(what, true);
+        of(player).put(SINCE, since);
+    }
+
     static { Digestion.addListener((player, sequence) -> of(player).remove(SINCE)); }
 
     private static CompoundTag of(ServerPlayer player) {

@@ -73,6 +73,7 @@ final class Sleepers {
 
     static @Nullable Sleep put(LivingEntity you, LivingEntity who, int ticks, boolean under) {
         if (ASLEEP.containsKey(who.getUUID())) ends(who, true, false);
+        ticks = (int) Math.min(1 << 30, Math.round(ticks * DarknessPermissions.sleeps(who)));
         if (!Slumber.putOwned(who, ticks + 10, Slumber.Kind.ETERNAL, OWNER)) return null;
         Sleep sleep = new Sleep(who, you, under, who.level().getGameTime(), ticks);
         ASLEEP.put(who.getUUID(), sleep);
@@ -83,7 +84,7 @@ final class Sleepers {
     /** Somebody sleeps for another reason (a lullaby of another Pathway): from now on they dream for you. Null: they are awake. */
     static @Nullable Sleep adopt(LivingEntity you, LivingEntity who) {
         Sleep sleep = of(who);
-        return sleep != null || !Slumber.isAsleep(who) ? sleep : put(you, who, Math.max(40, Slumber.ticksLeft(who)), false);
+        return sleep != null || !Slumber.isAsleep(who) ? sleep : put(you, who, Math.max(40, (int) (Slumber.ticksLeft(who) / DarknessPermissions.sleeps(who))), false);
     }
 
     /** They sleep on, for at least so long from now. */
@@ -130,7 +131,7 @@ final class Sleepers {
     static void struck(LivingEntity who, @Nullable LivingEntity by, float amount) {
         Sleep sleep = of(who);
         if (sleep == null || amount <= 0 || DarknessPathway.quiet || who.level().getGameTime() < sleep.deaf) return;
-        if (sleep.locked && by != sleep.by) return;
+        if (sleep.locked && by != sleep.by || DarknessPermissions.keepsAsleep(who, by)) return;
         if (sleep.under && DarknessPathway.sequenceOf(sleep.by) <= 7 && amount < who.getMaxHealth() * WAKES) return;
         net.lukario.circleofinevitability.combat.Later.run((ServerLevel) who.level(), 0, () -> wake(who));
     }
@@ -142,7 +143,7 @@ final class Sleepers {
             if (!who.isAlive() || who.isRemoved()) ASLEEP.remove(who.getUUID());
             else if (sleep.left() <= 0) ends(who, false, true);
             else if (!Slumber.isAsleep(who)) {
-                if (sleep.locked && Slumber.putOwned(who, sleep.left() + 10, Slumber.Kind.ETERNAL, OWNER)) continue;      // nobody else can wake them
+                if ((sleep.locked || DarknessPermissions.keepsAsleep(who, null)) && Slumber.putOwned(who, sleep.left() + 10, Slumber.Kind.ETERNAL, OWNER)) continue;      // nobody else can wake them
                 ends(who, false, false);
             }
         }

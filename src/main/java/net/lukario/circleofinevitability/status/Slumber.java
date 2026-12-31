@@ -62,7 +62,22 @@ public final class Slumber {
     private static final List<Predicate<LivingEntity>> IMMUNE = new ArrayList<>();
     private static final List<BiConsumer<LivingEntity, Kind>> WAKE_LISTENERS = new ArrayList<>();
 
+    private static final List<java.util.function.ToDoubleFunction<LivingEntity>> LENGTHS = new ArrayList<>();
+    private static final List<java.util.function.BiPredicate<LivingEntity, Entity>> KEEPERS = new ArrayList<>();
+
     private Slumber() {}
+
+    /** Once, in a static block: whoever this names sleeps so many times as long (1: as usual). */
+    public static void addDurationScale(java.util.function.ToDoubleFunction<LivingEntity> rule) { LENGTHS.add(rule); }
+
+    /** Once, in a static block: this blow does not wake that sleeper, (sleeper, who struck or null) -> true. */
+    public static void addDeepSleep(java.util.function.BiPredicate<LivingEntity, Entity> rule) { KEEPERS.add(rule); }
+
+    /** Does a rule keep them asleep when this one strikes them? */
+    public static boolean sleepsOn(LivingEntity sleeper, Entity by) {
+        for (var rule : KEEPERS) if (rule.test(sleeper, by)) return true;
+        return false;
+    }
 
     public static boolean isImmune(LivingEntity target) {
         if (!target.isAlive() || target instanceof Player p && (p.isCreative() || p.isSpectator())) return true;
@@ -84,6 +99,9 @@ public final class Slumber {
         if (target.level().isClientSide() || ticks <= 0 || !target.isAlive()) return false;
         if (isImmune(target)) return false;
 
+        double longer = 1;
+        for (var rule : LENGTHS) longer *= Math.max(0, rule.applyAsDouble(target));
+        ticks = Math.max(1, (int) Math.round(ticks * longer));
         int asked = ticks;
         ticks = Root.scaledTicks(target, RootRestriction.MOVE, ticks);              // Root.addDurationScale counts for sleep as well
         long now = target.level().getGameTime();
@@ -216,6 +234,7 @@ public final class Slumber {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide() || event.getAmount() <= 0f) return;
         Kind kind = kind(entity);
+        if (kind != null && sleepsOn(entity, event.getSource().getEntity())) return;
         if (kind == Kind.SLEEP) {
             wake(entity);
         } else if (kind == Kind.DEEP) {

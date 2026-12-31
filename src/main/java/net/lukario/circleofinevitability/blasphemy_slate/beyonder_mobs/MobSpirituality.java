@@ -66,16 +66,28 @@ public final class MobSpirituality {
         mob.getPersistentData().putFloat(KEY, Math.max(0f, Math.min(max(mob), value)));
     }
 
+    private static final java.util.List<java.util.function.ToDoubleFunction<LivingEntity>> COSTS = new java.util.ArrayList<>();
+
+    /** Once, in a static block: everything costs this mob so many times as much (the same for players: Spells.addCostScale). */
+    public static void addCostScale(java.util.function.ToDoubleFunction<LivingEntity> rule) { COSTS.add(rule); }
+
+    private static float costFor(LivingEntity mob, float cost) {
+        for (var rule : COSTS) cost *= (float) Math.max(0, rule.applyAsDouble(mob));
+        return cost;
+    }
+
     public static boolean has(LivingEntity mob, float cost) {
-        return cost <= 0f || get(mob) >= cost;
+        return cost <= 0f || get(mob) >= costFor(mob, cost);
     }
 
     /** Takes 'cost'. False, and nothing taken, when it has less. */
     public static boolean spend(LivingEntity mob, float cost) {
         if (cost <= 0f) return true;
+        cost = costFor(mob, cost);
         float now = get(mob);
         if (now < cost) return false;
         set(mob, now - cost);
+        net.lukario.circleofinevitability.combat.Spells.spent(mob, cost);
         return true;
     }
 
@@ -133,7 +145,7 @@ public final class MobSpirituality {
     public static void regen(LivingEntity mob, int ticks) {
         float max = max(mob);
         float now = get(mob);
-        if (now >= max) return;
+        if (now >= max || !net.lukario.circleofinevitability.combat.Spells.regains(mob)) return;
         set(mob, now + regenPerTick(mob) * ticks);
     }
 

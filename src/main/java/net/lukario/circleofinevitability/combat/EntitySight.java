@@ -18,7 +18,10 @@ import java.util.*;
 public final class EntitySight {
     private record Seen(Entity target,long until){}
     private static final Map<ServerPlayer,Map<UUID,Seen>> SEEN=new HashMap<>();
+    private static final List<java.util.function.BiPredicate<ServerPlayer,Entity>> HIDDEN=new ArrayList<>();
     private EntitySight(){}
+    /** Once, in a static block: this viewer never sees the outline of that one, whatever shows it: (viewer, target) -> true. */
+    public static void addHidden(java.util.function.BiPredicate<ServerPlayer,Entity> rule){HIDDEN.add(rule);}
     private static void send(ServerPlayer viewer,Entity target,boolean on){
         byte flags=0;var values=target.getEntityData().getNonDefaultValues();
         if(values!=null)for(var value:values)if(value.id()==0&&value.value() instanceof Byte b)flags=b;
@@ -26,6 +29,7 @@ public final class EntitySight {
         viewer.connection.send(new ClientboundSetEntityDataPacket(target.getId(),List.of(new SynchedEntityData.DataValue<>(0,EntityDataSerializers.BYTE,flags))));
     }
     public static void show(ServerPlayer viewer,Entity target,int ticks){
+        for(var rule:HIDDEN)if(rule.test(viewer,target))return;
         SEEN.computeIfAbsent(viewer,p->new HashMap<>()).merge(target.getUUID(),new Seen(target,viewer.level().getGameTime()+ticks),
                 (old,now)->old.target==now.target&&old.until>now.until?old:now);
         send(viewer,target,true);

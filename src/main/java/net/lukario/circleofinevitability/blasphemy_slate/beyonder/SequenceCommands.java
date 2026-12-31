@@ -80,6 +80,9 @@ public class SequenceCommands {
                                 .then(Commands.literal("on").executes(ctx -> permission(ctx.getSource(), StringArgumentType.getString(ctx, "permission"), true)))
                                 .then(Commands.literal("off").executes(ctx -> permission(ctx.getSource(), StringArgumentType.getString(ctx, "permission"), false)))))
 
+                // /beyonder answer: what waits for your answer (menu/Asked)
+                .then(Commands.literal("answer").executes(ctx -> net.lukario.circleofinevitability.menu.Asked.show(ctx.getSource().getPlayerOrException())))
+
                 // /beyonder digestion <player> <0-100>
                 .then(Commands.literal("digestion")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

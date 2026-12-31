@@ -1,0 +1,18 @@
+{
+  "pathway": "Darkness",
+  "sequence": 5,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 2
+    },
+    {
+      "type": "time",
+      "is": "night"
+    },
+    {
+      "type": "last_death",
+      "radius": 8
+    }
+  ]
+}

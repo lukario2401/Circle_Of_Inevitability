@@ -330,6 +330,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Small places outside of the world that stay for good: a room behind a door, the inside of a bottle | [`Pocket`](#pocket-and-transplant-places-outside-of-the-world) | `combat/` |
 | Two pieces of the world change places, chests and creatures too: a place into a bottle and out again | [`Transplant`](#pocket-and-transplant-places-outside-of-the-world) | `combat/` |
 | What a world remembers about somebody while they are away | `OwnerNotes.of(server, "my_rooms", owner)`, `put(...)` | `combat/` |
+| Change what is written, in the chat, on signs, in books | [`Written`](#rules-of-one-line) | `combat/` |
+| A question a player answers when they have time, without a screen in the way | [`Asked`](#asked-a-question-that-waits) | `menu/` |
+| Nights without a moon, whatever asks for a full one | `Moonless.forNights(server, 8)` | `combat/` |
 | An egg somebody lays somewhere and comes back out of when they are killed: a phoenix nest, a spare body, a phylactery. It has health, and enemies can break it | [`Hatchery`](#hatchery-an-egg-to-come-back-from) | `combat/` |
 | Whoever should be dead stays on their feet for a few more seconds, and lives if somebody heals them in that time (a last stand, a surgeon's work, a rage that does not notice) | [`StandsOn`](#standson-dead-but-still-on-their-feet) | `status/` |
 | A second pool next to spirituality for a Pathway (life, blood, faith, heat): a cap by Sequence, a counter by the hotbar, what fills it, how it leaks, what pays when it is empty | [`Reserve`](#reserve-a-second-pool) | `combat/` |
@@ -8119,3 +8122,36 @@ Four small hooks came with it, for any Pathway. Register each once, in a static 
 | `Spells.addFarAim((caster, sl) -> ...)` | Somebody `aimEnemy` finds though they are out of sight or reach |
 | `Information.addMisreading((reader, target) -> ...)` | This reader learns nothing from this target now |
 | `Suppression.addExemption(player -> ...)` | Every sealed artifact's downsides pass this player by |
+
+## Asked: a question that waits
+
+A line in the chat with [Answer] on it. A click, or `/beyonder answer`, opens the list of everything that still waits. For a prayer, an offer, anything that happens while they fight.
+
+```java
+Asked.of("Dana", 1200)                                        // about whom; it waits a minute
+        .option("icons/calm", "Calm", "Free", you -> ...)     // icon, name, second line, what happens
+        .option("icons/yourself", "Yourself", "8000", you -> ...)
+        .ask(player, Component.literal("Dana prays to you."));
+Asked.drop(player, "Dana");      Asked.waiting(player);      Asked.answer(player, "Dana", "Calm");
+```
+
+One answer settles a question, and a newer one about the same replaces it. Used by Darkness (Prayers, Nobody copies you).
+
+## Rules of one line
+
+Register each once, in a static block. They came with the Permissions of Darkness and work for any Pathway or artifact.
+
+| Rule | For |
+|---|---|
+| `Slumber.addDurationScale(one -> 2)` | How long they sleep, whatever put them to sleep |
+| `Slumber.addDeepSleep((sleeper, by) -> ...)` | A blow of 'by' does not wake them |
+| `Leaning.addLuckless(one -> ...)` | No chance of theirs comes true, unless it is certain |
+| `Spells.addNoRegen(one -> ...)` | Their spirituality does not come back by itself, players and creatures |
+| `Spells.addSpendListener((who, amount) -> ...)` | Hears of all spirituality that is spent |
+| `MobSpirituality.addCostScale(one -> 2)` | What a creature pays (for players: `Spells.addCostScale`) |
+| `EntitySight.addHidden((viewer, target) -> ...)` | No outline shows them to this viewer |
+| `FogVeil.addClearSight(player -> ...)` | No fog of the mod in front of their eyes |
+| `Written.addRule((text, writer, server) -> text)` | The last word on what is written: chat, signs, books, names |
+| `Likeness.addListener((mob, player) -> ...)` | Somebody makes an image of a player |
+| `Passages.addDelay(door -> 20)` | A passage carries nobody in its first ticks |
+| `ErrorPathway.addTheftListener((thief, from) -> ...)` | An ability has been stolen |

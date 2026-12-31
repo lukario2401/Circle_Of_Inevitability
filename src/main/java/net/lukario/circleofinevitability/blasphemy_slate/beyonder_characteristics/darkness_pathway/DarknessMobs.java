@@ -171,6 +171,11 @@ public final class DarknessMobs {
             NightLooksBack.opens(mob, sl, mob.position(), NightLooksBack.WIDE);
             return true;
         }));
+        // the sun goes out: it is stronger in the dark, and cannot die in it. Bring light
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 1, false, "Nightfall", 0, 2600, 64).entry("nightfall").when((mob, target, sl) -> !Endings.isNight(mob)).cast((mob, target, sl) -> {
+            Endings.falls(mob, sl, false);
+            return true;
+        }));
         MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 1, false, "Reap", 0, 500, 40).entry("reap").sight().cast((mob, target, sl) -> {
             MobSpells.face(mob, target);
             Endings.reaps(mob, sl);

@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/darkness_pathway/`. Looks and so
 
 Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DarknessGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** all seven keys with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the spirits that wander at night, the passives of Sequences 9, 8 and 6 and what they grow into, and the creatures for these keys. **To come:** the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The keys that are there do not wait for them.
+**Built:** all seven keys, the Night, the Tide, Calm and Horror, the spirits that wander at night, the Mythical Forms, the five Permissions, everything that works by itself, the potions, rituals and acting, becoming Darkness, what is special against other Pathways, and the creatures. The design has a list of further ideas; none of them is built.
 
 ## Built
 
@@ -28,7 +28,14 @@ Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a
 | Key 5, Concealment (4) | `DarkMist`, `CutTheTies`, `CrossOut` (on `combat/Stroke`), `Erase`, `ErasePart` (on `combat/HiddenBlocks`, `EatenBlocks`, `status/EffectBan`), `Unwritten` (on `combat/Unspoken`), `Reveal` (on `combat/WhatHappened`), `ConcealedWorld`, `Symbols`, `TenebrousHeaven` |
 | Key 6, Misfortune (4) | `Curse` (the star, Let It Happen, and the one door for all Misfortune of this Pathway), `IllFated`, `BlackCharge`, `MisfortuneIsMe` (on `status/Phase`), `Nation` (the five disasters), `AddedUp` (Catastrophe), `Broken` (what they do to blocks) |
 | Key 7, Horror (3) | `HorrorAura`, `TheLook`, `DeepestFear` (on `combat/Nemesis`, `Fleeing`, `Gaze`), `InTheDark` and `NightLooksBack` (on `combat/Paces`, `Deeds`), `DeadOfFright` |
-| By itself | `DarknessPassives` |
+| By itself: the first four, hearts and speed | `DarknessPassives` |
+| Half a god, Body of a Knight, Peace, Nobody copies you, what you notice | `Presence` |
+| Prayers | `Prayers` (on `menu/Asked`) |
+| Servant of Darkness: back out of the dark | `OutOfTheDark` |
+| The five Permissions | `DarknessPermissions` (on `combat/Permissions`) |
+| Every special case against another Pathway | `DarknessMatchups` |
+| Rituals and what takes a whole night | `DarknessRituals`, `DarknessDeeds`; the files `darkness_*.json` and `acting/darkness.json` |
+| Becoming Darkness | `DarknessAscension` (on `combat/Moonless`) |
 | What you chose last, and whom you have met | `Kept` (saved with the player) |
 | Beyonder mobs | `DarknessMobs` |
 | The page in the guide | `DarknessGuide` |
@@ -56,7 +63,7 @@ A place where it is always 10: `Night.deepAt(level, spot, radius, ticks, whose)`
 | 8 | The mouth | No voice and no ability |
 | 10 | The eyes | Under: asleep for 8 seconds, players and bosses 4. A strong blow wakes them |
 
-Light of 14, fire and the sun take 1 a second, light of 8 or a torch in the hand half of one. In the dark a quarter runs off each second, but not in the 10 seconds after you touched them. Bosses and players get half. Machines and what does not sleep sink to the mouth and no deeper. A bucket of milk helps nobody: a lamp does.
+Light of 14, fire and the sun take 1 a second, light of 8 or a torch in the hand half of one. In the dark a quarter runs off each second, but not in the 10 seconds after you touched them. Bosses and players get half. Machines and what does not sleep sink to the mouth and no deeper. A bucket of milk, and anything else that cleanses, takes away 5 at once.
 
 **Calm**: creatures do not attack, players and bosses strike 30% weaker, and the water rises while they rest. A blow ends it. **Horror**: creatures run away, players and bosses strike a fifth slower, and the water rises whenever they strike, cast, jump or run. 3 seconds of standing still end it. A new one takes the place of the old one; only the Sword and Darkness herself give both.
 
@@ -152,7 +159,7 @@ Pulling is slow by itself when they are farther away than the fast reach and hav
 
 They wander at night, one or two at a time, near whoever can see them (Sequence 6 and stronger), and leave alone whoever leaves them alone. What dies of your Knell leaves its spirit too. Whatever else you seal becomes one of the ten: an Allay a Feather Spirit, the undead Wraiths, most others a Shadow (`WildSpirits.LIKE`).
 
-**Bloodline.** It works on spirits, the undead and what has no body. Until the ritual of Sequence 4 decides it, you choose in the list.
+**Bloodline.** It works on spirits, the undead and what has no body. The ritual to Sequence 4 decides which blood is yours: that of the god whose characteristic you offered, a fifth stronger for each further one of the same (five at most). Whoever came to Sequence 4 by a command, without the ritual, chooses in the list.
 
 | Blood | What it does |
 |---|---|
@@ -299,7 +306,76 @@ Everything else grows by a share for each Sequence (`DarknessPathway.grown`, `gr
 | 9 | **Sleepless**: no phantoms, and 3 seconds in a bed are a whole night. **Eyes of the night**: you see in the dark. **Feeling for danger**: the edge of the screen turns crimson on the side of whoever hunts you in the dark |
 | 8 | **Trained by night**: your own blows and shots are 15% stronger, 5% more at 7, 6 and 5, and you climb walls. In the deep night one blow breaks a door |
 | 6 | **You see spirits**: those that wander at night are there for you and for nobody else, everybody else only feels cold. From 4 on they tell you what lies hidden within 64 blocks, at 1 they bow. Feeling for danger warns you of them too |
-| 4 | Blindness and Darkness do not take, the Night mends you |
+| 5 | **Two things at once**: a poem, a pull, a blade in the hand do not stop you from casting something else. Three at 4, four at 1, any number at 0 |
+| 4 | **Half a god**: four more hearts and two more with every Sequence, and a fifth of all damage does not get through. Blindness and Darkness do not take, the Night mends you. You feel it when somebody touches your luck |
+| 3 | **Prayers**: whoever writes the three lines below in the chat is heard, friends only need your name. You see where they are, and `/beyonder answer` (or a click on the line) sends them Calm, a dream, or yourself for 8 000. From 2 on out of every world, at 0 you can answer all of them at once |
+| 2 | **Peace**: creatures do not begin a fight, bosses do. At 1 Beyonder creatures below Sequence 4 do not either, at 0 no monster appears by itself within 96 blocks of your bed if it is in a village. **Nobody copies you**: whoever makes an image of you, you decide what it does. At 0 it fights for you. Whoever hides within 32 blocks is a faint outline |
+| 1 | **Body of a Knight**: six more hearts, half as fast again, no knockback, and half the damage from Darkness and the Servant Of Concealment, none at 0. **Servant of Darkness**: killed where the light is below 8, you come back 3 seconds later within 24 blocks with half your health. Each time costs a tenth of your full health until you see the sun, and the tenth death is a real one. At 0 you cannot die in the dark at all |
+| 0 | You do not sleep: whoever tries to put you to sleep sleeps for 3 seconds |
+
+The honorific name, in one message or one line after the other within 30 seconds (`Prayers.LINES`):
+
+> The Darkness that was there before the first light
+> The quiet hand that closes every eye
+> The Mother of concealment and the last night of the world
+
+## The Permissions
+
+They work by themselves and cost nothing: 16 blocks at Sequence 3, 32 at 2, 64 at 1, 128 at 0. They bind enemies: hostile creatures, whatever hunts you, other Beyonders and players who are no friends. Nobody of a stronger Sequence, and two who hold the same authority at the same Sequence do not bind each other.
+
+| Permission | From | Near you, unless you let them | In full, at 0 |
+|---|---|---|---|
+| Horror | 3 | whoever looks at you trembles and strikes a fifth slower. Look at an enemy, and what takes it longer than a second breaks off: eating, a bow, a fuse, a long cast | every boost of an enemy ends after 2 seconds. Nobody frightens, charms or maddens you and your friends |
+| Concealment | 2 | nothing finds you or your friends: no marker, no outline, no divination, no map. Creatures outside your reach do not notice you | enemies see 8 blocks far, nothing is hidden from you, and in the chat, on signs and in books your name and the numbers that lead to you turn into pencil scribble |
+| Misfortune | 1 | no enemy has luck: no critical hits, no lucky chances, no rising Luck or Fortune, and at least 2 Misfortune | at least 5, a mishap also happens to every other enemy within 6 blocks, and you and your friends have none |
+| Darkness | 1 | a light an enemy sets down goes out after 2 seconds. Whoever sleeps sleeps twice as long, and only you wake them | it is night around you, and whoever dies there stays dead: no totem, no second life |
+| Spirit | 0 | the spirituality of enemies does not come back, everything costs them double, and half of what they spend is yours. No spirit, no undead and no summoned creature attacks you. The dead leave a spirit behind | |
+
+`/beyonder permission` lists yours; a click switches one off or on, and so does `/beyonder permission horror off`. The five points beside the moon over your hearts show how far you are: dark, pale once the key is open, half bright, bright, and dim while somebody stronger near you holds that authority. A server switches one off for everybody with `darknessPermissionHorror` and so on; `darknessHidesNames` off: names stay readable.
+
+## Becoming stronger
+
+How potions, rituals and acting work: [ADVANCING.md](../../ADVANCING.md). `/beyonder advance` shows what you need, the recipe of the potion too.
+
+| To | Ritual (from 5 on, with the potion in hand at a Ritual Table) |
+|---|---|
+| 5 | Altar rank 2, at night, within 8 blocks of the place where you last died. If you never died: in a soul sand valley |
+| 4 | Altar rank 3, at night. Offer a characteristic of Darkness, Death, Sun, Tyrant, White Tower, Paragon, Mother or Twilight Giant, of any Sequence. It decides your Bloodline; up to five of the same make it stronger |
+| 3 | Altar rank 3. The creature that has killed you most often is within 16 blocks, you have 3 hearts or less, and you do not run |
+| 2 | Altar rank 3. Since the last potion you have been alone in the dark for an hour: nobody within 128 blocks, light of 3 or less. Company and a word in the chat begin it again, light and a bed only do not count (config `darknessSolitudeMinutes`) |
+| 1 | Altar rank 3. Since the last potion a boss or a Beyonder of Sequence 2 or above has died of a mishap you brought, or 30 creatures of one village or illager camp have had one in a single night |
+| 0 | Altar rank 3, at full moon. Within 32 blocks a boss or a Beyonder of Sequence 0 is asleep because of you |
+
+When somebody becomes Darkness it is night in every world for one minute, and for the next eight nights nothing that needs a full moon works.
+
+| Sequence | Acting |
+|---|---|
+| 9 | See the sun rise after a night you were awake in and did something: mined, fought, built or travelled |
+| 8 | A poem to the end for at least three listeners |
+| 7 | A dream in which somebody is afraid (The Chase, The Fall) or tells you something (Confession) |
+| 6 | Lay something undead to rest. Soothe a friend who is hurt, afraid or mad |
+| 5 | Seal a kind of spirit for the first time, twice as much for the two strongest |
+| 4 | Watch over a village for a whole night in which nobody there dies |
+| 3 | Somebody runs from you. Somebody stands still for 3 seconds although they are afraid |
+| 2 | 20 minutes in which nobody sees you. Somebody looks in vain for what you hid |
+| 1 | A mishap hits a Beyonder |
+
+## Against other Pathways
+
+| Pathway | |
+|---|---|
+| Sun | Its light cannot be put out before Sequence 0, and it dries your water |
+| Tyrant, Red Priest | Lightning and fire are light: they stay dry in the open, and your Domain swallows them |
+| Eternal Edict | A Dreamless never goes under |
+| Wheel Of Fortune | It turns bad luck away until you are a Knight of Misfortune |
+| Visionary | Confession, Home and An Old Friend fail; every dream that hurts does half as much again |
+| Death | Its servants cannot be sealed or commanded before Sequence 1. Requiem calms them |
+| White Tower, Hermit | At the same Sequence your Permission of Concealment does not hide you from them |
+| Door | At the same Sequence the two Concealments cancel each other out. In your Domain its Doors carry nobody for the first second |
+| Demoness | Black Hair does not hold it |
+| Moon | It sees as far as ever in your dark |
+| Fool | An armed paper substitute goes under in its place. An image it makes of you is yours to decide |
+| Error | Each ability it steals takes one level of your Night for 30 seconds, and you feel it |
 
 ## Creatures of this Pathway
 
@@ -322,6 +398,8 @@ Each can be beaten by noticing one thing.
 | 3 | Something touches you in the dark, and nobody is there | Stand in the light, and keep it burning. It only finds whoever moves |
 | 2 | Your heart stops, 45 damage | It only reaches whoever is in Horror |
 | 0 | The sky opens one eye | Do not move while it looks. Crouch to close your eyes, and it sees no step |
+| 1 | Killed in the dark, it steps out of the dark again within 24 blocks, three times at most | Kill it where it is bright, light of 8 or more |
+| 0 | The sun goes out for 2 minutes, and lamps with it. In the dark it cannot die | Bring more light than it can put out |
 | 0 | Lifts a scythe for a second, then half a circle of 48 blocks | Get behind it |
 
 ## Add your own
@@ -375,12 +453,26 @@ fears("Creepers and Phantoms", Fear.CAT, EntityTypes.CREEPER, EntityTypes.PHANTO
 
 **One more choice of who feels the Horror Aura** is one value in `HorrorAura.Feels`: name, text, and who it is true for.
 
+**What a Permission does** more: ask `DarknessPermissions.HORROR.over(them)` (whose permission do they need? null: nobody's), `.underOf(friend)` or `.holds(player)`, and show `DarknessPermissions.refused(them, Authority.HORROR)`. **A special case against a Pathway** is one method in `DarknessMatchups` and one call where it matters. **Whose power counts as darkness** for the body of a Knight: `Presence.MADE_OF_DARKNESS`.
+
+**Another potion, ritual or way to act**: only the JSON files (`darkness_<n>.json`, `acting/darkness.json`). A new deed is `Acting.did(player, "my_deed")` where it happens; what takes a whole night belongs in `DarknessDeeds`. A condition only code can tell is one `RitualCondition.Now.register(...)` in `DarknessRituals`. **Other lines for the honorific name**: `Prayers.LINES`. **Another answer to a prayer**: one `.option(...)` in `Prayers.heard`.
+
 ## Settings of a server
 
-`darknessPutsOutLights`: false, and lamps stay as they are. `darknessWaterOnScreen`: false, and players see the water on them only as a small gauge. `darknessSpiritsWander`: false, and no spirits come by themselves. `darknessErasesBlocks`: false, and Cross Out and Erase a Part leave the ground and all buildings alone. `darknessDisasters`: what key 6 does to blocks. `COME_BACK` (first set): cracks, craters, ladders and withered fields are as they were a little later. `STAY_BROKEN`: it is real, and fire of a Drought really burns. `NOTHING`: no block changes. `darknessBlackScreen`: false, and the screen only gets darker when somebody goes under. Lamps are blocks that come back by themselves, also after a restart, and nothing is touched where mobGriefing or the spawn protection forbid it.
+`darknessPermissionHorror`, `...Concealment`, `...Misfortune`, `...Darkness`, `...Spirit`: false, and nobody has that Permission. `darknessHidesNames`: false, and names stay readable. `darknessSolitudeMinutes`: how long the ritual to Sequence 2 wants you alone (60). `darknessPutsOutLights`: false, and lamps stay as they are. `darknessWaterOnScreen`: false, and players see the water on them only as a small gauge. `darknessSpiritsWander`: false, and no spirits come by themselves. `darknessErasesBlocks`: false, and Cross Out and Erase a Part leave the ground and all buildings alone. `darknessDisasters`: what key 6 does to blocks. `COME_BACK` (first set): cracks, craters, ladders and withered fields are as they were a little later. `STAY_BROKEN`: it is real, and fire of a Drought really burns. `NOTHING`: no block changes. `darknessBlackScreen`: false, and the screen only gets darker when somebody goes under. Lamps are blocks that come back by themselves, also after a restart, and nothing is touched where mobGriefing or the spawn protection forbid it.
 
 ## Where it differs from the design
 
+- Two things at once: no ability of this Pathway ever blocked the next one from Sequence 5 on, so the passive only names what is so.
+- Servant of Darkness: the return takes your Phase and your body for 3 seconds. Every return takes a tenth, so after nine there is a tenth left, and the tenth death is real. Creatures get three returns.
+- Against somebody with the Permission of Darkness in full only lamps count as light, because it is always night around them.
+- Prayers of friends: Calm is a Requiem, and the dream a rest in which they do not fall asleep (healing, and a night slept). Whoever is against you is really Calm, or really asleep.
+- Nobody copies you hears of every image that wears your face (`combat/Likeness`). Recording an ability of yours is not an image.
+- No luck: every chance roll of the mod asks `combat/Leaning`, and ordinary critical hits are off. A chance that is certain stays certain.
+- What is written on signs and in books changes for whoever reads it, not in the world. You can always tell where you are yourself.
+- The moon in the sky is still drawn during the eight nights without one; only what asks for a full moon gets none.
+- The altar at Sequence 3 asks for three hearts; whoever no creature has ever killed has to die of one first.
+- As Darkness in her own form you do not fly: sneak while you look at a dark place within 64 blocks, and you are there.
 - The small things spirits do for keys 1 to 3 (steer a crescent, keep watch, say a line) also work with empty teeth: a shadow does them. Only the second more of the Threat of Horror needs the Banshee in your teeth.
 - Severed Hands also bring loose things and friends. A Mud Spirit lets go as soon as you come out of the ground. A Wraith walks where you look. Wandering spirits have a body with health that can be struck.
 - Pulling a servant out of its master takes one servant at a time. Of the Banshee and the Evil Spirit an enemy can strike the body, the others have none while they work.
@@ -415,7 +507,7 @@ fears("Creepers and Phantoms", Fear.CAT, EntityTypes.CREEPER, EntityTypes.PHANTO
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 154, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5), `DarknessMisfortuneGameTests` (key 6), `DarknessHorrorGameTests` (key 7) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss. The player holds the Horror Aura back.
+`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 189, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5), `DarknessMisfortuneGameTests` (key 6), `DarknessHorrorGameTests` (key 7), `DarknessTogetherGameTests` (Permissions, passives, rituals, acting, other Pathways) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss. The player holds the Horror Aura back.
 
 ## How each ability grows
 
@@ -757,15 +849,19 @@ fears("Creepers and Phantoms", Fear.CAT, EntityTypes.CREEPER, EntityTypes.PHANTO
 **Sleepless**
 - 6: A nap fills half of your bar, once a night.
 - 3: Friends within 16 blocks do not have to sleep either.
+- 0: You do not sleep, others do: whoever tries to put you to sleep falls asleep for 3 seconds.
 
 **Eyes of the night**
+- 7: No fog and no smoke hides anything from you.
 - 4: Blindness and darkness do nothing to you.
+- 2: Whoever hides within 32 blocks is a faint outline for you.
 
 **Feeling for danger**
 - 8: 24 blocks.
 - 6: Spirits too.
-- 4: You smell danger: 1.5 seconds before a blast, a shot or an ability hits you.
-- 0: 128 blocks, in the light too.
+- 4: You smell danger: 1.5 seconds before a blast, a shot or an ability hits you. And you notice when somebody touches your luck.
+- 2: Anybody of Sequence 2 or above who hides within 128 blocks.
+- 0: 128 blocks, in the light too, and whoever means you harm does not stay hidden.
 
 **You see spirits**
 - 4: They tell you when something lies hidden near by.
@@ -775,3 +871,28 @@ fears("Creepers and Phantoms", Fear.CAT, EntityTypes.CREEPER, EntityTypes.PHANTO
 - 7: One more heart, and 5% stronger.
 - 6: One more heart, and 5% stronger.
 - 5: One more heart, and 5% stronger.
+
+**Two things at once**
+- 4: Three.
+- 1: Four.
+- 0: As many as you like.
+
+**Half a god**
+- 3, 2, 1, 0: Two more hearts each.
+
+**Prayers**
+- 2: From every world.
+- 0: You can answer all of them at once.
+
+**Peace**
+- 1: Beyonder creatures below Sequence 4 do not begin either.
+- 0: In the village where you have your bed no monster appears by itself.
+
+**Nobody copies you**
+- 0: The image fights for you at once.
+
+**Body of a Knight**
+- 0: Nothing made of darkness hurts you at all.
+
+**Servant of Darkness**
+- 0: You cannot die in the dark at all. Whoever wants to kill you has to bring light.

@@ -1,0 +1,28 @@
+{
+  "pathway": "Darkness",
+  "sequence": 4,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "time",
+      "is": "night"
+    },
+    {
+      "type": "characteristic",
+      "pathways": [
+        "Darkness",
+        "Death",
+        "Sun",
+        "Tyrant",
+        "White Tower",
+        "Paragon",
+        "Mother",
+        "Twilight Giant"
+      ],
+      "most": 5
+    }
+  ]
+}

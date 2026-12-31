@@ -83,6 +83,21 @@ public class Config
             .comment("Door Pathway, Sequence 0: the name of a Door turns into small stars in chat, on signs, in the player list and in death messages. false keeps names readable.")
             .define("doorHidesNames", true);
 
+    private static final java.util.Map<net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.Authority, ForgeConfigSpec.BooleanValue> DARKNESS_PERMISSIONS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (var authority : net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.Authority.values())
+            DARKNESS_PERMISSIONS.put(authority, BUILDER.comment("Darkness Pathway: the Permission of " + authority.title + ", from Sequence " + authority.heldFrom + ". false turns it off for everybody.").define(authority.configName(), true));
+    }
+
+    private static final ForgeConfigSpec.BooleanValue DARKNESS_HIDES_NAMES = BUILDER
+            .comment("Darkness Pathway, Sequence 0: the name of Darkness and the place they are at turn into pencil scribble in chat and on signs. false keeps both readable.")
+            .define("darknessHidesNames", true);
+
+    private static final ForgeConfigSpec.IntValue DARKNESS_SOLITUDE_MINUTES = BUILDER
+            .comment("Darkness Pathway, the ritual to Sequence 2: how many real minutes alone in the dark it takes. 60 are three Minecraft days.")
+            .defineInRange("darknessSolitudeMinutes", 60, 1, 600);
+
     private static final ForgeConfigSpec.BooleanValue DARKNESS_PUTS_OUT_LIGHTS = BUILDER
             .comment("The Darkness Pathway's Lights Out, Night Domain and Nightfall put out torches and lamps in the world for a while; they burn again by themselves. false: the blocks stay as they are.")
             .define("darknessPutsOutLights", true);
@@ -120,6 +135,8 @@ public class Config
     public static boolean doorOpensOthers = true;
     public static boolean doorScenesMoveBlocks = true;
     public static boolean doorHidesNames = true;
+    public static boolean darknessHidesNames = true;
+    public static int darknessSolitudeMinutes = 60;
     public static boolean darknessPutsOutLights = true;
     public static boolean darknessWaterOnScreen = true;
     public static boolean darknessBlackScreen = true;
@@ -164,6 +181,9 @@ public class Config
         darknessSpiritsWander = DARKNESS_SPIRITS_WANDER.get();
         darknessErasesBlocks = DARKNESS_ERASES_BLOCKS.get();
         darknessDisasters = DARKNESS_DISASTERS.get();
+        darknessHidesNames = DARKNESS_HIDES_NAMES.get();
+        darknessSolitudeMinutes = DARKNESS_SOLITUDE_MINUTES.get();
+        DARKNESS_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         DOOR_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();

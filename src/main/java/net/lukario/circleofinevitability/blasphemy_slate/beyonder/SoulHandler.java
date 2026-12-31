@@ -28,7 +28,7 @@ public class SoulHandler {
     public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player)) return;
 
-        SoulCore.setSpirituality(player, SoulCore.getSpirituality(player) + Beyonder.spiritualityRegenPerTick(player)
+        if (net.lukario.circleofinevitability.combat.Spells.regains(player)) SoulCore.setSpirituality(player, SoulCore.getSpirituality(player) + Beyonder.spiritualityRegenPerTick(player)
                 * Fate.tier(player).regen * (Fate.applies(player) ? 1.05f : 1f)
                 * SpiritBoost.multiplier(player));
 

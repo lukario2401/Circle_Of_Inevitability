@@ -37,6 +37,12 @@ public final class Night {
     private Night() {}
 
     public static int of(LivingEntity who) {
+        int night = whole(who);
+        return night == 0 ? 0 : Math.max(0, night - DarknessMatchups.missing(who));
+    }
+
+    /** Before anybody stole from it. */
+    private static int whole(LivingEntity who) {
         if (!DarknessPathway.isDarkness(who, 9) || LIGHT.getOrDefault(who.getUUID(), 0L) > who.level().getGameTime()) return 0;
         int sequence = DarknessPathway.sequenceOf(who);
         if (sequence == 0 || isDeep(who)) return MOST;

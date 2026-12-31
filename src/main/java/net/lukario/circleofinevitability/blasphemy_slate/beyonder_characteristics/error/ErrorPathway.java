@@ -66,6 +66,11 @@ public class ErrorPathway {
     private static final int THEFT_SEQUENCE = 6;
     private static final int THEFT_COST = 1500;                 // for stealing. Releasing costs nothing
     private static final double THEFT_RANGE = 32;
+    private static final List<java.util.function.BiConsumer<Player, LivingEntity>> THEFTS = new java.util.ArrayList<>();
+
+    /** Once, in a static block: hears of every ability Error steals: (thief, from whom). */
+    public static void addTheftListener(java.util.function.BiConsumer<Player, LivingEntity> listener) { THEFTS.add(listener); }
+
     private static final int THEFT_HELD_TICKS = 1200*20;          // a stolen ability is held for twenty minutes at most
     private static final int THEFT_MAX_HELD = 5;               // how many stolen abilities can be held at once (0 = no limit).
                                                                // When full, a new theft is refused until one is released
@@ -233,6 +238,7 @@ public class ErrorPathway {
             StolenAbilities.Held held = StolenAbilities.hold(player, ability, sneakForm, victim, THEFT_HELD_TICKS, THEFT_MAX_HELD);
             if (held == null) break;
             taken.add(ability);
+            for (var listener : THEFTS) listener.accept(player, target);
             player.sendSystemMessage(Component.literal("You stole " + held.label() + " of the " + ability.pathway()
                     + " Pathway. Sneak and press the key again to release it."));
             if (victim != null) victim.sendSystemMessage(Component.literal("Your " + ability.name() + " was stolen."));

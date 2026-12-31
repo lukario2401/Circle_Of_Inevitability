@@ -55,6 +55,11 @@ The characteristic is always needed and is not listed. Any item id works as an i
 | `legends` | `count` (9), `apart` (200), `dimensions` (any): books the player signed, on lecterns there |
 | `place` | `dimension`, `from_middle` in blocks (0), `lit_beacon` within so many blocks (0: none needed) |
 | `sealed_in` | `blocks`, `most` (6000): a closed room of these, no larger than so many blocks |
+| `moon` | nothing: a night with a full moon (`Moonless` can take it away) |
+| `last_death` | `radius` (8), `or_biome` (`minecraft:soul_sand_valley`): where they last died; whoever never died stands in that biome |
+| `characteristic` | `pathways`, `most` (1): a Beyonder characteristic of one of these, of any Sequence. Up to `most` of the same are taken. Code hears which: `RitualCondition.Characteristic.addListener` |
+| `done` | `deed`, `text`: the code has said `Milestones.done(player, "my_deed")` since the last potion |
+| `now` | `what`: something only code can tell, registered once with `RitualCondition.Now.register("my_name", (player, table) -> ..., () -> text)`. There are `deepest_fear`, `solitude` and `god_asleep` |
 
 An empty `conditions` list frees that Pathway from the shared ritual.
 
@@ -83,15 +88,16 @@ Some things no statistic counts. A rule can name a `deed` instead of a `statisti
 | `book_read` | somebody else reads a book they signed |
 | `lost_found` | they pick up what another player threw away, or open a loot chest nobody has opened |
 | `new_door`, `act_seen`, `image_struck`, `ball_found`, `blow_avoided`, `new_page`, `not_found`, `enemy_hidden`, `scene_brought` | said by the abilities of the [Door](pathways/door_pathway/DOOR.md#becoming-stronger) |
+| `sunrise_seen`, `poem_heard`, `dream_told`, `laid_to_rest`, `friend_soothed`, `new_spirit`, `new_strong_spirit`, `village_watched`, `ran_away`, `stood_still`, `nobody_saw_you`, `searched_in_vain`, `beyonder_mishap` | said by [Darkness](pathways/darkness_pathway/DARKNESS.md#becoming-stronger) |
 
-Rules exist for Fool, Door, Error, Red Priest, Tyrant, Sun, Darkness, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
+Rules exist for Fool, Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
 
 ### In code
 
 - A new kind of condition: a record in `advancing/RitualCondition`, one line in its `TYPES`, its text in `en_us.json`.
 - A new kind of requirement: one entry in `AdvancementRequirement.ALL`.
 - A new deed: `Acting.did(player, "my_deed")` from the code that sees it happen, whoever the player is; `Acting.first(player, "my_deed", what)` when it counts once for each `what`. Then any acting file can name it.
-- Where players have been, what they set down and which books they signed: `advancing/Milestones`.
+- Where players have been, what they set down and which books they signed, and anything else since the last potion (`done`, `has`): `advancing/Milestones`.
 - Something that happens when somebody advances: `Digestion.addListener((player, sequence) -> ...)`.
 - Acting without a rule: `Digestion.add(player, percent)`.
 

@@ -16,6 +16,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.BeyonderCharacteristic;
+import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.ritual.RitualAltar;
 import net.lukario.circleofinevitability.ritual.RitualDeity;
 import net.minecraft.core.BlockPos;
@@ -27,6 +30,9 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -51,7 +57,12 @@ public interface RitualCondition {
             Map.entry("visited", Visited.CODEC),
             Map.entry("legends", Legends.CODEC),
             Map.entry("place", Place.CODEC),
-            Map.entry("sealed_in", SealedIn.CODEC));
+            Map.entry("sealed_in", SealedIn.CODEC),
+            Map.entry("moon", Moon.CODEC),
+            Map.entry("last_death", LastDeath.CODEC),
+            Map.entry("characteristic", Characteristic.CODEC),
+            Map.entry("done", Done.CODEC),
+            Map.entry("now", Now.CODEC));
 
     Codec<RitualCondition> CODEC = Codec.STRING.validate(type -> TYPES.containsKey(type) ? DataResult.success(type)
             : DataResult.error(() -> "Unknown condition \"" + type + "\", use one of " + TYPES.keySet()))
@@ -227,5 +238,100 @@ public interface RitualCondition {
             return true;
         }
         public Component text() { return say("sealed_in", blocks.getFirst().value().getName()); }
+    }
+
+    /** {"type": "moon"}: a night with a full moon */
+    record Moon() implements RitualCondition {
+        static final MapCodec<Moon> CODEC = MapCodec.unit(new Moon());
+        public String type() { return "moon"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return Spells.isFullMoonNight(player.level()); }
+        public Component text() { return say("moon"); }
+    }
+
+    /** {"type": "last_death", "radius": 8, "or_biome": "minecraft:soul_sand_valley"}: where you last died; whoever never died stands in that biome instead */
+    record LastDeath(int radius, ResourceKey<Biome> orBiome) implements RitualCondition {
+        static final MapCodec<LastDeath> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.intRange(1, 128).optionalFieldOf("radius", 8).forGetter(LastDeath::radius),
+                ResourceKey.codec(Registries.BIOME).optionalFieldOf("or_biome", Biomes.SOUL_SAND_VALLEY).forGetter(LastDeath::orBiome)
+        ).apply(i, LastDeath::new));
+        public String type() { return "last_death"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) {
+            return player.getLastDeathLocation().map(at -> at.dimension() == player.level().dimension() && at.pos().distToCenterSqr(player.position()) <= radius * radius)
+                    .orElseGet(() -> player.level().getBiome(player.blockPosition()).is(orBiome));
+        }
+        public Component text() { return say("last_death", radius, orBiome.identifier().getPath().replace('_', ' ')); }
+    }
+
+    /**
+     * {"type": "characteristic", "pathways": ["Sun", "Death"], "most": 5}: one Beyonder characteristic of one of these Pathways, of any Sequence. Up to 'most'
+     * of the same Pathway are taken; the one you carry most of is chosen. Code that wants to know which: Characteristic.addListener.
+     */
+    record Characteristic(List<String> pathways, int most) implements RitualCondition {
+        static final MapCodec<Characteristic> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                PathwayFiles.PATHWAY.listOf(1, 64).fieldOf("pathways").forGetter(Characteristic::pathways),
+                Codec.intRange(1, 64).optionalFieldOf("most", 1).forGetter(Characteristic::most)
+        ).apply(i, Characteristic::new));
+
+        /** Told what was offered, before the player is a Sequence further. */
+        public interface Listener { void offered(ServerPlayer player, String pathway, int count); }
+        static final List<Listener> LISTENERS = new java.util.ArrayList<>();
+        public static void addListener(Listener listener) { LISTENERS.add(listener); }
+
+        private static boolean is(ItemStack stack, String pathway) { return stack.get(ModDataComponents.CHARACTERISTIC.get()) instanceof BeyonderCharacteristic one && one.pathway().equals(pathway); }
+
+        private static List<ItemStack> of(ServerPlayer player, String pathway) {
+            List<ItemStack> all = new java.util.ArrayList<>(player.getInventory().getNonEquipmentItems());
+            all.add(player.getOffhandItem());
+            all.removeIf(stack -> !is(stack, pathway));
+            return all;
+        }
+
+        private static int count(ServerPlayer player, String pathway) { return of(player, pathway).stream().mapToInt(ItemStack::getCount).sum(); }
+
+        private @Nullable String offered(ServerPlayer player) {
+            String best = null;
+            for (String one : pathways) if (count(player, one) > (best == null ? 0 : count(player, best))) best = one;
+            return best;
+        }
+
+        public String type() { return "characteristic"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return offered(player) != null; }
+        public Component text() { return say(most > 1 ? "characteristic.most" : "characteristic", String.join(", ", pathways), most); }
+        @Override public void spend(ServerPlayer player) {
+            String pathway = offered(player);
+            if (pathway == null) return;
+            int left = most;
+            for (ItemStack stack : of(player, pathway)) {
+                int takes = Math.min(left, stack.getCount());
+                stack.shrink(takes);
+                left -= takes;
+            }
+            player.getInventory().setChanged();
+            for (Listener listener : LISTENERS) listener.offered(player, pathway, most - left);
+        }
+    }
+
+    /** {"type": "done", "deed": "my_deed", "text": "You have ..."}: the code has said Milestones.done(player, "my_deed") since the last potion */
+    record Done(String deed, String says) implements RitualCondition {
+        static final MapCodec<Done> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("deed").forGetter(Done::deed), Codec.STRING.fieldOf("text").forGetter(Done::says)).apply(i, Done::new));
+        public String type() { return "done"; }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return Milestones.has(player, deed); }
+        public Component text() { return Component.literal(says); }
+    }
+
+    /** {"type": "now", "what": "god_asleep"}: something only the code of a Pathway can tell. It registers the name once: Now.register("god_asleep", (player, table) -> ..., () -> text) */
+    record Now(String what) implements RitualCondition {
+        public interface Test { boolean isMet(ServerPlayer player, @Nullable BlockPos table); }
+        private record Entry(Test test, java.util.function.Supplier<Component> text) {}
+        private static final Map<String, Entry> ALL = new java.util.concurrent.ConcurrentHashMap<>();
+        static final MapCodec<Now> CODEC = Codec.STRING.fieldOf("what").xmap(Now::new, Now::what);
+
+        public static void register(String what, Test test, java.util.function.Supplier<Component> text) { ALL.put(what, new Entry(test, text)); }
+
+        public String type() { return "now"; }
+        /** A name nobody has registered is never met: its text says so. */
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return ALL.containsKey(what) && ALL.get(what).test.isMet(player, table); }
+        public Component text() { return ALL.containsKey(what) ? ALL.get(what).text.get() : Component.literal("Nobody has registered \"" + what + "\""); }
     }
 }

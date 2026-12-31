@@ -68,7 +68,7 @@ public final class SightLimit {
             return;
         }
         LIMITS.computeIfAbsent(viewer.getUUID(), id -> new HashMap<>()).put(name, new Limit(blocks, viewer.level().getGameTime() + ticks, outlinesTo));
-        FogVeil.show(viewer, name, rgb, (float) blocks * CLEAR, (float) blocks, ticks);
+        FogVeil.send(viewer, name, rgb, (float) blocks * CLEAR, (float) blocks, ticks);
     }
 
     /** It ends now. Does nothing if there is none of this name. */

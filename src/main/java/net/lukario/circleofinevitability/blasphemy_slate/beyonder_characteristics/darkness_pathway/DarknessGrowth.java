@@ -345,19 +345,30 @@ final class DarknessGrowth {
         // passives
         GROWTH.grow("sleepless", "Sleepless")
                 .at(6, "A nap fills half of your bar, once a night.")
-                .at(3, "Friends within 16 blocks do not have to sleep either.");
+                .at(3, "Friends within 16 blocks do not have to sleep either.")
+                .at(0, "You do not sleep, others do: whoever tries to put you to sleep falls asleep for 3 seconds.");
         GROWTH.grow("eyes_of_the_night", "Eyes of the night")
-                .at(4, "Blindness and darkness do nothing to you.");
+                .at(7, "No fog and no smoke hides anything from you.")
+                .at(4, "Blindness and darkness do nothing to you.")
+                .at(2, "Whoever hides within 32 blocks is a faint outline for you.");
         GROWTH.grow("feeling_for_danger", "Feeling for danger")
                 .at(8, "24 blocks.")
                 .at(6, "Spirits too.")
-                .at(4, "You smell danger: 1.5 seconds before a blast, a shot or an ability hits you.")
-                .at(0, "128 blocks, in the light too.");
+                .at(4, "You smell danger: 1.5 seconds before a blast, a shot or an ability hits you. And you notice when somebody touches your luck.")
+                .at(2, "Anybody of Sequence 2 or above who hides within 128 blocks.")
+                .at(0, "128 blocks, in the light too, and whoever means you harm does not stay hidden.");
         GROWTH.grow("you_see_spirits", "You see spirits")
                 .at(4, "They tell you when something lies hidden near by.")
                 .at(1, "They bow before you.");
         GROWTH.grow("trained_by_night", "Trained by night")
                 .at(7, "One more heart, and 5% stronger.").at(6, "One more heart, and 5% stronger.").at(5, "One more heart, and 5% stronger.");
+        GROWTH.grow("two_things_at_once", "Two things at once").at(4, "Three.").at(1, "Four.").at(0, "As many as you like.");
+        GROWTH.grow("half_a_god", "Half a god").at(3, "Two more hearts.").at(2, "Two more hearts.").at(1, "Two more hearts.").at(0, "Two more hearts.");
+        GROWTH.grow("prayers", "Prayers").at(2, "From every world.").at(0, "You can answer all of them at once.");
+        GROWTH.grow("peace", "Peace").at(1, "Beyonder creatures below Sequence 4 do not begin either.").at(0, "In the village where you have your bed no monster appears by itself.");
+        GROWTH.grow("nobody_copies_you", "Nobody copies you").at(0, "The image fights for you at once.");
+        GROWTH.grow("body_of_a_knight", "Body of a Knight").at(0, "Nothing made of darkness hurts you at all.");
+        GROWTH.grow("servant_of_darkness", "Servant of Darkness").at(0, "You cannot die in the dark at all. Whoever wants to kill you has to bring light.");
     }
 
     private DarknessGrowth() {}

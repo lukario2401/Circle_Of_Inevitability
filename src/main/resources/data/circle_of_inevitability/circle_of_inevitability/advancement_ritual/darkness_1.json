@@ -1,0 +1,15 @@
+{
+  "pathway": "Darkness",
+  "sequence": 1,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "done",
+      "deed": "darkness_misfortune",
+      "text": "Since your last potion a boss or a Beyonder of Sequence 2 or above has died of a mishap you brought, or 30 creatures of one village or camp have had one in a single night"
+    }
+  ]
+}

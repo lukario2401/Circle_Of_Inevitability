@@ -33,6 +33,8 @@ final class DarknessPassives {
     private static final Map<UUID, Long> NAPPED = new HashMap<>();
     private static final net.minecraft.resources.Identifier HEARTS = Physique.id("darkness_trained_by_night");
 
+    private static final net.minecraft.resources.Identifier KNIGHT = Physique.id("darkness_body_of_a_knight");
+
     private DarknessPassives() {}
 
     static void init() {
@@ -50,8 +52,10 @@ final class DarknessPassives {
     }
 
     private static void second(ServerPlayer player, ServerLevel sl, int sequence, int night) {
-        Integer now = night * 16 + sequence, before = SHOWN.put(player.getUUID(), now);
-        if (!now.equals(before) || player.tickCount % 400 == 0) DarknessHud.emblem(player, night, sequence);
+        int held = 0;
+        for (Authority one : Authority.values()) if (DarknessPermissions.point(player, one) == DarknessHud.Point.HELD) held |= 1 << one.ordinal();
+        Integer now = (night * 16 + sequence) * 32 + held, before = SHOWN.put(player.getUUID(), now);
+        if (!now.equals(before) || player.tickCount % 400 == 0) DarknessHud.emblem(player, night, authority -> DarknessPermissions.point(player, authority));
         // 10% faster for each level of the Night
         float full = Beyonder.maxSpirituality(player), have = SoulCore.getSpirituality(player);
         if (have < full && night > 0) SoulCore.setSpiritualityQuietly(player, Math.min(full, have + (float) Beyonder.spiritualityRegenPerTick(player) * 20 * Night.REFILL * night));
@@ -64,11 +68,16 @@ final class DarknessPassives {
         player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         if (sequence <= 3) for (LivingEntity one : Spells.alliesAround(player, sl, player.position(), 16)) if (one instanceof ServerPlayer friend) friend.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         hearts(player, sequence);
+        Physique.keep(player, Attributes.MOVEMENT_SPEED, KNIGHT, .5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, sequence <= 1);
+        Physique.keep(player, Attributes.KNOCKBACK_RESISTANCE, KNIGHT, 1, AttributeModifier.Operation.ADD_VALUE, sequence <= 1);
         if (sequence <= 7 && player.tickCount % 100 == 0) Dreaming.meets(player, sl);
         if (sequence == 0) OnlyADream.remembers(player, sl);
     }
 
-    static void hearts(ServerPlayer player, int sequence) { Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, sequence > 8 ? 0 : 4 + 2 * Math.min(3, 8 - sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8); }
+    static void hearts(ServerPlayer player, int sequence) { Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, sequence > 8 ? 0 : hearts(sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8); }
+
+    /** Trained by night, then Half a god (four at 4 and two more with every Sequence), and six from the body of a Knight. In health, two to a heart. */
+    static int hearts(int sequence) { return (sequence > 8 ? 0 : 4 + 2 * Math.min(3, 8 - sequence)) + (sequence > 4 ? 0 : 8 + 4 * (4 - sequence)) + (sequence > 1 ? 0 : 12); }
 
     /** 3 seconds of sleep count as a whole night, and from Sequence 6 on they fill half of the bar, once a night. */
     private static void naps(ServerPlayer player, ServerLevel sl, int sequence) {
@@ -116,6 +125,9 @@ final class DarknessPassives {
         if (SHOWN.remove(player.getUUID()) == null) return;
         DarknessHud.hideEmblem(player);
         Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, 0, AttributeModifier.Operation.ADD_VALUE, false);
+        Physique.remove(player, Attributes.MOVEMENT_SPEED, KNIGHT);
+        Physique.remove(player, Attributes.KNOCKBACK_RESISTANCE, KNIGHT);
+        OutOfTheDark.left(player);
     }
 
     static void forget(UUID who) { SHOWN.remove(who); }

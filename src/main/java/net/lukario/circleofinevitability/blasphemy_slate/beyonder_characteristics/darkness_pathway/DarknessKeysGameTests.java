@@ -106,6 +106,7 @@ public final class DarknessKeysGameTests {
         SoulCore.setSequence(p, sequence);
         SoulCore.setSpirituality(p, 1000000);
         SoulCore.setDigestion(p, HorrorAura.DIGESTED);
+        for (Authority one : Authority.values()) net.lukario.circleofinevitability.combat.Permissions.turn(p, DarknessPermissions.of(one), false);              // DarknessTogetherGameTests turns them on
         HorrorAura.sets(p, HorrorAura.Feels.NOBODY);                                                                 // the tests of key 7 let it out
         DarknessPassives.hearts(p, sequence);
         p.setHealth(p.getMaxHealth());
@@ -367,7 +368,7 @@ public final class DarknessKeysGameTests {
             h.assertTrue(NightDomain.of(p).water == NightFx.Water.CALM, "the key turns it over");
             p.setHealth(p.getMaxHealth());
             Spells.strike(mob, p, 10);
-            near(h, lost(p), 10 * net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules.DAMAGE_TO_PLAYERS * NightDomain.SOFTER * .8, "calm water guards you");
+            near(h, lost(p), 10 * Presence.HALF_A_GOD * net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules.DAMAGE_TO_PLAYERS * NightDomain.SOFTER * .8, "calm water guards you");
             h.succeed();
         });
     }
@@ -416,7 +417,7 @@ public final class DarknessKeysGameTests {
             p.setHealth(p.getMaxHealth());
             float before = Night.of(p);
             p.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 10);
-            near(h, lost(p), 10 * DemonicWolf.TAKEN * (1 - .02 * before), "a quarter less");
+            near(h, lost(p), 10 * Presence.HALF_A_GOD * DemonicWolf.TAKEN * (1 - .02 * before), "a quarter less");
             p.attack(mob);
             h.runAfterDelay(NightFx.JAWS_SHUT + 3, () -> {
                 h.assertTrue(lost(mob) > DarknessGrowth.JAWS.at(4) / 3, "a bite is a small Wolf's Jaws: " + lost(mob));

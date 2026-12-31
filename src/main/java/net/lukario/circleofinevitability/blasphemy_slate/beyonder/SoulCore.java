@@ -121,6 +121,7 @@ public class SoulCore {
             float after = storeSpirituality(player, stored + (value - seen) * multiplier);
             if (after < stored) {
                 Digestion.onSpiritualitySpent(player, stored - after);
+                net.lukario.circleofinevitability.combat.Spells.spent(player, stored - after);
                 Residue.spent(player);                                       // where it was cast (combat/Residue)
                 Casts.spent(player);                                         // a key press that paid went off (combat/Casts)
             }
@@ -130,6 +131,7 @@ public class SoulCore {
         float after = setSpiritualityQuietly(player, value);
         if (after < before) {
             Digestion.onSpiritualitySpent(player, before - after);
+            net.lukario.circleofinevitability.combat.Spells.spent(player, before - after);
             Residue.spent(player);                                           // where it was cast (combat/Residue)
             Casts.spent(player);                                             // a key press that paid went off (combat/Casts)
         }

@@ -160,6 +160,12 @@ final class NightDomain {
         return false;
     }
 
+    /** Their enemy's Domain covers this spot. */
+    static boolean enemyAt(LivingEntity one, ServerLevel sl, Vec3 at) {
+        for (Domain domain : DOMAINS.values()) if (domain.level == sl && domain.at.distanceTo(at) <= domain.radius && domain.you != one && Spells.isEnemy(domain.you, one)) return true;
+        return false;
+    }
+
     /** One of yours stands in your water. */
     static boolean holds(@Nullable LivingEntity you, LivingEntity who) { return you != null && of(you) instanceof Domain domain && domain.has(who); }
 

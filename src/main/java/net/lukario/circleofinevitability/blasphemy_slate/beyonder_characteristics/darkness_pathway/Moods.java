@@ -33,13 +33,14 @@ public final class Moods {
 
     static final int STILL = 60, REST = 40, ONCE_A_SECOND = 20, EVERY = 5;
     static final float WEAKER = .3f;
+    static final double RAN = 6;
     private static final net.minecraft.resources.Identifier TREMBLES = net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique.id("darkness_horror");
 
     private static final class Mind {
         final LivingEntity who;
         LivingEntity by;
-        long calm, horror, rested, rose, moved;
-        Vec3 at;
+        long calm, horror, rested, rose, moved, still;
+        Vec3 at, met;
 
         Mind(LivingEntity who) { this.who = who; }
     }
@@ -81,6 +82,10 @@ public final class Moods {
         mind.horror = horror ? Math.max(same ? mind.horror : 0, until) : 0;
         mind.moved = now;
         mind.at = who.position();
+        if (!same || mind.met == null) {
+            mind.met = who.position();
+            mind.still = now;
+        }
         int left = (int) (Math.max(mind.calm, mind.horror) - now);
         TideFx.mood(Eyes.all(sl), who, calm ? horror ? TideFx.Mood.BOTH : TideFx.Mood.CALM : TideFx.Mood.HORROR, left, tag(who));
         if (calm) {
@@ -154,7 +159,16 @@ public final class Moods {
             if (mind.horror > now) {
                 boolean runs = who instanceof Player ? who.isSprinting() : pace > .1;
                 if (runs) deed(who);
-                if (pace > .02) mind.moved = now;
+                if (pace > .02) mind.moved = mind.still = now;
+                if (mind.met != null && mind.by instanceof ServerPlayer you) {
+                    if (who.position().distanceTo(mind.met) > RAN && who.distanceTo(you) > mind.met.distanceTo(you.position())) {
+                        mind.met = null;
+                        net.lukario.circleofinevitability.advancing.Acting.did(you, "ran_away");
+                    } else if (now - mind.still >= STILL && !Sleepers.isAsleep(who)) {
+                        mind.met = null;
+                        net.lukario.circleofinevitability.advancing.Acting.did(you, "stood_still");
+                    }
+                }
                 // standing still helps players and bosses: a creature is not wise enough to
                 if (now - mind.moved >= STILL && DarknessPathway.great(who)) {
                     mind.horror = 0;

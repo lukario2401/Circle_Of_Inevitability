@@ -53,6 +53,10 @@ final class Teeth {
     static boolean add(Player player, SpiritsFx.Spirit spirit) {
         if (total(player) >= room(player)) return false;
         tag(player, TEETH).putInt(spirit.id, count(player, spirit) + 1);
+        if (player instanceof ServerPlayer you) {
+            net.lukario.circleofinevitability.advancing.Acting.first(you, "new_spirit", spirit.id);
+            if (spirit.from < 5) net.lukario.circleofinevitability.advancing.Acting.first(you, "new_strong_spirit", spirit.id);
+        }
         shows(player);
         return true;
     }

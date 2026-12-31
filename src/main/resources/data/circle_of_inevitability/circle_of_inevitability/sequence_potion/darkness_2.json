@@ -1,0 +1,26 @@
+{
+  "pathway": "Darkness",
+  "sequence": 2,
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:black_wool",
+      "count": 8
+    },
+    {
+      "item": "minecraft:recovery_compass",
+      "count": 1
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 8
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 3
+    }
+  ]
+}

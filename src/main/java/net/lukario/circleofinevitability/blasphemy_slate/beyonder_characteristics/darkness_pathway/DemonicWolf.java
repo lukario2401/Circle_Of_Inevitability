@@ -51,6 +51,7 @@ final class DemonicWolf {
         }
     }
 
+    static final double DARK = 64;
     private static final Map<UUID, Worn> WORN = new HashMap<>();
 
     private DemonicWolf() {}
@@ -163,7 +164,30 @@ final class DemonicWolf {
     }
 
     /** It climbs everything. */
-    static void tick(LivingEntity you) { if (is(you)) climbs(you); }
+    static void tick(ServerPlayer you) {
+        if (!is(you)) return;
+        climbs(you);
+        boolean sneaks = you.isShiftKeyDown(), before = SNEAKS.contains(you.getUUID());
+        if (sneaks == before) return;
+        if (!sneaks) SNEAKS.remove(you.getUUID());
+        else {
+            SNEAKS.add(you.getUUID());
+            if (WORN.get(you.getUUID()).sequence == 0) goes(you);
+        }
+    }
+
+    private static final java.util.Set<UUID> SNEAKS = new HashSet<>();
+
+    /** Darkness does not walk: a sneak takes you to the dark place you look at. */
+    static boolean goes(ServerPlayer you) {
+        if (!(you.level() instanceof ServerLevel sl) || !(you.pick(DARK, 1, false) instanceof net.minecraft.world.phys.BlockHitResult hit) || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return false;
+        Vec3 from = you.position(), there = net.lukario.circleofinevitability.combat.Teleport.standNear(you, sl, hit.getLocation(), 3);
+        if (there == null || !OutOfTheDark.isDark(you, sl, net.minecraft.core.BlockPos.containing(there))) return false;
+        if (!net.lukario.circleofinevitability.combat.Teleport.of(you).fallGuard(40).go(sl, there)) return false;
+        TideFx.splash(Eyes.all(sl), from, 1);
+        TideFx.splash(Eyes.all(sl), there, 1);
+        return true;
+    }
 
     /** Up any wall they walk against: sneaking holds on. */
     static void climbs(LivingEntity one) {
@@ -197,5 +221,8 @@ final class DemonicWolf {
         return true;
     }
 
-    static void stops() { WORN.clear(); }
+    static void stops() {
+        WORN.clear();
+        SNEAKS.clear();
+    }
 }

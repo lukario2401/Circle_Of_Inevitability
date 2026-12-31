@@ -1,0 +1,22 @@
+{
+  "pathway": "Darkness",
+  "sequence": 5,
+  "ingredients": [
+    {
+      "item": "minecraft:honeycomb",
+      "count": 2
+    },
+    {
+      "item": "minecraft:soul_lantern",
+      "count": 1
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 1
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 1
+    }
+  ]
+}

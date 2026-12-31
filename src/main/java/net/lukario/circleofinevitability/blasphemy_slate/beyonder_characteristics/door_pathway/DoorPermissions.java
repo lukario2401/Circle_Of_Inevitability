@@ -164,6 +164,7 @@ public final class DoorPermissions {
         // ---------- Door ----------
         Works.addPass((owner, one) -> god(DOOR, one) && DOOR.binds(DOOR.underOf(one), owner));
         Teleport.addPass(one -> god(DOOR, one) && !DoorLocks.LOCKS.isOpen(one, Authority.SPACE));
+        net.lukario.circleofinevitability.combat.Written.addRule(DoorPermissions::written);
         // ---------- Conceptualization ----------
         Marks.addImmunity(one -> god(CONCEPTUALIZATION, one));
         Transformed.addImmunity(one -> god(CONCEPTUALIZATION, one));

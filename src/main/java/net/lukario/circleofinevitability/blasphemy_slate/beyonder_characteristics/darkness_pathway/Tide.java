@@ -176,6 +176,12 @@ public final class Tide {
         int sequence = DarknessPathway.sequenceOf(you), ticks = SHORT + (LONG - SHORT) * (9 - sequence) / 9;
         if (DarknessPathway.great(who)) ticks /= 2;
         water.by = you;
+        if (DarknessMatchups.paperGoesUnder(who, sl)) {
+            water.points = AFTER;
+            water.shutUntil = sl.getGameTime() + AGAIN;
+            shows(water, sl);
+            return false;
+        }
         if (!Sleepers.under(you, who, ticks)) return false;
         water.points = MOST;
         DreamShapes.lulled(you, who);

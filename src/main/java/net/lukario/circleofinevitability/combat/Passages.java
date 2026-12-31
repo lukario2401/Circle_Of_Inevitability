@@ -126,6 +126,7 @@ public final class Passages {
         public final String tag;
         /** Yours to keep something in: its model, what it is made of. */
         public Object data;
+        private final long opened;
         private long until;
         private float damage;
         private boolean gone;
@@ -139,7 +140,8 @@ public final class Passages {
             this.level = level;
             this.at = at;
             this.yaw = yaw;
-            this.until = level.getGameTime() + ticks;
+            this.opened = level.getGameTime();
+            this.until = opened + ticks;
             this.tag = kind.id + "_" + owner.getId() + "_" + (++made);
         }
 
@@ -291,8 +293,18 @@ public final class Passages {
         }
     }
 
+    private static final List<java.util.function.ToIntFunction<Passage>> DELAYS = new ArrayList<>();
+
+    /** Once, in a static block: so many ticks after it opened this passage does not carry anybody yet. */
+    public static void addDelay(java.util.function.ToIntFunction<Passage> rule) { DELAYS.add(rule); }
+
+    private static boolean isLate(Passage door) {
+        for (var rule : DELAYS) if (door.level.getGameTime() - door.opened < rule.applyAsInt(door)) return true;
+        return false;
+    }
+
     private static void goes(Passage door, LivingEntity who) {
-        if (!door.kind.carries.test(door, who) || net.lukario.circleofinevitability.status.Construct.isBuilt(who)) return;     // what is only a thing that somebody conjured stays where it is
+        if (!door.kind.carries.test(door, who) || net.lukario.circleofinevitability.status.Construct.isBuilt(who) || isLate(door)) return;     // what is only a thing that somebody conjured stays where it is
         if (door.to != null && door.toLevel != null) {
             door.kind.look.swings(door);
             if (door.toLevel == door.level ? Teleport.of(who).fallGuard(20).go(door.toLevel, door.to) : Teleport.of(who).fallGuard(20).goTo(door.toLevel, door.to)) door.kind.onPass.passed(door, who, null);
@@ -308,7 +320,7 @@ public final class Passages {
     }
 
     private static void shoots(Passage door, Entity shot, Set<UUID> now) {
-        if (!door.kind.carries.test(door, shot)) return;
+        if (!door.kind.carries.test(door, shot) || isLate(door)) return;
         boolean enemy = shot instanceof Projectile p && p.getOwner() instanceof LivingEntity shooter && Spells.isEnemy(door.owner, shooter);
         if (enemy && !door.kind.turns.test(door.owner)) {
             if (door.damage(4 * shot.getDeltaMovement().length(), (LivingEntity) ((Projectile) shot).getOwner())) shot.discard();

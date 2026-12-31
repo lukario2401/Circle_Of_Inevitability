@@ -1,0 +1,96 @@
+{
+  "pathway": "Darkness",
+  "rules": [
+    {
+      "description": "see the sun rise after a night in which you did something",
+      "sequence": 9,
+      "deed": "sunrise_seen",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "recite a poem to the end for at least three listeners",
+      "sequence": 8,
+      "deed": "poem_heard",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "a dream in which somebody is afraid or tells you something",
+      "sequence": 7,
+      "deed": "dream_told",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "lay something undead to rest without killing it",
+      "sequence": 6,
+      "deed": "laid_to_rest",
+      "percent": 1,
+      "cooldown_seconds": 10
+    },
+    {
+      "description": "soothe a friend who is hurt, afraid or mad",
+      "sequence": 6,
+      "deed": "friend_soothed",
+      "percent": 2,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "seal a kind of spirit you never had before",
+      "sequence": 5,
+      "deed": "new_spirit",
+      "percent": 4,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "and one that is stronger than the others",
+      "sequence": 5,
+      "deed": "new_strong_spirit",
+      "percent": 4,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "watch over a village for a whole night in which nobody there dies",
+      "sequence": 4,
+      "deed": "village_watched",
+      "percent": 4,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "somebody runs from you",
+      "sequence": 3,
+      "deed": "ran_away",
+      "percent": 1,
+      "cooldown_seconds": 20
+    },
+    {
+      "description": "somebody stands still although they are afraid",
+      "sequence": 3,
+      "deed": "stood_still",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "20 minutes in which nobody sees you",
+      "sequence": 2,
+      "deed": "nobody_saw_you",
+      "percent": 2,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "somebody looks in vain for what you hid",
+      "sequence": 2,
+      "deed": "searched_in_vain",
+      "percent": 2,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "a mishap hits a Beyonder",
+      "sequence": 1,
+      "deed": "beyonder_mishap",
+      "percent": 2,
+      "cooldown_seconds": 30
+    }
+  ]
+}

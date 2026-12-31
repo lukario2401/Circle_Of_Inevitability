@@ -25,7 +25,17 @@ public final class FogVeil {
     /** The veil nobody gave a name. */
     private static final String PLAIN = "";
 
+    private static final java.util.List<java.util.function.Predicate<ServerPlayer>> CLEAR = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private FogVeil() {}
+
+    /** Once, in a static block: no fog of the world hides anything from whoever this names. A limit to their sight (combat/SightLimit) still does. */
+    public static void addClearSight(java.util.function.Predicate<ServerPlayer> rule) { CLEAR.add(rule); }
+
+    private static boolean seesThrough(ServerPlayer viewer) {
+        for (var rule : CLEAR) if (rule.test(viewer)) return true;
+        return false;
+    }
 
     /** 'rgb' = 0xRRGGBB; 'near' and 'far' in blocks. Shown again, it lasts from now and glides to the new distances. */
     public static void show(ServerPlayer viewer, int rgb, float near, float far, int ticks) {
@@ -34,6 +44,12 @@ public final class FogVeil {
 
     /** The same under a name of its own, beside whatever else lies over their view: the nearest one is seen. */
     public static void show(ServerPlayer viewer, String name, int rgb, float near, float far, int ticks) {
+        if (ticks > 0 && seesThrough(viewer)) return;
+        send(viewer, name, rgb, near, far, ticks);
+    }
+
+    /** The same, whatever they can see through: a rule about their eyes, not a fog. */
+    static void send(ServerPlayer viewer, String name, int rgb, float near, float far, int ticks) {
         PacketHandler.sendToPlayer(new CFogVeilPacket(name, rgb, near, Math.max(near + 1, far), Math.max(0, ticks)), viewer);
     }
 

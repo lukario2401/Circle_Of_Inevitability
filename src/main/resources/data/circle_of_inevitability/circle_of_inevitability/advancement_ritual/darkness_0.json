@@ -1,0 +1,17 @@
+{
+  "pathway": "Darkness",
+  "sequence": 0,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "moon"
+    },
+    {
+      "type": "now",
+      "what": "god_asleep"
+    }
+  ]
+}

@@ -63,6 +63,7 @@ final class BlackHair {
     }
 
     private static boolean takes(LivingEntity you, ServerLevel sl, LivingEntity one, int sequence) {
+        if (DarknessMatchups.hasOwnHair(one)) return false;
         if (sequence > 1 && (BodyKind.of(one) == BodyKind.SPIRIT || Spells.cannotBeMoved(one) || one.getBbHeight() > 6)) return false;       // mist, shadows and giants
         boolean hangs = sequence == 0 && !DarknessPathway.great(one);
         int ticks = hangs ? FOR_EVER : DarknessPathway.hold(you, one, "hair", 4, HOLDS);

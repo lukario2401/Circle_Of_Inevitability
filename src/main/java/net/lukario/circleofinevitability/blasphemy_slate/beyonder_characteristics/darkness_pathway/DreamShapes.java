@@ -147,7 +147,7 @@ final class DreamShapes {
 
     /** From Sequence 1 on no ward helps against a dream. */
     private static void hurts(LivingEntity you, LivingEntity who, float damage) {
-        BlackHair.quietly(() -> DarknessPathway.strike(you, who, damage, DarknessPathway.sequenceOf(you) <= 1 ? DarknessPathway.How.TRUE : DarknessPathway.How.HALF_TRUE));
+        BlackHair.quietly(() -> DarknessPathway.strike(you, who, damage * DarknessMatchups.cruel(who), DarknessPathway.sequenceOf(you) <= 1 ? DarknessPathway.How.TRUE : DarknessPathway.How.HALF_TRUE));
     }
 
     private static boolean onlyInTheirHead(LivingEntity who) {
@@ -213,11 +213,16 @@ final class DreamShapes {
 
     private static void shapesOne(LivingEntity you, Sleepers.Sleep sleep, DreamsFx.Dream dream, ServerLevel sl) {
         LivingEntity who = sleep.who;
+        if (DarknessMatchups.fails(who, dream)) {
+            Spells.tell(you, Component.literal("They are a master of dreams themselves. Only a nightmare holds them."));
+            return;
+        }
         sleep.dreams.add(dream);
         SHAPED.put(who.getUUID(), sl.getGameTime());
         DreamsFx.shaped(Eyes.all(sl), who, dream, Math.max(20, sleep.left()), Dreaming.tag(who));
         if (DarknessPathway.sequenceOf(you) <= 3 && sleep.dreams.size() == 1 && Spells.isEnemy(you, who)) sleep.onWake.add(() -> follows(you, who));
         SHAPES.get(dream).shape.on(you, sleep, sl);
+        if (you instanceof ServerPlayer player && (dream == DreamsFx.Dream.CONFESSION || dream == DreamsFx.Dream.THE_CHASE || dream == DreamsFx.Dream.THE_FALL)) net.lukario.circleofinevitability.advancing.Acting.did(player, "dream_told");
     }
 
     /** From Sequence 3 on what they dreamed of follows them out, stands beside them for 10 seconds, and strikes once. */

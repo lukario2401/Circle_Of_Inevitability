@@ -54,6 +54,15 @@ public final class DarknessGuide {
         passive(cards, 9, "passive_feeling_for_danger", "Feeling for danger", "When something in the dark is hunting you, the edge of your screen turns crimson on that side, 16 blocks far.", "feeling_for_danger");
         passive(cards, 8, "passive_trained_by_night", "Trained by night", "Two more hearts, blows and shots 15% stronger, and you climb walls. In the deep night one blow breaks a door.", "trained_by_night");
         passive(cards, 6, "passive_you_see_spirits", "You see spirits", "The spirits that wander at night are there for you and for nobody else. They leave you alone if you leave them alone.", "you_see_spirits");
+        passive(cards, 5, "passive_two_things_at_once", "Two things at once", "You can hold or recite one thing while you do another: a poem, a dream you pull somebody into, a blade.", "two_things_at_once");
+        passive(cards, 4, "passive_half_a_god", "Half a god", "Four more hearts, and a fifth of all damage does not get through.", "half_a_god");
+        passive(cards, 3, "passive_prayers", "Prayers", "Whoever writes these three lines in the chat is heard: \"" + String.join(" / ", Prayers.LINES) + "\". Friends only need your name. You see where they are, and answer with Calm, a dream, or yourself for " + Prayers.YOURSELF + ": click the line in the chat, or /beyonder answer.", "prayers");
+        passive(cards, 2, "passive_peace", "Peace", "Creatures do not begin a fight with you. Bosses do, and whoever you strike.", "peace");
+        passive(cards, 2, "passive_nobody_copies_you", "Nobody copies you", "If somebody makes an image of you, you feel it and decide what it does: stand still, vanish, or turn on whoever made it.", "nobody_copies_you");
+        passive(cards, 1, "passive_body_of_a_knight", "Body of a Knight", "Six more hearts, half as fast again, nothing knocks you over, and half the damage from everything that is made of darkness.", "body_of_a_knight");
+        passive(cards, 1, "passive_servant_of_darkness", "Servant of Darkness", "Killed in the dark, you come back out of the dark: 3 seconds later, within 24 blocks, with half your health. Every return takes a tenth of your full health until you see the sun, and the tenth death is a real one.", "servant_of_darkness");
+        for (Authority one : Authority.values()) cards.add(card("The Permissions", "The Permission of " + one.title, "permission_" + one.id, DarknessPermissions.of(one).text(),
+                "16 blocks around you, 32 from Sequence 2 on, 64 at 1, 128 at 0. Nobody stronger than you is bound. /beyonder permission switches it off and on.", one.heldFrom));
         return new AbilityGuide(DarknessPathway.PATHWAY, cards);
     }
 
