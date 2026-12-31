@@ -92,6 +92,15 @@ public final class GearGameTests {
         Accessories.of(q).load(TagValueInput.create(ProblemReporter.DISCARDING, p.registryAccess(), out.buildResult()).childOrEmpty("circle_of_inevitability:accessories"));
         h.assertTrue(inside(Accessories.worn(q, Accessories.BACK), Items.DIRT) == 5, "Saved with the player, and what is inside too");
 
+        Accessories.of(p).hide(true, true);
+        AccessoryEvents.tick(p);
+        out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.registryAccess());
+        p.saveWithoutId(out);
+        Accessories.of(q).load(TagValueInput.create(ProblemReporter.DISCARDING, p.registryAccess(), out.buildResult()).childOrEmpty("circle_of_inevitability:accessories"));
+        h.assertTrue(Accessories.of(q).isHidden(true) && !Accessories.of(q).isHidden(false), "Those of others hidden, not their own, and saved");
+        Accessories.of(q).hide(true, false);
+        h.assertTrue(Accessories.of(q).hidden() == 0, "Shown again");
+
         menu.clicked(46, 0, ContainerInput.QUICK_MOVE, p);
         h.assertTrue(Accessories.worn(p, Accessories.BACK).isEmpty(), "Shift click takes it off");
         h.succeed();

@@ -170,8 +170,8 @@ public final class RevolverClient {
         parts(mesh.pose(), f, loaded, HELD.get(holder)[rightArm ? 0 : 1].last, firstPerson ? PITCH + f.pitch : 0).build(place, lit, glow);
     }
 
-    /** At rest on a part of the body (the belt's holster), 'place' from the gun's pixels to the part's. */
-    public static void holstered(PoseStack pose, SubmitNodeCollector collector, int light, ModelPart part, ItemStack stack, int tier, Matrix4f place) {
+    /** At rest on a part of the body (on the belt). 'place': from the gun's pixels to the part's; 'lift': how far its muzzle hangs down (degrees). */
+    public static void hanging(PoseStack pose, SubmitNodeCollector collector, int light, ModelPart part, ItemStack stack, int tier, Matrix4f place, float lift) {
         GearMesh mesh = mesh(tier);
         if (mesh == null) return;
         RevolverMotion.Frame rest = new RevolverMotion.Frame();
@@ -180,7 +180,7 @@ public final class RevolverClient {
             rest.turn[i] = i;
             rest.cartridge[i] = rest.nose[i] = i < rounds;
         }
-        GearDraw.onPart(pose, collector, light, part, mesh, parts(mesh.pose(), rest, RevolverItem.loaded(stack), null, 90), place);
+        GearDraw.onPart(pose, collector, light, part, mesh, parts(mesh.pose(), rest, RevolverItem.loaded(stack), null, -lift), place);
     }
 
     /** In your own view, already undone from the arm that HandGear draws on. */

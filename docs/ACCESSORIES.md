@@ -36,7 +36,12 @@ The key uses the first worn accessory that has a use.
 
 The `belt` slot holds a revolver (tag `accessory/belt`; anything added there works the same). The belt key (R) puts it into the empty main hand
 and back (`item/accessory/Belt`). R is also the Uniqueness key: `client/accessory/BeltKeyClient` says who gets which press. A right click on the slot
-opens the gun's cylinder. It is drawn in a holster on the leg of the main hand (`client/gear/BeltGear`, model `tools/model_gen/gear/holster.py`).
+opens the gun's cylinder. It hangs by its handle at the side of the main hand (`client/gear/BeltGear`, model `tools/model_gen/gear/gun_belt.py`).
+
+### Hiding what is worn
+
+The two buttons under the slots choose what this player sees: their own accessories, and those of other players. Saved with the player
+(`AccessoryContainer.isHidden`). Anything that draws an accessory asks `client/accessory/AccessoryLooks.shown(wearer)` first.
 
 ### Another slot (a ring, a mask...)
 
