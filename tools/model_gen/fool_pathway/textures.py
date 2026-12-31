@@ -194,4 +194,8 @@ def air(seed):
     return solid(w, 'C9CED8', 'EDF0F5', 'FFFFFF', alpha=np.clip(w ** 3 * .5 + .05, 0, 1))
 
 
+simple('mask', 'B4B6BE', 'D3D5DB', 'ECEDF1', 'FFFFFF', scale=9)        # the cold smooth mask of Sequence 0
+simple('mask_shade', '7C7E88', 'A2A4AE', 'C4C6CE', scale=8)
+
+
 import plates  # noqa: E402,F401  the cards, eyes, faces, everything painted
