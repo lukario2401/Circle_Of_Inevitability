@@ -126,6 +126,7 @@ public final class FoolKeysGameTests {
         ServerPlayer p = someone(h, 1.5, 1.5);
         SoulCore.setPathway(p, FoolPathway.PATHWAY);
         SoulCore.setSequence(p, sequence);
+        for (var one : net.lukario.circleofinevitability.combat.Permissions.all()) if (one.pathway().equals(FoolPathway.PATHWAY)) net.lukario.circleofinevitability.combat.Permissions.turn(p, one, false); // they reach the tests beside this one
         SoulCore.setSpirituality(p, 1000000);
         FoolPassives.hearts(p, sequence);
         p.setHealth(p.getMaxHealth());

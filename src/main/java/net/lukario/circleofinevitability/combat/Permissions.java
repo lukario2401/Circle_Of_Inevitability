@@ -168,10 +168,11 @@ public final class Permissions {
     public static List<Permission> of(LivingEntity who) { return ALL.stream().filter(one -> one.isTheirs(who)).toList(); }
 
     /** Somebody a Permission may bind: a player who is no friend, a hostile creature, another Beyonder, or whatever hunts you. No sheep, no villager. */
+    // (somebody who is dying this very moment has no health left and still counts: that is when a Permission over second lives is asked)
     public static boolean foe(LivingEntity holder, LivingEntity one) {
         if (holder instanceof Mob mob) return mob.getTarget() == one || one instanceof Player && !Spells.isFriend(holder, one);
         if (Spells.areSeparated(holder, one)) return false;
-        if (Spells.isFriend(holder, one) || !one.isAlive() || one instanceof net.minecraft.world.entity.decoration.ArmorStand) return false;
+        if (Spells.isFriend(holder, one) || one.isRemoved() || one instanceof net.minecraft.world.entity.decoration.ArmorStand) return false;
         return one instanceof Player || one instanceof Enemy || one instanceof Mob mob && mob.getTarget() == holder || Beyonders.isBeyonder(one);
     }
 

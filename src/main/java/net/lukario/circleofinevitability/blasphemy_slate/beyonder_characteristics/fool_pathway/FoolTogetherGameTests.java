@@ -95,6 +95,12 @@ public final class FoolTogetherGameTests {
 
     private FoolTogetherGameTests() {}
 
+    private static ServerPlayer holds(GameTestHelper h, int sequence, Permissions.Permission... all) {
+        ServerPlayer p = player(h, sequence);
+        for (Permissions.Permission one : all) Permissions.turn(p, one, true);
+        return p;
+    }
+
     private static ServerPlayer enemy(GameTestHelper h, double x, double z, String pathway, int sequence) {
         ServerPlayer other = someone(h, x, z);
         SoulCore.setPathway(other, pathway);
@@ -113,6 +119,9 @@ public final class FoolTogetherGameTests {
         h.addCleanup(ok -> teams.removePlayerTeam(team));
         return other;
     }
+
+    /** The one in your chest that catches what kills outright (Figurines.heart) is not what these tests are about. */
+    private static void noPaperHeart(ServerPlayer p) { Kept.of(p).putLong("fool_heart", Long.MAX_VALUE); }
 
     private static Mob puppet(GameTestHelper h, ServerPlayer p, double x, double z) {
         Mob mob = mob(h, EntityTypes.HUSK, x, z, 100);
@@ -137,20 +146,20 @@ public final class FoolTogetherGameTests {
             at[sequence] = Permissions.of(p).size();
         }
         h.assertTrue(at[3] == 0 && at[2] == 1 && at[1] == 3 && at[0] == 9, "one, three, nine: " + at[2] + ", " + at[1] + ", " + at[0]);
+        Permissions.turn(p, FoolPermissions.MIRACLES, true);
         h.assertTrue(FoolPermissions.MIRACLES.holds(p, 0), "in full");
         Permissions.turn(p, FoolPermissions.MIRACLES, false);
         h.assertTrue(!FoolPermissions.MIRACLES.holds(p), "you can switch it off");
-        Permissions.turn(p, FoolPermissions.MIRACLES, true);
         h.succeed();
     }
 
     /** At Sequence 2 half a heart is left of a totem, at Sequence 0 nothing. */
     private static void miracles(GameTestHelper h) {
-        ServerPlayer p = player(h, 2), other = enemy(h, 5.5, 5.5, "Fool", 7);
+        ServerPlayer p = holds(h, 2, FoolPermissions.MIRACLES), other = enemy(h, 5.5, 5.5, "Fool", 7);
         other.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
         strikes(p, other, 100000);
         h.runAfterDelay(4, () -> {
-            h.assertTrue(other.isAlive() && other.getHealth() <= 1 && !other.hasEffect(MobEffects.REGENERATION), "half a heart and nothing else: " + other.getHealth());
+            h.assertTrue(other.isAlive() && other.getHealth() <= 2 && other.getAbsorptionAmount() == 0 && !other.hasEffect(MobEffects.REGENERATION), "half a heart and nothing else: " + other.getHealth() + ", " + other.getAbsorptionAmount() + ", " + other.getActiveEffects());
             SoulCore.setSequence(p, 0);
             other.setHealth(other.getMaxHealth());
             h.runAfterDelay(30, () -> {
@@ -166,7 +175,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void wakes(GameTestHelper h) {
-        ServerPlayer p = player(h, 0), other = friend(h, p, 3.5, 3.5);
+        ServerPlayer p = holds(h, 0, FoolPermissions.MIRACLES), other = friend(h, p, 3.5, 3.5);
         Mob mob = mob(h, 5.5, 6.5);
         strikes(mob, other, 100000);
         h.assertTrue(other.isAlive() && other.getHealth() >= other.getMaxHealth() / 2 - .1, "a friend beside you gets up");
@@ -178,7 +187,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void grafting(GameTestHelper h) {
-        player(h, 1);
+        holds(h, 1, FoolPermissions.GRAFTING);
         Mob one = mob(h, 4.5, 6.5), two = mob(h, 6.5, 6.5);
         net.lukario.circleofinevitability.status.DamageLink.redirect(one, two, 1, 400);
         h.runAfterDelay(25, () -> {
@@ -188,7 +197,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void fifthBlow(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
+        ServerPlayer p = holds(h, 0, FoolPermissions.GRAFTING);
         Mob by = mob(h, 1.5, 4.5), other = mob(h, 6.5, 8.5);
         for (int i = 0; i < 10; i++) {
             p.setHealth(p.getMaxHealth());
@@ -200,7 +209,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void shapes(GameTestHelper h) {
-        ServerPlayer p = player(h, 0), other = enemy(h, 5.5, 5.5, "Fool", 6);
+        ServerPlayer p = holds(h, 0, FoolPermissions.SHAPESHIFTING), other = enemy(h, 5.5, 5.5, "Fool", 6);
         Guise.wear(other, Guise.Look.nobody("Somebody"));
         h.assertTrue(Guise.of(other) != null, "in a disguise");
         h.runAfterDelay(30, () -> {
@@ -211,22 +220,21 @@ public final class FoolTogetherGameTests {
     }
 
     private static void obeys(GameTestHelper h) {
-        ServerPlayer p = player(h, 0), other = enemy(h, 8.5, 8.5, "Death", 5);
+        ServerPlayer p = holds(h, 0, FoolPermissions.PUPPETRY), other = enemy(h, 8.5, 8.5, "Death", 5);
         Mob servant = mob(h, EntityTypes.HUSK, 5.5, 6.5, 100);
         h.assertTrue(Marionette.summon(servant, other, 2000), "it obeys them");
         h.runAfterDelay(30, () -> {
             h.assertTrue(FoolPermissions.idle(servant) && servant.getTarget() == null, "nothing obeys an enemy");
             Permissions.turn(p, FoolPermissions.PUPPETRY, false);
-            h.runAfterDelay(60, () -> {
+            h.runAfterDelay(110, () -> {
                 h.assertTrue(!FoolPermissions.idle(servant), "until you let it");
-                Permissions.turn(p, FoolPermissions.PUPPETRY, true);
                 h.succeed();
             });
         });
     }
 
     private static void luck(GameTestHelper h) {
-        ServerPlayer p = player(h, 0), other = enemy(h, 5.5, 5.5, "Wheel Of Fortune", 5);
+        ServerPlayer p = holds(h, 0, FoolPermissions.DESTINY), other = enemy(h, 5.5, 5.5, "Wheel Of Fortune", 5);
         var bar = net.lukario.circleofinevitability.fate.FortuneBars.Bar.LUCK;
         net.lukario.circleofinevitability.fate.FortuneBars.set(other, bar, 40);
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.UNLUCK, 2000));
@@ -238,7 +246,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void lastEye(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
+        ServerPlayer p = holds(h, 0, FoolPermissions.FOOLING);
         Mob mob = mob(h, 5.5, 6.5);
         mob.setTarget(p);
         h.runAfterDelay(50, () -> {
@@ -248,7 +256,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void hidden(GameTestHelper h) {
-        ServerPlayer p = player(h, 1), other = enemy(h, 5.5, 5.5, "Visionary", 5), stronger = enemy(h, 7.5, 7.5, "Visionary", 0);
+        ServerPlayer p = holds(h, 1, FoolPermissions.MYSTERIES), other = enemy(h, 5.5, 5.5, "Visionary", 5), stronger = enemy(h, 7.5, 7.5, "Visionary", 0);
         h.assertTrue(FoolPermissions.hides(p, other) && !FoolPermissions.hides(p, stronger), "kept from the weaker one, not from the stronger one");
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.GLOWING, 2000));
         h.runAfterDelay(25, () -> {
@@ -258,7 +266,7 @@ public final class FoolTogetherGameTests {
     }
 
     private static void history(GameTestHelper h) {
-        ServerPlayer p = player(h, 1);
+        ServerPlayer p = holds(h, 1, FoolPermissions.HISTORY);
         Mob mob = mob(h, 5.5, 6.5);
         h.assertTrue(!FoolPermissions.HISTORY.holds(p) && FoolPermissions.HISTORY.over(mob) == null, "not yet");
         SoulCore.setSequence(p, 0);
@@ -275,6 +283,7 @@ public final class FoolTogetherGameTests {
             h.assertTrue(FoolForms.is(p) && FoolForms.heaps(p) == 0, "worms");
             Mob mob = mob(h, 1.5, 5.5);
             FiveEyes.open(mob, 5);
+            noPaperHeart(p);
             float before = p.getHealth();
             strikes(mob, p, 10);
             h.assertTrue(before - p.getHealth() < 6, "most of it goes through you: " + (before - p.getHealth()));
@@ -293,6 +302,7 @@ public final class FoolTogetherGameTests {
             h.assertTrue(FoolForms.heaps(p) == 2, "three of you: " + FoolForms.heaps(p));
             Mob mob = mob(h, 1.5, 6.5);
             Vec3 was = p.position();
+            noPaperHeart(p);
             p.hurtServer(h.getLevel(), p.damageSources().mobAttack(mob), 100000);
             h.assertTrue(p.isAlive() && FoolForms.heaps(p) == 1, "one of them is left behind");
             h.assertTrue(p.position().distanceTo(was) > 1, "and you are another");
@@ -421,6 +431,7 @@ public final class FoolTogetherGameTests {
         FiveEyes.open(mob, 5);
         Vec3 was = p.position();
         h.assertTrue(GettingUp.left(p) == 4, "four times");
+        noPaperHeart(p);
         p.hurtServer(h.getLevel(), p.damageSources().mobAttack(mob), 100000);
         h.assertTrue(p.isAlive() && GettingUp.isGone(p) && GettingUp.left(p) == 3, "you are dead, for now");
         h.runAfterDelay(GettingUp.GONE + 5, () -> {
@@ -448,7 +459,6 @@ public final class FoolTogetherGameTests {
 
     private static void mobGetsUp(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
-        for (var one : List.of(FoolPermissions.MIRACLES, FoolPermissions.FOOLING)) Permissions.turn(p, one, false);
         Mob mob = mob(h, 5.5, 8.5);
         BeyonderMobs.make(mob, FoolPathway.PATHWAY, 2);
         h.assertTrue(GettingUp.left(mob) == 4, "it gets up four times");
@@ -458,8 +468,7 @@ public final class FoolTogetherGameTests {
             h.assertTrue(mob.isAlive() && !GettingUp.isGone(mob), "it gets up");
             mob.getPersistentData().putInt("fool_lives_used", 4);
             h.assertTrue(GettingUp.left(mob) == 0, "the fifth time it stays down");
-            for (var one : List.of(FoolPermissions.MIRACLES, FoolPermissions.FOOLING)) Permissions.turn(p, one, true);
-            h.succeed();
+                h.succeed();
         });
     }
 

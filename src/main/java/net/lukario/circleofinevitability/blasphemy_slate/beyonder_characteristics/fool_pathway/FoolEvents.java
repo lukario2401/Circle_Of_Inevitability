@@ -78,11 +78,11 @@ final class FoolEvents {
         CallItUp.tick();
         FogAndFrost.tick();
         Scenes.tick();
+        if (time % 20 == 0) FoolPermissions.sweep(server, server.overworld().getGameTime());
         if (time % 200 != 0) return;
         long now = server.overworld().getGameTime();
         Deck.sweep(now);
         DamageTransfer.sweep(now);
-        FoolPermissions.sweep(server, now);
     }
 
     @SubscribeEvent
