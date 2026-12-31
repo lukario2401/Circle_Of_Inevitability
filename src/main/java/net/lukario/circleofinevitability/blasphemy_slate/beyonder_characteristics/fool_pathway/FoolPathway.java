@@ -104,6 +104,7 @@ public final class FoolPathway {
         HideInTheFog.init();
         FogAndFrost.init();
         Scenes.init();
+        FoolForms.init();
     }
 
     private FoolPathway() {}
@@ -215,6 +216,9 @@ public final class FoolPathway {
                 .free(BodyAndSpirit::is).notCopyable();
         add(key, "change_the_place", "Change the Place", 0, 65000, ChangeThePlace::cast,
                 "Tie an idea to the land. For a minute everything within 48 blocks is what you say it is. Afterwards every block is back.").opens(ChangeThePlace::choose).free(ChangeThePlace::endsHere).notCopyable();
+        add(key, "mythical_form", "Mythical Form", 4, 12000, FoolForms::cast,
+                "You fall apart into fifty worms, and black threads hold them together in the shape of a person, for 40 seconds. Blows go through you and do 40% less, something is wrong with everything within 12 blocks, and every 2 seconds the worms bite whoever is nearest. It drives you a little mad, and you are weak for 20 seconds afterwards. The same key ends it.")
+                .free(FoolForms::is).notCopyable();
         return key;
     }
 
@@ -374,6 +378,9 @@ public final class FoolPathway {
     private static AbilityWheel wheel(String id, String title) { return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns().selectThenFire(); }
 
     static String icon(String name) { return "ability_menus/fool_pathway/" + name; }
+
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(ServerPlayer player, ServerLevel sl) { FoolForms.grows(player, sl); }
 
     // ---------- who ----------
 

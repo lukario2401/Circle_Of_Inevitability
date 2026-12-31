@@ -19,8 +19,8 @@ public final class FoolGuide {
 
     public static AbilityGuide guide() {
         List<Card> cards = new ArrayList<>();
-        cards.add(card("Fooling somebody", "Five Eyes", "fool_time", "Whoever falls for you closes an eye: 1 a quarter of their blows misses, 2 they lose what they were doing, 3 your direct attacks do a quarter more, 4 every fourth thing they begin comes to nothing, 5 they stare for three seconds, and every Lie near them is true.",
-                "Thinking opens them again: standing still for three seconds, or a friend who strikes them. Beasts have three, machines one. The same trick works once in 30 seconds.", 8));
+        cards.add(card("Fooling somebody", "Five Eyes", "fool_time", "Whoever falls for you closes an eye: 1 a fifth of their blows misses, 2 they lose what they were doing, 3 your direct attacks do a quarter more, 4 every fourth thing they begin comes to nothing, 5 they stare for three seconds, and every Lie near them is true.",
+                "Thinking opens them again: standing still for three seconds, or a friend who strikes them. Beasts have three, machines one. The same trick works once in 3 seconds.", 8));
         cards.add(card("Fooling somebody", "Lies", "illusion", "What you paint, fold or leave behind is a Lie. Whoever strikes it, flees from it or steps aside believes it, closes an eye, and for them it is true.",
                 "A blast tears it, whoever believes it. " + FoolGrowth.GROWTH.all("lies"), 8));
         cards.add(card("Puppets", "Your puppets", "take_the_threads", "Whoever you hold all threads of is your puppet for good: with its health, its strength, its abilities and its own spirituality. It does not drown, and nothing that works on the mind works on it.",

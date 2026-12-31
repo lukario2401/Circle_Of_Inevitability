@@ -68,7 +68,7 @@ public final class FoolMobs {
         }));
         add(3, "Air Bullet", "air_bullet", 7, 60, 32, (mob, target, sl) -> {
             MobSpells.face(mob, target);
-            AirBullet.snaps(mob, sl, AirBullet.STRENGTHS.getFirst());
+            AirBullet.snaps(mob, sl, AirBullet.STRENGTHS.get(2));
             return true;
         });
         // a villager you know waves at you: your wolf growls at it, and it has nothing to sell (wearsAFace)
@@ -153,6 +153,11 @@ public final class FoolMobs {
         MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 7, false, "A Scene from the Past", 2, 1600, 14).entry("a_scene_from_the_past").when((mob, target, sl) -> Scenes.of(mob).isEmpty()).cast((mob, target, sl) -> {
             HistoryFx.Scene[] all = {HistoryFx.Scene.CONSULS, HistoryFx.Scene.BATTLEFIELD, HistoryFx.Scene.SILVER, HistoryFx.Scene.HARBOUR};
             Scenes.comes(mob, sl, all[mob.getRandom().nextInt(all.length)], mob.position());
+            return true;
+        }));
+        // it falls apart into worms: tread on the heaps, or wait until it has a body again
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 4, false, "Mythical Form", 4, 2400, 20).entry("mythical_form").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .6f && !FoolForms.is(mob)).cast((mob, target, sl) -> {
+            FoolForms.grows(mob, sl);
             return true;
         }));
         // everybody is drawn to it: one hard blow puts it out in its own hands

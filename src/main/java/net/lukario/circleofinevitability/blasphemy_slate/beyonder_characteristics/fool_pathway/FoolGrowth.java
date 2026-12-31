@@ -244,6 +244,11 @@ final class FoolGrowth {
                 .at(1, "As flat as a shadow on the wall, for as long as you like.")
                 .at(0, "You can do it to an enemy, who spends 5 seconds between the pages of your book.");
         GROWTH.grow("body_and_spirit", "Body and Spirit").at(0, "Your hand is a body while the rest of you is a spirit, so you can strike.");
+        GROWTH.grow("mythical_form", "Mythical Form")
+                .at(3, "Six hundred worms, for a minute. You are three heaps at once: sneak to go to the one you look at. As long as one of them is left you don't die.")
+                .at(2, "Complete, for 90 seconds: three blocks tall, and no madness. Tentacles that nobody sees drag every enemy within 10 blocks to you and take threads by themselves.")
+                .at(1, "Two minutes. The Curtain goes along with you: nobody farther than 8 blocks away can aim at you, and inside your blows do a fifth more.")
+                .at(0, "A cloak of fog with nobody in it, for as long as you like. Every 3 seconds one of its hems throws a card, snaps an Air Bullet or pulls a thread. All your Lies are you: sneak to go to the one you look at. Whoever looks at you loses an eye every 2 seconds.");
         // key 5
         GROWTH.grow("puppets", "Your puppets")
                 .at(5, "One, and three once the potion is digested. Up to 100 blocks away: after ten minutes farther than that they fall over dead.")

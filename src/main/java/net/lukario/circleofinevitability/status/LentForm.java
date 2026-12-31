@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.status;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayForm;
@@ -54,6 +55,7 @@ public final class LentForm {
     private static final int COMES = 60;
 
     static {
+        FORMS.put(FoolPathway.PATHWAY, FoolPathway::lendsForm);
         FORMS.put(DoorPathway.PATHWAY, DoorPathway::lendsForm);
         FORMS.put(DarknessPathway.PATHWAY, DarknessPathway::lendsForm);
         FORMS.put(BlackEmperorPathway.PATHWAY, BlackEmperorPathway::lendsForm);

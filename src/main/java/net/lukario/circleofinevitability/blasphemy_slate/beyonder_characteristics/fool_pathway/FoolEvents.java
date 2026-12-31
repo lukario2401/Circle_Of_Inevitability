@@ -99,6 +99,7 @@ final class FoolEvents {
         }
         int time = player.tickCount;
         FoolPassives.tick(player, sl);
+        FoolForms.tick(player);
         SpiritVision.tick(player, sl, time);
         Dowsing.tick(player, sl, time);
         Dreams.tick(player, sl, time);
@@ -143,6 +144,7 @@ final class FoolEvents {
         if (Coin.trapless(victim, event.getSource())) return true;
         if (BodyAndSpirit.goesThrough(attacker, victim) || HideInTheFog.unreachable(attacker, victim)) return true;
         if (attacker == null) return false;
+        if (FoolForms.misses(attacker, victim, event.getSource())) return true;
         if (FoolPermissions.idle(attacker) || FoolPermissions.comesApart(attacker, event.getSource())) return true;
         FiveEyes.deed(attacker);
         ChangeThePlace.loud(attacker);
@@ -164,11 +166,11 @@ final class FoolEvents {
         LivingEntity attacker = by(event.getSource(), victim);
         float amount = event.getAmount();
         if (attacker != null) {
-            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker) * TakeThreads.strikes(attacker) * Bookmark.strikes(attacker) * MakeAWish.strikes(attacker) * TheCurtain.strikes(attacker, victim) * Yesterday.strikes(attacker) * CallItUp.strikes(attacker);
+            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker) * TakeThreads.strikes(attacker) * Bookmark.strikes(attacker) * MakeAWish.strikes(attacker) * TheCurtain.strikes(attacker, victim) * Yesterday.strikes(attacker) * CallItUp.strikes(attacker) * FoolForms.strikes(attacker, victim);
             if (WipeTheFace.noHands(attacker)) amount *= .5f;
             if (SevenLights.leaden(attacker)) amount *= .5f;
         }
-        amount *= LendAConcept.takes(victim, event.getSource().getEntity());
+        amount = FoolForms.softens(victim, event.getSource(), amount * LendAConcept.takes(victim, event.getSource().getEntity()));
         if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) amount = DamageTransfer.before(victim, amount);
         if (attacker != null && FoolPathway.striker == attacker) amount = Math.min(amount, FoolPathway.most(attacker, victim));
         event.setAmount(amount);
@@ -232,6 +234,7 @@ final class FoolEvents {
             return true;
         }
         if (victim instanceof Mob mob && Puppets.is(mob) && WormOfSpirit.getsUp(mob) || LetThemOut.keeps(victim)) return true;
+        if (FoolForms.saves(victim, event.getSource())) return true;
         if (victim instanceof ServerPlayer player && ChangePlaces.saves(player, event.getSource())) return true;
         return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity()) || FoolPermissions.wakes(victim, event.getSource());
     }
@@ -413,7 +416,11 @@ final class FoolEvents {
 
     /** A blast tears a Lie, whoever believes it. */
     @SubscribeEvent
-    public static void onFoolBlast(ExplosionEvent.Detonate event) { if (event.getLevel() instanceof ServerLevel sl) Lies.tearAround(sl, event.getExplosion().center(), 5); }
+    public static void onFoolBlast(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        Lies.tearAround(sl, event.getExplosion().center(), 5);
+        FoolForms.blast(sl, event.getExplosion().center(), 5);
+    }
 
     // ---------- the end ----------
 
@@ -449,6 +456,7 @@ final class FoolEvents {
         TheStar.forget(who);
         FoolPassives.forget(who);
         FoolPermissions.forget(who);
+        FoolForms.forget(player);
         TakeAFace.forget(player);
         NoFace.forget(player);
         Bookmark.forget(player);
@@ -508,6 +516,7 @@ final class FoolEvents {
         TheStar.stops();
         FoolPassives.stops();
         FoolPermissions.stops();
+        FoolForms.stops();
         TakeAFace.stops();
         NoFace.stops();
         WipeTheFace.stops();

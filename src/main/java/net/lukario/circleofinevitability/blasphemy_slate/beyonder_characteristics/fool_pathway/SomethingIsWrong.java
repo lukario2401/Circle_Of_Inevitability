@@ -36,10 +36,12 @@ final class SomethingIsWrong {
     static final class Place {
         final UUID owner;
         final ServerLevel sl;
-        final Vec3 at;
+        /** A place stays where it is. One that goes along with somebody (a Mythical Form) is where they are. */
+        Vec3 at;
         final double radius;
         final int sequence;
-        final long until;
+        long until;
+        boolean walks;
         int age;
         /** Whoever ran away took it along: until when. */
         final Map<UUID, Long> takenAlong = new HashMap<>();
@@ -53,7 +55,7 @@ final class SomethingIsWrong {
             this.until = sl.getGameTime() + ticks;
         }
 
-        String tag() { return "fool_wrong_" + BlockPos.containing(at).asLong(); }
+        String tag() { return walks ? "fool_wrong_" + owner : "fool_wrong_" + BlockPos.containing(at).asLong(); }
         /** Null while they are not in this world: the place waits. */
         @Nullable LivingEntity you() { return sl.getEntity(owner) instanceof LivingEntity one && one.isAlive() ? one : null; }
 
@@ -93,13 +95,27 @@ final class SomethingIsWrong {
         int sequence = FoolPathway.sequenceOf(you);
         double radius = sequence == 0 ? village : FoolPathway.grownReach(you, 4, reach);
         int ticks = sequence <= 1 && you instanceof ServerPlayer ? HAUNTED : FoolPathway.grownTime(you, 4, TICKS);
-        List<Place> yours = ALL.stream().filter(one -> one.owner.equals(you.getUUID())).toList();
+        List<Place> yours = ALL.stream().filter(one -> !one.walks && one.owner.equals(you.getUUID())).toList();
         for (Place old : yours) if (old.sl == sl && old.at.distanceTo(at) < old.radius) ends(old);
         if (yours.size() >= MOST) ends(yours.getFirst());
         ALL.add(new Place(you, sl, at, radius, ticks));
     }
 
-    static boolean has(LivingEntity you) { return ALL.stream().anyMatch(one -> one.owner.equals(you.getUUID())); }
+    /** It goes along with you, without a price: call it again every second. */
+    static void walksWith(LivingEntity you, ServerLevel sl, double radius, int ticks) {
+        for (Place place : ALL) if (place.walks && place.sl == sl && place.owner.equals(you.getUUID())) {
+            place.at = you.position();
+            place.until = sl.getGameTime() + ticks;
+            return;
+        }
+        Place place = new Place(you, sl, you.position(), radius, ticks);
+        place.walks = true;
+        ALL.add(place);
+    }
+
+    static void stopsWalking(LivingEntity you) { for (Place place : List.copyOf(ALL)) if (place.walks && place.owner.equals(you.getUUID())) ends(place); }
+
+    static boolean has(LivingEntity you) { return ALL.stream().anyMatch(one -> !one.walks && one.owner.equals(you.getUUID())); }
 
     private static void ends(Place place) { if (ALL.remove(place)) Eyes.all(place.sl).clear(place.at, place.tag()); }
 
