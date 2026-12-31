@@ -1,0 +1,15 @@
+{
+  "pathway": "Fool",
+  "sequence": 0,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "done",
+      "deed": "fool_fooled_once",
+      "text": "Since your last potion you have fooled time (skipped the middle of something that takes a whole day), history (called yourself up from an hour ago, and somebody who believed it killed it) or fate (a blow that would have killed you killed somebody else)"
+    }
+  ]
+}

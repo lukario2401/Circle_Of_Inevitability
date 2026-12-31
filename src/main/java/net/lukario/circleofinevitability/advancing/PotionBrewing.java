@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -24,7 +25,9 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Brewing a Sequence potion: throw the Beyonder Characteristic and the ingredients of its recipe (SequencePotion) into a water
@@ -63,15 +66,16 @@ public final class PotionBrewing {
         if (recipe == null) { say(player, "no_recipe", what.pathway(), what.sequence()); return; }
         if (!CampfireBlock.isLitCampfire(level.getBlockState(pos.below()))) { say(player, "no_fire"); return; }
         for (SequencePotion.Ingredient part : recipe.ingredients()) {
-            int there = inside.stream().map(ItemEntity::getItem).filter(stack -> stack.is(part.item())).mapToInt(ItemStack::getCount).sum();
-            if (there < part.count()) { say(player, "missing", what.pathway(), what.sequence(), recipe.ingredientList()); return; }
+            if (part.in(inside.stream().map(ItemEntity::getItem).toList()) < part.count()) { say(player, "missing", what.pathway(), what.sequence(), recipe.ingredientList()); return; }
         }
 
         take(main, 1);
         for (SequencePotion.Ingredient part : recipe.ingredients()) {
             int left = part.count();
+            Set<Item> had = new HashSet<>();
             for (ItemEntity item : inside) {
-                if (left > 0 && item.isAlive() && item.getItem().is(part.item())) left -= take(item, left);
+                if (left <= 0 || !item.isAlive() || !part.is(item.getItem()) || part.different() && !had.add(item.getItem().getItem())) continue;
+                left -= take(item, part.different() ? 1 : left);
             }
         }
         LayeredCauldronBlock.lowerFillLevel(level.getBlockState(pos), level, pos);

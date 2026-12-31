@@ -45,6 +45,8 @@ final class SomethingIsWrong {
         int age;
         /** Whoever ran away took it along: until when. */
         final Map<UUID, Long> takenAlong = new HashMap<>();
+        /** Who stood in it a moment ago. */
+        List<LivingEntity> inside = List.of();
 
         Place(LivingEntity you, ServerLevel sl, Vec3 at, double radius, int ticks) {
             this.owner = you.getUUID();
@@ -133,6 +135,11 @@ final class SomethingIsWrong {
             if (age % MysteriesFx.WRONG == 0) looks(place);
             LivingEntity you = place.you();
             if (you == null) continue;
+            if (age % 10 == 5) {
+                List<LivingEntity> now = FoolPathway.foes(you, place.sl, place.at, place.radius);
+                for (LivingEntity one : place.inside) if (!place.walks && !now.contains(one) && !(one instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == you)) FoolDeeds.ran(you, one);
+                place.inside = now;
+            }
             if (place.sequence <= 3 && age % 10 == 0) for (LivingEntity one : FoolPathway.foes(you, place.sl, place.at, place.radius)) place.takenAlong.put(one.getUUID(), Math.min(place.until, place.sl.getGameTime() + TICKS));
             if (age % EYE == EYE - 1) for (LivingEntity one : place.enemies(you)) {
                 FiveEyes.shut(you, one, 1);

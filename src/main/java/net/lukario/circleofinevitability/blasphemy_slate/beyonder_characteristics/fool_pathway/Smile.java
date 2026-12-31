@@ -53,6 +53,7 @@ final class Smile {
     }
 
     static void smiles(LivingEntity you, ServerLevel sl) {
+        FoolDeeds.smiles(you);
         int ticks = FoolPathway.grownTime(you, 8, TICKS);
         SHOWS.put(you.getUUID(), new Show(you, sl, ticks));
         RESTS.set(you, ticks + REST);

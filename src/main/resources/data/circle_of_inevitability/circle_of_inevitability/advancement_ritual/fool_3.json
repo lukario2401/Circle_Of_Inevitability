@@ -1,0 +1,14 @@
+{
+  "pathway": "Fool",
+  "sequence": 3,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "signed_long_ago",
+      "days": 10
+    }
+  ]
+}

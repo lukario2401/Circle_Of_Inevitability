@@ -1,0 +1,22 @@
+{
+  "pathway": "Fool",
+  "sequence": 8,
+  "ingredients": [
+    {
+      "item": "minecraft:goat_horn",
+      "count": 1
+    },
+    {
+      "item": "minecraft:rose_bush",
+      "count": 1
+    },
+    {
+      "item": "minecraft:sunflower",
+      "count": 1
+    },
+    {
+      "item": "minecraft:poisonous_potato",
+      "count": 3
+    }
+  ]
+}

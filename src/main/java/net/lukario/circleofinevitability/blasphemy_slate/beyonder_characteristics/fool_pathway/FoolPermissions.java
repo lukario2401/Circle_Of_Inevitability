@@ -194,7 +194,8 @@ public final class FoolPermissions {
         LivingEntity other = Spells.nearest(FoolPathway.foes(you, you.level(), you.position(), 24).stream().filter(one -> one != attacker).toList(), you.position());
         turning = true;
         try {
-            FoolPathway.strikeFlat(you, other == null ? attacker : other, amount, FoolPathway.How.PLAIN);
+            LivingEntity hit = other == null ? attacker : other;
+            FoolDeeds.instead(you, hit, amount, () -> FoolPathway.strikeFlat(you, hit, amount, FoolPathway.How.PLAIN));
         } finally {
             turning = false;
         }
@@ -203,6 +204,7 @@ public final class FoolPermissions {
 
     private static void grafting(ServerPlayer you, ServerLevel sl) {
         for (LivingEntity one : GRAFTING.bound(you, sl)) {
+            if (FoolMatchups.knowsYou(one)) continue;                                                    // what a Justiciar has joined stays joined
             boolean apart = false;
             LivingEntity to = DamageLink.redirectTarget(one);
             if (to != null && !Spells.isEnemy(one, to)) {                                                // what sends it to an enemy of theirs is somebody else's trick, perhaps yours

@@ -102,7 +102,7 @@ public final class Lies {
 
         /** They fell for it: an eye shuts, and it comes true. */
         public void believe(LivingEntity who) {
-            if (over || !Spells.isEnemy(you, who) || who instanceof Player && !Config.foolLiesFoolPlayers) return;
+            if (over || !Spells.isEnemy(you, who) || FoolMatchups.seesNoLife(who, kind) || who instanceof Player && !Config.foolLiesFoolPlayers) return;
             boolean fell = FiveEyes.fallsFor(you, who, "lie" + System.identityHashCode(this), sound);
             if (!fell && FiveEyes.most(you, who) == 0 || !sound && who.getType() == net.minecraft.world.entity.EntityTypes.WARDEN) return;
             comesTrue(who);
@@ -206,7 +206,10 @@ public final class Lies {
     }
 
     /** Somebody strikes the body of a Lie. */
-    static void struck(LivingEntity body, LivingEntity attacker) { if (!ALL.isEmpty() && is(body) instanceof Lie lie && lie.body != lie.you) lie.believe(attacker); }
+    static void struck(LivingEntity body, LivingEntity attacker) { if (!ALL.isEmpty() && is(body) instanceof Lie lie && lie.body != lie.you) {
+        if (Spells.isEnemy(lie.you, attacker) && !Puppets.is(body)) FoolDeeds.imageStruck(lie.you);
+        lie.believe(attacker);
+    } }
 
     /** Every so often, for a Lie that is somebody (a false face, a puppet that lives on): an enemy that has stood within 8 blocks for three seconds and seen it without going for it has taken it for real. */
     static void harmless(Lie lie, ServerLevel sl) {
@@ -232,6 +235,7 @@ public final class Lies {
             }
             if (lie.body != null && lie.body.isOnFire()) lie.tear();
             if (lie.over) continue;
+            if (!lie.forEver && lie.age() % 20 == 19 && FoolMatchups.inItsLight(lie)) lie.lasts -= 20;
             lie.every.accept(lie, lie.sl);
             if (lie.age() % 40 == 39) lie.line();
         }

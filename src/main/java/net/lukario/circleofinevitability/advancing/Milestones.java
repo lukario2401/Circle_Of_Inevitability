@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -146,6 +147,55 @@ public final class Milestones {
     @SubscribeEvent
     public static void onMilestoneBook(PlayerInteractEvent.RightClickItem event) { if (event.getEntity() instanceof ServerPlayer player) reads(player, author(event.getItemStack())); }
 
+    private static final String SIGNED = "circle_of_inevitability_signed", TOUCHED = "circle_of_inevitability_touched";
+
+    /** How many Minecraft days ago they signed this book; -1: it is not theirs, it is a copy, or somebody else has carried it. */
+    static long signedDaysAgo(ServerPlayer player, ItemStack book) {
+        WrittenBookContent text = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (text == null || text.generation() > 0 || !player.getGameProfile().name().equals(text.author())) return -1;
+        CompoundTag kept = book.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (!kept.contains(SIGNED) || kept.contains(TOUCHED)) return -1;
+        return Math.max(0, now(player) - kept.getLongOr(SIGNED, 0)) / 24000;
+    }
+
+    private static long now(ServerPlayer player) { return player.level().getServer().overworld().getGameTime(); }
+
+    /** The day on which it was signed is written into a book the first time its author carries it, and who else has carried it. */
+    private static void books(ServerPlayer player) {
+        for (ItemStack stack : player.getInventory()) {
+            WrittenBookContent text = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+            if (text == null || text.generation() > 0) continue;
+            boolean own = player.getGameProfile().name().equals(text.author());
+            CompoundTag kept = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+            if (own ? !kept.contains(SIGNED) : kept.contains(SIGNED) && !kept.contains(TOUCHED)) CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+                if (own) tag.putLong(SIGNED, now(player));
+                else tag.putBoolean(TOUCHED, true);
+            });
+        }
+    }
+
+    // ---------- dug up with a brush ----------
+
+    private static final List<java.util.function.BiConsumer<ServerPlayer, ItemStack>> DUG = new ArrayList<>();
+    /** Told what somebody brushes out of the ground. */
+    public static void addDugListener(java.util.function.BiConsumer<ServerPlayer, ItemStack> listener) { DUG.add(listener); }
+
+    /** Also for a test. */
+    public static void digsUp(ServerPlayer player, ItemStack stack) {
+        if (stack.is(net.minecraft.tags.ItemTags.DECORATED_POT_SHERDS)) Acting.did(player, "sherd_dug_up");
+        for (var listener : DUG) listener.accept(player, stack);
+    }
+
+    @SubscribeEvent
+    public static void onMilestoneDug(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || !(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item) || item.getOwner() != null || !(event.getLevel() instanceof ServerLevel level)) return;
+        for (ServerPlayer player : level.players()) if (player.isUsingItem() && player.getUseItem().getItem() instanceof net.minecraft.world.item.BrushItem && player.distanceTo(item) < 7
+                && player.pick(6, 1, false) instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getBlockPos().distToCenterSqr(item.position()) < 4) {
+            digsUp(player, item.getItem());
+            return;
+        }
+    }
+
     // ---------- what somebody else has lost ----------
 
     @SubscribeEvent
@@ -176,6 +226,7 @@ public final class Milestones {
     @SubscribeEvent
     public static void onMilestoneTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || player.tickCount % LOOKS_EVERY != 0 || player.isSpectator()) return;
+        books(player);
         ServerLevel level = player.level();
         BlockPos pos = player.blockPosition();
         level.getBiome(pos).unwrapKey().ifPresent(biome -> Acting.first(player, "new_biome", biome.identifier().toString()));

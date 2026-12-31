@@ -1,0 +1,103 @@
+{
+  "pathway": "Fool",
+  "rules": [
+    {
+      "description": "ask the coin, the rod or a dream while somebody stands beside you",
+      "sequence": 9,
+      "deed": "asked_for_somebody",
+      "percent": 2,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "a danger you felt in time: the blow was coming, and it did not hurt you",
+      "sequence": 9,
+      "deed": "danger_felt",
+      "percent": 1,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "smile while you have less than a third of your health",
+      "sequence": 8,
+      "deed": "smiled_hurt",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "an enemy strikes your image",
+      "sequence": 8,
+      "deed": "image_struck",
+      "percent": 1,
+      "cooldown_seconds": 15
+    },
+    {
+      "description": "a Reveal that at least three others are watching",
+      "sequence": 7,
+      "deed": "watched_reveal",
+      "percent": 2,
+      "cooldown_seconds": 20
+    },
+    {
+      "description": "and once more as much with a paper figurine in your sleeve: never perform unprepared",
+      "sequence": 7,
+      "deed": "prepared_reveal",
+      "percent": 2,
+      "cooldown_seconds": 20
+    },
+    {
+      "description": "be taken for somebody else: a trade, a talk or a night in their house, each face once a day",
+      "sequence": 6,
+      "deed": "taken_for_another",
+      "percent": 2,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "your puppet defeats an enemy while you are more than 32 blocks away",
+      "sequence": 5,
+      "deed": "puppet_won",
+      "percent": 2,
+      "cooldown_seconds": 10
+    },
+    {
+      "description": "somebody runs and does not know from what",
+      "sequence": 4,
+      "deed": "ran_from_nothing",
+      "percent": 2,
+      "cooldown_seconds": 20
+    },
+    {
+      "description": "dig up a pottery sherd",
+      "sequence": 3,
+      "deed": "sherd_dug_up",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "stand in an old building you have never been in",
+      "sequence": 3,
+      "deed": "new_structure",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "fulfil a wish for somebody else, once for every Wish it was worth",
+      "sequence": 2,
+      "deed": "wish_fulfilled",
+      "percent": 1,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "a town of at least twelve of your puppets goes about its life for a whole Minecraft day, and nobody notices",
+      "sequence": 1,
+      "deed": "puppet_town_day",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "somebody tries to find out about you and learns nothing",
+      "sequence": 1,
+      "deed": "divination_failed",
+      "percent": 1,
+      "cooldown_seconds": 600
+    }
+  ]
+}

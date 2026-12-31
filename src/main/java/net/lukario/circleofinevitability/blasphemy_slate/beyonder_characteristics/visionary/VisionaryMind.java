@@ -113,6 +113,7 @@ final class VisionaryMind {
     static String token(ServerPlayer p, String kind) { return "author_" + kind + "_" + p.getUUID(); }
 
     static void mark(ServerPlayer p, LivingEntity t, String kind, int ticks, float amount) {
+        if (kind.equals("suggestion") && net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.keepsTheirThoughts(t)) return;
         State s = state(p);
         String key = kind + t.getUUID();
         // Refresh an existing mark without ending another caster's effect.

@@ -107,6 +107,10 @@ public final class FoolPathway {
         FoolForms.init();
         FoolPrayers.init();
         GettingUp.init();
+        FoolDeeds.init();
+        FoolMatchups.init();
+        FoolRituals.init();
+        FoolAscension.init();
     }
 
     private FoolPathway() {}
@@ -302,6 +306,7 @@ public final class FoolPathway {
     /** Nothing ever becomes free: a fiftieth of the whole bar at least, a twentieth once it has changed form. A direct attack has a price for every Sequence instead. */
     static int price(Player player, String id, double price) {
         if (Yesterday.free(player, id)) return 0;
+        if (id.startsWith("fool_") && FoolDeeds.chose(player, id.substring(5))) price /= 2;                 // what you fooled for the last ritual falls for it most easily
         GrowthOwn own = own(id);
         if (own != null) return (int) Math.round(own.now(player) * price / own.first());
         double least = Spells.maxSpiritualityOf(player) / (FoolGrowth.GROWTH.hasForm(id, sequenceOf(player)) ? 20 : 50);
@@ -530,6 +535,9 @@ public final class FoolPathway {
     }
 
     static String tag(String what, Entity who) { return "fool_" + what + "_" + who.getId(); }
+
+    /** Their own thoughts stay their own: a suggestion of a Visionary does not hold (VisionaryMind). */
+    public static boolean keepsTheirThoughts(LivingEntity who) { return isFool(who, 4); }
 
     static void forget(UUID who) { CAST.remove(who); }
 }

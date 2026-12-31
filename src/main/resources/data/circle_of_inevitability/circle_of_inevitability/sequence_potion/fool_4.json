@@ -1,0 +1,30 @@
+{
+  "pathway": "Fool",
+  "sequence": 4,
+  "ingredients": [
+    {
+      "item": "minecraft:ender_eye",
+      "count": 1
+    },
+    {
+      "item": "minecraft:soul_lantern",
+      "count": 1
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 1
+    },
+    {
+      "item": "minecraft:birch_log",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glow_berries",
+      "count": 1
+    },
+    {
+      "item": "minecraft:carved_pumpkin",
+      "count": 1
+    }
+  ]
+}

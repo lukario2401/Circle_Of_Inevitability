@@ -53,6 +53,7 @@ public interface RitualCondition {
             Map.entry("weather", Weather.CODEC),
             Map.entry("present", Present.CODEC),
             Map.entry("offering", Offering.CODEC),
+            Map.entry("signed_long_ago", SignedLongAgo.CODEC),
             Map.entry("coordinates", Coordinates.CODEC),
             Map.entry("visited", Visited.CODEC),
             Map.entry("legends", Legends.CODEC),
@@ -159,6 +160,24 @@ public interface RitualCondition {
         public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return RitualDeity.stock(player, item) >= count; }
         public Component text() { return say("offering", count, item.value().getDefaultInstance().getHoverName()); }
         @Override public void spend(ServerPlayer player) { RitualDeity.pay(player, item, count); }
+    }
+
+    /** {"type": "signed_long_ago", "days": 10}: a book you signed yourself so many Minecraft days ago, and nobody else has carried. It is taken when the ritual succeeds */
+    record SignedLongAgo(int days) implements RitualCondition {
+        static final MapCodec<SignedLongAgo> CODEC = Codec.intRange(0, 10000).optionalFieldOf("days", 10).xmap(SignedLongAgo::new, SignedLongAgo::days);
+        public String type() { return "signed_long_ago"; }
+        private ItemStack book(ServerPlayer player) {
+            List<ItemStack> all = new java.util.ArrayList<>(player.getInventory().getNonEquipmentItems());
+            all.add(player.getOffhandItem());
+            for (ItemStack stack : all) if (Milestones.signedDaysAgo(player, stack) >= days) return stack;
+            return ItemStack.EMPTY;
+        }
+        public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return !book(player).isEmpty(); }
+        public Component text() { return say("signed_long_ago", days); }
+        @Override public void spend(ServerPlayer player) {
+            book(player).shrink(1);
+            player.getInventory().setChanged();
+        }
     }
 
     /** {"type": "coordinates", "block": "minecraft:lodestone", "count": 4, "apart": 500}: blocks you have placed yourself and that still stand, that far from each other */

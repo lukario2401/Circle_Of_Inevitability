@@ -1,0 +1,23 @@
+{
+  "pathway": "Fool",
+  "sequence": 6,
+  "ingredients": [
+    {
+      "item": "#minecraft:skulls",
+      "count": 1,
+      "name": "mob head of any kind"
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 1
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 8
+    },
+    {
+      "item": "minecraft:kelp",
+      "count": 3
+    }
+  ]
+}

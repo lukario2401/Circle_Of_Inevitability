@@ -140,6 +140,7 @@ final class Figurines {
         if (Smile.billing || !(who instanceof ServerPlayer you) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || inSleeve(you) <= 0) return false;
         if (amount < you.getMaxHealth() * A_THIRD && amount < you.getHealth()) return false;
         if (!(source.getEntity() instanceof LivingEntity) && source.getDirectEntity() == null && amount < you.getHealth()) return false;
+        if (FoolMatchups.goesThroughPaper(you, source)) return false;
         setSleeve(you, inSleeve(you) - 1);
         slips(you, source.getEntity());
         return true;
@@ -167,7 +168,7 @@ final class Figurines {
 
     /** What kills others outright hits paper: one sits in your chest, and it takes ten minutes to fold another one in there. */
     static boolean heart(ServerPlayer you, DamageSource source) {
-        if (Smile.billing || !FoolPathway.isFool(you, 3) || Kept.of(you).getLongOr("fool_heart", 0) > you.level().getGameTime() || source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) return false;
+        if (Smile.billing || !FoolPathway.isFool(you, 3) || Kept.of(you).getLongOr("fool_heart", 0) > you.level().getGameTime() || source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || FoolMatchups.goesThroughPaper(you, source)) return false;
         float blow = DeathSaves.lethalAmount(you);
         if (blow < you.getMaxHealth() * 1.5f) return false;                                             // only what is meant to kill outright
         Kept.of(you).putLong("fool_heart", you.level().getGameTime() + HEART);
@@ -177,8 +178,8 @@ final class Figurines {
     }
 
     /** Sequence 0: you get up as one that stands nearby, once a minute. */
-    static boolean getsUpAs(ServerPlayer you) {
-        if (Smile.billing || !FoolPathway.isFool(you, 0) || GOT_UP.is(you)) return false;
+    static boolean getsUpAs(ServerPlayer you, DamageSource source) {
+        if (Smile.billing || !FoolPathway.isFool(you, 0) || GOT_UP.is(you) || FoolMatchups.goesThroughPaper(you, source)) return false;
         for (Lies.Lie lie : Lies.of(you)) if (lie.kind.equals("figurine") && lie.sl == you.level() && lie.body != null && lie.body.isAlive() && lie.at().distanceTo(you.position()) <= NEAR) {
             GOT_UP.set(you, GETS_UP);
             Vec3 was = you.position(), to = lie.at();
@@ -198,6 +199,7 @@ final class Figurines {
         if (time % 10 != 0 || FoolPathway.sequenceOf(you) > 3 || inSleeve(you) <= 0 || CLEARED.is(you)) return;
         boolean held = Root.has(you, RootRestriction.MOVE) && Root.ticksLeft(you, RootRestriction.MOVE) > 10;
         if (!held && Misfortune.level(you) < 3 && Spells.harmfulEffects(you).stream().noneMatch(one -> one.getDuration() > 100 && one.getAmplifier() > 0)) return;
+        if (FoolMatchups.cursePierces(you)) return;
         CLEARED.set(you, CLEARS);
         setSleeve(you, inSleeve(you) - 1);
         Root.remove(you);

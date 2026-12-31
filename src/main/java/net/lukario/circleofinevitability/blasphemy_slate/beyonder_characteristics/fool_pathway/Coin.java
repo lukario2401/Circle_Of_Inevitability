@@ -165,6 +165,7 @@ final class Coin {
         if (sequence <= 2 && turnsOver(player, sl, question)) return AbilityWheel.Result.DONE;
         Answer answer = question.ask.asks(player, sl);
         if (answer == null) return FoolPathway.refuse(player, "The coin wants to know what you mean: look at it");
+        FoolDeeds.asked(player);
         Eyes all = Eyes.all(sl);
         if (sequence <= 8) FateFx.coinAtOnce(all, player, answer.side);
         else FateFx.coin(all, player, answer.side);

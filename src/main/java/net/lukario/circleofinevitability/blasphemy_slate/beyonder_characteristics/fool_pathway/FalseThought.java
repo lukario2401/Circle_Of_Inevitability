@@ -89,7 +89,10 @@ final class FalseThought {
             EMPTY.set(who, 40);
             FoolHud.veil((ServerPlayer) who, FoolHud.Veil.values()[0], 40);
         });
-        think(FoolingFx.Thought.SAVE_MYSELF, "It runs, 24 blocks at least", "Their health bar shows half a heart for 5 seconds", (you, who, sl) -> Fear.apply(who, you, 160), (you, who, sl) -> {
+        think(FoolingFx.Thought.SAVE_MYSELF, "It runs, 24 blocks at least", "Their health bar shows half a heart for 5 seconds", (you, who, sl) -> {
+            Fear.apply(who, you, 160);
+            FoolDeeds.ran(you, who);
+        }, (you, who, sl) -> {
             ServerPlayer player = (ServerPlayer) who;
             Later.repeat(sl, 4, 100, tick -> {
                 if (!player.isAlive()) return false;
@@ -165,7 +168,7 @@ final class FalseThought {
     }
 
     static boolean thinks(LivingEntity you, LivingEntity who, FoolingFx.Thought thought) {
-        if (who instanceof Player && !Config.foolThoughtsFoolPlayers || !(who.level() instanceof ServerLevel sl)) return false;
+        if (who instanceof Player && !Config.foolThoughtsFoolPlayers || !(who.level() instanceof ServerLevel sl) || FoolMatchups.cancelsThoughts(you, who)) return false;
         FoolingFx.thought(Eyes.all(sl), who, thought, 60, FoolPathway.tag("thought", who));
         long until = sl.getGameTime() + (who instanceof Mob && FoolPathway.sequenceOf(you) <= 2 ? DAY : FoolPathway.grownTime(you, 4, TICKS));
         Thinking now = new Thinking(thought, you, who, until);

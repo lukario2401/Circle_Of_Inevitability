@@ -89,7 +89,7 @@ final class JamFate {
     }
 
     static void jams(LivingEntity you, LivingEntity target, FateFx.Jam jam) {
-        if (!(target.level() instanceof ServerLevel sl)) return;
+        if (!(target.level() instanceof ServerLevel sl) || FoolMatchups.cannotJam(you, target)) return;
         int ticks = FoolPathway.grownTime(you, 2, TICKS);
         List<Jammed> on = ON.computeIfAbsent(target.getUUID(), id -> new ArrayList<>());
         on.removeIf(one -> one.jam == jam);

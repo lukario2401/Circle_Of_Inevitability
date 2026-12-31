@@ -221,7 +221,7 @@ public final class FiveEyes {
     /** A blow at you, or at a friend of yours, by somebody with an eye closed: does it go past, or is it forgotten halfway? */
     static boolean goesPast(LivingEntity attacker, LivingEntity victim) {
         Mind mind = MINDS.get(attacker.getUUID());
-        if (mind == null || mind.shut < 1 || mind.by != victim && !Spells.isFriend(mind.by, victim)) return false;
+        if (mind == null || mind.shut < 1 || FoolMatchups.neverPast(attacker) || mind.by != victim && !Spells.isFriend(mind.by, victim)) return false;
         if (forgets(attacker)) return true;
         if (attacker.getRandom().nextFloat() >= MISS) return false;
         Lies.hitInstead(mind.by, attacker, victim);

@@ -202,6 +202,7 @@ final class FoolEvents {
         JamFate.wears(victim, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         if (attacker == null) return;
         GoUnseen.struck(attacker);
+        FoolMatchups.struck(victim, attacker, event.getSource(), amount);
         Acquaintances.fought(attacker, victim);
         Deck.hurt(victim, attacker, amount);
         ChangeThePlace.blow(attacker, victim);
@@ -229,7 +230,7 @@ final class FoolEvents {
     public static boolean onFoolDies(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide()) return false;
-        if (victim instanceof ServerPlayer player && (Figurines.heart(player, event.getSource()) || Figurines.getsUpAs(player))) return true;
+        if (victim instanceof ServerPlayer player && (Figurines.heart(player, event.getSource()) || Figurines.getsUpAs(player, event.getSource()))) return true;
         if (!Smile.billing && JamFate.endsWell(victim)) {
             victim.setHealth(Math.max(1, DeathSaves.healthBefore(victim, 1)));
             return true;
@@ -264,6 +265,8 @@ final class FoolEvents {
         GoUnseen.forget(victim);
         SomethingIsWrong.forget(victim);
         MakeAWish.forget(victim);
+        FoolMatchups.eaten(victim, event.getSource().getEntity() instanceof LivingEntity by ? by : null);
+        FoolDeeds.dies(victim, event.getSource().getEntity() instanceof LivingEntity by ? by : null, sl);
         if (victim instanceof ServerPlayer player) {
             TakeAFace.off(player, true);
             Bookmark.forget(player);
@@ -333,6 +336,7 @@ final class FoolEvents {
     @SubscribeEvent
     public static boolean onFoolThanks(PlayerInteractEvent.EntityInteractSpecific event) {
         if (!(event.getEntity() instanceof ServerPlayer you)) return false;
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getTarget() instanceof net.minecraft.world.entity.npc.villager.AbstractVillager) FoolDeeds.taken(you);
         if (event.getHand() == InteractionHand.MAIN_HAND && (Bookmark.touches(you, event.getTarget()) || TakeAFace.isYours(you, event.getTarget()) || CallItUp.touches(you, event.getTarget()))) return true;
         return GrantAWish.gives(you, event.getTarget(), event.getHand()) || Sentences.thanks(you, event.getTarget(), event.getHand());
     }
@@ -341,18 +345,26 @@ final class FoolEvents {
     public static boolean onFoolTouches(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer you)) return false;
         FalseThought.touches(you, event.getPos());
-        if (FalseThought.handsAreEmpty(you) || WipeTheFace.noHands(you)) return true;
+        if (FalseThought.handsAreEmpty(you) || WipeTheFace.noHands(you) || FoolAscension.handsAreEmpty(you)) return true;
         if (event.getHand() == InteractionHand.MAIN_HAND && event.getLevel().getBlockState(event.getPos()).is(net.minecraft.tags.BlockTags.BEDS) && TakeAFace.sleeps(you, event.getPos())) return true;
         SleightOfHand.opened(you, event.getPos());
         FoolMemory.opens(you, event.getPos());
         return event.getHand() == InteractionHand.MAIN_HAND && FoolPassives.lights(you, event.getPos(), event.getItemStack());
     }
 
+    /** They trade with a face that is not theirs. */
+    @SubscribeEvent
+    public static void onFoolTrades(net.minecraftforge.event.entity.player.TradeWithVillagerEvent event) { if (event.getEntity() instanceof ServerPlayer you) FoolDeeds.taken(you); }
+
+    /** A night in a bed of somebody whose face they wear. */
+    @SubscribeEvent
+    public static void onFoolWakes(net.minecraftforge.event.entity.player.PlayerWakeUpEvent event) { if (event.getEntity() instanceof ServerPlayer you && !event.wakeImmediately()) FoolDeeds.taken(you); }
+
     @SubscribeEvent
     public static void onFoolShutsAChest(net.minecraftforge.event.entity.player.PlayerContainerEvent.Close event) { if (event.getEntity() instanceof ServerPlayer you) FoolMemory.shuts(you); }
 
     @SubscribeEvent
-    public static boolean onFoolUses(PlayerInteractEvent.RightClickItem event) { return !event.getLevel().isClientSide() && (FalseThought.handsAreEmpty(event.getEntity()) || WipeTheFace.noHands(event.getEntity())); }
+    public static boolean onFoolUses(PlayerInteractEvent.RightClickItem event) { return !event.getLevel().isClientSide() && (FalseThought.handsAreEmpty(event.getEntity()) || WipeTheFace.noHands(event.getEntity()) || FoolAscension.handsAreEmpty(event.getEntity())); }
 
     @SubscribeEvent
     public static boolean onFoolPicksUp(EntityItemPickupEvent event) { return !event.getEntity().level().isClientSide() && HideAThing.hidesFrom(event.getEntity(), event.getItem()); }
@@ -363,6 +375,7 @@ final class FoolEvents {
         if (Puppets.is(event.getEntity())) Puppets.joins((Mob) event.getEntity());
         if (event.getEntity() instanceof Mob mob) CallItUp.joins(mob);
         Kingdom.joins(event.getEntity());
+        if (!event.loadedFromDisk() && event.getLevel() instanceof ServerLevel sl) FoolRituals.hatches(event.getEntity(), sl);
     }
 
     /** What is only there for five minutes is nothing once it is out of the hand. */
@@ -418,7 +431,10 @@ final class FoolEvents {
     public static boolean onFoolTravels(EntityTravelToDimensionEvent event) { return !event.getEntity().level().isClientSide() && Sentences.cannotLeave(event.getEntity()); }
 
     @SubscribeEvent(priority = Priority.LOWEST)
-    public static void onFoolPlaces(BlockEvent.EntityPlaceEvent event) { if (event.getLevel() instanceof ServerLevel sl && event.getEntity() instanceof LivingEntity by && Flames.burns(event.getPlacedBlock())) Flames.lit(by, sl, event.getPos()); }
+    public static void onFoolPlaces(BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel() instanceof ServerLevel sl && event.getEntity() instanceof LivingEntity by && Flames.burns(event.getPlacedBlock())) Flames.lit(by, sl, event.getPos());
+        if (event.getLevel() instanceof ServerLevel sl) FoolRituals.lays(event.getEntity(), sl, event.getPos());
+    }
 
     /** A blast tears a Lie, whoever believes it. */
     @SubscribeEvent
@@ -463,6 +479,7 @@ final class FoolEvents {
         FoolPassives.forget(who);
         FoolPermissions.forget(who);
         FoolForms.forget(player);
+        FoolDeeds.forget(who);
         TakeAFace.forget(player);
         NoFace.forget(player);
         Bookmark.forget(player);
@@ -523,6 +540,9 @@ final class FoolEvents {
         FoolPassives.stops();
         FoolPermissions.stops();
         FoolForms.stops();
+        FoolDeeds.stops();
+        FoolRituals.stops();
+        FoolAscension.stops();
         TakeAFace.stops();
         NoFace.stops();
         WipeTheFace.stops();

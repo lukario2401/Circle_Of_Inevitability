@@ -91,6 +91,7 @@ final class FoolPassives {
         Physique.keep(you, Attributes.MAX_HEALTH, GOD, god(sequence), AttributeModifier.Operation.ADD_VALUE, god(sequence) > 0);
         if (sequence <= 2) {
             GettingUp.second(you);
+            FoolDeeds.second(you);
             if (you.getHealth() < you.getMaxHealth()) Healing.apply(you, you.getMaxHealth() * grows(sequence));
         } else FoolHud.hideLives(you);
         if (sequence <= 4 && sequence > 2 && you.tickCount % 80 == 0 && !FoolForms.is(you) && Madness.get(you) > 0) Madness.reduce(you, 1);
@@ -145,7 +146,10 @@ final class FoolPassives {
             warns(you, watched.getEyePosition(), watched, 2, 10);
             return;
         }
-        if (blow != null) warns(you, blow.from(), blow.by(), sequence, Math.max(8, blow.ticks()));
+        if (blow != null) {
+            warns(you, blow.from(), blow.by(), sequence, Math.max(8, blow.ticks()));
+            FoolDeeds.warned(you);
+        }
         else if (sequence <= 8 && you.tickCount % 10 == 0 && you.onGround() && you.getKnownMovement().horizontalDistanceSqr() > .001 && ahead(you, sl)) FoolHud.danger(you, 12);
     }
 

@@ -1,0 +1,26 @@
+{
+  "pathway": "Fool",
+  "sequence": 5,
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 1
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 3
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 7
+    }
+  ]
+}

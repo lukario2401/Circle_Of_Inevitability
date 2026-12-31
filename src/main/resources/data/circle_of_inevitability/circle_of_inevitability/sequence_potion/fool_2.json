@@ -1,0 +1,22 @@
+{
+  "pathway": "Fool",
+  "sequence": 2,
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 3
+    }
+  ]
+}

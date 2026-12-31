@@ -76,7 +76,7 @@ final class AnotherTarget {
         if (one.other != null && one.other.isAlive() && one.other.level() == victim.level()) {
             turning = true;
             try {
-                FoolPathway.strikeFlat(victim, one.other, amount, FoolPathway.How.PLAIN);
+                FoolDeeds.instead(victim, one.other, amount, () -> FoolPathway.strikeFlat(victim, one.other, amount, FoolPathway.How.PLAIN));
             } finally {
                 turning = false;
             }

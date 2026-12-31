@@ -23,6 +23,7 @@
   "ritual_condition.circle_of_inevitability.weather.thunder": "A thunderstorm rages",
   "ritual_condition.circle_of_inevitability.present": "%s of %s are within %s blocks",
   "ritual_condition.circle_of_inevitability.offering": "Offer %s %s",
+  "ritual_condition.circle_of_inevitability.signed_long_ago": "Offer a book that you signed yourself at least %s Minecraft days ago and that nobody else has carried since",
   "ritual_condition.circle_of_inevitability.coordinates": "%s %s that you placed still stand, each %s blocks from the others",
   "ritual_condition.circle_of_inevitability.visited": "Since your last potion you have stood in: %s",
   "ritual_condition.circle_of_inevitability.legends": "%s books you signed lie on lecterns in %s, each %s blocks from the others",

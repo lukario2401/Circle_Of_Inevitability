@@ -61,6 +61,7 @@ final class Reveal {
         float damage = (FoolGrowth.REVEAL.floatAt(sequence) + FoolGrowth.REVEAL_EYE.floatAt(sequence) * shut) * Deck.next(you);
         FiveEyes.open(target, sequence == 0 ? 1 : FiveEyes.ALL);
         Smile.revealed(you, target);
+        FoolDeeds.reveals(you, sl, target);
         hits(you, target, damage, sequence);
         for (LivingEntity one : FoolPathway.foes(you, sl, target.position(), WATCH)) if (one != target) {
             if (sequence <= 4 && one.distanceTo(target) <= AROUND && FiveEyes.of(one, you) > 0) hits(you, one, damage / 2, sequence);

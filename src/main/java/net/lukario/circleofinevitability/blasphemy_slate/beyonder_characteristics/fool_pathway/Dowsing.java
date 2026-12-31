@@ -76,6 +76,7 @@ final class Dowsing {
             else NAME.open(player);
             return AbilityWheel.Result.FREE;
         }
+        FoolDeeds.asked(player);
         int ticks = FoolPathway.grownTime(player, 9, TICKS);
         RODS.put(player.getUUID(), new Rod(name, sl.getGameTime() + ticks, sl));
         FateFx.rod(Eyes.all(sl), player, ticks, FoolPathway.tag("rod", player));

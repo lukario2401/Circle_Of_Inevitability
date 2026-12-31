@@ -58,7 +58,11 @@ final class SkipTheMiddle {
         });
         skip("animal", (you, sl, sequence, one, block) -> {
             if (!(one instanceof AgeableMob young) || !young.isBaby()) return false;
-            done(sl, one.position().add(0, 1.4, 0), () -> young.setAge(0));
+            boolean whole = young.getAge() <= -23000;
+            done(sl, one.position().add(0, 1.4, 0), () -> {
+                young.setAge(0);
+                if (whole) FoolDeeds.fooled(you, "time");
+            });
             return true;
         });
         skip("cast", (you, sl, sequence, one, block) -> {
@@ -108,8 +112,13 @@ final class SkipTheMiddle {
         skip("field", (you, sl, sequence, one, block) -> {
             if (block == null) return false;
             List<BlockPos> grows = new ArrayList<>();
-            for (BlockPos pos : BlockPos.betweenClosed(block.offset(-(int) FIELD, -1, -(int) FIELD), block.offset((int) FIELD, 1, (int) FIELD))) if (sl.getBlockState(pos).getBlock() instanceof BonemealableBlock plant && !sl.getBlockState(pos).is(Blocks.GRASS_BLOCK) && plant.isValidBonemealTarget(sl, pos, sl.getBlockState(pos))) grows.add(pos.immutable());
+            boolean seeds = false;
+            for (BlockPos pos : BlockPos.betweenClosed(block.offset(-(int) FIELD, -1, -(int) FIELD), block.offset((int) FIELD, 1, (int) FIELD))) if (sl.getBlockState(pos).getBlock() instanceof BonemealableBlock plant && !sl.getBlockState(pos).is(Blocks.GRASS_BLOCK) && plant.isValidBonemealTarget(sl, pos, sl.getBlockState(pos))) {
+                grows.add(pos.immutable());
+                seeds |= plantAge(sl.getBlockState(pos)) == 0;
+            }
             if (grows.isEmpty()) return false;
+            if (seeds) FoolDeeds.fooled(you, "time");                                                     // from the seed to the harvest takes more than a day
             done(sl, Vec3.atCenterOf(block).add(0, 1, 0), () -> { for (BlockPos pos : grows) for (int n = 0; n < 12; n++) {
                 BlockState state = sl.getBlockState(pos);
                 if (!(state.getBlock() instanceof BonemealableBlock plant) || !plant.isValidBonemealTarget(sl, pos, state)) break;
@@ -126,6 +135,8 @@ final class SkipTheMiddle {
     }
 
     private SkipTheMiddle() {}
+
+    private static int plantAge(BlockState state) { return state.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop ? crop.getAge(state) : -1; }
 
     private static void skip(String id, Skip skip) { SKIPS.put(id, skip); }
 

@@ -134,7 +134,7 @@ final class TakeAFace {
     private static boolean asking;
 
     private static boolean looksLikeAFriend(LivingEntity caster, LivingEntity other) {
-        if (FoolPathway.isFool(caster, 6)) return false;                                                 // whoever is of this Pathway knows everybody
+        if (FoolPathway.isFool(caster, 6) || FoolMatchups.knowsYou(caster)) return false;                                                 // whoever is of this Pathway knows everybody
         if (asking || !Config.foolFacesFoolPlayers || other == caster || WEARS.isEmpty() || !WEARS.contains(other.getUUID()) || Provoked.within(caster, other, STRUCK) || caster.level().getServer() == null) return false;
         if (!(Guise.of(other) instanceof Guise.Look look) || !(look.person() instanceof UUID person) || !(caster.level().getServer().getPlayerList().getPlayer(person) instanceof ServerPlayer friend) || friend == caster || friend == other) return false;
         asking = true;                                                                                   // the friend may look like somebody else as well
@@ -382,7 +382,7 @@ final class TakeAFace {
 
     /** This creature lets you pass, for the face you wear. */
     static boolean passes(LivingEntity you, LivingEntity mob) {
-        if (WEARS.isEmpty() || !WEARS.contains(you.getUUID()) || Spells.isBoss(mob) || Provoked.within(mob, you, STRUCK) || mob.getType() == EntityTypes.WARDEN) return false;
+        if (WEARS.isEmpty() || !WEARS.contains(you.getUUID()) || Spells.isBoss(mob) || Provoked.within(mob, you, STRUCK) || mob.getType() == EntityTypes.WARDEN || FoolMatchups.knowsYou(mob)) return false;
         Guise.Look look = Guise.of(you);
         if (look == null) return false;
         int sequence = FoolPathway.sequenceOf(you);

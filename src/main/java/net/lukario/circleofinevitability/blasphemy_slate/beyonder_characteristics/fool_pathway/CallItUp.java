@@ -250,6 +250,14 @@ final class CallItUp {
         ALL.add(called);
         called.lie = Lies.of(you, mob, "called").lasts(ticks + 40).sound().free().put();
         HistoryFx.grayMark(Eyes.all(sl), mob, 110, called.tag());
+        ServerPlayer person = known.what() == What.FRIEND ? sl.getServer().getPlayerList().getPlayer(UUID.fromString(known.key())) : null;
+        LivingEntity other = FoolMatchups.slipsIn(you, mob, person, sl);
+        if (other instanceof ServerPlayer player) asked(player, called, sl, you.getDisplayName().copy().append(" has called up one of your people out of the past. Do you slip into it?"));
+        else if (other != null) {
+            taken(mob, other);
+            Spells.tell(you, Component.literal("Something stronger has slipped into it. It opens its eyes, and they are not its own."));
+            return;
+        }
         if (known.what() == What.FRIEND && you instanceof ServerPlayer player) asks(player, called, sl);
     }
 
@@ -263,6 +271,21 @@ final class CallItUp {
         Eyes.all(sl).clear(called.mob, called.tag());
         you.sendOverlayMessage(Component.literal(called.known.name() + " has never died"));
         return AbilityWheel.Result.FREE;
+    }
+
+    /** Somebody else has it now: Error has stolen it, or a stronger one of Darkness has slipped into it. */
+    static void taken(Mob mob, LivingEntity by) {
+        if (!(called(mob) instanceof Called called)) return;
+        int left = (int) Math.max(20, called.until - mob.level().getGameTime());
+        LivingEntity you = called.you;
+        over(called);
+        Marionette.forget(mob);
+        if (!Marionette.summon(mob, by, left)) {
+            mob.discard();
+            return;
+        }
+        if (Spells.isEnemy(by, you)) Marionette.send(mob, you);
+        Later.run((ServerLevel) mob.level(), left, () -> { if (mob.isAlive()) mob.discard(); });
     }
 
     /** It is only a creature now. */
@@ -288,9 +311,13 @@ final class CallItUp {
     private static void asks(ServerPlayer you, Called called, ServerLevel sl) {
         ServerPlayer friend = sl.getServer().getPlayerList().getPlayer(UUID.fromString(called.known.key()));
         if (friend == null || friend == you || friend.isAlive() && friend.level() == sl && friend.distanceTo(called.mob) < FAR) return;
+        asked(friend, called, sl, you.getDisplayName().copy().append(" has called you up out of the past. Do you slip into it?"));
+    }
+
+    private static void asked(ServerPlayer friend, Called called, ServerLevel sl, Component question) {
         Asked.of("fool_called_up", 600).option(FoolPathway.icon("call_friend"), "Yes", "You steer it, and your body waits where it is", one -> {
             if (one.isAlive() && called.mob.isAlive() && ALL.contains(called) && ThroughItsEyes.slips(one, sl, called.mob)) called.steers = one.getUUID();
-        }).option(FoolPathway.icon("go_unseen"), "No", "It fights without you", one -> {}).ask(friend, you.getDisplayName().copy().append(" has called you up out of the past. Do you slip into it?"));
+        }).option(FoolPathway.icon("go_unseen"), "No", "It fights without you", one -> {}).ask(friend, question);
     }
 
     static boolean steers(ServerPlayer who, LivingEntity mob) { return called(mob) instanceof Called called && who.getUUID().equals(called.steers); }
@@ -379,10 +406,13 @@ final class CallItUp {
         Later.run(sl, HistoryFx.GONE, mob::discard);
     }
 
-    /** Somebody has killed one of them. When it was you, and they believed it, that is something a Fool has to do once (thread: rituals and acting). */
+    /** Somebody has killed one of them. When it was you, and they believed it, that is something a Fool has to do once (FoolDeeds). */
     static void died(LivingEntity who, @Nullable LivingEntity killer) {
         if (!is(who) || !(called(who) instanceof Called called)) return;
-        if (called.known.what() == What.YOURSELF && killer != null && called.you instanceof ServerPlayer you && called.lie != null && called.lie.isTrueFor(killer)) Kept.of(you).putInt(SELF_KILLED, Kept.of(you).getIntOr(SELF_KILLED, 0) + 1);
+        if (called.known.what() == What.YOURSELF && killer != null && called.you instanceof ServerPlayer you && called.lie != null && called.lie.isTrueFor(killer)) {
+            Kept.of(you).putInt(SELF_KILLED, Kept.of(you).getIntOr(SELF_KILLED, 0) + 1);
+            FoolDeeds.fooled(you, "history");
+        }
         HistoryFx.goesBack(Eyes.all((ServerLevel) who.level()), who);
         over(called);
     }
