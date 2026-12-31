@@ -17,7 +17,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonGaze;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway.justiciarPathwayJudgment;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageEntropy;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayHistoricalVoid;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker.miracleInvokerHistoricalVoid;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedChains.chainedChains;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDemonHunting.twilightGiantDemonHunting;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentNightwatcher.servantOfConcealmentNightwatcher;
@@ -45,7 +45,7 @@ final class SKeyPressAbilitySixUsed {
         planeswalkerSecrets(player, level, serverLevel, false);
         justiciarPathwayJudgment(player,level,serverLevel,false);
         frenziedMageEntropy(player,level,serverLevel,false);
-        foolPathwayHistoricalVoid(player,level,serverLevel,false);
+        miracleInvokerHistoricalVoid(player,level,serverLevel,false);
         deathPathwayWings(player,level,serverLevel,false);
         redPriestPathwayGalvanization(player,level,serverLevel,false);
         demonessUnaging(player,level,serverLevel,false);

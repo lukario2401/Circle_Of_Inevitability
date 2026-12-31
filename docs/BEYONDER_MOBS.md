@@ -97,6 +97,14 @@ The abilities mobs have so far:
 | Door | Seal Away | 1 | like the player's | 35 s | its target has used an ability in the last 10 seconds: that one is gone for a while |
 | Door | Nine Planets | 1 | like the player's | 45 s | its target is within 20 blocks: nine of it for 10 seconds, 8 a second within 12 blocks. The real one's planet has the ring |
 | Door | Every Door is shut | 0 | 40 a blow | 35 s | its target is within 32 blocks: nine tenths of every blow stay outside. Five times it steps into a Door beside its target and strikes half a second later; there it takes half as much again |
+| Fool | Throw a Card | 9 | like the player's | 3.5 s | its target is within 16 blocks and in sight. It shows the card for 1.5 seconds first: read it |
+| Fool | Smile | 8 | like the player's | 20 s | it has less than 80% health: nothing hurts it for four seconds, then comes the bill |
+| Fool | Paper Figurine | 7 | like the player's | 25 s | it is not burning: the next blow hits paper, and fingers snap behind you. Set it on fire first |
+| Fool | Reveal | 7 | like the player's | 10 s | two of its target's eyes are closed. Stand still and think |
+| Fool | False Thought | 4 | like the player's | 25 s | one of its target's eyes is closed |
+| Fool | Jam Fate | 2 | like the player's | 35 s | its target is within 32 blocks and in sight: its hits are jammed |
+| Fool | No Way Out | 1 | like the player's | 70 s | its target is within 14 blocks. Stop running |
+| Fool | The Star | 0 | like the player's | 2 min | it has less than half of its health. One blow of a quarter of its health puts it out |
 | Darkness | Lights Out | 9 | like the player's | 10 s | a lamp burns within 5 blocks of its target |
 | Darkness | Black Crescent | 9 | like the player's | 2.5 s | its target is within 16 blocks and in sight. It flies straight |
 | Darkness | Crimson Cry | 8 | like the player's | 5 s | its target is within 16 blocks and in sight |

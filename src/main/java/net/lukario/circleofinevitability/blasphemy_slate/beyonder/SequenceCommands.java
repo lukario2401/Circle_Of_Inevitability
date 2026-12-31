@@ -33,9 +33,9 @@ public class SequenceCommands {
 
     /** The Pathway names exactly as the classes check them, each its Sequence 0 (what they were called before: PathwayNames). */
     public static final List<String> PATHWAYS = List.of(
-            "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
+            "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Miracle Invoker", "Frenzied Mage", "Ferry Man",
             "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay", "Servant Of Concealment",
-            "Tyrant", "Chained", "Duke Of Entropy", "Hermit", "Paragon", "Condenser", "Planeswalker", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor", "Patriarch", "Black Emperor", "Door", "Darkness");
+            "Tyrant", "Chained", "Duke Of Entropy", "Hermit", "Paragon", "Condenser", "Planeswalker", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor", "Patriarch", "Black Emperor", "Door", "Darkness", "Fool");
 
     /** A plain number, optionally followed by '%'. */
     private static final Pattern AMOUNT = Pattern.compile("(\\d+(?:\\.\\d+)?|\\.\\d+)\\s*(%?)");
@@ -144,14 +144,14 @@ public class SequenceCommands {
         all.stream().filter(one -> one.isAllowed() && Permissions.isOn(player, one)).max(java.util.Comparator.comparingDouble(one -> one.reach(player))).ifPresent(one -> one.show(player));
         AbilityList list = AbilityList.create("permissions").title("Your Permissions").hint("A click switches one on or off");
         for (Permissions.Permission one : all) {
-            boolean on = Permissions.isOn(player, one);
+            boolean on = Permissions.isSwitchedOn(player, one);
             list.row("ability_menus/" + one.pathway().toLowerCase(java.util.Locale.ROOT).replace(' ', '_') + "_pathway/permission_" + one.id(), one.title(),
                     !one.isAllowed() ? "off on this server" : on ? "on, within " + Math.round(one.reach(player)) + " blocks" : "off").description(one.text()).marked(on && one.isAllowed()).locked(!one.isAllowed());
         }
         list.onPick((you, picks) -> {
             if (picks.isEmpty()) return;
             Permissions.Permission one = all.get(picks.getFirst());
-            Permissions.turn(you, one, !Permissions.isOn(you, one));
+            Permissions.turn(you, one, !Permissions.isSwitchedOn(you, one));
             permissions(you);
         }).open(player);
         return all.size();

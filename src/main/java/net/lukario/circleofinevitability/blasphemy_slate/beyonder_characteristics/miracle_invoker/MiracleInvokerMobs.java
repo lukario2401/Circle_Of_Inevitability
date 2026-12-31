@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -17,12 +17,12 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Fool abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Miracle Invoker abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
  * Its keys are written for any caster (its caster a LivingEntity, its aim the caster's facing, its sneak form read
  * from isShiftKeyDown), so a mob runs the very key a player presses: MobSpells.key turns it to its target, crouches it
  * for the sneak form, and the key checks, pays (out of what the mob's cast covers) and goes off, stacks and echoes of
- * its past self included. FoolPathwayMobs.Events counts its juggle and projection down as a player's tick.
+ * its past self included. MiracleInvokerMobs.Events counts its juggle and projection down as a player's tick.
  *
  *   1  Paper Daggers (9), Wide Fan (9, sneak: close)
  *   2  Flaming Jump (8: to a target far off), Flame Control (8, sneak)
@@ -32,59 +32,59 @@ import net.minecraftforge.fml.common.Mod;
  *   6  Historical Void (4: a projection of its past self), Fog of History (4, sneak: when hurt)
  *   7  Grafting (3), Miracle (3, sneak)
  */
-public final class FoolPathwayMobs {
+public final class MiracleInvokerMobs {
 
-    private static final String P = FoolPathway.PATHWAY;
+    private static final String P = MiracleInvoker.PATHWAY;
 
-    private FoolPathwayMobs() {}
+    private MiracleInvokerMobs() {}
 
     /** MobAbilities calls this once. */
     public static void register() {
         // ---- key 1: Paper Daggers
-        key(1, false, null, FoolPathway.DAGGER_COST, 40, FoolPathway.DAGGER_RANGE, true, null,
-                FoolPathway::foolPathwayPaperDagger);
-        key(1, true, "Wide Fan", FoolPathway.DAGGER_COST, 80, FoolPathway.WIDE_FAN_RANGE, true, null,
-                FoolPathway::foolPathwayPaperDagger);
+        key(1, false, null, MiracleInvoker.DAGGER_COST, 40, MiracleInvoker.DAGGER_RANGE, true, null,
+                MiracleInvoker::miracleInvokerPaperDagger);
+        key(1, true, "Wide Fan", MiracleInvoker.DAGGER_COST, 80, MiracleInvoker.WIDE_FAN_RANGE, true, null,
+                MiracleInvoker::miracleInvokerPaperDagger);
 
         // ---- key 2: Flaming Jump / Flame Control
-        key(2, false, null, FoolPathway.FLAME_COST, 200, FoolPathway.JUMP_NEW_FLAME_RANGE, true,
-                (mob, target, sl) -> mob.distanceTo(target) > 8.0, FoolPathway::foolPathwayFlamingJump);
-        key(2, true, "Flame Control", FoolPathway.FLAME_COST, FoolPathway.FLAME_TICKS, FoolPathway.FLAME_RANGE, true,
-                null, FoolPathway::foolPathwayFlamingJump);
+        key(2, false, null, MiracleInvoker.FLAME_COST, 200, MiracleInvoker.JUMP_NEW_FLAME_RANGE, true,
+                (mob, target, sl) -> mob.distanceTo(target) > 8.0, MiracleInvoker::miracleInvokerFlamingJump);
+        key(2, true, "Flame Control", MiracleInvoker.FLAME_COST, MiracleInvoker.FLAME_TICKS, MiracleInvoker.FLAME_RANGE, true,
+                null, MiracleInvoker::miracleInvokerFlamingJump);
 
         // ---- key 3: Damage Transfer / Paper Figurine Substitute
-        key(3, false, null, FoolPathway.TRANSFER_COST, FoolPathway.TRANSFER_TICKS + 100, FoolPathway.TRANSFER_RANGE,
-                true, null, FoolPathway::foolPathwayDamageTransfer);
-        key(3, true, "Paper Figurine Substitute", FoolPathway.TRANSFER_COST, FoolPathway.SUBSTITUTE_TICKS + 100, 16.0,
-                false, (mob, target, sl) -> !Substitute.isArmed(mob), FoolPathway::foolPathwayDamageTransfer);
+        key(3, false, null, MiracleInvoker.TRANSFER_COST, MiracleInvoker.TRANSFER_TICKS + 100, MiracleInvoker.TRANSFER_RANGE,
+                true, null, MiracleInvoker::miracleInvokerDamageTransfer);
+        key(3, true, "Paper Figurine Substitute", MiracleInvoker.TRANSFER_COST, MiracleInvoker.SUBSTITUTE_TICKS + 100, 16.0,
+                false, (mob, target, sl) -> !Substitute.isArmed(mob), MiracleInvoker::miracleInvokerDamageTransfer);
 
         // ---- key 4: Air Cannon / Air Leap
-        key(4, false, null, FoolPathway.CANNON_COST, 100, FoolPathway.CANNON_RANGE, true,
-                (mob, target, sl) -> mob.distanceTo(target) > FoolPathway.CANNON_BLAST_RADIUS,
-                FoolPathway::foolPathwayAirCannon);
-        key(4, true, "Air Leap", FoolPathway.CANNON_COST, 200, FoolPathway.LEAP_BLAST_RADIUS, false, null,
-                FoolPathway::foolPathwayAirCannon);
+        key(4, false, null, MiracleInvoker.CANNON_COST, 100, MiracleInvoker.CANNON_RANGE, true,
+                (mob, target, sl) -> mob.distanceTo(target) > MiracleInvoker.CANNON_BLAST_RADIUS,
+                MiracleInvoker::miracleInvokerAirCannon);
+        key(4, true, "Air Leap", MiracleInvoker.CANNON_COST, 200, MiracleInvoker.LEAP_BLAST_RADIUS, false, null,
+                MiracleInvoker::miracleInvokerAirCannon);
 
         // ---- key 5: Spirit Body Threads / Thread Web
-        key(5, false, null, FoolPathway.THREADS_COST, FoolPathway.COUNTDOWN_SECONDS * 20 + 200, FoolPathway.THREADS_RANGE,
+        key(5, false, null, MiracleInvoker.THREADS_COST, MiracleInvoker.COUNTDOWN_SECONDS * 20 + 200, MiracleInvoker.THREADS_RANGE,
                 true, (mob, target, sl) -> !Countdown.isRunning(mob) && Marionette.of(mob).size() < BeyonderMobRules.MAX_SUMMONS,
-                FoolPathway::foolPathwayCountdown);
-        key(5, true, "Thread Web", FoolPathway.THREADS_COST, FoolPathway.COUNTDOWN_SECONDS * 20 + 200,
-                FoolPathway.WEB_RADIUS, false, (mob, target, sl) -> !Countdown.isRunning(mob),
-                FoolPathway::foolPathwayCountdown);
+                MiracleInvoker::miracleInvokerCountdown);
+        key(5, true, "Thread Web", MiracleInvoker.THREADS_COST, MiracleInvoker.COUNTDOWN_SECONDS * 20 + 200,
+                MiracleInvoker.WEB_RADIUS, false, (mob, target, sl) -> !Countdown.isRunning(mob),
+                MiracleInvoker::miracleInvokerCountdown);
 
         // ---- key 6: Historical Void / Fog of History
-        key(6, false, null, FoolPathway.HISTORY_COST, FoolPathway.PROJECTION_TICKS + 200, 16.0, false, null,
-                FoolPathway::foolPathwayHistoricalVoid);
-        key(6, true, "Fog of History", FoolPathway.HISTORY_COST, FoolPathway.FOG_TICKS + 400, 16.0, false,
+        key(6, false, null, MiracleInvoker.HISTORY_COST, MiracleInvoker.PROJECTION_TICKS + 200, 16.0, false, null,
+                MiracleInvoker::miracleInvokerHistoricalVoid);
+        key(6, true, "Fog of History", MiracleInvoker.HISTORY_COST, MiracleInvoker.FOG_TICKS + 400, 16.0, false,
                 (mob, target, sl) -> MobSpells.hurt(mob, 0.4f) && !Concealment.isHidden(mob),     // never to step back out
-                FoolPathway::foolPathwayHistoricalVoid);
+                MiracleInvoker::miracleInvokerHistoricalVoid);
 
         // ---- key 7: Grafting / Miracle
-        key(7, false, null, FoolPathway.GRAFT_COST, FoolPathway.GRAFT_TICKS + 200, FoolPathway.GRAFT_RANGE, true,
-                null, FoolPathway::foolPathwayGrafting);
-        key(7, true, "Miracle", FoolPathway.GRAFT_COST, FoolPathway.MIRACLE_TICKS, 16.0, false,
-                (mob, target, sl) -> MobSpells.hurt(mob, 0.5f), FoolPathway::foolPathwayGrafting);
+        key(7, false, null, MiracleInvoker.GRAFT_COST, MiracleInvoker.GRAFT_TICKS + 200, MiracleInvoker.GRAFT_RANGE, true,
+                null, MiracleInvoker::miracleInvokerGrafting);
+        key(7, true, "Miracle", MiracleInvoker.GRAFT_COST, MiracleInvoker.MIRACLE_TICKS, 16.0, false,
+                (mob, target, sl) -> MobSpells.hurt(mob, 0.5f), MiracleInvoker::miracleInvokerGrafting);
     }
 
     /** The player's key, run by the mob in one form. */
@@ -111,11 +111,11 @@ public final class FoolPathwayMobs {
 
         /** An Attendant mob: its juggle and its projection count down as a player's do. */
         @SubscribeEvent
-        public static void onFoolPathwayMobTick(LivingEvent.LivingTickEvent event) {
+        public static void onMiracleInvokerMobTick(LivingEvent.LivingTickEvent event) {
             if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel)) return;
             if (!P.equals(Beyonders.pathwayOf(mob))) return;
-            FoolPathway.countDown(mob.getPersistentData(), FoolPathway.JUGGLE_LEFT);
-            FoolPathway.countDown(mob.getPersistentData(), FoolPathway.PROJECTION_LEFT);
+            MiracleInvoker.countDown(mob.getPersistentData(), MiracleInvoker.JUGGLE_LEFT);
+            MiracleInvoker.countDown(mob.getPersistentData(), MiracleInvoker.PROJECTION_LEFT);
         }
     }
 }

@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.Chained.chainedRendingPounce;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness.demonessMirrorWorld;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayDamageTransfer;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker.miracleInvokerDamageTransfer;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway.redPriestPathwayFireRavens;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManShadowBinding;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonWings;
@@ -42,7 +42,7 @@ final class SKeyPressAbilityThreeUsed {
         wandererBuff(player,level,serverLevel,false);
 
         planeswalkerAstrology(player, level, serverLevel, false);
-        foolPathwayDamageTransfer(player,level,serverLevel,false);
+        miracleInvokerDamageTransfer(player,level,serverLevel,false);
         justiciarPathwayInterrogation(player,level,serverLevel,false);
         frenziedMageFrost(player,level,serverLevel,false);
         deathPathwaySerpent(player,level,serverLevel,false);
@@ -72,5 +72,6 @@ final class SKeyPressAbilityThreeUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorBriber(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeyThree(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyThree(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyThree(player, level, serverLevel, false);
     }
 }

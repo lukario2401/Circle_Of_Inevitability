@@ -6,7 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer;
@@ -60,7 +60,7 @@ public final class SlashFxCommand {
 
     /** The classes whose SlashFx constants the command knows. A new Pathway class goes here. */
     private static final List<Class<?>> SOURCES = List.of(
-            FoolPathway.class, JusticiarPathwayFx.class, Wanderer.class, PlaneswalkerFx.class,
+            MiracleInvoker.class, JusticiarPathwayFx.class, Wanderer.class, PlaneswalkerFx.class,
             Ferry_Man.class, FrenziedMage.class, ErrorPathway.class, RedPriestPathway.class);
 
     // =========================

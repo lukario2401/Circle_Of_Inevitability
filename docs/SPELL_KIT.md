@@ -627,7 +627,7 @@ for (int i = 0; i < 5; i++) {
 }
 ```
 
-**An exploding shell:** hit in `onHit`, splash in `onEnd` (see `airCannon` in `FoolPathway.java`).
+**An exploding shell:** hit in `onHit`, splash in `onEnd` (see `airCannon` in `MiracleInvoker.java`).
 
 **How it works.** The whole flight is worked out the moment it is fired: where the first block is and which enemies are on the path. The model is told to fly exactly that far and the hits are delivered with `Later.run` when it gets there. An enemy that moved more than about 2 blocks off the path by then is missed. A mob that walks *into* the path after the shot was fired is not hit, so keep shots fast (2 blocks per tick or more).
 
@@ -908,6 +908,8 @@ RAIN.bound(player, sl)                            // everybody it binds now
 ```
 
 WHO IS BOUND: hostile creatures, whatever hunts the holder, other Beyonders and players who are no friends; nobody of a stronger Sequence, nobody in creative, and not somebody who holds the same one at the same Sequence. A Permission does nothing by itself: ask it where the thing happens. `/beyonder permission` lists and switches it at once; its icon is `textures/gui/ability_menus/<pathway>_pathway/permission_<id>.png`. Used by the Door Pathway (`DoorPermissions`).
+
+TAKEN AWAY. `Permissions.takeAway(who, ticks)`: none of their Permissions works for so long, whatever they switch on (`isTakenAway`). `isSwitchedOn(who, permission)` is their own switch, taken away or not; `isOn` asks both. Used by the Fool's Lend a Concept.
 
 ## Passages: doorways that lead into each other
 
@@ -2334,6 +2336,8 @@ blast). Enchantments, wards and boons are left out. A player's own swing is neve
 
 Also new for whoever looks at many creatures often: `Intentions.begunBy(creature, sl)` (only what is under way already, cheap) and
 `Intentions.untilItStrikes(mob, target)` (ticks until its hands reach them). Used by The Fate Spindle (Fate Sensation, Danger Premonition).
+
+`HitForecast.addUnwarned(who -> ...)`, once in a static block: while it says true, nothing warns this one (the Fool: three eyes closed).
 
 ## Intentions
 
@@ -5178,6 +5182,7 @@ Taunt.brawl(mobs, 200, player.getRandom());    // each mob in the list goes afte
 
 `Taunt.isTaunted(entity)`, `targetOf(entity)` (who it must go after, or `null`), `ticksLeft(entity)`, `remove(mob)`.
 
+- `Taunt.addImmunity(who -> ...)`, once in a static block: whoever cannot be made to go after somebody.
 - **Only mobs.** A player has no AI to steer, so `apply` returns `false` for one (and for marionettes, and when the target is itself, dead or concealed). Pair it with something that works on players too when that matters: Provocation adds `Vulnerable` to whatever it hits.
 - While it lasts the mob turns down every other target, and it is pointed at its target again every `Taunt.REAIM_EVERY` ticks, also mobs that keep their target in a brain (piglins).
 - It ends early when the target dies, leaves the dimension or gets further away than `Taunt.GIVE_UP_DISTANCE` (48), or becomes a creative player.
@@ -5823,7 +5828,7 @@ The Hanged Man for the soul wisp on a kill (`HangedManCapture`).
 
 ## 7. Where each tool is used
 
-Every tool has a worked example in `FoolPathway.java`:
+Every tool has a worked example in `MiracleInvoker.java`:
 
 | Tool | Look at |
 |---|---|
@@ -5897,7 +5902,7 @@ Every tool has a worked example in `FoolPathway.java`:
 
 ## Tricks worth copying
 
-All in `FoolPathway.java`, with the method to look at in brackets.
+All in `MiracleInvoker.java`, with the method to look at in brackets.
 
 **Write a spell as a function of where it starts and how hard it hits** (`paperDaggers`, `airCannon`, `flameBurst`). Then the player can cast it and so can anything else: the Historical Void projection repeats them from its own hand at half power with one line each (`echo`). One thing to watch: a copy that repeats a *blast* should do it at once. A moment later it would only find what the first blast threw away.
 
@@ -8163,3 +8168,15 @@ Register each once, in a static block. They came with the Permissions of Darknes
 | `Likeness.addListener((mob, player) -> ...)` | Somebody makes an image of a player |
 | `Passages.addDelay(door -> 20)` | A passage carries nobody in its first ticks |
 | `ErrorPathway.addTheftListener((thief, from) -> ...)` | An ability has been stolen |
+
+## FiveEyes and Lies: who is fooled
+
+Two rules of the [Fool](pathways/fool_pathway/FOOL.md) that anything else may use, a sealed artifact for instance.
+
+```java
+FiveEyes.fallsFor(fool, victim, "my_trick");   // one eye closes, once in 3 seconds for the same trick
+FiveEyes.shut(fool, victim, 2);                // two close at once
+FiveEyes.of(victim)      FiveEyes.stares(victim)      FiveEyes.open(victim, 1)
+Lies.of(fool, level, spot, "my_lie")           // something false in the world; whoever believes it makes it true
+        .whenTrue(...).every(...).put();
+```

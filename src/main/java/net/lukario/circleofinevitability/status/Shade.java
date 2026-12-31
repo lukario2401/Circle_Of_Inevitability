@@ -43,7 +43,7 @@ public final class Shade {
     private static final Map<String, Integer> PATHWAYS = Map.of(
             "Sun", DEVOUT, "Twilight Giant", DEVOUT, "Justiciar", 30,
             "Hanged Man", CORRUPTED, "Profane Presbyter", CORRUPTED, "Chained", CORRUPTED, "Abyss", CORRUPTED,
-            "Fool", 60, "Chaos Mist", 90);
+            "Fool", 60, "Miracle Invoker", 60, "Chaos Mist", 90);
 
     private static final String KEY = "circle_of_inevitability_shade";
     private static final List<ToIntFunction<LivingEntity>> RULES = new ArrayList<>();

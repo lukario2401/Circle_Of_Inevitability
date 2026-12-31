@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.combat;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
@@ -40,7 +40,7 @@ public final class MeleeCombos {
         register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.COMBO);
         register(WheelOfFortunePathwayPowers.MELEE_COMBO);
         register(JusticiarPathway.MELEE_COMBO);
-        register(FoolPathway.MELEE_COMBO);
+        register(MiracleInvoker.MELEE_COMBO);
         register(Wanderer.MELEE_COMBO);
         register(FrenziedMage.MELEE_COMBO);
         register(Ferry_Man.MELEE_COMBO);

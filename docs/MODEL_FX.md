@@ -730,7 +730,7 @@ Useful for other Pathways as they are: black water that stands on a body at five
 
 ### Fool (new): models, displays, sounds
 
-475 models, 358 icons and 278 sounds for the new Fool pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/fool_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/fool_pathway/MODELS.md) (every single model, and how to add one). `/foolpathwayfx` shows them in game.
+475 models, 358 icons and 278 sounds for the new Fool pathway ([its abilities](pathways/fool_pathway/FOOL.md)), and one ready display for each thing it does: [EFFECTS.md](pathways/fool_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/fool_pathway/MODELS.md) (every single model, and how to add one). `/foolpathwayfx` shows them in game.
 
 Useful for other Pathways as they are: the 22 tarot cards, each with its own scene (`CardsFx.comesTrue`), a face that runs like wax and becomes another one (`FacesFx.changes`), somebody who is only smooth skin (`FacesFx.noFace`), a whole place that becomes a sea, a stage or a library (`FacesFx.placeChanges`), a train, a whale or a piano out of nowhere (`MysteriesFx.struck`), a curtain round a place (`KingdomFx.curtain`), thick gray fog (`HistoryFx.fogAndFrost`), a thread or a seam between any two things (`ThreadsFx.thread`, `GraftFx.tied`), confetti (`FoolingFx.confettiFalls`).
 

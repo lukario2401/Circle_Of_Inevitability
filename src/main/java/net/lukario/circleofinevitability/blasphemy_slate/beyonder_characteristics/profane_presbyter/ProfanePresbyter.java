@@ -701,7 +701,8 @@ public class ProfanePresbyter {
             case "Planeswalker" -> 0xB09DB4FF;                        // starlight (docs/pathways/PLANESWALKER.md)
             case "Error" -> 0xB052E3C4;
             case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/JUSTICIAR.md)
-            case "Fool" -> 0xB09CFFE6;
+            case "Fool" -> 0xB0C9A227;                        // an old tarot card (fool_pathway/FoolPathway)
+            case "Miracle Invoker" -> 0xB09CFFE6;
             case "Frenzied Mage" -> 0xB0FF7A3A;
             case DukeOfEntropy.PATHWAY -> 0xB0E0B04A;
             case "Ferry Man" -> 0xB0E8E4D0;

@@ -48,7 +48,7 @@ public final class BeyonderMobGameTests {
         for (String pathway : SequenceCommands.PATHWAYS) {
             h.assertTrue(PathwayNames.current(pathway).equals(pathway), pathway + " is a current name");
         }
-        h.assertTrue(PathwayNames.slug("Fool").equals("attendant_of_mysteries") && PathwayNames.slug("Ferry Man").equals("ferry_man"), "Slugs");
+        h.assertTrue(PathwayNames.slug("Miracle Invoker").equals("attendant_of_mysteries") && PathwayNames.slug("Fool").equals("fool_pathway") && PathwayNames.slug("Ferry Man").equals("ferry_man"), "Slugs");
         h.assertTrue(PathwayNames.migrateId("key/Key Of Stars/1/false").equals("key/Planeswalker/1/false")
                 && PathwayNames.migrateId("Observer|5\nTruth|3").equals("Sublunary Eye|5\nChaos Mist|3")
                 && PathwayNames.migrateId("wheel/truth_ambition/x").equals("wheel/truth_ambition/x"), "Ids");
@@ -64,7 +64,7 @@ public final class BeyonderMobGameTests {
         saved.put("inner", inner);
         h.assertTrue(PathwayNames.migrate(saved) && !PathwayNames.migrate(saved), "Changed once, then never again");
         CompoundTag now = saved.getCompoundOrEmpty("inner");
-        h.assertTrue(now.getStringOr("pathway", "").equals("Fool") && now.getIntOr("key/Tyrant/2/true", 0) == 40, "Texts and keys: " + saved);
+        h.assertTrue(now.getStringOr("pathway", "").equals("Miracle Invoker") && now.getIntOr("key/Tyrant/2/true", 0) == 40, "Texts and keys: " + saved);
 
         // the few hours when Second Law was the name of today's Left Hand Of Decay
         CompoundTag early = new CompoundTag();
@@ -127,6 +127,12 @@ public final class BeyonderMobGameTests {
                 && PathwayNames.current("Key Of Stars").equals("Planeswalker"), "The pictures stay with the old one");
         h.assertTrue(PathwayNames.fromItem("Door", 0).equals("Planeswalker") && PathwayNames.fromItem("Door", 1).equals("Planeswalker")
                 && PathwayNames.fromItem("Door", PathwayNames.ITEM_NAMES).equals("Door"), "Items from before and after");
+        // and Fool of today's Miracle Invoker until 2026-12-31
+        CompoundTag fool = new CompoundTag();
+        fool.putString("pathway", "Fool");
+        fool.putInt("key/Fool/2/false", 7);
+        h.assertTrue(PathwayNames.handOver("Fool", fool) && fool.getStringOr("pathway", "").equals("Miracle Invoker") && fool.getIntOr("key/Miracle Invoker/2/false", 0) == 7, "The old Fool: " + fool);
+        h.assertTrue(PathwayNames.fromItem("Fool", 3).equals("Miracle Invoker") && PathwayNames.fromItem("Fool", PathwayNames.ITEM_NAMES).equals("Fool"), "Items of the old Fool");
         // and Darkness of today's Servant Of Concealment until 2026-12-30
         CompoundTag dark = new CompoundTag();
         dark.putString("pathway", "Darkness");

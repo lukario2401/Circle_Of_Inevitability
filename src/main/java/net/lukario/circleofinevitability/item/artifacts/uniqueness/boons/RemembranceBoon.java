@@ -20,6 +20,9 @@ public final class RemembranceBoon implements UniquenessBoon {
 
     public int seconds() { return seconds; }
 
+    /** Whose moments this one keeps. */
+    private static final java.util.Set<java.util.UUID> KEEPS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @Override
     public Component describe() {
         return Component.literal(line);
@@ -27,11 +30,12 @@ public final class RemembranceBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
+        KEEPS.add(w.player().getUUID());
         Rewind.remember(w.player(), seconds);
     }
 
     @Override
     public void idle(Wielder w) {
-        Rewind.forget(w.player());
+        if (KEEPS.remove(w.player().getUUID())) Rewind.forget(w.player());                  // others remember moments too
     }
 }

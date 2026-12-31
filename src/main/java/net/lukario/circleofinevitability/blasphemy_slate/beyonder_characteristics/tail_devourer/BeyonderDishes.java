@@ -167,8 +167,10 @@ final class BeyonderDishes {
         course("Wanderer", good("wanderer", "Space is a little shorter for you: you reach half a block further.").attribute(Attributes.BLOCK_INTERACTION_RANGE, 0.5, Operation.ADD_VALUE)
                 .attribute(Attributes.ENTITY_INTERACTION_RANGE, 0.5, Operation.ADD_VALUE), slower("wanderer"));
         course("Error", LIGHT_FINGERS, dearer("error", "Nobody trusts your hands. Villagers charge you 5% more."));
-        course("Fool", good("fool", "One shot in eight goes right past you.").attacked((one, event, strength) -> event.getSource().is(DamageTypeTags.IS_PROJECTILE) && one.getRandom().nextInt(MISSES_ONE_IN) == 0),
+        course("Fool", good("fool", "You do 8% more to whoever is looking somewhere else.").strikes((one, event, strength) -> { if (event.getEntity().getLookAngle().dot(one.position().subtract(event.getEntity().position())) < 0) less(event, -0.08f); }),
                 oneHeartFewer("fool"));
+        course("Miracle Invoker", good("miracle_invoker", "One shot in eight goes right past you.").attacked((one, event, strength) -> event.getSource().is(DamageTypeTags.IS_PROJECTILE) && one.getRandom().nextInt(MISSES_ONE_IN) == 0),
+                oneHeartFewer("miracle_invoker"));
         course("Frenzied Mage", good("frenzied_mage", "Under half your health your blows do 10% more.").strikes((one, event, strength) -> { if (one.getHealth() < one.getMaxHealth() / 2) less(event, -0.1f); }),
                 healsLess("frenzied_mage"));
         course("Ferry Man", CARRIED_ON, slower("ferry_man"));

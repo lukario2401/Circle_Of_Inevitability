@@ -57,6 +57,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   HitForecast.add((kind, source, victim, sl) -> source instanceof MyMeteor ? 40 : -1);
  *
  * STRIKE is a mob that hunts them and is close enough to reach them in that time, in sight or not. A player's swing is never foretold.
+ * Somebody who gets no warning at all any more (a mind that does not know what is dangerous):
+ *   HitForecast.addUnwarned(one -> isFooled(one));
+ *
  * Friends never count, nor whoever cannot attack now (a root on ATTACK). It only looks. Server side.
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -106,6 +109,11 @@ public final class HitForecast {
 
     private HitForecast() {}
 
+    /** Once, in a static block: while it says true, nothing warns this one. */
+    public static void addUnwarned(java.util.function.Predicate<LivingEntity> rule) { UNWARNED.add(rule); }
+
+    private static final List<java.util.function.Predicate<LivingEntity>> UNWARNED = new ArrayList<>();
+
     /** Once, in a static block: asked before the built-in guesses, the newest rule first. */
     public static void add(Rule rule) {
         RULES.addFirst(rule);
@@ -118,6 +126,7 @@ public final class HitForecast {
     /** Everything about to hit 'who' within 'range' blocks and so many ticks, the soonest first. */
     public static List<Blow> coming(LivingEntity who, ServerLevel sl, double range, int ticks) {
         List<Blow> found = new ArrayList<>();
+        for (var rule : UNWARNED) if (rule.test(who)) return found;
         Set<Entity> seen = new HashSet<>();
         for (Threats.Threat threat : Threats.incoming(who, sl, range, Math.max(ticks, THREATS_LOOK))) {
             if (threat.source() instanceof Projectile shot) found.add(blow(Kind.SHOT, shot, shot.position(), threat.ticks(), who, sl));

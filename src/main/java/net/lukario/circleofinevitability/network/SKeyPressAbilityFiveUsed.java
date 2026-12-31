@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedWraith.chainedWraith;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness.demonessPlague;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayCountdown;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker.miracleInvokerCountdown;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway.redPriestPathwayCull;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManGrazing;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonLunarBattlefield;
@@ -43,7 +43,7 @@ final class SKeyPressAbilityFiveUsed {
         wandererTransport(player,level,serverLevel, false);
 
         planeswalkerTravel(player, level, serverLevel, false);
-        foolPathwayCountdown(player,level,serverLevel, false);
+        miracleInvokerCountdown(player,level,serverLevel, false);
         justiciarPathwayDecree(player,level,serverLevel, false);
         frenziedMageMeteor(player,level,serverLevel,false);
         deathPathwaySpikes(player,level,serverLevel,false);

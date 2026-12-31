@@ -454,7 +454,7 @@ final class PrimogenitorNatures {
     private static final class Mind extends Nature {
         Mind() {
             super("mind", "Mind", 0xF2F2F2, CRY, "nothing can hold, silence or frighten you.",
-                    source -> source.is(DamageTypes.SONIC_BOOM), "Visionary", "Everlasting", "Fool", "Abyss");
+                    source -> source.is(DamageTypes.SONIC_BOOM), "Visionary", "Everlasting", "Fool", "Miracle Invoker", "Abyss");
         }
 
         /** What is an immunity stands in setUp. The rest does not last a moment. */

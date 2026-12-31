@@ -65,7 +65,7 @@ public final class Samples {
             pathway("relapse", "Demoness"),
             pathway("grave_call", "Death"),
             pathway("stolen_vigour", "Error"),
-            pathway("puppet_limbs", "Fool"),
+            pathway("puppet_limbs", "Miracle Invoker"),
             pathway("ill_luck", "Wheel Of Fortune"),
             pathway("storm_in_the_lungs", "Tyrant"));
 

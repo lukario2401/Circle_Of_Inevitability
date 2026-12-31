@@ -14,7 +14,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.MoonMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMageMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvokerMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.planeswalker.PlaneswalkerMobs;
@@ -57,13 +57,14 @@ public final class MobAbilities {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolMobs.register();
         WandererMobs.register();
         ErrorPathwayMobs.register();
         RedPriestPathwayMobs.register();
         ProfanePresbyterMobs.register();
         MoonMobs.register();
         FrenziedMageMobs.register();
-        FoolPathwayMobs.register();
+        MiracleInvokerMobs.register();
         DemonessMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.SunMobs.register();

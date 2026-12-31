@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -56,7 +56,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Fool: the Seer pathway of Lord of the Mysteries. Each key is one step up the pathway,
+ * Miracle Invoker, called Fool until 2026-12-31 (the Fool of today is in fool_pathway/): the Seer pathway of Lord of the Mysteries. Each key is one step up the pathway,
  * and every ability has a normal cast and a sneak cast:
  *
  *   1 Paper Daggers        (Clown)            a fan of paper daggers; keep throwing and more follow        | sneak: a wide fan at close range
@@ -76,9 +76,9 @@ import java.util.UUID;
  * Nothing here breaks blocks or lights real fire. The numbers for every ability are right below;
  * the 3D models are in models/model_fx/ (see docs/MODEL_FX.md).
  */
-public class FoolPathway {
+public class MiracleInvoker {
 
-    static final String PATHWAY = "Fool";
+    static final String PATHWAY = "Miracle Invoker";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -306,7 +306,7 @@ public class FoolPathway {
     static final List<SpiritFlame> FLAMES = new ArrayList<>();
 
     // =========================
-    // Melee combo (hitting mobs as Fool), registered in combat/MeleeCombos:
+    // Melee combo (hitting mobs as Miracle Invoker), registered in combat/MeleeCombos:
     // 1 = ring sweeping around you, 2 = tilted ring around you, 3 = ground spiral around you OR crystal X on the target
     // =========================
     static final int COMBO_HEAD = 0xF2F4F2C9;   // cream front
@@ -339,15 +339,15 @@ public class FoolPathway {
     static final ParticleFx COMBO_STAR_WHITE = COMBO_STAR.color(0xFFFFFFFF).fadeOut();
 
     public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway(PATHWAY)
-            .step(FoolPathway::comboRing)
-            .step(FoolPathway::comboTiltedRing)
-            .randomStep(FoolPathway::comboGroundSpiral, FoolPathway::comboCrystalCross);
+            .step(MiracleInvoker::comboRing)
+            .step(MiracleInvoker::comboTiltedRing)
+            .randomStep(MiracleInvoker::comboGroundSpiral, MiracleInvoker::comboCrystalCross);
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public static class FoolPathwayEvents {
+    public static class MiracleInvokerEvents {
 
         @SubscribeEvent
-        public static void onFoolPathwayTick(TickEvent.PlayerTickEvent.Post event) {
+        public static void onMiracleInvokerTick(TickEvent.PlayerTickEvent.Post event) {
             Player player = event.player();
             if (!(player.level() instanceof ServerLevel)) return;
 
@@ -367,20 +367,20 @@ public class FoolPathway {
 
         // pictures on screen don't survive relogging/respawning, so redraw them from the saved stack count
         @SubscribeEvent
-        public static void onFoolPathwayLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        public static void onMiracleInvokerLogin(PlayerEvent.PlayerLoggedInEvent event) {
             refreshStackImages(event.getEntity());
             // the figure of the projection is not shown again after logging in, so the projection ends too
             event.getEntity().getPersistentData().remove(PROJECTION_LEFT);
         }
 
         @SubscribeEvent
-        public static void onFoolPathwayRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        public static void onMiracleInvokerRespawn(PlayerEvent.PlayerRespawnEvent event) {
             refreshStackImages(event.getEntity());
         }
 
         // conjured flames are not saved: a world that closes takes its flames with it
         @SubscribeEvent
-        public static void onFoolPathwayLevelUnload(LevelEvent.Unload event) {
+        public static void onMiracleInvokerLevelUnload(LevelEvent.Unload event) {
             if (!(event.getLevel() instanceof ServerLevel)) return;     // (the players' side unloads its own copy too)
             FLAMES.removeIf(flame -> flame.level() == event.getLevel());
         }
@@ -389,7 +389,7 @@ public class FoolPathway {
     // =========================
     // Ability 1 - Paper Daggers
     // =========================
-    public static void foolPathwayPaperDagger(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerPaperDagger(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 9)) return;
         if (!Spells.paySpirituality(player, DAGGER_COST)) return;
         stepOutOfTheFog(player);
@@ -461,7 +461,7 @@ public class FoolPathway {
     // =========================
     // Ability 2 - Flaming Jump
     // =========================
-    public static void foolPathwayFlamingJump(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerFlamingJump(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 8)) return;
 
         if (player.isShiftKeyDown()) {
@@ -618,7 +618,7 @@ public class FoolPathway {
     // =========================
     // Ability 3 - Damage Transfer
     // =========================
-    public static void foolPathwayDamageTransfer(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerDamageTransfer(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 7)) return;
 
         if (player.isShiftKeyDown()) {
@@ -666,7 +666,7 @@ public class FoolPathway {
 
     // Sneak: the next hit within SUBSTITUTE_TICKS lands on a paper figurine instead of you (see figurineEscape).
     private static void readySubstitute(LivingEntity player, ServerLevel sl) {
-        Substitute.arm(player, SUBSTITUTE_TICKS, 1, FoolPathway::figurineEscape);
+        Substitute.arm(player, SUBSTITUTE_TICKS, 1, MiracleInvoker::figurineEscape);
 
         // a figurine folds itself in front of you and slips into your sleeve
         ModelFx folded = PAPER_FIGURINE.scale(0.3f).lifetime(18).fade(0, 6)
@@ -757,7 +757,7 @@ public class FoolPathway {
     // =========================
     // Ability 4 - Air Cannon
     // =========================
-    public static void foolPathwayAirCannon(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerAirCannon(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 6)) return;
         if (!Spells.paySpirituality(player, CANNON_COST)) return;
         stepOutOfTheFog(player);
@@ -850,7 +850,7 @@ public class FoolPathway {
     // =========================
     // Ability 5 - Spirit Body Threads
     // =========================
-    public static void foolPathwayCountdown(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerCountdown(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 5)) return;
         if (Countdown.isRunning(player)) return; // already counting
 
@@ -997,7 +997,7 @@ public class FoolPathway {
     // =========================
     // Ability 6 - Historical Void
     // =========================
-    public static void foolPathwayHistoricalVoid(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerHistoricalVoid(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 4)) return;
 
         if (player.isShiftKeyDown()) {
@@ -1086,7 +1086,7 @@ public class FoolPathway {
     // =========================
     // Ability 7 - Grafting
     // =========================
-    public static void foolPathwayGrafting(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void miracleInvokerGrafting(LivingEntity player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, 3)) return;
         if (!Spells.paySpirituality(player, GRAFT_COST)) return;
         stepOutOfTheFog(player);
@@ -1178,7 +1178,7 @@ public class FoolPathway {
     private static void miracle(LivingEntity player, ServerLevel sl) {
         player.setHealth(player.getMaxHealth());
         Spells.cleanse(player);
-        DeathWard.arm(player, MIRACLE_TICKS, MIRACLE_HEALTH, FoolPathway::miracleReturn);
+        DeathWard.arm(player, MIRACLE_TICKS, MIRACLE_HEALTH, MiracleInvoker::miracleReturn);
 
         // The Fool's card turns over your head, then sinks into you.
         ModelFx card = FOOL_CARD.scale(1.4f).lifetime(50).fade(0, 6).tag("aom_miracle")

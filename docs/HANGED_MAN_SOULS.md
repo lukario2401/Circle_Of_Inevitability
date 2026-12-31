@@ -46,7 +46,7 @@ or 7. Abilities a Pathway keeps to itself (marked own Pathway only in PathwayAbi
 | Wanderer | Dash (8), Buff (7), Seal (7), Transport (7), Cosmic Plague (3) |
 | Error | Marauder Theft (9), Observation and Decryption (9), Thought and Deceit (8) |
 | Justiciar | Halt (9), Jurisdiction (8), Interrogation (7), Verdict (6), Decree (6), Punishment (5) |
-| Fool | Paper Dagger (9), Flaming Jump (8), Damage Transfer (7), Air Cannon (6), Spirit Body Threads (5), Historical Void (4), Grafting (3) |
+| Miracle Invoker (the old Fool) | Paper Dagger (9), Flaming Jump (8), Damage Transfer (7), Air Cannon (6), Spirit Body Threads (5), Historical Void (4), Grafting (3) |
 | Frenzied Mage | Spear (9), Flame (8), Frost (7), Hammer (6), Meteor (5), Entropy (4), Abolition (3) |
 | Ferry Man | Root (9), Door (8), Serpent (7), Spear Skull (7), Spikes (6), Wings (5), Wraiths (4) |
 | Red Priest | Hunt (9), Pyromancy (7), Conspiracy (6), Iron and Blood (4), War (3), Weather (2), Conquest (1) |

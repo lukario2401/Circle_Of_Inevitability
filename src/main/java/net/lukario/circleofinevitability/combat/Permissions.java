@@ -39,6 +39,8 @@ import java.util.function.IntToDoubleFunction;
  * allowed(...) is the server's own switch: hand it a config value.
  *
  * creatures(): Beyonder mobs hold this one as well. Players always do.
+ *
+ *   Permissions.takeAway(holder, 600)       // for 30 seconds none of theirs works, whatever they switch on (a stone has it: the Fool's Lend a Concept)
  */
 public final class Permissions {
 
@@ -184,7 +186,22 @@ public final class Permissions {
         return off;
     }
 
-    public static boolean isOn(LivingEntity who, Permission one) { return !(who instanceof Player player) || !off(player, false).getBooleanOr(one.pathway + "/" + one.id, false); }
+    private static final java.util.Map<java.util.UUID, Long> TAKEN = new java.util.HashMap<>();
+
+    /** None of this one's Permissions works for so many ticks. Not saved. */
+    public static void takeAway(LivingEntity who, int ticks) { TAKEN.merge(who.getUUID(), who.level().getGameTime() + ticks, Math::max); }
+
+    public static boolean isTakenAway(LivingEntity who) {
+        if (TAKEN.isEmpty() || !(TAKEN.get(who.getUUID()) instanceof Long until)) return false;
+        if (until > who.level().getGameTime()) return true;
+        TAKEN.remove(who.getUUID());
+        return false;
+    }
+
+    public static boolean isOn(LivingEntity who, Permission one) { return !isTakenAway(who) && isSwitchedOn(who, one); }
+
+    /** Their own switch, whether or not somebody has taken it from them for now. */
+    public static boolean isSwitchedOn(LivingEntity who, Permission one) { return !(who instanceof Player player) || !off(player, false).getBooleanOr(one.pathway + "/" + one.id, false); }
 
     public static void turn(Player player, Permission one, boolean on) {
         CompoundTag off = off(player, true);

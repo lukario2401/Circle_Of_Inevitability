@@ -1,0 +1,28 @@
+{
+  "values": [
+    "minecraft:warden",
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+    "minecraft:wolf",
+    "minecraft:polar_bear",
+    "minecraft:ravager",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:bee",
+    "minecraft:bat",
+    "minecraft:slime",
+    "minecraft:magma_cube",
+    "minecraft:phantom",
+    "minecraft:fox",
+    "minecraft:panda",
+    "minecraft:goat",
+    "minecraft:llama",
+    "minecraft:trader_llama",
+    "minecraft:dolphin",
+    "minecraft:axolotl",
+    "minecraft:guardian",
+    "minecraft:elder_guardian"
+  ]
+}

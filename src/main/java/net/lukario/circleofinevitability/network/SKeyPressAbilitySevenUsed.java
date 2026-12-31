@@ -18,7 +18,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonMoonWheel;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayOrder.justiciarPathwayOrder;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageAbolition;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayGrafting;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker.miracleInvokerGrafting;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantTwilight.twilightGiantTwilight;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.servant_of_concealment.ServantOfConcealmentDarkness.servantOfConcealmentDarkness;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropySovereign.dukeOfEntropySovereign;
@@ -55,7 +55,7 @@ final class SKeyPressAbilitySevenUsed {
         PlaneswalkerReplication.use(player);
         justiciarPathwayOrder(player,level,serverLevel,false);
         frenziedMageAbolition(player,level,serverLevel,false);
-        foolPathwayGrafting(player,level,serverLevel,false);
+        miracleInvokerGrafting(player,level,serverLevel,false);
         deathPathwayWraiths(player,level,serverLevel,false);
         redPriestPathwayFogOfWar(player,level,serverLevel,false);
         demonessCatastrophe(player,level,serverLevel,false);

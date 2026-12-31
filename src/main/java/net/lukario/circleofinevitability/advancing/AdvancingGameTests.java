@@ -190,7 +190,7 @@ public final class AdvancingGameTests {
     }
 
     private static void acting(GameTestHelper h) {
-        h.assertTrue(Acting.rulesOf(h.getLevel(), "Fool").size() == 2 && Acting.rulesOf(h.getLevel(), "Everlasting").isEmpty(), "Rules by Pathway");
+        h.assertTrue(Acting.rulesOf(h.getLevel(), "Miracle Invoker").size() == 2 && Acting.rulesOf(h.getLevel(), "Everlasting").isEmpty(), "Rules by Pathway");
         ServerPlayer p = player(h, "none", 9, 0);
         var stat = Stats.CUSTOM.get(Stats.FISH_CAUGHT);
         var rule = new Acting.Rule("fish", stat, 2, 10, 60, List.of());

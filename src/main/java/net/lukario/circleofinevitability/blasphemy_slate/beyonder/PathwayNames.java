@@ -18,14 +18,14 @@ import java.util.stream.Collectors;
  * Every Pathway is named after its Sequence 0 ("Fool"). Until 2026-12-23 they were named after their Sequence 1
  * ("Attendant Of Mysteries"), and the files, icons, sounds and classes still are: this table joins the two.
  *
- *   PathwayNames.slug("Fool")                              // "attendant_of_mysteries": its folders and icon names
- *   PathwayNames.current("Attendant Of Mysteries")         // "Fool"; a name that was never changed comes back as it is
+ *   PathwayNames.slug("Miracle Invoker")                              // "attendant_of_mysteries": its folders and icon names
+ *   PathwayNames.current("Attendant Of Mysteries")         // "Miracle Invoker"; a name that was never changed comes back as it is
  *   PathwayNames.migrateId("key/Attendant Of Mysteries/1/false")   // "key/Fool/1/false"
  *   PathwayNames.migrate(tag)                              // the same for everything saved in a tag
  *
  * A name can also go on to another Pathway: HANDED_OVER, for "Black Emperor", which was today's Duke Of Entropy until
  * 2026-12-29, and "Door", which was today's Planeswalker until the same day, and "Darkness", which was today's Servant Of Concealment until
- * 2026-12-30. While no Pathway in SequenceCommands.PATHWAYS has the name, it still means the old one everywhere. Once
+ * 2026-12-30, and "Fool", which was today's Miracle Invoker until 2026-12-31. While no Pathway in SequenceCommands.PATHWAYS has the name, it still means the old one everywhere. Once
  * one does, only what was saved before the handover does (PathwayNameUpdates and the version on items know which).
  *
  * To rename a Pathway: change its name in SequenceCommands.PATHWAYS and wherever it is written, and add one line to
@@ -45,7 +45,7 @@ public final class PathwayNames {
             new Renamed("Omniscient Eye", "White Tower"),
             new Renamed("Worm Of Time", "Error"),
             new Renamed("Hand Of Order", "Justiciar"),
-            new Renamed("Attendant Of Mysteries", "Fool"),
+            new Renamed("Attendant Of Mysteries", "Miracle Invoker"),
             new Renamed("Conqueror", "Red Priest"),
             new Renamed("Apocalypse", "Demoness"),
             new Renamed("Beauty Goddess", "Moon"),
@@ -98,7 +98,7 @@ public final class PathwayNames {
     }
 
     /** Written on items that keep a Pathway's name (Beyonder Characteristics, stored abilities). One more for each handover that touches items. */
-    public static final int ITEM_NAMES = 3;
+    public static final int ITEM_NAMES = 4;
 
     /** Second Law: for a few hours on 2026-12-23 it was today's Left Hand Of Decay. */
     static final List<HandedOver> HANDED_OVER = List.of(
@@ -108,10 +108,12 @@ public final class PathwayNames {
             new HandedOver("coi_door_handed_over", "Door", "Planeswalker", 2, Map.of("beyonder_dish_door", "beyonder_dish_planeswalker",
                     "beyonder_dish_door_after", "beyonder_dish_planeswalker_after")),
             new HandedOver("coi_darkness_handed_over", "Darkness", "Servant Of Concealment", 3, Map.of("beyonder_dish_darkness", "beyonder_dish_servant_of_concealment",
-                    "beyonder_dish_darkness_after", "beyonder_dish_servant_of_concealment_after")));
+                    "beyonder_dish_darkness_after", "beyonder_dish_servant_of_concealment_after")),
+            new HandedOver("coi_fool_handed_over", "Fool", "Miracle Invoker", 4, Map.of("beyonder_dish_fool", "beyonder_dish_miracle_invoker",
+                    "beyonder_dish_fool_after", "beyonder_dish_miracle_invoker_after")));
 
-    /** A Pathway whose pictures are not in a folder of its own name: "door" is taken by the Key With No Door, "darkness" is the name of an effect. */
-    private static final Map<String, String> OWN_SLUGS = Map.of("Door", "door_pathway", "Darkness", "darkness_pathway");
+    /** A Pathway whose pictures are not in a folder of its own name: "door" is taken by the Key With No Door, "darkness" is the name of an effect, "fool" is the Fool's Mask. */
+    private static final Map<String, String> OWN_SLUGS = Map.of("Door", "door_pathway", "Darkness", "darkness_pathway", "Fool", "fool_pathway");
 
     static {
         for (Renamed one : RENAMED) {
@@ -130,7 +132,7 @@ public final class PathwayNames {
         return freeNames(NOW.getOrDefault(name, name));
     }
 
-    /** What its textures, icons and wheel ids are called: "attendant_of_mysteries" for "Fool". */
+    /** What its textures, icons and wheel ids are called: "attendant_of_mysteries" for "Miracle Invoker". */
     public static String slug(String pathway) {
         String slug = SLUGS.get(pathway);
         return slug != null ? slug : plainSlug(pathway);

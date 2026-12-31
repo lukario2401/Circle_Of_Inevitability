@@ -31,7 +31,8 @@ public class PathwayHudIcon {
         ICONS.put("Visionary", icon("author"));
         ICONS.put("Sun", icon("white_angel"));
         ICONS.put("White Tower", icon("omniscient_eye"));
-        ICONS.put("Fool", icon("attendant_of_mysteries"));
+        ICONS.put("Miracle Invoker", icon("attendant_of_mysteries"));
+        ICONS.put("Fool", icon("fool_pathway"));               // docs/pathways/fool_pathway/FOOL.md
         ICONS.put("Moon", icon("beauty_goddess"));            // shows once the Pathway exists (docs/pathways/MOON.md)
         ICONS.put("Left Hand Of Decay", icon("god_of_decay"));
         ICONS.put("Twilight Giant", icon("hand_of_god"));                  // shows once the Pathway exists (docs/pathways/TWILIGHT_GIANT.md)

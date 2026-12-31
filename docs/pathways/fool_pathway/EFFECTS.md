@@ -1,11 +1,11 @@
 # The effects of the new Fool pathway
 
-Everything the new Fool pathway (the design is "Fool pathway design.pdf") shows and plays, made before its abilities: for each thing it does there is one ready call with its models, its dust and its sounds. This page says **what to call and at which tick to act**. Nothing here moves, hurts, holds or hides anybody: that is the ability's part.
+Everything the new Fool pathway (the design is "Fool pathway design.pdf") shows and plays, made before its abilities (those are in [FOOL.md](FOOL.md)): for each thing it does there is one ready call with its models, its dust and its sounds. This page says **what to call and at which tick to act**. Nothing here moves, hurts, holds or hides anybody: that is the ability's part.
 
 - **See them in game** (cheats on): `/foolpathwayfx smile` for one, `/foolpathwayfx key5` for a key, `/foolpathwayfx all`, `/foolpathwayfx stop`. TAB lists the names; the groups are `eyes`, `screen`, `key1` to `key7`, `forms`, `authorities`. Stand in the open with a creature before you.
 - **Copy a call from the preview**: every display is one line in `FoolFxPreview`, and that line shows how it is meant to be called, in which order, and at which tick what follows.
 - **Code**: `blasphemy_slate/beyonder_characteristics/fool_pathway/`. **Single models**: [MODELS.md](MODELS.md). **Tests**: `./gradlew runGameTestServer -PonlyTests=fool_pathway_*`.
-- **Names**: everything new is called `fool_pathway`. The folder `fool` belongs to the Fool's Mask, a sealed artifact, and the older Fool pathway keeps its models in `attendant_of_mysteries`.
+- **Names**: everything new is called `fool_pathway`. The folder `fool` belongs to the Fool's Mask, a sealed artifact, and the older Fool pathway, now Miracle Invoker, keeps its models in `attendant_of_mysteries`.
 
 ## How to use them
 

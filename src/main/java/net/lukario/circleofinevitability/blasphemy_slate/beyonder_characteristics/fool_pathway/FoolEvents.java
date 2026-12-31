@@ -1,0 +1,352 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.DeathSaves;
+import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Provoked;
+import net.lukario.circleofinevitability.combat.Rewind;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraftforge.common.util.Result;
+import net.minecraftforge.event.ServerChatEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.VanillaGameEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.jspecify.annotations.Nullable;
+
+/** Everything of the Fool Pathway that listens to the world. */
+@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+final class FoolEvents {
+
+    private FoolEvents() {}
+
+    // ---------- time ----------
+
+    @SubscribeEvent
+    public static void onFoolServerTick(TickEvent.ServerTickEvent.Post event) {
+        var server = event.server();
+        long time = server.getTickCount();
+        FiveEyes.tick(server);
+        Lies.tick(server);
+        JamFate.tick(server, time);
+        SevenLights.tick(time);
+        Sentences.tick(server);
+        Smile.tick();
+        HideAThing.tick(time);
+        FalseThought.tick(server, time);
+        ControlFlames.tick(time);
+        LendAConcept.tick(time);
+        if (time % 200 != 0) return;
+        long now = server.overworld().getGameTime();
+        Deck.sweep(now);
+        DamageTransfer.sweep(now);
+    }
+
+    @SubscribeEvent
+    public static void onFoolPlayerTick(TickEvent.PlayerTickEvent.Post event) {
+        if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+        SleightOfHand.tick(player, player.tickCount);
+        if (!FoolPathway.isFool(player, 9)) {
+            if (player.tickCount % 20 == 0) FoolPassives.left(player);
+            return;
+        }
+        int time = player.tickCount;
+        FoolPassives.tick(player, sl);
+        SpiritVision.tick(player, sl, time);
+        Dowsing.tick(player, sl, time);
+        Dreams.tick(player, sl, time);
+        SpiritWalk.tick(player, sl, time);
+        PaperDaggers.tick(player, sl);
+        Somersault.tick(player);
+        Figurines.tick(player, time);
+        FlamingJump.tick(player, sl, time);
+        if (time % 20 == 0 && FoolPathway.isFool(player, 0)) Rewind.remember(player, 10);
+    }
+
+    // ---------- a blow ----------
+
+    private static @Nullable LivingEntity by(DamageSource source, LivingEntity victim) { return source.getEntity() instanceof LivingEntity one && one != victim ? one : null; }
+
+    /** Does it reach them at all? */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onFoolAttacked(LivingAttackEvent event) {
+        LivingEntity victim = event.getEntity(), attacker = by(event.getSource(), victim);
+        if (victim.level().isClientSide() || Smile.billing || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if (event.getSource().is(DamageTypeTags.IS_FIRE) && (FlamingJump.unburnt(victim) || ControlFlames.spares(victim, event.getSource()))) return true;
+        if (Coin.trapless(victim, event.getSource())) return true;
+        if (attacker == null) return false;
+        FiveEyes.deed(attacker);
+        if (Somersault.turns(victim) || Reveal.bows(victim)) return true;
+        if (Sentences.friendly(attacker, victim) || SevenLights.stops(attacker, victim) || JamFate.misses(attacker, victim)) return true;
+        if (HideAThing.touched(attacker, victim)) return true;
+        if (AnotherTarget.hitsAnother(attacker, victim, event.getAmount())) return true;
+        if (Lies.is(victim) != null) Lies.struck(victim, attacker);
+        return FiveEyes.goesPast(attacker, victim);
+    }
+
+    /** How hard is it? */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onFoolHurt(LivingHurtEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || event.getAmount() <= 0 || Smile.billing) return;
+        LivingEntity attacker = by(event.getSource(), victim);
+        float amount = event.getAmount();
+        if (attacker != null) {
+            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker);
+            if (SevenLights.leaden(attacker)) amount *= .5f;
+        }
+        amount *= LendAConcept.takes(victim, event.getSource().getEntity());
+        if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) amount = DamageTransfer.before(victim, amount);
+        if (attacker != null && FoolPathway.striker == attacker) amount = Math.min(amount, FoolPathway.most(attacker, victim));
+        event.setAmount(amount);
+    }
+
+    /** What would land, before it does: a Smile laughs at it, and paper takes it. */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static boolean onFoolSaved(LivingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || event.getAmount() <= 0) return false;
+        return Smile.takes(victim, event.getSource(), event.getAmount()) || Figurines.takes(victim, event.getSource(), event.getAmount()) || FoolMobs.takes(victim, event.getSource());
+    }
+
+    /** What has really arrived. */
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onFoolDamaged(LivingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || event.getAmount() <= 0) return;
+        float amount = event.getAmount();
+        LivingEntity attacker = by(event.getSource(), victim);
+        FiveEyes.struck(victim, attacker);
+        Dreams.struck(victim);
+        TheStar.struck(victim, amount);
+        DamageTransfer.wounded(victim, event.getSource().getEntity(), amount);
+        JamFate.wears(victim, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        if (attacker == null) return;
+        Deck.hurt(victim, attacker, amount);
+        JamFate.wears(attacker, EquipmentSlot.MAINHAND);
+        if (FoolPathway.striker != attacker) return;
+        FoolPathway.landed = amount;
+        if (FoolPathway.blamed != null && victim instanceof Mob mob) blames(mob, attacker, FoolPathway.blamed);
+    }
+
+    /** Somebody else has done it: whoever was struck turns on them, or on nobody. */
+    private static void blames(Mob mob, LivingEntity you, LivingEntity other) {
+        LivingEntity had = mob.getTarget();
+        Later.run((ServerLevel) mob.level(), 1, () -> {
+            if (!mob.isAlive()) return;
+            if (mob.getLastHurtByMob() == you) mob.setLastHurtByMob(other == mob ? null : other);
+            Provoked.forgive(mob, you);
+            if (had != you && mob.getTarget() == you) mob.setTarget(null);
+            if (other != mob) mob.setTarget(other);
+        });
+    }
+
+    // ---------- death ----------
+
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onFoolDies(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide()) return false;
+        if (victim instanceof ServerPlayer player && (Figurines.heart(player, event.getSource()) || Figurines.getsUpAs(player))) return true;
+        if (!Smile.billing && JamFate.endsWell(victim)) {
+            victim.setHealth(Math.max(1, DeathSaves.healthBefore(victim, 1)));
+            return true;
+        }
+        return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onFoolDrops(LivingDropsEvent event) {
+        LivingEntity died = event.getEntity();
+        if (!(died.level() instanceof ServerLevel sl)) return;
+        ItemStack more = JamFate.worthIt(died, sl);
+        if (!more.isEmpty()) event.getDrops().add(new ItemEntity(sl, died.getX(), died.getY() + .5, died.getZ(), more));
+        event.getDrops().removeIf(drop -> SleightOfHand.isLent(drop.getItem()));
+    }
+
+    // ---------- whom creatures want ----------
+
+    @SubscribeEvent
+    public static boolean onFoolSought(LivingChangeTargetEvent event) {
+        LivingEntity mob = event.getEntity(), target = event.getNewTarget();
+        if (target == null || mob.level().isClientSide()) return false;
+        return Coin.peaceful(target, mob) || HideAThing.forgotten(target) || Sentences.friendly(mob, target);
+    }
+
+    // ---------- hands ----------
+
+    @SubscribeEvent(priority = Priority.HIGHEST)
+    public static void onFoolSays(ServerChatEvent event) { Sentences.typed(event.getPlayer(), event.getRawText()); }
+
+    @SubscribeEvent
+    public static boolean onFoolThanks(PlayerInteractEvent.EntityInteractSpecific event) { return event.getEntity() instanceof ServerPlayer you && Sentences.thanks(you, event.getTarget(), event.getHand()); }
+
+    @SubscribeEvent
+    public static boolean onFoolTouches(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer you)) return false;
+        FalseThought.touches(you, event.getPos());
+        if (FalseThought.handsAreEmpty(you)) return true;
+        SleightOfHand.opened(you, event.getPos());
+        return event.getHand() == InteractionHand.MAIN_HAND && FoolPassives.lights(you, event.getPos(), event.getItemStack());
+    }
+
+    @SubscribeEvent
+    public static boolean onFoolUses(PlayerInteractEvent.RightClickItem event) { return !event.getLevel().isClientSide() && FalseThought.handsAreEmpty(event.getEntity()); }
+
+    @SubscribeEvent
+    public static boolean onFoolPicksUp(EntityItemPickupEvent event) { return !event.getEntity().level().isClientSide() && HideAThing.hidesFrom(event.getEntity(), event.getItem()); }
+
+    /** What is only there for five minutes is nothing once it is out of the hand. */
+    @SubscribeEvent
+    public static boolean onFoolTosses(EntityJoinLevelEvent event) { return event.getEntity() instanceof ItemEntity item && !event.getLevel().isClientSide() && SleightOfHand.isLent(item.getItem()); }
+
+    @SubscribeEvent
+    public static void onFoolBegins(LivingEntityUseItemEvent.Start event) {
+        LivingEntity who = event.getEntity();
+        if (who.level().isClientSide()) return;
+        FiveEyes.deed(who);
+        if (FoolTheWorld.ownTime(who) && event.getItem().has(DataComponents.CONSUMABLE)) event.setDuration(1);               // what you begin is finished at once
+    }
+
+    @SubscribeEvent
+    public static void onFoolGoesOn(LivingEntityUseItemEvent.Tick event) {
+        if (!event.getEntity().level().isClientSide()) event.setDuration(FoolTheWorld.ownTime(event.getEntity()) && event.getDuration() > 1000 ? event.getDuration() - 20 : FoolPassives.uses(event.getEntity(), event.getDuration()));
+    }
+
+    @SubscribeEvent
+    public static void onFoolDigs(PlayerEvent.BreakSpeed event) { if (FoolTheWorld.ownTime(event.getEntity())) event.setNewSpeed(event.getNewSpeed() * 100); }
+
+    @SubscribeEvent
+    public static void onFoolDrinks(MobEffectEvent.Applicable event) {
+        if (!event.getEntity().level().isClientSide() && LendAConcept.dry(event.getEntity())) event.setResult(Result.DENY);
+    }
+
+    // ---------- feet, fire and the world ----------
+
+    @SubscribeEvent
+    public static boolean onFoolFalls(LivingFallEvent event) {
+        LivingEntity who = event.getEntity();
+        if (who.level().isClientSide()) return false;
+        if (LendAConcept.falls(who)) event.setDamageMultiplier(event.getDamageMultiplier() * 2);
+        if (!(who instanceof ServerPlayer) || !FoolPathway.isFool(who, 8)) return false;
+        double safe = FoolPassives.falls(FoolPathway.sequenceOf(who));
+        if (event.getDistance() <= safe + 1) return true;
+        event.setDistance((float) (event.getDistance() - safe));
+        return false;
+    }
+
+    @SubscribeEvent
+    public static boolean onFoolSteps(VanillaGameEvent event) { return event.getCause() instanceof LivingEntity who && (event.getVanillaEvent() == GameEvent.STEP.value() || event.getVanillaEvent() == GameEvent.HIT_GROUND.value()) && FoolPassives.silent(who); }
+
+    @SubscribeEvent
+    public static boolean onFoolTravels(EntityTravelToDimensionEvent event) { return !event.getEntity().level().isClientSide() && Sentences.cannotLeave(event.getEntity()); }
+
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onFoolPlaces(BlockEvent.EntityPlaceEvent event) { if (event.getLevel() instanceof ServerLevel sl && event.getEntity() instanceof LivingEntity by && Flames.burns(event.getPlacedBlock())) Flames.lit(by, sl, event.getPos()); }
+
+    /** A blast tears a Lie, whoever believes it. */
+    @SubscribeEvent
+    public static void onFoolBlast(ExplosionEvent.Detonate event) { if (event.getLevel() instanceof ServerLevel sl) Lies.tearAround(sl, event.getExplosion().center(), 5); }
+
+    // ---------- the end ----------
+
+    @SubscribeEvent
+    public static void onFoolLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var who = player.getUUID();
+        SpiritWalk.left(player);
+        HideAThing.forget(player);
+        FiveEyes.forget(player);
+        for (Lies.Lie lie : Lies.of(player)) lie.end();
+        Deck.forget(who);
+        SpiritVision.forget(who);
+        Coin.forget(who);
+        Dowsing.forget(who);
+        Dreams.forget(who);
+        JamFate.forget(who);
+        SevenLights.forget(who);
+        Sentences.forget(who);
+        Smile.forget(who);
+        Somersault.forget(who);
+        Figurines.forget(who);
+        FalseThought.forget(who);
+        FoolTheWorld.forget(who);
+        DamageTransfer.forget(who);
+        FlamingJump.forget(who);
+        ControlFlames.forget(who);
+        SleightOfHand.forget(who);
+        AnotherTarget.forget(who);
+        LendAConcept.forget(who);
+        TheStar.forget(who);
+        FoolPassives.forget(who);
+        FoolPathway.forget(who);
+    }
+
+    /** Before anything is saved: what was hidden is there again. */
+    @SubscribeEvent
+    public static void onFoolStopping(ServerStoppingEvent event) {
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) SpiritWalk.left(player);
+        HideAThing.stops();
+        SleightOfHand.stops();
+    }
+
+    @SubscribeEvent
+    public static void onFoolStopped(ServerStoppedEvent event) {
+        FiveEyes.stops();
+        Lies.stops();
+        Deck.stops();
+        SpiritVision.stops();
+        Coin.stops();
+        Dowsing.stops();
+        Dreams.stops();
+        JamFate.stops();
+        SpiritWalk.stops();
+        SevenLights.stops();
+        Sentences.stops();
+        PaperDaggers.stops();
+        Smile.stops();
+        Somersault.stops();
+        Figurines.stops();
+        Reveal.stops();
+        FalseThought.stops();
+        FoolTheWorld.stops();
+        DamageTransfer.stops();
+        Flames.stops();
+        FlamingJump.stops();
+        ControlFlames.stops();
+        AnotherTarget.stops();
+        LendAConcept.stops();
+        TheStar.stops();
+        FoolPassives.stops();
+    }
+}

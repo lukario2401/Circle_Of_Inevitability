@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedZombie.chainedZombie;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness.demonessSilkWeaver;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayAirCannon;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker.miracleInvokerAirCannon;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway.redPriestPathwayFlameTransformation;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManFleshBomb;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonPotions;
@@ -43,7 +43,7 @@ final class SKeyPressAbilityFourUsed {
         wandererSeal(player,level,serverLevel,false);
 
         planeswalkerRecord(player, level, serverLevel, false);
-        foolPathwayAirCannon(player,level,serverLevel,false);
+        miracleInvokerAirCannon(player,level,serverLevel,false);
         frenziedMageHammer(player,level,serverLevel,false);
         justiciarPathwayVerdict(player,level,serverLevel,false);
         deathPathwaySpearSkull(player,level,serverLevel,false);

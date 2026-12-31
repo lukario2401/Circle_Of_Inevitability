@@ -90,7 +90,7 @@ Some things no statistic counts. A rule can name a `deed` instead of a `statisti
 | `new_door`, `act_seen`, `image_struck`, `ball_found`, `blow_avoided`, `new_page`, `not_found`, `enemy_hidden`, `scene_brought` | said by the abilities of the [Door](pathways/door_pathway/DOOR.md#becoming-stronger) |
 | `sunrise_seen`, `poem_heard`, `dream_told`, `laid_to_rest`, `friend_soothed`, `new_spirit`, `new_strong_spirit`, `village_watched`, `ran_away`, `stood_still`, `nobody_saw_you`, `searched_in_vain`, `beyonder_mishap` | said by [Darkness](pathways/darkness_pathway/DARKNESS.md#becoming-stronger) |
 
-Rules exist for Fool, Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
+Rules exist for Miracle Invoker (not yet for the new Fool), Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
 
 ### In code
 

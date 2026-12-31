@@ -1,0 +1,53 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway;
+
+import net.lukario.circleofinevitability.menu.AbilityGuide;
+import net.lukario.circleofinevitability.menu.AbilityGuide.Card;
+import net.lukario.circleofinevitability.menu.AbilityWheel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.PASSIVE;
+import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.SNEAK_WHEEL;
+
+/** The Fool Pathway's field guide (/beyonder opens it). Entries of the keys, how they grow, the cards, dreams, pictures, thoughts and ideas show by themselves. A new passive is one line in guide(). */
+public final class FoolGuide {
+
+    private record Key(String name, int slot, AbilityWheel wheel) {}
+
+    private FoolGuide() {}
+
+    public static AbilityGuide guide() {
+        List<Card> cards = new ArrayList<>();
+        cards.add(card("Fooling somebody", "Five Eyes", "fool_time", "Whoever falls for you closes an eye: 1 a quarter of their blows misses, 2 they lose what they were doing, 3 your direct attacks do a quarter more, 4 every fourth thing they begin comes to nothing, 5 they stare for three seconds, and every Lie near them is true.",
+                "Thinking opens them again: standing still for three seconds, or a friend who strikes them. Beasts have three, machines one. The same trick works once in 30 seconds.", 8));
+        cards.add(card("Fooling somebody", "Lies", "illusion", "What you paint, fold or leave behind is a Lie. Whoever strikes it, flees from it or steps aside believes it, closes an eye, and for them it is true.",
+                "A blast tears it, whoever believes it. " + FoolGrowth.GROWTH.all("lies"), 8));
+        for (Key key : List.of(new Key("Destiny and the Spirit World", 1, FoolPathway.DESTINY_KEY), new Key("Fooling", 2, FoolPathway.FOOLING_KEY), new Key("Grafting", 3, FoolPathway.GRAFTING_KEY)))
+            for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, FoolPathway.DOES.getOrDefault(entry.key(), ""), FoolGrowth.GROWTH.all(entry.key())));
+        for (CardsFx.Card one : CardsFx.Card.values()) cards.add(card("The tarot deck", one.title, "card_" + one.id, Deck.says(one), "", 9));
+        for (Coin.Question one : Coin.QUESTIONS.values()) cards.add(card("Questions for the coin", one.words(), one.icon(), one.turn() == null ? "The coin only answers." : "From Sequence 6 on you can turn the coin over, and the answer changes.", "", one.from()));
+        for (Dreams.Dream one : Dreams.DREAMS.values()) cards.add(card("Dreams", one.name(), "dream_" + one.id(), one.does(), "", 9));
+        for (FateFx.Jam one : FateFx.Jam.values()) cards.add(card("Jam Fate", one.title, "jam_" + one.id, JamFate.SAYS.get(one), "", 2));
+        for (FateFx.Light one : FateFx.Light.values()) cards.add(card("The Seven Lights", one.title, "light_" + one.id, SevenLights.SAYS.get(one), "", 0));
+        for (FateFx.Sentence one : FateFx.Sentence.values()) cards.add(card("Speak the Future", one.words, "say_" + one.id, Sentences.SAYS.get(one), "You can also type it in the chat.", 0));
+        for (FoolingFx.Picture one : FoolingFx.Picture.values()) cards.add(card("Illusion", one.title, "paint_" + one.id, Painting.PAINTS.get(one).says(), "", one.from));
+        for (FoolingFx.Thought one : FoolingFx.Thought.values()) cards.add(card("False Thought", one.words, "thought_" + one.id, "A creature: " + FalseThought.THOUGHTS.get(one).creature(), "A player: " + FalseThought.THOUGHTS.get(one).player(), 4));
+        for (AirBullet.Strength one : AirBullet.STRENGTHS) cards.add(card("Air Bullet", one.name(), "air_bullet", one.says(), "", 5));
+        for (ControlFlames.Way one : ControlFlames.WAYS.values()) cards.add(card("Control Flames", one.name(), one.icon(), one.says(), "", one.from()));
+        for (SleightOfHand.Trick one : SleightOfHand.TRICKS.values()) cards.add(card("Sleight of Hand", one.name(), one.icon(), one.says(), "", one.from()));
+        for (GraftFx.Idea one : GraftFx.Idea.values()) cards.add(card("Ideas you can lend", one.title, "idea_" + one.id, LendAConcept.SAYS.get(one), "", 1));
+        passive(cards, 9, "feeling_for_danger", "Feeling for danger", "Half a second before something hits you, the edge of your screen turns yellow on that side.", "feeling_for_danger");
+        passive(cards, 9, "a_spark", "A spark between two fingers", "Touch a candle or a campfire with an empty hand, and it burns. Paper in your hand burns where you put it.", "a_spark");
+        passive(cards, 8, "acrobat", "Acrobat", "Two more hearts, a quarter faster on your feet, and you fall 8 blocks without a scratch.", "acrobat");
+        passive(cards, 8, "a_face_that_says_nothing", "A face that says nothing", "Nobody can read you: no health, no mood, no Sequence, no thoughts. Only somebody of Sequence 0 can.", "a_face_that_says_nothing");
+        passive(cards, 7, "the_air_pipe", "The air pipe", "You breathe under water, down to 5 blocks deep.", "the_air_pipe");
+        passive(cards, 7, "soft_bones", "Soft bones", "Webs, ropes, chains and cages hold you half as long.", "soft_bones");
+        passive(cards, 7, "quick_hands", "Quick hands", "You strike, draw, load and eat a quarter faster, and when you sneak nothing hears your steps.", "quick_hands");
+        return new AbilityGuide(FoolPathway.PATHWAY, cards);
+    }
+
+    private static void passive(List<Card> cards, int sequence, String icon, String name, String does, String grows) { cards.add(card("Passives", name, icon, does, FoolGrowth.GROWTH.all(grows), sequence)); }
+
+    private static Card card(String section, String name, String icon, String summary, String details, int sequence) { return new Card(section, name, FoolPathway.icon(icon), summary, details, sequence, 0, 0, PASSIVE, 0, 0); }
+}

@@ -53,7 +53,12 @@ public final class Taunt {
     private static final String TARGET = "Target";
     private static final String UNTIL = "Until";
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> IMMUNE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private Taunt() {}
+
+    /** Once, in a static block: while it says true for somebody, nothing taunts them. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> immune) { IMMUNE.add(immune); }
 
     // =========================
     // API
@@ -67,6 +72,7 @@ public final class Taunt {
         if (victim.level().isClientSide() || ticks <= 0 || at == null || at == victim) return false;
         if (!(victim instanceof Mob mob) || !mob.isAlive() || Marionette.isMarionette(mob)) return false;
         if (!at.isAlive() || at.level() != mob.level() || Concealment.isHidden(at)) return false;
+        for (var immune : IMMUNE) if (immune.test(mob)) return false;
 
         CompoundTag tag = new CompoundTag();
         tag.store(TARGET, UUIDUtil.CODEC, at.getUUID());

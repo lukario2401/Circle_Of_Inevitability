@@ -168,7 +168,7 @@ public final class DarknessTogetherGameTests {
     }
 
     private static void notFound(GameTestHelper h) {
-        ServerPlayer p = holds(h, 2, DarknessPermissions.CONCEALMENT), friend = friend(h, p, 3.5, 3.5), other = enemy(h, 8.5, 8.5, "Fool", 5);
+        ServerPlayer p = holds(h, 2, DarknessPermissions.CONCEALMENT), friend = friend(h, p, 3.5, 3.5), other = enemy(h, 8.5, 8.5, "Miracle Invoker", 5);
         h.assertTrue(Information.blocked(other, p) && Information.blocked(other, friend), "nothing finds you or your friends");
         h.assertTrue(!Information.blocked(p, other), "you find them");
         EntitySight.show(other, p, 100);

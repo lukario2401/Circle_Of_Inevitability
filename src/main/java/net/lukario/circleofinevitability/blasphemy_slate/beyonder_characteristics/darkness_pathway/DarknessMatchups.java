@@ -72,7 +72,8 @@ final class DarknessMatchups {
 
     /** A paper substitute goes under in its place. */
     static boolean paperGoesUnder(LivingEntity who, ServerLevel sl) {
-        if (!is(who, "Fool") || !Substitute.isArmed(who)) return false;
+        if (net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.paperTakesIt(who)) return true;
+        if (!is(who, "Miracle Invoker") || !Substitute.isArmed(who)) return false;
         Substitute.disarm(who);
         FoolFigurineFx.figurine(sl, who.position(), who.getYRot());
         Spells.tell(who, Component.literal("A paper figurine went under in your place."));

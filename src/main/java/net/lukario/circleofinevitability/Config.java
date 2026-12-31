@@ -125,6 +125,14 @@ public class Config
             .comment("Darkness Pathway: what Ill-Fated Ground, A Nation's Misfortune and Catastrophe do to blocks. COME_BACK: everything is as it was a little later. STAY_BROKEN: it is real, cracks, craters and withered fields stay. NOTHING: no block changes.")
             .defineEnum("darknessDisasters", DisasterBlocks.COME_BACK);
 
+    private static final ForgeConfigSpec.BooleanValue FOOL_LIES_FOOL_PLAYERS = BUILDER
+            .comment("Players can believe the Lies of a Fool Beyonder (painted fires, figurines, images). Off: only creatures do.")
+            .define("foolLiesFoolPlayers", true);
+
+    private static final ForgeConfigSpec.BooleanValue FOOL_THOUGHTS_FOOL_PLAYERS = BUILDER
+            .comment("A Fool Beyonder can lay a False Thought into the head of a player. Off: only into those of creatures.")
+            .define("foolThoughtsFoolPlayers", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -143,6 +151,8 @@ public class Config
     public static boolean darknessSpiritsWander = true;
     public static boolean darknessErasesBlocks = true;
     public static DisasterBlocks darknessDisasters = DisasterBlocks.COME_BACK;
+    public static boolean foolLiesFoolPlayers = true;
+    public static boolean foolThoughtsFoolPlayers = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -181,6 +191,8 @@ public class Config
         darknessSpiritsWander = DARKNESS_SPIRITS_WANDER.get();
         darknessErasesBlocks = DARKNESS_ERASES_BLOCKS.get();
         darknessDisasters = DARKNESS_DISASTERS.get();
+        foolLiesFoolPlayers = FOOL_LIES_FOOL_PLAYERS.get();
+        foolThoughtsFoolPlayers = FOOL_THOUGHTS_FOOL_PLAYERS.get();
         darknessHidesNames = DARKNESS_HIDES_NAMES.get();
         darknessSolitudeMinutes = DARKNESS_SOLITUDE_MINUTES.get();
         DARKNESS_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());

@@ -8,7 +8,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedWraith;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedZombie;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.miracle_invoker.MiracleInvoker;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
@@ -195,20 +195,20 @@ public final class PathwayAbilities {
                     (player, level, sl) -> Wanderer.wandererCosmicPlague(player, level, sl, true)),
 
             // ---- Fool ----
-            new Ability("Fool", 1, "Paper Dagger", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayPaperDagger(player, level, sl, true)),
-            new Ability("Fool", 2, "Flaming Jump", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayFlamingJump(player, level, sl, true)),
-            new Ability("Fool", 3, "Damage Transfer", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayDamageTransfer(player, level, sl, true)),
-            new Ability("Fool", 4, "Air Cannon", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayAirCannon(player, level, sl, true)),
-            new Ability("Fool", 5, "Spirit Body Threads", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayCountdown(player, level, sl, true)),
-            new Ability("Fool", 6, "Historical Void", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayHistoricalVoid(player, level, sl, true)),
-            new Ability("Fool", 7, "Grafting", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> FoolPathway.foolPathwayGrafting(player, level, sl, true)),
+            new Ability("Miracle Invoker", 1, "Paper Dagger", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerPaperDagger(player, level, sl, true)),
+            new Ability("Miracle Invoker", 2, "Flaming Jump", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerFlamingJump(player, level, sl, true)),
+            new Ability("Miracle Invoker", 3, "Damage Transfer", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerDamageTransfer(player, level, sl, true)),
+            new Ability("Miracle Invoker", 4, "Air Cannon", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerAirCannon(player, level, sl, true)),
+            new Ability("Miracle Invoker", 5, "Spirit Body Threads", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerCountdown(player, level, sl, true)),
+            new Ability("Miracle Invoker", 6, "Historical Void", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerHistoricalVoid(player, level, sl, true)),
+            new Ability("Miracle Invoker", 7, "Grafting", 3, SNEAK, STEALABLE,
+                    (player, level, sl) -> MiracleInvoker.miracleInvokerGrafting(player, level, sl, true)),
 
             // ---- Planeswalker, the first Door Pathway (docs/pathways/PLANESWALKER.md) ----
             new Ability("Planeswalker", 1, "Door Opening", 9, SNEAK, STEALABLE,
@@ -620,6 +620,13 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeySix(player, level, sl, true)),
             new Ability("Door", 7, "Seals", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeySeven(player, level, sl, true)),
+            // Fool (docs/pathways/fool_pathway/FOOL.md)
+            new Ability("Fool", 1, "Destiny and the Spirit World", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyOne(player, level, sl, true), net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.HOLD, 0),
+            new Ability("Fool", 2, "Fooling", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyTwo(player, level, sl, true)),
+            new Ability("Fool", 3, "Grafting", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyThree(player, level, sl, true)),
             // Darkness (docs/pathways/darkness_pathway/DARKNESS.md)
             new Ability("Darkness", 1, "Night", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyOne(player, level, sl, true)),

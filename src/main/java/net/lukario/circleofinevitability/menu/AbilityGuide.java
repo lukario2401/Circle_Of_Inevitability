@@ -49,6 +49,7 @@ public record AbilityGuide(String title, List<Card> cards) {
             Map.entry("Black Emperor", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorGuide::guide),
             Map.entry("Door", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorGuide::guide),
             Map.entry("Darkness", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessGuide::guide),
+            Map.entry("Fool", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolGuide::guide),
             Map.entry("Second Law", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGuide::guide),
             Map.entry("Everlasting", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.EverlastingGuide::guide),
             Map.entry("Tail Devourer", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide::guide),
