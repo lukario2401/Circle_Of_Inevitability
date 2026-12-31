@@ -170,6 +170,7 @@ final class FoolEvents {
             if (WipeTheFace.noHands(attacker)) amount *= .5f;
             if (SevenLights.leaden(attacker)) amount *= .5f;
         }
+        amount = FoolPassives.takes(victim, event.getSource(), amount);
         amount = FoolForms.softens(victim, event.getSource(), amount * LendAConcept.takes(victim, event.getSource().getEntity()));
         if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) amount = DamageTransfer.before(victim, amount);
         if (attacker != null && FoolPathway.striker == attacker) amount = Math.min(amount, FoolPathway.most(attacker, victim));
@@ -236,7 +237,7 @@ final class FoolEvents {
         if (victim instanceof Mob mob && Puppets.is(mob) && WormOfSpirit.getsUp(mob) || LetThemOut.keeps(victim)) return true;
         if (FoolForms.saves(victim, event.getSource())) return true;
         if (victim instanceof ServerPlayer player && ChangePlaces.saves(player, event.getSource())) return true;
-        return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity()) || FoolPermissions.wakes(victim, event.getSource());
+        return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity()) || FoolPermissions.wakes(victim, event.getSource()) || GettingUp.saves(victim, event.getSource());
     }
 
     /** Last of all: something has kept them alive. */
@@ -315,6 +316,7 @@ final class FoolEvents {
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static boolean onFoolSays(ServerChatEvent event) {
         if (GoUnseen.whispers(event.getPlayer(), event.getMessage())) return true;                       // nobody hears it, not even gods whose name you speak
+        FoolPrayers.says(event.getPlayer(), event.getRawText());
         GrantAWish.prays(event.getPlayer(), event.getRawText());
         Sentences.typed(event.getPlayer(), event.getRawText());
         ChangeThePlace.loud(event.getPlayer());
@@ -342,8 +344,12 @@ final class FoolEvents {
         if (FalseThought.handsAreEmpty(you) || WipeTheFace.noHands(you)) return true;
         if (event.getHand() == InteractionHand.MAIN_HAND && event.getLevel().getBlockState(event.getPos()).is(net.minecraft.tags.BlockTags.BEDS) && TakeAFace.sleeps(you, event.getPos())) return true;
         SleightOfHand.opened(you, event.getPos());
+        FoolMemory.opens(you, event.getPos());
         return event.getHand() == InteractionHand.MAIN_HAND && FoolPassives.lights(you, event.getPos(), event.getItemStack());
     }
+
+    @SubscribeEvent
+    public static void onFoolShutsAChest(net.minecraftforge.event.entity.player.PlayerContainerEvent.Close event) { if (event.getEntity() instanceof ServerPlayer you) FoolMemory.shuts(you); }
 
     @SubscribeEvent
     public static boolean onFoolUses(PlayerInteractEvent.RightClickItem event) { return !event.getLevel().isClientSide() && (FalseThought.handsAreEmpty(event.getEntity()) || WipeTheFace.noHands(event.getEntity())); }

@@ -134,6 +134,7 @@ final class TakeAFace {
     private static boolean asking;
 
     private static boolean looksLikeAFriend(LivingEntity caster, LivingEntity other) {
+        if (FoolPathway.isFool(caster, 6)) return false;                                                 // whoever is of this Pathway knows everybody
         if (asking || !Config.foolFacesFoolPlayers || other == caster || WEARS.isEmpty() || !WEARS.contains(other.getUUID()) || Provoked.within(caster, other, STRUCK) || caster.level().getServer() == null) return false;
         if (!(Guise.of(other) instanceof Guise.Look look) || !(look.person() instanceof UUID person) || !(caster.level().getServer().getPlayerList().getPlayer(person) instanceof ServerPlayer friend) || friend == caster || friend == other) return false;
         asking = true;                                                                                   // the friend may look like somebody else as well

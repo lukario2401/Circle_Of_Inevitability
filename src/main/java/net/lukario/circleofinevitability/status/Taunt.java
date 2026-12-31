@@ -58,6 +58,11 @@ public final class Taunt {
     private Taunt() {}
 
     /** Once, in a static block: while it says true for somebody, nothing taunts them. */
+    private static final java.util.List<java.util.function.ToDoubleFunction<LivingEntity>> DURATION = new java.util.ArrayList<>();
+
+    /** Once, in a static block: which part of its time it holds this one (1: all of it). Rules multiply. */
+    public static void addDurationScale(java.util.function.ToDoubleFunction<LivingEntity> rule) { DURATION.add(rule); }
+
     public static void addImmunity(java.util.function.Predicate<LivingEntity> immune) { IMMUNE.add(immune); }
 
     // =========================
@@ -69,6 +74,7 @@ public final class Taunt {
      * happens) if it cannot be taunted: not a mob, a marionette, or 'at' is itself, dead or concealed.
      */
     public static boolean apply(LivingEntity victim, LivingEntity at, int ticks) {
+        for (var rule : DURATION) ticks = (int) Math.round(ticks * rule.applyAsDouble(victim));
         if (victim.level().isClientSide() || ticks <= 0 || at == null || at == victim) return false;
         if (!(victim instanceof Mob mob) || !mob.isAlive() || Marionette.isMarionette(mob)) return false;
         if (!at.isAlive() || at.level() != mob.level() || Concealment.isHidden(at)) return false;

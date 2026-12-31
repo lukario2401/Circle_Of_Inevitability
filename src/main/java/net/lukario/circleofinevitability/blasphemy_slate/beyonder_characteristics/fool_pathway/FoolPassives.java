@@ -1,5 +1,12 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway;
 
+import net.lukario.circleofinevitability.combat.Healing;
+import net.lukario.circleofinevitability.status.Fear;
+import net.lukario.circleofinevitability.status.Madness;
+import net.lukario.circleofinevitability.status.Slumber;
+import net.lukario.circleofinevitability.status.Taunt;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
@@ -40,12 +47,22 @@ final class FoolPassives {
 
     static final double WARNS = 16, WARNS_GOD = 32;
     static final int DEEP = 6;
-    private static final Identifier ACROBAT = Physique.id("fool_acrobat"), HANDS = Physique.id("fool_quick_hands");
+    private static final Identifier ACROBAT = Physique.id("fool_acrobat"), GOD = Physique.id("fool_half_a_god"), HANDS = Physique.id("fool_quick_hands");
     private static final Map<UUID, Integer> KNOWN = new HashMap<>(), WEB = new HashMap<>(), WARNED = new HashMap<>();
 
     static {
         Information.addMisreading((reader, target) -> target instanceof ServerPlayer one && one != reader && FoolPathway.isFool(one, 8) && !(reader instanceof LivingEntity who && (Spells.isFriend(one, who) || FoolPathway.sequenceOf(one) > 1 && Beyonder.hasSequence(who, 0))));
         Root.addDurationScale((who, restriction) -> !(who instanceof ServerPlayer) || !FoolPathway.isFool(who, 7) ? 1 : (float) holds(FoolPathway.sequenceOf(who)));
+    }
+
+    static {
+        Fear.addDurationScale(FoolPassives::heads);
+        Slumber.addDurationScale(FoolPassives::heads);
+        Taunt.addDurationScale(FoolPassives::heads);
+        Fear.addImmunity(one -> heads(one) == 0);
+        Slumber.addImmunity(one -> heads(one) == 0);
+        Taunt.addImmunity(one -> heads(one) == 0);
+        Madness.addImmunity(one -> heads(one) == 0);
     }
 
     private FoolPassives() {}
@@ -59,6 +76,7 @@ final class FoolPassives {
         int sequence = FoolPathway.sequenceOf(you);
         if (you.tickCount % 20 == 0) second(you, sl, sequence);
         if (you.tickCount % 5 == 0) danger(you, sl, sequence);
+        FoolMemory.tick(you, sl, sequence);
         if (sequence <= 7) {
             web(you, sl, sequence);
             if (you.tickCount % 5 == 0 && you.isUnderWater() && you.getAirSupply() < you.getMaxAirSupply() && deep(you, sl) <= pipe(sequence)) you.setAirSupply(you.getMaxAirSupply());
@@ -70,6 +88,12 @@ final class FoolPassives {
         hearts(you, sequence);
         Physique.keep(you, Attributes.MOVEMENT_SPEED, ACROBAT, .25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, sequence <= 8);
         Physique.keep(you, Attributes.ATTACK_SPEED, HANDS, sequence <= 1 ? .5 : .25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, sequence <= 7);
+        Physique.keep(you, Attributes.MAX_HEALTH, GOD, god(sequence), AttributeModifier.Operation.ADD_VALUE, god(sequence) > 0);
+        if (sequence <= 2) {
+            GettingUp.second(you);
+            if (you.getHealth() < you.getMaxHealth()) Healing.apply(you, you.getMaxHealth() * grows(sequence));
+        } else FoolHud.hideLives(you);
+        if (sequence <= 4 && sequence > 2 && you.tickCount % 80 == 0 && !FoolForms.is(you) && Madness.get(you) > 0) Madness.reduce(you, 1);
         if (sequence <= 8) Deck.shows(you);
         if (sequence <= 7) Figurines.shows(you);
         if (you.tickCount % 400 == 0) FoolHud.emblem(you, authority -> FoolPermissions.point(you, authority));
@@ -79,6 +103,28 @@ final class FoolPassives {
 
     /** In health, two to a heart: Acrobat. */
     static int hearts(int sequence) { return sequence > 8 ? 0 : sequence > 6 ? 4 : 6; }
+
+    // ---------- half a god, fifty heads, everything grows back, a weak body ----------
+
+    /** Health on top, two to a heart: none at Sequence 0, for the body of a Fool is the weakest among the gods. */
+    static int god(int sequence) { return sequence > 4 || sequence == 0 ? 0 : 8 + 4 * (4 - sequence); }
+
+    /** Which part of fear, sleep, charm and madness is left when your mind is in many heads. */
+    static double heads(LivingEntity who) {
+        if (!(who instanceof ServerPlayer) || !FoolPathway.isFool(who, 4)) return 1;
+        int sequence = FoolPathway.sequenceOf(who);
+        return sequence == 4 ? .2 : sequence == 3 ? .1 : 0;
+    }
+
+    /** What comes back every second. */
+    static float grows(int sequence) { return sequence > 2 ? 0 : sequence == 2 ? .02f : sequence == 1 ? .03f : .04f; }
+
+    /** A fifth of everything does not get through, and what hits everything at once does a quarter more to a Fool. */
+    static float takes(LivingEntity who, DamageSource source, float amount) {
+        if (!(who instanceof ServerPlayer) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !FoolPathway.isFool(who, 4)) return amount;
+        if (FoolPathway.sequenceOf(who) == 0 && (source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_LIGHTNING))) amount *= 1.25f;
+        return amount * .8f;
+    }
 
     // ---------- feeling for danger ----------
 
@@ -196,6 +242,8 @@ final class FoolPassives {
     static void left(ServerPlayer you) {
         if (KNOWN.remove(you.getUUID()) == null) return;
         hearts(you, 9);
+        Physique.remove(you, Attributes.MAX_HEALTH, GOD);
+        FoolHud.hideLives(you);
         Physique.remove(you, Attributes.MOVEMENT_SPEED, ACROBAT);
         Physique.remove(you, Attributes.ATTACK_SPEED, HANDS);
         FoolHud.hideCards(you);
@@ -209,11 +257,15 @@ final class FoolPassives {
         KNOWN.remove(who);
         WEB.remove(who);
         WARNED.remove(who);
+        FoolMemory.forget(who);
+        FoolPrayers.forget(who);
     }
 
     static void stops() {
         KNOWN.clear();
         WEB.clear();
         WARNED.clear();
+        FoolMemory.stops();
+        FoolPrayers.stops();
     }
 }

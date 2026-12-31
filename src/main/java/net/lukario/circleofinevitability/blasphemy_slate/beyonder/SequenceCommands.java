@@ -80,6 +80,12 @@ public class SequenceCommands {
                                 .then(Commands.literal("on").executes(ctx -> permission(ctx.getSource(), StringArgumentType.getString(ctx, "permission"), true)))
                                 .then(Commands.literal("off").executes(ctx -> permission(ctx.getSource(), StringArgumentType.getString(ctx, "permission"), false)))))
 
+                // /beyonder memory, /beyonder words on|off: what a Fool remembers, and whether their words come true
+                .then(Commands.literal("memory").executes(ctx -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolMemory.shows(ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("words")
+                        .then(Commands.literal("on").executes(ctx -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPrayers.words(ctx.getSource().getPlayerOrException(), true) ? 1 : 0))
+                        .then(Commands.literal("off").executes(ctx -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPrayers.words(ctx.getSource().getPlayerOrException(), false) ? 1 : 0)))
+
                 // /beyonder answer: what waits for your answer (menu/Asked)
                 .then(Commands.literal("answer").executes(ctx -> net.lukario.circleofinevitability.menu.Asked.show(ctx.getSource().getPlayerOrException())))
 

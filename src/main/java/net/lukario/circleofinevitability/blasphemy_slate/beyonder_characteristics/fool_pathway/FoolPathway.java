@@ -105,6 +105,8 @@ public final class FoolPathway {
         FogAndFrost.init();
         Scenes.init();
         FoolForms.init();
+        FoolPrayers.init();
+        GettingUp.init();
     }
 
     private FoolPathway() {}
