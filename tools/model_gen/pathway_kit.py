@@ -91,18 +91,20 @@ def setup(folder, title, shelves, dim=False):
 
 
 def borrowed(folder, script='textures'):
-    """A script of another Pathway's generator, for its brushes. What it adds to the materials and plates is taken out again: ours stay ours."""
-    before = set(MATERIALS), set(PLATES), set(MOVES)
+    """A script of another Pathway's generator, for its brushes or its parts (common.py). What it adds to the materials and plates is taken out again: ours
+    stay ours, and so do our folder and shelves. A part that names a material finds yours of that name."""
+    before, shop, lights, hows = (set(MATERIALS), set(PLATES), set(MOVES)), dict(vars(SHOP)), set(SHINES), dict(LOOKS)
     alias = folder + '_' + script
     if alias not in sys.modules:
         kit_alias = folder + '_kit'
         at = os.path.join(TOOLS, folder)
-        keep = {k: sys.modules.get(k) for k in ('kit', 'textures')}
+        theirs = {f[:-3] for f in os.listdir(at) if f.endswith('.py')} | {'kit', 'textures'}
+        keep = {k: sys.modules.pop(k, None) for k in theirs}           # their scripts and ours may bear the same names
         path = list(sys.path)
         sys.path.insert(0, at)
         sys.modules['kit'] = _load(folder, 'kit', kit_alias)
         spec = importlib.util.spec_from_file_location(alias, os.path.join(at, script + '.py'))
-        sys.modules[alias] = module = importlib.util.module_from_spec(spec)
+        sys.modules[alias] = sys.modules[script] = module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         sys.path[:] = path
         for k, was in keep.items():
@@ -112,6 +114,11 @@ def borrowed(folder, script='textures'):
     for register, had in zip((MATERIALS, PLATES, MOVES), before):
         for name in set(register) - had:
             del register[name]
+    vars(SHOP).clear()                                                 # its kit.py has called setup(...) for itself
+    vars(SHOP).update(shop)
+    SHINES.intersection_update(lights)
+    LOOKS.clear()
+    LOOKS.update(hows)
     return sys.modules[alias]
 
 
