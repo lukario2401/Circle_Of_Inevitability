@@ -1484,6 +1484,39 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /**
+     * Every sound whose entry in sounds.json begins with 'prefix' and a dot, in a map by name, each sent as far as its attenuation_distance there says. A generator
+     * that uses tools/model_gen/sound_kit.py writes those entries, so a sound that is added to it is known here without touching Java:
+     * <pre>
+     * public static final Map&lt;String, RegistryObject&lt;SoundEvent&gt;&gt; MY_PATHWAY = allOf("my_pathway");
+     * </pre>
+     */
+    private static java.util.Map<String, RegistryObject<SoundEvent>> allOf(String prefix) {
+        java.util.Map<String, Float> far = new java.util.LinkedHashMap<>();
+        try (java.io.InputStream in = ModSounds.class.getResourceAsStream("/assets/" + CircleOfInevitability.MOD_ID + "/sounds.json")) {
+            if (in == null) throw new java.io.IOException("not found");
+            com.google.gson.JsonObject all = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            for (String key : all.keySet()) {
+                if (!key.startsWith(prefix + ".")) continue;
+                com.google.gson.JsonObject file = all.getAsJsonObject(key).getAsJsonArray("sounds").get(0).getAsJsonObject();
+                far.put(key.substring(prefix.length() + 1), file.has("attenuation_distance") ? file.get("attenuation_distance").getAsFloat() : 0f);
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            CircleOfInevitability.LOGGER.error("Could not read the sounds of {}: {}", prefix, e.toString());
+        }
+        return group(prefix, far::get, far.keySet().toArray(String[]::new));
+    }
+
+    /** The new Fool Pathway's (tools/model_gen/fool_pathway/sounds.py): foolPathway("reveal"). The first nine are the voices of the authorities. */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> FOOL_PATHWAY = allOf("fool_pathway");
+
+    /** One of the new Fool Pathway's sounds (see FOOL_PATHWAY). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent foolPathway(String name) {
+        RegistryObject<SoundEvent> sound = FOOL_PATHWAY.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Fool sound called " + name);
+        return sound.get();
+    }
+
     // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/JUSTICIAR.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");

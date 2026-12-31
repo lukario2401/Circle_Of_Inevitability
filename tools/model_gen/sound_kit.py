@@ -12,8 +12,9 @@ and the table in the documentation right.
         main('darkness_pathway', SOUNDS, sys.argv[1:])
 
 A maker returns mono samples at 44.1 kHz; mixed(seconds, (sound, at, gain), ...) puts parts together, level(x) makes a part as loud as any other, room(x, seconds, wet, cut) sets
-it in a room. Chance comes from rnd(), seeded by the name of the sound, so a sound always comes out the same. The event has to be named in sounds/ModSounds.java as well:
-main() prints the line. Options of main: --only a,b   --sheet out.png (wave and spectrogram of each: to look at what one cannot hear)   --list page.md (writes the table).
+it in a room. Chance comes from rnd(), seeded by the name of the sound, so a sound always comes out the same. In sounds/ModSounds.java one line for the whole Pathway,
+MY_PATHWAY = allOf("my_pathway"), registers whatever is in sounds.json; an older Pathway names each of its sounds there, and main() prints that line.
+Options of main: --only a,b   --sheet out.png (wave and spectrogram of each: to look at what one cannot hear)   --list page.md (writes the table).
 Needs numpy, scipy and ffmpeg (with libvorbis).
 """
 import importlib.util
@@ -294,6 +295,143 @@ def howl(low=196, high=392, seconds=2.4):
     return level(sung_path([(0, low), (.18, high * .94), (.35, high), (.65, high * .97), (1, low * 1.2)], seconds, 'oo', 5.2, .012) * env(seconds, .2, seconds * .4))
 
 
+# ................................................................ coins, organs, threads, cloth, laughter (first used by the Fool pathway)
+
+def steps(seconds, times, maker, gains=None):
+    """A sound at each of some times: steps(2.0, (0, .4, .9), lambda: wood(150)). gains: how loud each one is."""
+    out = silence(seconds)
+    for i, at in enumerate(times):
+        place(out, level(maker()) * (gains[i] if gains is not None else 1), at)
+    return out
+
+
+def coin_rings(freq=3100, seconds=.7):
+    """A coin that is flicked into the air, or struck: thin, bright, a little out of tune with itself."""
+    n = n_of(seconds)
+    return level(sum(tone(freq * r, seconds) * decay(n, seconds * d) * g for r, d, g in ((1, .34, 1), (1.006, .3, .7), (1.53, .2, .5), (2.32, .12, .4), (3.1, .07, .3))))
+
+
+def coin_spins(seconds=2.0, freq=2700, first=13.0, last=13.0):
+    """A coin that spins on a table: first and last are its turns a second. The same twice: it never falls. last far above first: it is about to fall."""
+    n = n_of(seconds)
+    p = np.linspace(0, 1, n)
+    turn = np.cumsum(2 * np.pi * (first * (last / first) ** (p ** 2.2)) / SR)
+    edge = (.5 + .5 * np.cos(turn)) ** 3
+    ring = sum(tone(freq * r * (1 + .004 * np.sin(turn)), seconds) * g for r, g in ((1, .7), (1.53, .4), (2.32, .3)))
+    return level(ring * (.14 + edge) + level(bandpass(noise(seconds), 1400, 5200)) * edge * .5 + level(tone(210, seconds) + .5 * noise(seconds)) * edge ** 2 * .12)
+
+
+def pipes(notes, seconds, bright=2600):
+    """The organ of a merry-go-round: notes as [(when, Hz, how long), ...]. Each pipe wheezes a little and trembles."""
+    out = silence(seconds)
+    for at, freq, long in notes:
+        n = n_of(long)
+        t = np.arange(n) / SR
+        shake = 1 + .012 * np.sin(2 * np.pi * 6.3 * t)
+        x = sum(np.sin(np.cumsum(2 * np.pi * freq * k * d * shake / SR)) * g for k, d, g in ((1, 1, 1), (2, 1.003, .5), (3, .998, .34), (4, 1.004, .2), (6, 1, .1)))
+        x += .5 * level(bandpass(noise(long), freq * 1.6, min(9000, freq * 6))) * (.2 + .8 * decay(n, .03))
+        place(out, x * env(long, .012, min(.08, long * .4)) * (1 + .18 * np.sin(2 * np.pi * 6.3 * t)), at)
+    return level(lowpass(out, bright))
+
+
+def merry_go_round(bars=2, beat=.17, root=349.2, wrong=0.0):
+    """A little waltz for pipes(): the notes of 'bars' bars. wrong: how far each note may miss (.02: slightly ill, .06: a nightmare)."""
+    tune = ((0, 4, 7), (12, 7, 4), (2, 5, 9), (11, 7, 5), (0, 7, 12), (9, 5, 4), (5, 2, 7), (4, 2, 0))
+    miss = lambda: 1 + wrong * rnd().uniform(-1, 1)
+    notes = []
+    for b in range(bars):
+        bass = root * 2 ** ((0, -5, 2, -5)[b % 4] / 12) / 2
+        notes.append((b * 3 * beat, bass * miss(), beat * .9))
+        for i, step in enumerate(tune[b % len(tune)]):
+            notes.append(((b * 3 + i) * beat, root * 2 * 2 ** (step / 12) * miss(), beat * 1.05))
+            if i:
+                notes += [((b * 3 + i) * beat, bass * r * miss(), beat * .5) for r in (2.52, 3)]
+    return notes
+
+
+def behind_walls(x, walls=3):
+    """The same sound out of another room: each wall takes away more of its brightness."""
+    for i in range(walls):
+        x = lowpass(x, 1900 * .68 ** i)
+    return level(room(x, .8, .3, 900))
+
+
+def laughs(freq=260, count=5, seconds=1.2, vowel='ah', falls=.8):
+    """Somebody laughs: ha, ha, ha. freq: how high the voice is; falls: where the last one ends (1: as high as the first, above 1: it goes up like a child's)."""
+    out = silence(seconds + .3)
+    for i in range(count):
+        p = i / max(1, count - 1)
+        f = freq * falls ** p * (1.16 if i == 0 else 1)
+        long = seconds / count * .72
+        ha = level(sung_path([(0, f * 1.12), (.3, f * 1.2), (1, f * .82)], max(.09, long), vowel, 9, .02)) * env(max(.09, long), .015, long * .5)
+        place(out, ha * (1 - .35 * p), i * seconds / count)
+        place(out, level(sweep(noise(.05), lambda q: 1500 + 500 * q, .8)) * env(.05, .005, .03) * .45, i * seconds / count)
+    return level(out)
+
+
+def through_cloth(seconds=.9, pulls=3):
+    """A thread that is pulled through thick cloth: each pull begins slow, buzzes over the weave and ends with a small tug."""
+    out = silence(seconds + .15)
+    long = seconds / pulls
+    for i in range(pulls):
+        n = n_of(long * .86)
+        p = np.linspace(0, 1, n)
+        weave = .5 + .5 * np.sin(np.cumsum(2 * np.pi * (34 + 90 * p ** 1.4) / SR))
+        x = level(sweep(noise(long * .86), lambda q: 900 + 1700 * q, .6))[:n] * (.25 + weave[:n]) * np.sin(np.pi * p ** 1.5) ** .8
+        place(out, x + level(tone(glide(190, 330, long * .86), long * .86))[:n] * p ** 2 * .16, i * long)
+        place(out, level(lowpass(noise(.05), 700) * decay(n_of(.05), .012)) * .7, (i + .86) * long)
+    return level(out)
+
+
+def tightens(freq=196, seconds=.8, to=1.5):
+    """A string that is pulled tight, and holds."""
+    n = n_of(seconds)
+    p = np.linspace(0, 1, n)
+    f = freq * to ** (p ** 1.7)
+    x = sum(np.sin(np.cumsum(2 * np.pi * f * k * (1 + .0006 * k * k) / SR)) / k for k in range(1, 8))
+    return level(x * (.12 + p ** 1.6) * (1 + .5 * level(lowpass(noise(seconds), 70)) * (1 - p)))
+
+
+def kneaded(seconds=1.2, presses=3, heavy=1.0):
+    """Something soft that is kneaded: dough, wax, or a face."""
+    out = silence(seconds + .1)
+    for i in range(presses):
+        long = seconds / presses * 1.15
+        n = n_of(long)
+        p = np.linspace(0, 1, n)
+        x = level(sweep(noise(long), lambda q: (420 + 500 * np.sin(np.pi * q)) / heavy, .9)) * np.sin(np.pi * p) ** 1.5
+        x = x * (.6 + .4 * np.sin(np.cumsum(2 * np.pi * (11 + 9 * p) / SR)))
+        place(out, x + level(bubbles(long, 5, 160 / heavy, 420 / heavy, .06))[:n] * .3 * p, i * seconds / presses)
+    return level(out)
+
+
+def velvet(seconds=1.3, size=1.0):
+    """A heavy curtain comes down: the folds one after another, the hem on the boards, and it swallows everything after it."""
+    n = n_of(seconds * .7)
+    p = np.linspace(0, 1, n)
+    folds = level(lowpass(noise(seconds * .7), 1100 / size)) * (.35 + .65 * np.abs(np.sin(2 * np.pi * (3 * p + 3 * p * p)))) * np.sin(np.pi * np.clip(p, 0, 1)) ** .6
+    return level(mixed(seconds, (folds, 0, .8), (level(lowpass(noise(.3), 420) * decay(n_of(.3), .06)), seconds * .66, 1), (thump(56 / size, .4, .5, .1), seconds * .66, .9)))
+
+
+def paper_folds(count=3, gap=.16):
+    """Paper that is folded sharply, crease after crease."""
+    crease = lambda: mixed(.12, (level(bandpass(noise(.06), 1800, 7600)) * np.linspace(.2, 1, n_of(.06)) ** 2, 0, .8), (level(tick(1900)), .058, .5))
+    return mixed(count * gap + .3, (steps(count * gap + .2, [i * gap for i in range(count)], crease, [rnd().uniform(.6, 1) for _ in range(count)]), 0, 1), (level(rustle(count * gap + .1, 5)), 0, .3))
+
+
+def wings(seconds=.8, beats=6, size=1.0):
+    """Wings that beat: paper birds (size .6), a phantom (2)."""
+    flap = lambda: level(sweep(noise(.09 * size ** .5), lambda p: (2400 - 1500 * p) / size, .8) * np.sin(np.linspace(0, np.pi, n_of(.09 * size ** .5))))
+    return level(steps(seconds + .2, [seconds * i / beats for i in range(beats)], flap, [1 - .5 * abs(2 * i / beats - .8) for i in range(beats)]))
+
+
+def flames(seconds=1.0, roars=.6):
+    """Fire: a soft roar and sticks that crack in it."""
+    n = n_of(seconds)
+    roar = level(bandpass(noise(seconds), 90, 900)) * (.7 + .3 * level(lowpass(noise(seconds), 9)))
+    return level(roar[:n] * roars + level(crackle(seconds, int(26 * seconds), 900, 5200)) * .7 + level(sweep(noise(seconds), lambda p: 1400 + 500 * np.sin(p * 17), .7)) * .2)
+
+
 # ------------------------------------------------------------------ the writer
 
 def loudness(x):
@@ -319,7 +457,10 @@ def made(sounds, name, i=0):
     seed = zlib.crc32(f'{name}{i}'.encode())
     kit.RNG = scholar.RNG = old.RNG = night.RNG = night.kit.RNG = np.random.default_rng(seed)
     makers, loud, _, _ = sounds[name]
-    return even(makers[i](), loud)
+    x = makers[i]()
+    if not np.isfinite(x).all() or np.max(np.abs(x)) < 1e-6:
+        raise ValueError(f'{name}: silent, or not a number somewhere (a sweep or a glide whose frequency falls below 0 does that)')
+    return even(x, loud)
 
 
 _TABLE = {}
@@ -405,4 +546,6 @@ def main(pathway, sounds, args):
     if '--sheet' in args:
         sheet(done, args[args.index('--sheet') + 1])
     print(len(only), 'sounds,', len(done), 'files')
-    print(f'for ModSounds.{pathway.upper()}:', ', '.join(f'"{n}"' for n in sounds))
+    with open(os.path.join(HERE, '../../src/main/java/net/lukario/circleofinevitability/sounds/ModSounds.java'), encoding='utf-8') as f:
+        if f'allOf("{pathway}")' not in f.read():
+            print(f'for ModSounds.{pathway.upper()}:', ', '.join(f'"{n}"' for n in sounds))

@@ -527,3 +527,180 @@ def tree(p, x, y, h, fill, bare=True):
     p.line([(x, y), (x, y - h * .55)], fill, h * .12)
     for a, b in (((0, -.4), (-.32, -.75)), ((0, -.5), (.3, -.85)), ((0, -.55), (-.05, -1)), ((-.2, -.62), (-.42, -.62)), ((.18, -.7), (.42, -.7))):
         p.line([(x + a[0] * h, y + a[1] * h), (x + b[0] * h, y + b[1] * h)], fill, h * .07)
+
+
+# ------------------------------------------------------------------ cards, coins, masks, paper, threads and worms (first used by the Fool pathway)
+
+def about(points, turn, x=0.0, y=0.0, size=1.0):
+    """Points round (0, 0), turned (in turns, clockwise), scaled and moved to (x, y)."""
+    c, s = math.cos(math.tau * turn), math.sin(math.tau * turn)
+    return [(x + (a * c - b * s) * size, y + (a * s + b * c) * size) for a, b in points]
+
+
+def card(p, x, y, h, fill='EFE6D2', turn=0.0, edge='4A4234', mark=None, back=None):
+    """A playing card, its middle at (x, y), h high. mark: a star of that colour on it; back: it shows its back in that colour."""
+    w = h * .62
+    box = lambda k: about([(-w / 2 * k, -h / 2 * k - (1 - k) * h * .0), (w / 2 * k, -h / 2 * k), (w / 2 * k, h / 2 * k), (-w / 2 * k, h / 2 * k)], turn, x, y)
+    p.poly(box(1), fill, edge, 1)
+    if back:
+        p.poly(box(.76), back)
+    if mark:
+        star(p, x, y, h * .24, mark, 4, .36, spin=turn)
+
+
+def coin(p, x, y, r, fill='E8B93C', dark='8E6F16', wide=1.0, mark='eye'):
+    """wide: 1 seen from the front .. 0 from its edge. mark: 'eye', 'star' or None."""
+    p.oval(x + r * .12, y, max(.8, r * wide), r, fill=dark)
+    p.oval(x, y, max(.8, r * wide), r, fill=fill)
+    if wide > .4:
+        p.oval(x, y, r * .78 * wide, r * .78, fill=None, edge=dark, width=r * .1)
+        if mark == 'eye':
+            p.oval(x, y, r * .5 * wide, r * .28, fill=dark)
+            p.oval(x, y, r * .2 * wide, r * .2, fill=fill)
+        elif mark:
+            star(p, x, y, r * .55 * wide, dark, 5, .42)
+
+
+def mask(p, x, y, h, fill='F1EADB', eyes=INK, mouth=None, smile=0.0, lean=0.0, wide=.78):
+    """A mask, h high. eyes None: smooth skin. smile: -1 .. 1, drawn in the colour mouth."""
+    w = h * wide / 2
+    pts = [(-w, -h * .34), (-w * .55, -h * .5), (w * .55, -h * .5), (w, -h * .34), (w * .95, h * .1), (w * .55, h * .4), (0, h * .5), (-w * .55, h * .4), (-w * .95, h * .1)]
+    p.poly(about(pts, lean, x, y), fill)
+    if eyes:
+        for s in (-1, 1):
+            p.poly(about([(s * w * .2, -h * .06), (s * w * .46, -h * .17), (s * w * .74, -h * .08), (s * w * .46, 0)], lean, x, y), eyes)
+    if mouth:
+        p.line(about([(w * .62 * u, h * (.2 + .12 * smile * (1 - u * u)) - h * .02 * smile) for u in np.linspace(-1, 1, 9)], lean, x, y), mouth, h * .08)
+
+
+def paper_man(p, x, y, h, fill='EFE6D2', shade=None, face=None, turn=0.0):
+    """A figure cut out of paper, its middle at (x, y)."""
+    pts = [(-.09, -.24), (-.34, -.2), (-.36, -.06), (-.15, -.04), (-.15, .14), (-.27, .5), (-.08, .5), (0, .24), (.08, .5), (.27, .5), (.15, .14), (.15, -.04), (.36, -.06), (.34, -.2), (.09, -.24)]
+    p.poly(about(pts, turn, x, y, h), fill)
+    q = about([(0, -.36)], turn, x, y, h)[0]
+    p.oval(*q, h * .145, fill=fill)
+    if shade:
+        p.line(about([(0, -.22), (0, .22)], turn, x, y, h), shade, h * .035)
+    if face:
+        for s in (-1, 1):
+            p.oval(*about([(s * .055, -.38)], turn, x, y, h)[0], h * .026, fill=face)
+
+
+def paper_dagger(p, x0, y0, x1, y1, w=6.0, fill='EFE6D2', fold='C9BD9E', line='5A4E3A'):
+    """A dagger folded out of paper, from its grip (x0, y0) to its point (x1, y1)."""
+    far = math.hypot(x1 - x0, y1 - y0)
+    dx, dy = (x1 - x0) / far, (y1 - y0) / far
+    at = lambda a, b: (x0 + dx * a - dy * b, y0 + dy * a + dx * b)
+    g = far * .3
+    p.poly([at(0, -w * .2), at(g, -w * .2), at(g, w * .2), at(0, w * .2)], fold)
+    p.poly([at(g - w * .22, -w * .72), at(g + w * .2, -w * .6), at(g + w * .2, w * .6), at(g - w * .22, w * .72)], fill)
+    p.poly([at(g, -w * .42), at(far * .8, -w * .36), (x1, y1), at(g, 0)], fill)
+    p.poly([at(g, w * .42), at(far * .8, w * .36), (x1, y1), at(g, 0)], fold)
+    for t in (.44, .56, .68):
+        p.line([at(far * t, -w * .26), at(far * t + w * .1, -w * .06)], line, w * .08)
+
+
+def paper_bird(p, x, y, h, fill='EFE6D2', shade='C9BD9E', turn=0.0):
+    """A folded crane that flies to the right."""
+    for pts, c in ((((-.1, .05), (-.5, .3), (.12, .16)), shade), (((-.12, .1), (-.1, -.55), (.2, .1)), shade), (((-.16, .12), (.12, -.5), (.24, .14)), fill), (((.1, .1), (.4, -.2), (.52, -.12), (.42, -.12), (.22, .2)), fill), (((-.2, .1), (.24, .1), (.04, .28)), fill)):
+        p.poly(about(pts, turn, x, y, h), c)
+
+
+def worm(p, points, r, fill='B9BCC4', mark='3A3A46', head=True):
+    """A small gray worm along its points (its head first), dark rings round it."""
+    far = [0.0]
+    for (a, b), (c, d) in zip(points, points[1:]):
+        far.append(far[-1] + math.hypot(c - a, d - b))
+    at = lambda s: (float(np.interp(s, far, [q[0] for q in points])), float(np.interp(s, far, [q[1] for q in points])))
+    n = max(6, int(far[-1] / (r * .5)))
+    for i in range(n, -1, -1):
+        t = i / n
+        p.oval(*at(far[-1] * t), r * (1 - .55 * t ** 2), fill=fill if (i // 2) % 2 == 0 else mix(fill, mark, .45))
+    if head:
+        p.oval(*points[0], r * 1.05, fill=mix(fill, WHITE, .3))
+        p.oval(*points[0], r * .42, fill=mark)
+
+
+def tentacle(p, points, r0, r1=.6, fill='26232E', shine='5A5568', pads=None):
+    """Dark and wet, thick where it begins. pads: the colour of its suckers."""
+    n = len(points) * 8
+    far = np.linspace(0, len(points) - 1, n)
+    xs = np.interp(far, range(len(points)), [q[0] for q in points])
+    ys = np.interp(far, range(len(points)), [q[1] for q in points])
+    for i in range(n):
+        p.oval(xs[i], ys[i], r0 + (r1 - r0) * i / (n - 1), fill=fill)
+    for i in range(0, n, 3):
+        r = r0 + (r1 - r0) * i / (n - 1)
+        p.oval(xs[i] - r * .35, ys[i] - r * .4, r * .28, fill=shine)
+        if pads:
+            p.oval(xs[i] + r * .35, ys[i] + r * .45, r * .3, fill=pads)
+
+
+def threads(p, roots, top, fill='7D7592', width=.8):
+    """Threads from the points 'roots' up to one point, or straight up to the height 'top' if it is a number."""
+    for x, y in roots:
+        p.line([(x, y), top if isinstance(top, tuple) else (x, top)], fill, width)
+
+
+def sticks(p, x, y, w, fill='8A5A34', turn=.06):
+    """The crossed sticks a puppet hangs on. Gives back their four ends."""
+    ends = about([(-.5, 0), (.5, 0), (0, -.3), (0, .3)], turn, x, y, w)
+    p.line([ends[2], ends[3]], mix(fill, INK, .25), w * .13)
+    p.line([ends[0], ends[1]], fill, w * .15)
+    p.oval(x, y, w * .09, fill='C9A227')
+    return ends
+
+
+def knot(p, x, y, r, fill='C08A5A', other=None, dark='5A3A20', width=None):
+    """Two ropes tied into each other, their ends to the left and to the right."""
+    w = width or r * .34
+    for s, c in ((1, other or fill), (-1, fill)):
+        pts = [(x + s * r * 1.5, y - r * .45), (x + s * r * .5, y - r * .4), (x - s * r * .35, y - r * .5), (x - s * r * .75, y), (x - s * r * .35, y + r * .5), (x + s * r * .5, y + r * .4), (x + s * r * 1.5, y + r * .45)]
+        p.line(pts, dark, w * 1.45)
+        p.line(pts, c, w)
+
+
+def seam(p, points, n=5, w=6.0, dark=INK, twine='D9A86C', open_=0.0):
+    """A cut along the points, sewn with thick stitches. open_: how wide it gapes."""
+    a, b = points[0], points[-1]
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    nx, ny = -(b[1] - a[1]) / d, (b[0] - a[0]) / d
+    at = lambda t: (float(np.interp(t * (len(points) - 1), range(len(points)), [q[0] for q in points])), float(np.interp(t * (len(points) - 1), range(len(points)), [q[1] for q in points])))
+    if open_:
+        half = lambda t: open_ * math.sin(math.pi * t)
+        rim = [(at(t)[0] + nx * half(t), at(t)[1] + ny * half(t)) for t in np.linspace(0, 1, 13)] + [(at(t)[0] - nx * half(t), at(t)[1] - ny * half(t)) for t in np.linspace(1, 0, 13)]
+        p.poly(rim, dark)
+    else:
+        p.line(points, dark, 1.8)
+    for i in range(n):
+        t = (i + .5) / n
+        x, y = at(t)
+        lean = (b[0] - a[0]) / d * w * .16 * (1 if i % 2 else -1), (b[1] - a[1]) / d * w * .16 * (1 if i % 2 else -1)
+        p.line([(x + nx * w / 2 + lean[0], y + ny * w / 2 + lean[1]), (x - nx * w / 2 - lean[0], y - ny * w / 2 - lean[1])], twine, 1.5)
+
+
+def speech(p, x0, y0, x1, y1, fill='EFE6D2', edge=None, tail=(.25, 1)):
+    """A bubble one speaks (tail: where along its lower edge, and to which side) or thinks (tail None: small circles)."""
+    p.poly([(x0 + 2, y0), (x1 - 2, y0), (x1, y0 + 2), (x1, y1 - 2), (x1 - 2, y1), (x0 + 2, y1), (x0, y1 - 2), (x0, y0 + 2)], fill, edge, 1.2)
+    if tail:
+        x = x0 + (x1 - x0) * tail[0]
+        p.poly([(x - 2, y1 - .6), (x + 3, y1 - .6), (x - 2.6 * tail[1], y1 + 5)], fill)
+    else:
+        p.oval(x0 + 5, y1 + 2.4, 1.9, fill=fill)
+        p.oval(x0 + 2.4, y1 + 5.4, 1.2, fill=fill)
+
+
+def wall(p, x0, y0, x1, y1, fill='7C7E88', joint='4A4C56', high=5.0):
+    """Stones, laid one over the other."""
+    p.box(x0, y0, x1, y1, joint)
+    row = 0
+    y = y0
+    while y < y1 - .5:
+        x = x0 - (high * .8 if row % 2 else 0)
+        while x < x1:
+            a, b = max(x0, x + .5), min(x1, x + high * 1.6 - .5)
+            if b > a:
+                p.box(a, y + .5, b, min(y1, y + high) - .5, mix(fill, WHITE if (row + int(x)) % 3 == 0 else INK, .08))
+            x += high * 1.6
+        y += high
+        row += 1
