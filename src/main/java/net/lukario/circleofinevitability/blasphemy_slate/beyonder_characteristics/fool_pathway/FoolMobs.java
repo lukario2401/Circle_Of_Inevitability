@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 
 /**
- * Creatures of the Fool Pathway, for what keys 1 to 5 can do. Each can be beaten by noticing one thing (FOOL.md says which). Another power: one more register(...)
+ * Creatures of the Fool Pathway, for what keys 1 to 6 can do. Each can be beaten by noticing one thing (FOOL.md says which). Another power: one more register(...)
  * with an .entry of its own.
  */
 public final class FoolMobs {
@@ -113,6 +113,26 @@ public final class FoolMobs {
             NoDistance.strikes(mob, sl, target);
             return true;
         });
+        // the lamps flicker, and your friend strikes you: leave the light
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 6, false, "Something Is Wrong", 4, 900, 14).entry("something_is_wrong").when((mob, target, sl) -> !SomethingIsWrong.has(mob)).cast((mob, target, sl) -> {
+            SomethingIsWrong.makes(mob, sl, mob.position());
+            return true;
+        }));
+        // it opens its sleeve: do not stand in front of it
+        add(6, "Let Them Out", "let_them_out", 4, 200, 7, (mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            LetThemOut.out(mob, sl);
+            return true;
+        });
+        add(6, "Struck by a Miracle", "struck_by_a_miracle", 2, 320, 30, (mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            StruckByAMiracle.strikes(mob, sl, target, MysteriesFx.Miracle.any(mob.getRandom()));
+            return true;
+        });
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 6, false, "The Curtain", 1, 1800, 10).entry("the_curtain").when((mob, target, sl) -> !TheCurtain.stands(mob)).cast((mob, target, sl) -> {
+            TheCurtain.falls(mob, sl);
+            return true;
+        }));
         // everybody is drawn to it: one hard blow puts it out in its own hands
         MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 3, false, "The Star", 0, 2400, 24).entry("the_star").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .5f && !TheStar.is(mob)).cast((mob, target, sl) -> {
             TheStar.shines(mob, sl);

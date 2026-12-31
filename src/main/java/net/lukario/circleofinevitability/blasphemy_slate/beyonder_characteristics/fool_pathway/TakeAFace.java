@@ -13,6 +13,9 @@ import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.particles.fx.Eyes;
 import net.lukario.circleofinevitability.status.Flight;
 import net.lukario.circleofinevitability.status.Forgotten;
+import net.lukario.circleofinevitability.status.Form;
+import net.lukario.circleofinevitability.status.GiantForm;
+import net.lukario.circleofinevitability.status.LentForm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -55,7 +58,7 @@ import java.util.function.Predicate;
 final class TakeAFace {
 
     static final String FACES = "fool_faces";
-    static final int KEEPS = 128, LOOKS = FacesFx.LEARNT + 5, STRUCK = 600, STEP = 5;
+    static final int KEEPS = 128, LOOKS = FacesFx.LEARNT + 5, FORM_PRICE = 3, FORM_TICKS = 600, STRUCK = 600, STEP = 5;
     static final double REACH = 16;
     private static final List<String> NAMES = List.of("Ada", "Klaas", "Merle", "Otis", "Pim", "Rosa", "Theo", "Ulla", "Vera", "Wilm", "Edda", "Hugo", "Ines", "Jost", "Lene", "Nils");
 
@@ -231,10 +234,13 @@ final class TakeAFace {
         list.row(FoolPathway.icon("take_a_face"), "Somebody who doesn't exist", "").description("A person you have just made up. Whoever hunts you has lost you.");
         if (sequence <= 1) list.row(FoolPathway.icon("take_a_face"), "What you are looking at", "").description("A thing that never lived: a statue, a door, a stone.");
         int first = sequence <= 1 ? 2 : 1;
+        // a wish: the Mythical Form of somebody else's Pathway
+        List<String> forms = everything || sequence > 2 ? List.of() : LentForm.pathways();
         for (Guise.Look look : all) {
             String no = everything ? null : why(player, look);
             list.row(FoolPathway.icon("take_a_face"), look.name(), look.kind() == Guise.Kind.PERSON ? "player" : look.kind() == Guise.Kind.THING ? "thing" : "").description(no == null ? says(sequence, look) : no).locked(no != null);
         }
+        for (String pathway : forms) list.row(FoolPathway.icon("mythical_form"), "The Mythical Form of " + pathway, FORM_PRICE + " Wishes").description("For 30 seconds. You hold " + Wishes.of(player) + (Wishes.of(player) == 1 ? " Wish." : " Wishes."));
         list.onPick((you, picks) -> {
             if (picks.isEmpty() || picks.getFirst() < 0) return;
             int n = picks.getFirst();
@@ -244,11 +250,35 @@ final class TakeAFace {
                 if (thing == null) FoolPathway.refuse(you, "Look at a block");
                 else then.picks(you, thing);
             } else if (n - first < all.size()) then.picks(you, all.get(n - first));
+            else if (n - first - all.size() < forms.size()) form(you, forms.get(n - first - all.size()));
         }).onAltPick((you, n) -> {
             if (n < first || n - first >= all.size()) return;
             forgets(you, all.get(n - first).key());
             pick(you, title, everything, then);
         }).open(player);
+    }
+
+    /** From Sequence 2 on, for 3 Wishes: the Mythical Form of another Pathway, for 30 seconds (status/LentForm). */
+    static boolean form(ServerPlayer you, String pathway) {
+        if (FoolPathway.sequenceOf(you) > 2) return false;
+        if (LentForm.is(you) || GiantForm.isGiant(you) || Form.current(you) != null) {
+            FoolPathway.refuse(you, "You have changed your form already");
+            return false;
+        }
+        if (!you.isCreative() && Wishes.of(you) < FORM_PRICE) {
+            FoolPathway.refuse(you, "That costs " + FORM_PRICE + " Wishes, and you have earned " + Wishes.of(you));
+            return false;
+        }
+        off(you, true);
+        NoFace.ends(you);
+        Bookmark.grows(you, false);
+        if (!LentForm.lend(you, pathway, FORM_TICKS)) {
+            FoolPathway.refuse(you, "You cannot take that form now");
+            return false;
+        }
+        Wishes.pays(you, FORM_PRICE);
+        FacesFx.changes(Eyes.all((ServerLevel) you.level()), you);
+        return true;
     }
 
     private static Guise.@Nullable Look thing(ServerPlayer you) {

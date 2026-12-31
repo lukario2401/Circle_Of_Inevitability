@@ -364,6 +364,9 @@ public final class Patriarch {
         return PATHWAY.equals(pathway) && Beyonder.hasSequence(entity, sequence);
     }
 
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel sl) { PatriarchPriest.mythicalForm(player, sl); }
+
     /** 9 to 0 (9 for someone who only borrows these powers). */
     static int sequenceOf(LivingEntity entity) {
         for (int sequence = 0; sequence < SCROOGE; sequence++) if (Beyonder.hasSequence(entity, sequence)) return sequence;

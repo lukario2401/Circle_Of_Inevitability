@@ -180,7 +180,7 @@ final class PatriarchPriest {
                 .cutsDamage(0.4f)
                 .every(10, player -> wear(player, model))
                 .everySecond(player -> formSecond(player, priest))
-                .keepWhile(player -> Patriarch.isPatriarch(player, Patriarch.SUPPLICANT))
+                .keepWhile(player -> net.lukario.circleofinevitability.status.LentForm.is(player) || Patriarch.isPatriarch(player, Patriarch.SUPPLICANT))
                 .onEnd((player, why) -> {
                     if (player.level() instanceof ServerLevel sl) ParticleShapes.clearModels(sl, player, FORM_TAG);
                 });

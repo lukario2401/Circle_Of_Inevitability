@@ -331,6 +331,9 @@ public final class DarknessPathway {
     /** This Pathway, at this Sequence or stronger. */
     public static boolean isDarkness(@Nullable LivingEntity entity, int sequence) { return entity != null && PATHWAY.equals(pathwayOf(entity)) && Beyonder.hasSequence(entity, sequence); }
 
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel sl) { DemonicWolf.grows(player, sl); }
+
     /** 9 to 0 (9 for someone who only borrows these powers). */
     static int sequenceOf(LivingEntity entity) {
         for (int sequence = 0; sequence < 9; sequence++) if (Beyonder.hasSequence(entity, sequence)) return sequence;

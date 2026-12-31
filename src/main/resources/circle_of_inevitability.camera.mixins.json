@@ -4,7 +4,7 @@
   "package": "net.lukario.circleofinevitability.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["DoorHiddenPushMixin", "DoorHiddenTriggerMixin", "BlackEmperorAnvilMixin", "BlackEmperorBedMixin", "BlackEmperorKeepsMixin", "GameTestInfoMixin", "HiddenOnMapsMixin", "WrittenNamesMixin",
-    "AccessoryPlayerMixin", "AccessoryMenuMixin", "AccessoryCreativeSetMixin"],
+    "UnbrokenFireMixin", "UnbrokenDestroyMixin", "AccessoryPlayerMixin", "AccessoryMenuMixin", "AccessoryCreativeSetMixin"],
   "client": ["CameraMixin", "CameraPickMixin", "MouseHandlerMixin", "MinecraftResizeMixin", "PlayerDissolveMixin", "ArmorDissolveMixin",
     "DoorHiddenSprintMixin", "WornLookModelMixin", "WornLookArmorMixin", "WornLookLayerAccess", "HeldPoseMixin", "RavenousSprintMixin",
     "AccessoryCreativeScreenMixin", "RecipeBookAccess", "CreativeScreenAccess", "RevolverPoseMixin"],

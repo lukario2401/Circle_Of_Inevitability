@@ -178,6 +178,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A stroke of good fortune on a creature (its Fortune bar filled, or cashed in): a treasure chest, golden lightning on a foe, a blessing, a Beyonder ingredient, a helper, an experience shower, a lucky find, mending, a lucky streak; add your own to the pool | [`FortuneEncounters`](#fortuitous-encounters-wheel-of-fortune) | `item/artifacts/uniqueness/wheel_of_fortune/` |
 | How dark is it for this entity (0..1), and night forced on a place or a body | [`Nocturnality`](#nocturnality) | `status/` |
 | Nobody (or nobody outside) can pick these as an ability's target: a veil, a sealed world | [`Spells.addUnchoosableCheck`](#1-spells-aiming-and-enemies) | `combat/` |
+| Keys that fall silent by a rule of your own (a place without gods, a Sequence too high) | [`Silence.addStop`](#silence) | `status/` |
+| Let a player wear the Mythical Form of another Pathway for a while | [`LentForm`](#lentform-a-form-that-is-not-theirs) | `status/` |
 | A power that works though the caster is silenced (a poem in the mind) | [`Silence.addCastsThrough`](#silence) | `status/` |
 | "My next few hits are special" (a poison, holy oil, a concoction on the blade) | [`WeaponCoat`](#weaponcoat) | `status/` |
 | Minds slide off you: mobs forget you and abilities cannot choose you, though you are seen and can be hurt | [`Unnoticed`](#unnoticed) | `status/` |
@@ -274,6 +276,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A recharging pool of uses kept in a uniqueness's saved state (3 figurines, one back every 45 s; 4 resurrections, all back after a day) | [`Charges`](#charges-a-recharging-pool-of-uses) | `item/artifacts/uniqueness/` |
 | A boon that opens at a Sequence, without naming its uniqueness | [`SequenceGate`](#sequencegate-a-boon-gated-by-sequence) | `item/artifacts/uniqueness/` |
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
+| Let what was broken, blown up or burned down in the last day stand again | [`Unbroken`](#unbroken-it-had-never-been-broken) | `combat/` |
 | Put someone back as they were some seconds ago, or at a moment you marked: health, absorption, effects, fire, air, hunger (never their place or their items) | [`Rewind`](#rewind-a-moment-to-go-back-to) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
@@ -2257,6 +2260,26 @@ while, ask `SafeSpots.overGround(level, spot)` as well: there is something to la
 
 Used by the Fool's Miracle and Resurrection, and by The Fate Spindle's Eternal Life in every dimension.
 
+## Unbroken: it had never been broken
+
+The world remembers what others broke, blew up or burned down, for a Minecraft day (20 000 blocks for each world, not saved).
+
+```java
+Unbroken.mend(sl, at, 32, 24000, by -> by != null && by.equals(thief), (pos, state) -> look(pos));   // how many blocks stand again
+Unbroken.broke(sl, pos, state, who);     // your power has taken a block away for good, and it is no BreakEvent, blast, fire or destroyBlock
+```
+
+`by` is the player who did it, or null for a blast, a fire or a creature. Leave out whoever would get the blocks they dug a second time. Only empty places are filled, and chests come back empty.
+
+## LentForm: a form that is not theirs
+
+```java
+LentForm.lend(player, "Door", 600);      // 30 seconds at their own Sequence; false: they wear one already, or nobody can lend that one
+LentForm.pathways();   LentForm.is(player);   LentForm.of(player);   LentForm.end(player);
+```
+
+It ends with its time, on death and on logout. One more Pathway: a `lendsForm(player, sl)` that puts its form on without asking for the Pathway, and one line in `LentForm`. A form that ends itself when its wearer is of another Pathway has to let `LentForm.is(player)` pass.
+
 ## Rewind: a moment to go back to
 
 What someone was some seconds ago, or at one moment you keep yourself: health, absorption, effects, fire, air and hunger. Never their
@@ -3911,6 +3934,8 @@ Some power needs no voice. Let one through a silence (or any root with ABILITIES
 Silence.addCastsThrough((player, key) -> key == 2 && MyPathway.resonates(player));   // once, in a static block
 AbilityWheel.create(...)....castsWhileSilenced(player -> MyPathway.resonates(player));  // its wheel (AbilityMenu has it too)
 ```
+
+The other way round, `Silence.addStop((player, key) -> godless(player) && key > 5)` stops keys by a rule of your own, without a silence on anybody (the Fool's "There were no gods here").
 
 The ability keys ask `Silence.blocksKey(player, key)` first. Darkness's poems use it from Sequence 7.
 

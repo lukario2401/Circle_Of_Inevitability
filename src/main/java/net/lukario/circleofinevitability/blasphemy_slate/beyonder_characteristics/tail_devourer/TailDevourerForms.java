@@ -250,7 +250,7 @@ final class TailDevourerForms implements TailDevourerPart {
         for (Worn worn : List.copyOf(WORN.values())) {
             LivingEntity who = worn.who;
             if (!GiantForm.isGiant(who)) ended(who, GiantForm.Ending.LEFT, worn.shape);            // it ended without a word: unloaded
-            else if (who.isRemoved() || who instanceof Player && !TailDevourer.isTailDevourer(who, worn.shape)) GiantForm.end(who);
+            else if (who.isRemoved() || who instanceof Player && !TailDevourer.isTailDevourer(who, worn.shape) && !net.lukario.circleofinevitability.status.LentForm.is(who)) GiantForm.end(who);
             else if (who.level() instanceof ServerLevel sl) beat(worn, sl);
         }
     }

@@ -32,7 +32,7 @@ import java.util.UUID;
 
 /**
  * The Fool Pathway: what you say becomes true as soon as somebody believes it. Not the Miracle Invoker, which is the old Fool. Here are key 1 Destiny and the
- * Spirit World (Sequence 9), key 2 Fooling (8), key 3 Grafting (7), key 4 Shapeshifting (6) and key 5 Puppetry (5). The book: docs/pathways/fool_pathway/FOOL.md.
+ * Spirit World (Sequence 9), key 2 Fooling (8), key 3 Grafting (7), key 4 Shapeshifting (6), key 5 Puppetry (5) and key 6 Miracles and Mysteries (4). The book: docs/pathways/fool_pathway/FOOL.md.
  *
  *   FiveEyes                       what a mind that is fooled cannot answer any more, 0 to 5
  *   Lies                           something false that comes true for whoever believes it
@@ -43,6 +43,8 @@ import java.util.UUID;
  *   TakeAFace, NoFace, WipeTheFace, GiveAFace, Bookmark, BodyAndSpirit, ChangeThePlace      key 4 (one more gift of a creature or place: one block)
  *   Puppets, Orders, PuppetPowers      the puppets, what they do all day, and which of your abilities they can use (one more: one block)
  *   TakeThreads, PullAThread, GiveAnOrder, ThroughItsEyes, WormOfSpirit, ChangePlaces, OldThreads, ThreadsOfAConcept      key 5
+ *   SomethingIsWrong, LetThemOut, GoUnseen, GrantAWish, MakeAWish, StruckByAMiracle, TheCurtain      key 6 (one more wish, miracle or door: one block)
+ *   Wishes, City, Kingdom          what has been earned, the city one can wish for, and the palace behind the Curtain
  *   FoolPassives, FoolEvents       what one has without doing anything, and everything that listens to the world
  *   FoolMobs, FoolGuide            the creatures of this Pathway; what /beyonder guide says
  *
@@ -66,6 +68,7 @@ public final class FoolPathway {
     static final AbilityWheel GRAFTING_KEY = graftingKey();
     static final AbilityWheel SHAPES_KEY = shapesKey();
     static final AbilityWheel PUPPETS_KEY = puppetsKey();
+    static final AbilityWheel MYSTERIES_KEY = mysteriesKey();
 
     static {
         FiveEyes.init();
@@ -88,6 +91,11 @@ public final class FoolPathway {
         ChangeThePlace.init();
         Puppets.init();
         ThroughItsEyes.init();
+        SomethingIsWrong.init();
+        GoUnseen.init();
+        GrantAWish.init();
+        MakeAWish.init();
+        TheCurtain.init();
     }
 
     private FoolPathway() {}
@@ -226,6 +234,29 @@ public final class FoolPathway {
         return key;
     }
 
+    private static AbilityWheel mysteriesKey() {
+        AbilityWheel key = wheel("fool_mysteries", "Miracles and Mysteries");
+        add(key, "something_is_wrong", "Something Is Wrong", 4, 7000, SomethingIsWrong::cast,
+                "It is nothing you could point at. For 20 seconds the lamps within 16 blocks go dim and bright, a door that was shut is open, and steps come a little too late. Every enemy in there closes an eye every 4 seconds, and one blow in four is meant for the wrong person.")
+                .notCopyable();
+        add(key, "let_them_out", "Let Them Out", 4, 4500, LetThemOut::cast,
+                "You open your sleeve, and there they are: small transparent worms that nobody should look at for long. They pour over everybody in front of you, 8 blocks far, bite, and crawl back into you. A third of the damage heals you, and everybody they touch closes an eye.")
+                .free(LetThemOut::standsUp);
+        add(key, "go_unseen", "Go Unseen", 4, 5000, GoUnseen::cast,
+                "For 30 seconds nobody pays attention to you. Creatures look past you, and nobody can tell your Sequence. Your first blow ends it.").notCopyable();
+        add(key, "grant_a_wish", "Grant a Wish", 2, 4000, GrantAWish::cast,
+                "A small star floats over everybody who wishes for something. Read it, fulfil it in any way you like, and you have earned Wishes. Or let it come true on the spot, for 1 Wish of your own. Another player you ask. The same one has the same wish once in three days.")
+                .free(GrantAWish::reads).notCopyable();
+        add(key, "make_a_wish", "Make a Wish", 2, 12000, MakeAWish::cast,
+                "Spend what you have earned on a miracle for yourself. The bigger the wish, the more it twists: of those worth 3 and more, one in three comes out a little differently. With a limit it is half as strong and never twists.").opens(MakeAWish::choose).notCopyable();
+        add(key, "struck_by_a_miracle", "Struck by a Miracle", 2, 16000, StruckByAMiracle::cast,
+                "The least likely thing that can happen to somebody happens to the enemy you look at, within 32 blocks, and to everybody within 4 blocks of it. No shield and no dodge. You don't know what it will be, and neither does any prophet, because there is no reason for it.");
+        add(key, "the_curtain", "The Curtain", 1, 36000, TheCurtain::cast,
+                "A thin shadow falls around you like a curtain, 24 blocks wide, for 40 seconds. Nobody gets in or out, and nobody outside sees, hears or divines anything. Inside you do a fifth more damage, and every enemy closes an eye every 6 seconds. The same key opens it.")
+                .free(TheCurtain::open).notCopyable();
+        return key;
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next. Its price follows the bar, or its own table (FoolGrowth.PRICES). */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -277,7 +308,21 @@ public final class FoolPathway {
     /** Key 5: Puppetry. */
     public static void foolKeyFive(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 5)) PUPPETS_KEY.press(player); }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{DESTINY_KEY, FOOLING_KEY, GRAFTING_KEY, SHAPES_KEY, PUPPETS_KEY}; }
+    /** Key 6: Miracles and Mysteries. */
+    public static void foolKeySix(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { foolKeySix(player, level, sl, bypassClassCheck, AbilityCharge.NONE); }
+
+    /** The same, with how long it was held: from Sequence 1 on a tap takes the first of two miracles, and holding the key the second. */
+    public static void foolKeySix(Player player, Level level, ServerLevel sl, boolean bypassClassCheck, AbilityCharge charge) {
+        if (!ready(player, bypassClassCheck, 4)) return;
+        StruckByAMiracle.second = charge.ticks() >= HELD;
+        try {
+            MYSTERIES_KEY.press(player);
+        } finally {
+            StruckByAMiracle.second = false;
+        }
+    }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{DESTINY_KEY, FOOLING_KEY, GRAFTING_KEY, SHAPES_KEY, PUPPETS_KEY, MYSTERIES_KEY}; }
 
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {
@@ -311,7 +356,7 @@ public final class FoolPathway {
     /** 9 to 0 (9 for someone who only borrows these powers). A puppet with something of yours in it acts at your Sequence. */
     static int sequenceOf(LivingEntity entity) {
         if (PuppetPowers.borrows(entity) && Puppets.master(entity) instanceof LivingEntity master && master != entity) return sequenceOf(master);
-        for (int sequence = 0; sequence < 9; sequence++) if (Beyonder.hasSequence(entity, sequence)) return sequence;
+        for (int sequence = 0; sequence < 9; sequence++) if (Beyonder.hasSequence(entity, sequence)) return MakeAWish.counts(entity, sequence);
         return 9;
     }
 

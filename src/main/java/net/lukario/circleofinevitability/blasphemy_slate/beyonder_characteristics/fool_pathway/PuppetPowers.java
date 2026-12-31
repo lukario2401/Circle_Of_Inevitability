@@ -31,6 +31,14 @@ final class PuppetPowers {
             return true;
         });
         power("false_thought", 4, 24, 400, (puppet, target, sl) -> FiveEyes.of(target, puppet) >= 1 && FalseThought.thinks(puppet, target, FoolingFx.Thought.SAVE_MYSELF));
+        power("struck_by_a_miracle", 2, 32, 240, (puppet, target, sl) -> {
+            StruckByAMiracle.strikes(puppet, sl, target, MysteriesFx.Miracle.any(puppet.getRandom()));
+            return true;
+        });
+        power("let_them_out", 4, 8, 120, (puppet, target, sl) -> {
+            LetThemOut.out(puppet, sl);
+            return true;
+        });
         power("no_distance", 1, 64, 160, (puppet, target, sl) -> {
             NoDistance.strikes(puppet, sl, target);
             return true;

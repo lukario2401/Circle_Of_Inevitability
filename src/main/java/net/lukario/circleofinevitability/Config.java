@@ -141,6 +141,10 @@ public class Config
             .comment("The most puppets one Fool Beyonder can have, whatever their Sequence allows (1 at Sequence 5 up to 40 at Sequence 0). A server has to carry them.")
             .defineInRange("foolMostPuppets", 40, 1, 200);
 
+    private static final ForgeConfigSpec.BooleanValue FOOL_CITY_STAYS = BUILDER
+            .comment("The city a Fool Beyonder has wished for stays in the world for good. Off: it is gone after ten minutes, and everything is as it was.")
+            .define("foolCityStays", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -163,6 +167,7 @@ public class Config
     public static boolean foolThoughtsFoolPlayers = true;
     public static boolean foolFacesFoolPlayers = true;
     public static int foolMostPuppets = 40;
+    public static boolean foolCityStays = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -205,6 +210,7 @@ public class Config
         foolThoughtsFoolPlayers = FOOL_THOUGHTS_FOOL_PLAYERS.get();
         foolFacesFoolPlayers = FOOL_FACES_FOOL_PLAYERS.get();
         foolMostPuppets = FOOL_MOST_PUPPETS.get();
+        foolCityStays = FOOL_CITY_STAYS.get();
         darknessHidesNames = DARKNESS_HIDES_NAMES.get();
         darknessSolitudeMinutes = DARKNESS_SOLITUDE_MINUTES.get();
         DARKNESS_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());

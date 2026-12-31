@@ -549,6 +549,9 @@ public class EternalAeon {
         return Beyonder.hasSequence(player, sequence);
     }
 
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel sl) { EternalAeonForm.mythicalForm(player, sl); }
+
     /** The Sequence this player is at (9 if they have none). */
     static int sequenceOf(Player player) {
         for (int s = Beyonder.STRONGEST_SEQUENCE; s <= Beyonder.WEAKEST_SEQUENCE; s++) if (Beyonder.hasSequence(player, s)) return s;

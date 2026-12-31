@@ -390,6 +390,9 @@ public final class Everlasting {
         return PATHWAY.equals(pathway) && Beyonder.hasSequence(entity, sequence);
     }
 
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel sl) { EverlastingForms.take(player, sl); }
+
     /** The Sequence of a wielder of this Pathway's powers, 9 to 0 (9 for someone who only borrows them and has none). */
     static int sequenceOf(LivingEntity entity) {
         for (int sequence = 0; sequence < INITIATOR; sequence++) if (Beyonder.hasSequence(entity, sequence)) return sequence;

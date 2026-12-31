@@ -76,6 +76,9 @@ public final class ChaosMistPathwayForm {
         return isFog(player) && Beyonder.hasSequence(player, ChaosMistPathway.CHAOS_MIST);
     }
 
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel sl) { mythicalForm(player, sl); }
+
     static AbilityWheel.Result mythicalForm(ServerPlayer player, ServerLevel sl) {
         if (isFog(player)) {
             Form.end(player);
@@ -87,7 +90,7 @@ public final class ChaosMistPathwayForm {
         Form form = Form.of(NAME).lasts(ticks).aftermath(AFTERMATH)
                 .attribute(Attributes.MOVEMENT_SPEED, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
                 .attribute(Attributes.SAFE_FALL_DISTANCE, 100, AttributeModifier.Operation.ADD_VALUE)
-                .keepWhile(p -> SoulCore.getPathway(p).equals(ChaosMistPathway.PATHWAY))
+                .keepWhile(p -> net.lukario.circleofinevitability.status.LentForm.is(p) || SoulCore.getPathway(p).equals(ChaosMistPathway.PATHWAY))
                 .every(10, p -> beat((ServerPlayer) p))
                 .onEnd((p, why) -> ended((ServerPlayer) p, why));
         if (body) {
@@ -110,7 +113,7 @@ public final class ChaosMistPathwayForm {
         Form form = Form.of(NAME).lasts(mist ? 0 : GREAT_TICKS).aftermath(mist ? 0 : AFTERMATH).flies()
                 .attribute(Attributes.SAFE_FALL_DISTANCE, 100, AttributeModifier.Operation.ADD_VALUE)
                 .attribute(Attributes.CAMERA_DISTANCE, mist ? 18 : 8, AttributeModifier.Operation.ADD_VALUE)   // third person: from outside the fog, not from inside it
-                .keepWhile(p -> SoulCore.getPathway(p).equals(ChaosMistPathway.PATHWAY) && (!mist || Beyonder.hasSequence(p, ChaosMistPathway.CHAOS_MIST)))
+                .keepWhile(p -> net.lukario.circleofinevitability.status.LentForm.is(p) || SoulCore.getPathway(p).equals(ChaosMistPathway.PATHWAY) && (!mist || Beyonder.hasSequence(p, ChaosMistPathway.CHAOS_MIST)))
                 .every(10, p -> greatBeat((ServerPlayer) p))
                 .onEnd((p, why) -> ended((ServerPlayer) p, why));
         form.take(player);

@@ -32,13 +32,17 @@ final class FoolGrowth {
             WIPES_COST = from(6, 650, 1500, 3200, 5800, 8500, 11500, 15000),
             PULLS = from(5, 22, 30, 41, 56, 76, 102),
             PULLS_COST = from(5, 1600, 3400, 6200, 9500, 13000, 17000),
+            WORMS_BITE = from(4, 36, 50, 68, 92, 124),
+            WORMS_BITE_COST = from(4, 4500, 8000, 12000, 16000, 21000),
+            MIRACLE = from(2, 90, 120, 160),
+            MIRACLE_COST = from(2, 16000, 22000, 30000),
             SLEEVE = from(7, 2, 3, 4, 6, 8, 10, 12, 16),
             JUMP = from(7, 30, 40, 50, 256, 1000, 1000, 100000, 100000),
             /** Which part of the bill behind a Smile is left. */
             BILL = from(8, .8, .7, .6, .5, .4, .3, .2, .1, 0);
 
     /** The direct attacks have a price for every Sequence: it is never raised to a share of the bar. */
-    static final java.util.Map<String, GrowthList.Numbers> PRICES = java.util.Map.of("throw_a_card", CARD_COST, "paper_daggers", DAGGERS_COST, "air_bullet", BULLET_COST, "reveal", REVEAL_COST,
+    static final java.util.Map<String, GrowthList.Numbers> PRICES = java.util.Map.of("throw_a_card", CARD_COST, "let_them_out", WORMS_BITE_COST, "struck_by_a_miracle", MIRACLE_COST, "paper_daggers", DAGGERS_COST, "air_bullet", BULLET_COST, "reveal", REVEAL_COST,
             "no_distance", NO_DISTANCE_COST, "the_star", STAR_COST, "wipe_the_face", WIPES_COST, "pull_a_thread", PULLS_COST);
 
     static {
@@ -210,6 +214,7 @@ final class FoolGrowth {
                 .at(5, "You move and behave like them, so pets, golems and guards do not notice a thing.")
                 .at(4, "Any beast that is about your size, and you can do what it does: you smell like a wolf, fall like a cat and run like a horse.")
                 .at(3, "Any creature at all, and about half of what it has works: the wings of a Phantom, the gills of a fish.")
+                .at(2, "For 3 Wishes even the Mythical Form of another Pathway, for 30 seconds.")
                 .at(1, "Also something that never lived, such as a statue or a door: look at a block while you open the list.")
                 .at(0, "The world believes it too, and the pets and beds of the other one are yours.");
         GROWTH.grow("no_face", "No Face")
@@ -279,6 +284,33 @@ final class FoolGrowth {
                 .at(1, "It takes wounds and curses along, and leaves them there.")
                 .at(0, "With whoever you look at, or two enemies change with each other.");
         GROWTH.grow("old_threads", "Old Threads").at(0, "On a battlefield everybody gets up who ever died there.");
+        // key 6
+        GROWTH.grow("something_is_wrong", "Something Is Wrong")
+                .at(3, "Whoever runs away from it takes it along.")
+                .at(2, "Every fourth ability in there goes wrong as well.")
+                .at(1, "It stays at a place for a whole Minecraft day, and then the house is haunted. Three places at once.")
+                .at(0, "It takes a whole village, and it looks back.");
+        GROWTH.grow("let_them_out", "Let Them Out")
+                .at(3, "Six hundred of them come out on all sides at once, 12 blocks far.")
+                .at(2, "They have arms. Tentacles that nobody sees drag everybody to you and hold them for a second.")
+                .at(1, "They lay threads. A creature that dies of them gets up as your puppet, if you have room for one.")
+                .at(0, "You are in every one of them: use it once more within 3 seconds, look at the ground up to 32 blocks away, and you stand up there.");
+        GROWTH.grow("go_unseen", "Go Unseen")
+                .at(3, "It lasts until your third blow.")
+                .at(2, "It covers friends beside you.")
+                .at(1, "Nobody but your friends hears what you say either, not even gods whose name you speak.")
+                .at(0, "Look at the ground, and you hide the place instead: 5 minutes, 16 blocks around, and nobody finds the way there.");
+        GROWTH.grow("grant_a_wish", "Grant a Wish")
+                .at(1, "You can hold 18 Wishes. Your puppets see wishes too, and fulfil them for you.")
+                .at(0, "You can hold 36. You hear the wishes of everybody who prays to you, however far away.");
+        GROWTH.grow("make_a_wish", "Make a Wish")
+                .at(1, "Everything costs 1 Wish less, but at least 1.")
+                .at(0, "Two at once, and when one twists, it twists against your enemies.");
+        GROWTH.grow("struck_by_a_miracle", "Struck by a Miracle")
+                .at(1, "You are shown two and take one: a tap takes the first, holding the key the second.")
+                .at(0, "Somebody who saw it will tell the story, and that is worth a Wish to you.");
+        GROWTH.grow("the_curtain", "The Curtain")
+                .at(0, "It opens into your kingdom: a palace in the gray fog with nothing in it but rooms and doors, for two minutes. Everybody within 32 blocks is inside, and they have to find you.");
         // without doing anything
         GROWTH.grow("feeling_for_danger", "Feeling for danger")
                 .at(8, "A whole second, and deep falls too.")

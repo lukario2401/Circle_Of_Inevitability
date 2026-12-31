@@ -107,6 +107,9 @@ public final class EternalEdictForm {
     // Taking it
     // =========================
 
+    /** For somebody who is not of this Pathway (status/LentForm). */
+    public static void lendsForm(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel sl) { mythicalForm(player, sl); }
+
     static AbilityWheel.Result mythicalForm(ServerPlayer player, ServerLevel sl) {
         if (isInForm(player)) {
             Form.end(player);
@@ -119,7 +122,7 @@ public final class EternalEdictForm {
                 .attribute(Attributes.CAMERA_DISTANCE, CAMERA[stage], AttributeModifier.Operation.ADD_VALUE)
                 .attribute(Attributes.STEP_HEIGHT, 1.0, AttributeModifier.Operation.ADD_VALUE)
                 .attribute(Attributes.MOVEMENT_SPEED, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
-                .keepWhile(p -> EternalEdict.isEternalEdict(p, stage))
+                .keepWhile(p -> net.lukario.circleofinevitability.status.LentForm.is(p) || EternalEdict.isEternalEdict(p, stage))
                 .every(BEAT, p -> beat((ServerPlayer) p))
                 .onEnd((p, why) -> ended((ServerPlayer) p, why, stage));
         if (flies) form.flies();

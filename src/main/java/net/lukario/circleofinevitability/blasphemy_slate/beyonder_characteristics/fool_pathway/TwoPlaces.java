@@ -25,7 +25,8 @@ final class TwoPlaces {
     static final double REACH = 24;
     private static final String KIND = "fool_two_places", KEPT = "fool_places";
 
-    private record Mark(String name, ServerLevel sl, Vec3 at) {}
+    /** A place they remember. */
+    record Mark(String name, ServerLevel sl, Vec3 at) {}
 
     private static final Passages.Kind SEAMS = Passages.kind(KIND).lasts(TICKS).most(owner -> FoolPathway.sequenceOf(owner) == 0 ? 10 : 2)
             .onPass((door, who, exit) -> { if (who instanceof LivingEntity one) GraftFx.goesThrough(Eyes.all((ServerLevel) one.level()), one); });
@@ -72,7 +73,8 @@ final class TwoPlaces {
 
     private static void save(ServerPlayer you, List<Mark> all) { Kept.of(you).putString(KEPT, String.join(";", all.stream().filter(one -> !one.name.equals("home")).map(one -> one.name + "|" + one.sl.dimension() + "|" + one.at.x + "|" + one.at.y + "|" + one.at.z).toList())); }
 
-    private static List<Mark> marks(ServerPlayer you) {
+    /** Every place they have remembered, the last one first: for whatever else leads to a place one has been to. */
+    static List<Mark> marks(ServerPlayer you) {
         List<Mark> all = new ArrayList<>();
         for (String one : Kept.of(you).getStringOr(KEPT, "").split(";")) {
             String[] part = one.split("\\|");

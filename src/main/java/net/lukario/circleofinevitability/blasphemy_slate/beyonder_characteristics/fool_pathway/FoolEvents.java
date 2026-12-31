@@ -70,6 +70,10 @@ final class FoolEvents {
         LendAConcept.tick(time);
         TakeThreads.tick();
         ChangeThePlace.tick();
+        SomethingIsWrong.tick();
+        MakeAWish.tick(time);
+        TheCurtain.tick();
+        Kingdom.tick();
         if (time % 200 != 0) return;
         long now = server.overworld().getGameTime();
         Deck.sweep(now);
@@ -96,7 +100,7 @@ final class FoolEvents {
         Somersault.tick(player);
         Figurines.tick(player, time);
         FlamingJump.tick(player, sl, time);
-        if (time % 20 == 0 && FoolPathway.isFool(player, 0)) Rewind.remember(player, 10);
+        if (time % 20 == 0 && FoolPathway.isFool(player, 2)) Rewind.remember(player, 10);
         TakeAFace.tick(player, sl);
         NoFace.tick(player, sl);
         Bookmark.tick(player, sl);
@@ -104,6 +108,9 @@ final class FoolEvents {
         ThroughItsEyes.tick(player);
         Puppets.tick(player, sl);
         WormOfSpirit.tick(player);
+        GoUnseen.tick(player, sl);
+        GrantAWish.tick(player, sl);
+        if (time % 20 == 0) StruckByAMiracle.shows(player);
         if (time % 40 == 0 && FoolPathway.isFool(player, 5) && !Bookmark.is(player)) for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16), one -> one != player && one.isAlive() && player.hasLineOfSight(one) && !Puppets.is(one) && FiveEyes.most(player, one) > 1)) ThreadsFx.threads(player, one, 45, FoolPathway.tag("seen", one));
     }
 
@@ -134,6 +141,7 @@ final class FoolEvents {
         if (Sentences.friendly(attacker, victim) || SevenLights.stops(attacker, victim) || JamFate.misses(attacker, victim)) return true;
         if (HideAThing.touched(attacker, victim)) return true;
         if (AnotherTarget.hitsAnother(attacker, victim, event.getAmount())) return true;
+        if (SomethingIsWrong.wrongPerson(attacker, victim, event.getAmount())) return true;
         if (Lies.is(victim) != null) Lies.struck(victim, attacker);
         return FiveEyes.goesPast(attacker, victim);
     }
@@ -146,7 +154,7 @@ final class FoolEvents {
         LivingEntity attacker = by(event.getSource(), victim);
         float amount = event.getAmount();
         if (attacker != null) {
-            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker) * TakeThreads.strikes(attacker) * Bookmark.strikes(attacker);
+            amount *= FoolPassives.strikes(attacker) * JamFate.times(attacker) * FlamingJump.strikes(attacker) * LendAConcept.gives(attacker) * TakeThreads.strikes(attacker) * Bookmark.strikes(attacker) * MakeAWish.strikes(attacker) * TheCurtain.strikes(attacker, victim);
             if (WipeTheFace.noHands(attacker)) amount *= .5f;
             if (SevenLights.leaden(attacker)) amount *= .5f;
         }
@@ -176,9 +184,11 @@ final class FoolEvents {
         TheStar.struck(victim, amount);
         TakeThreads.hurt(victim, amount);
         ThroughItsEyes.hurt(victim, amount);
+        GrantAWish.hurt(victim, amount);
         DamageTransfer.wounded(victim, event.getSource().getEntity(), amount);
         JamFate.wears(victim, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         if (attacker == null) return;
+        GoUnseen.struck(attacker);
         Deck.hurt(victim, attacker, amount);
         ChangeThePlace.blow(attacker, victim);
         JamFate.wears(attacker, EquipmentSlot.MAINHAND);
@@ -210,7 +220,7 @@ final class FoolEvents {
             victim.setHealth(Math.max(1, DeathSaves.healthBefore(victim, 1)));
             return true;
         }
-        if (victim instanceof Mob mob && Puppets.is(mob) && WormOfSpirit.getsUp(mob)) return true;
+        if (victim instanceof Mob mob && Puppets.is(mob) && WormOfSpirit.getsUp(mob) || LetThemOut.keeps(victim)) return true;
         if (victim instanceof ServerPlayer player && ChangePlaces.saves(player, event.getSource())) return true;
         return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity());
     }
@@ -221,6 +231,10 @@ final class FoolEvents {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl)) return;
         TakeThreads.forget(victim);
+        GrantAWish.died(victim, event.getSource().getEntity(), sl);
+        GoUnseen.forget(victim);
+        SomethingIsWrong.forget(victim);
+        MakeAWish.forget(victim);
         if (victim instanceof ServerPlayer player) {
             TakeAFace.off(player, true);
             Bookmark.forget(player);
@@ -254,16 +268,26 @@ final class FoolEvents {
     // ---------- hands ----------
 
     @SubscribeEvent(priority = Priority.HIGHEST)
-    public static void onFoolSays(ServerChatEvent event) {
+    public static boolean onFoolSays(ServerChatEvent event) {
+        if (GoUnseen.whispers(event.getPlayer(), event.getMessage())) return true;                       // nobody hears it, not even gods whose name you speak
+        GrantAWish.prays(event.getPlayer(), event.getRawText());
         Sentences.typed(event.getPlayer(), event.getRawText());
         ChangeThePlace.loud(event.getPlayer());
+        return false;
     }
+
+    @SubscribeEvent
+    public static void onFoolTurnsBack(net.minecraftforge.event.entity.living.LivingConversionEvent.Post event) { GrantAWish.turned(event.getEntity(), event.getOutcome()); }
+
+    /** In the kingdom: whoever strikes a door breaks it open, and the walls are not for breaking. */
+    @SubscribeEvent
+    public static boolean onFoolStrikesADoor(PlayerInteractEvent.LeftClickBlock event) { return !event.getLevel().isClientSide() && Kingdom.forces(event.getEntity(), event.getPos()); }
 
     @SubscribeEvent
     public static boolean onFoolThanks(PlayerInteractEvent.EntityInteractSpecific event) {
         if (!(event.getEntity() instanceof ServerPlayer you)) return false;
         if (event.getHand() == InteractionHand.MAIN_HAND && (Bookmark.touches(you, event.getTarget()) || TakeAFace.isYours(you, event.getTarget()))) return true;
-        return Sentences.thanks(you, event.getTarget(), event.getHand());
+        return GrantAWish.gives(you, event.getTarget(), event.getHand()) || Sentences.thanks(you, event.getTarget(), event.getHand());
     }
 
     @SubscribeEvent
@@ -283,7 +307,11 @@ final class FoolEvents {
     public static boolean onFoolPicksUp(EntityItemPickupEvent event) { return !event.getEntity().level().isClientSide() && HideAThing.hidesFrom(event.getEntity(), event.getItem()); }
 
     @SubscribeEvent
-    public static void onFoolComes(EntityJoinLevelEvent event) { if (!event.getLevel().isClientSide() && Puppets.is(event.getEntity())) Puppets.joins((Mob) event.getEntity()); }
+    public static void onFoolComes(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (Puppets.is(event.getEntity())) Puppets.joins((Mob) event.getEntity());
+        Kingdom.joins(event.getEntity());
+    }
 
     /** What is only there for five minutes is nothing once it is out of the hand. */
     @SubscribeEvent
@@ -350,6 +378,7 @@ final class FoolEvents {
     public static void onFoolLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var who = player.getUUID();
+        Kingdom.forget(player);
         SpiritWalk.left(player);
         HideAThing.forget(player);
         FiveEyes.forget(player);
@@ -382,6 +411,11 @@ final class FoolEvents {
         BodyAndSpirit.forget(player);
         ChangeThePlace.forget(player);
         TakeThreads.forget(player);
+        SomethingIsWrong.forget(player);
+        GoUnseen.forget(player);
+        GrantAWish.forget(who);
+        MakeAWish.forget(player);
+        StruckByAMiracle.forget(who);
         FoolPathway.forget(who);
     }
 
@@ -389,6 +423,7 @@ final class FoolEvents {
     @SubscribeEvent
     public static void onFoolStopping(ServerStoppingEvent event) {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) SpiritWalk.left(player);
+        Kingdom.stops();
         HideAThing.stops();
         SleightOfHand.stops();
     }
@@ -431,5 +466,12 @@ final class FoolEvents {
         Orders.stops();
         WormOfSpirit.stops();
         OldThreads.stops();
+        SomethingIsWrong.stops();
+        LetThemOut.stops();
+        GoUnseen.stops();
+        GrantAWish.stops();
+        MakeAWish.stops();
+        StruckByAMiracle.stops();
+        TheCurtain.stops();
     }
 }

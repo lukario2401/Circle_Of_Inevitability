@@ -44,7 +44,7 @@ final class PatriarchForms {
                 .lasts(cupid ? CUPID_TICKS : 0)
                 .cutsDamage(0.4f)
                 .every(10, player -> wear(player, model))
-                .keepWhile(player -> Patriarch.isPatriarch(player, sea ? Patriarch.LEVIATHAN : cupid ? Patriarch.CUPID : Patriarch.FATHER))
+                .keepWhile(player -> net.lukario.circleofinevitability.status.LentForm.is(player) || Patriarch.isPatriarch(player, sea ? Patriarch.LEVIATHAN : cupid ? Patriarch.CUPID : Patriarch.FATHER))
                 .onEnd((player, why) -> {
                     if (player.level() instanceof ServerLevel sl) ParticleShapes.clearModels(sl, player, TAG);
                 });

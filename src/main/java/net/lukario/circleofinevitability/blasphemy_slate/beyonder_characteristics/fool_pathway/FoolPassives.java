@@ -202,6 +202,8 @@ final class FoolPassives {
         FoolHud.hideCards(you);
         FoolHud.hideSleeve(you);
         FoolHud.hideEmblem(you);
+        FoolHud.hideWishes(you);
+        FoolHud.hideMiracles(you);
     }
 
     static void forget(UUID who) {

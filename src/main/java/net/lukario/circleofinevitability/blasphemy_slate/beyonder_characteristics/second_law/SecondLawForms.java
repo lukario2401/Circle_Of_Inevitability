@@ -393,7 +393,7 @@ final class SecondLawForms implements SecondLawPart {
             // a giant's form that ended without a word (unloaded), or a player who is no longer what they were
             if (!GiantForm.isGiant(who)) ended(who, GiantForm.Ending.LEFT, worn.shape, (ServerLevel) who.level());
             else if (who.isRemoved()) GiantForm.end(who);
-            else if (who instanceof Player && !SecondLaw.isSecondLaw(who, worn.shape.sequence)) end(who);
+            else if (who instanceof Player && !SecondLaw.isSecondLaw(who, worn.shape.sequence) && !net.lukario.circleofinevitability.status.LentForm.is(who)) end(who);
         }
     }
 

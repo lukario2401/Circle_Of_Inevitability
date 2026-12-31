@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/fool_pathway/`. Looks and sounds
 
 Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`FoolGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** the five eyes, Lies, keys 1 to 5 at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** keys 6 and 7, the Permissions, the other passives, the Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
+**Built:** the five eyes, Lies, keys 1 to 6 at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** key 7, the Permissions, the other passives, the Pathway's own Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
 
 ## Built
 
@@ -21,6 +21,7 @@ Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 3, Grafting (7) | `AirBullet`, `DamageTransfer`, `Flames` and `FlamingJump`, `ControlFlames`, `SleightOfHand`, `TwoPlaces` (on `combat/Passages`), `NoWayOut` (on `combat/Enclosure`), `SkipTheMiddle`, `AnotherTarget`, `LendAConcept`, `NoDistance`, `TheStar` |
 | Key 4, Shapeshifting (6) | `TakeAFace`, `GiveAFace` (on `combat/Guise`), `NoFace`, `WipeTheFace`, `Bookmark`, `BodyAndSpirit`, `ChangeThePlace` (on `combat/BorrowedBlocks`) |
 | Key 5, Puppetry (5) | `Puppets`, `Orders`, `PuppetPowers` (on `status/Marionette`), `TakeThreads`, `PullAThread`, `GiveAnOrder`, `ThroughItsEyes` (on `status/Parasite`), `WormOfSpirit`, `ChangePlaces`, `OldThreads`, `ThreadsOfAConcept` (on `combat/Works`) |
+| Key 6, Miracles and Mysteries (4) | `SomethingIsWrong`, `LetThemOut`, `GoUnseen`, `GrantAWish` and `Wishes`, `MakeAWish` (with `City`, on `combat/Unbroken`, `Rewind`, `Silence`), `StruckByAMiracle`, `TheCurtain` and `Kingdom` (on `combat/Dome`, `Seclusion`, `BorrowedBlocks`) |
 | By itself, Sequence 9 to 7 | `FoolPassives` |
 | What you chose last, and what you keep | `Kept` (saved with the player) |
 | Creatures, guide, events | `FoolMobs`, `FoolGuide`, `FoolEvents` |
@@ -318,7 +319,7 @@ A puppet (`Puppets`) is saved with the player and with itself. It does not drown
 
 One word (Sequence 0, a creature that is not yours, 5 seconds): **Stop**: it stands still and does nothing. **Come**: it walks to you and does nothing else. **Go**: it walks away from you. **Fight**: it attacks whoever is next to it.
 
-**With a worm** a puppet uses by itself: reveal, false thought, no distance, pull a thread, wipe the face, air bullet, paper daggers, throw a card. It stops when a fifth of your spirituality is left.
+**With a worm** a puppet uses by itself: reveal, false thought, struck by a miracle, let them out, no distance, pull a thread, wipe the face, air bullet, paper daggers, throw a card. It stops when a fifth of your spirituality is left.
 
 **Old Threads**
 - Bones on the ground: a Skeleton gets up and serves you for a minute.
@@ -326,6 +327,78 @@ One word (Sequence 0, a creature that is not yours, 5 seconds): **Stop**: it sta
 - Leather armour, a bow, a wooden shield: it holds its owner for 3 seconds.
 - A field of wheat, a meadow: nobody but your friends gets through for half a minute.
 - Meat, bread, anything one can eat: whoever eats it becomes a puppet. Players are led for 3 seconds.
+
+## Key 6: Miracles and Mysteries
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Something Is Wrong** | 4 | 7 000 | It is nothing you could point at. For 20 seconds the lamps within 16 blocks go dim and bright, a door that was shut is open, and steps come a little too late. Every enemy in there closes an eye every 4 seconds, and one blow in four is meant for the wrong person. |
+| **Let Them Out** | 4 | see below | You open your sleeve, and there they are: small transparent worms that nobody should look at for long. They pour over everybody in front of you, 8 blocks far, bite, and crawl back into you. A third of the damage heals you, and everybody they touch closes an eye. |
+| **Go Unseen** | 4 | 5 000 | For 30 seconds nobody pays attention to you. Creatures look past you, and nobody can tell your Sequence. Your first blow ends it. |
+| **Grant a Wish** | 2 | 4 000 | A small star floats over everybody who wishes for something. Read it, fulfil it in any way you like, and you have earned Wishes. Or let it come true on the spot, for 1 Wish of your own. Another player you ask. The same one has the same wish once in three days. |
+| **Make a Wish** | 2 | 12 000 | Spend what you have earned on a miracle for yourself. The bigger the wish, the more it twists: of those worth 3 and more, one in three comes out a little differently. With a limit it is half as strong and never twists. |
+| **Struck by a Miracle** | 2 | see below | The least likely thing that can happen to somebody happens to the enemy you look at, within 32 blocks, and to everybody within 4 blocks of it. No shield and no dodge. You don't know what it will be, and neither does any prophet, because there is no reason for it. |
+| **The Curtain** | 1 | 36 000 | A thin shadow falls around you like a curtain, 24 blocks wide, for 40 seconds. Nobody gets in or out, and nobody outside sees, hears or divines anything. Inside you do a fifth more damage, and every enemy closes an eye every 6 seconds. The same key opens it. |
+
+**Wishes.** You hold 9 of them at Sequence 2, 18 at 1 and 36 at 0; the stars over your hearts show how many. They are saved with you. In code: `Wishes.of`, `earns`, `pays`.
+
+| What somebody wishes for | Worth | How it is fulfilled |
+|---|---|---|
+| Villager: bread, an emerald | 1 | Read it, then give it to them by hand |
+| Villager: a bed, a lamp before the door | 1 | Put it there |
+| Villager: that the raid would stop | 2 | Win the raid |
+| Villager: that somebody who is a zombie comes back | 2 | Cure them |
+| Wandering trader: to sell the last piece | 1 | Buy something |
+| Animal: something to eat, young, no wolf near | 1 | Feed it, breed it, chase the wolf off |
+| Somebody badly hurt: that it were over | 1 | End it, or grant it |
+| Somebody who has died: revenge | 1 | Kill whoever did it: the star is over the killer |
+| Somebody who has died, and nobody did it: their things for whoever is left | 1 | Give that one something of theirs |
+| Player: well, something to eat, at home | 1, 1, 2 | They pick it when you ask them, and you grant it |
+| Player: anything they write down | 3 | However you like. Ask again, and they say whether it has come true |
+
+You have to read a wish before it counts. Granting one on the spot costs a Wish and earns what it is worth.
+
+**Make a Wish** (`I wish that ...`)
+
+| Wish | Wishes | What comes true | When it twists |
+|---|---|---|---|
+| I were there. | 1 | You are at the place you have chosen, with everybody who holds your hand. |  |
+| I were well. | 1 | Full health, and everything bad that sticks to you is gone. |  |
+| It had not been said. | 2 | The last ability, curse or prophecy of the enemy you look at never happened, if it was in the last 10 seconds. |  |
+| It had never been broken. | 2 | Everything within 32 blocks that others broke, blew up or burned down in the last Minecraft day stands again. |  |
+| We were not alone. | 3 | Every friend who says yes is here. | A stranger comes along. |
+| This place were smaller. | 3 | For a minute everything big within 24 blocks is a quarter as big, and so are its blows. | Now there are two of it. |
+| There were no gods here. | 4 | For 30 seconds nothing above Sequence 5 works within 32 blocks, and that goes for you too. | It lasts twice as long. |
+| I were more than I am. | 5 | For 20 seconds you have the strength of the next Sequence. | Afterwards you are weaker than you were. |
+| There were a city here. | 9 | Streets, houses, lamps, a well and a clock tower rise around you. They stay. | The city belongs to somebody. |
+
+Only wishes worth 3 and more twist, one time in three, and never with a limit. A wished city stays for good, or for ten minutes when the switch `foolCityStays` is off.
+
+**Struck by a Miracle**
+
+| What happens | And then |
+|---|---|
+| A train | It drives on for 24 blocks and takes everybody in its way along. |
+| A ship's anchor | It pins the target down for 2 seconds. |
+| A wave of the sea | It washes everybody 12 blocks away from you and puts out every fire. |
+| A whale | It is twice as wide as the others, and nobody gets up for a second. |
+| Lightning | It jumps to three more enemies. |
+| The bell of a church | Under it, it is dark and deaf for 2 seconds. |
+| A grand piano | Everybody who sees it closes an eye. |
+| Their own weapon | It can't be used for 10 seconds. A player's weapon stays whole. |
+
+**Your kingdom** (Sequence 0): nine rooms, you sit in the middle one. In each of the others are three doors, one of them the right one: it throws no shadow. They change every time. Whoever breaks a door gets everything behind it at once: 80 damage and two closed eyes. Who has not found you after two minutes stands outside again with one eye open.
+
+| Door | Behind it |
+|---|---|
+| The wet door | The middle of the sea, out there in the world. |
+| The low door | The same room, again. |
+| The warm door | A room full of fire, 40 damage. |
+| The door of glass | Themselves. A likeness steps out and strikes first. |
+| The door that is ajar | The moment they came in, and everything they have done since is undone. |
+| The silent door | A room in which their abilities don't work for 20 seconds. |
+| The painted door | A wall. It closes an eye. |
+| The right one | You. |
 
 ## By itself
 
@@ -353,6 +426,10 @@ Each can be beaten by noticing one thing.
 | 6 | A villager waves at you. It wipes faces as soon as it fights | Your wolf growls at it, and it has nothing to sell |
 | 5 | You get slower and do not know why: it takes your threads, or pulls one | Look for the one who holds their hand as if there were strings in it. Until you find them, let something hurt you |
 | 4 | Hurt, it changes places with somebody of its own side | Strike the one who stands there now |
+| 4 | The lamps flicker, and your friend strikes you | Leave the light |
+| 4 | It opens its sleeve | Do not stand in front of it |
+| 2 | A shadow falls on you: a whale, a train, a piano | Step aside, and look up |
+| 1 | A curtain falls around you | Strike whoever has drawn it. It falls with them |
 | 1 | What was alive once grabs you: wood, leather, bones | Fight it on stone |
 | 7, 4 | It reveals and lays thoughts into heads whose eyes are closed | Stand still and think |
 | 2 | It jams whether you hit | Wait it out |
@@ -379,6 +456,10 @@ Each can be beaten by noticing one thing.
 | Price | | | | 650 | 1500 | 3200 | 5800 | 8500 | 11500 | 15000 |
 | Pull a Thread: damage | | | | | 22 | 30 | 41 | 56 | 76 | 102 |
 | Price | | | | | 1600 | 3400 | 6200 | 9500 | 13000 | 17000 |
+| Let Them Out: damage | | | | | | 36 | 50 | 68 | 92 | 124 |
+| Price | | | | | | 4500 | 8000 | 12000 | 16000 | 21000 |
+| Struck by a Miracle: damage | | | | | | | | 90 | 120 | 160 |
+| Price | | | | | | | | 16000 | 22000 | 30000 |
 | No Distance: damage |  |  |  |  |  |  |  |  | 85 | 115 |
 | Price |  |  |  |  |  |  |  |  | 17000 | 23000 |
 | Figurines in the sleeve |  |  | 2 | 3 | 4 | 6 | 8 | 10 | 12 | 16 |
@@ -587,6 +668,7 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 - 5: You move and behave like them, so pets, golems and guards do not notice a thing.
 - 4: Any beast that is about your size, and you can do what it does: you smell like a wolf, fall like a cat and run like a horse.
 - 3: Any creature at all, and about half of what it has works: the wings of a Phantom, the gills of a fish.
+- 2: For 3 Wishes even the Mythical Form of another Pathway, for 30 seconds.
 - 1: Also something that never lived, such as a statue or a door: look at a block while you open the list.
 - 0: The world believes it too, and the pets and beds of the other one are yours.
 
@@ -671,6 +753,39 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 **Old Threads**
 - 0: On a battlefield everybody gets up who ever died there.
 
+**Something Is Wrong**
+- 3: Whoever runs away from it takes it along.
+- 2: Every fourth ability in there goes wrong as well.
+- 1: It stays at a place for a whole Minecraft day, and then the house is haunted. Three places at once.
+- 0: It takes a whole village, and it looks back.
+
+**Let Them Out**
+- 3: Six hundred of them come out on all sides at once, 12 blocks far.
+- 2: They have arms. Tentacles that nobody sees drag everybody to you and hold them for a second.
+- 1: They lay threads. A creature that dies of them gets up as your puppet, if you have room for one.
+- 0: You are in every one of them: use it once more within 3 seconds, look at the ground up to 32 blocks away, and you stand up there.
+
+**Go Unseen**
+- 3: It lasts until your third blow.
+- 2: It covers friends beside you.
+- 1: Nobody but your friends hears what you say either, not even gods whose name you speak.
+- 0: Look at the ground, and you hide the place instead: 5 minutes, 16 blocks around, and nobody finds the way there.
+
+**Grant a Wish**
+- 1: You can hold 18 Wishes. Your puppets see wishes too, and fulfil them for you.
+- 0: You can hold 36. You hear the wishes of everybody who prays to you, however far away.
+
+**Make a Wish**
+- 1: Everything costs 1 Wish less, but at least 1.
+- 0: Two at once, and when one twists, it twists against your enemies.
+
+**Struck by a Miracle**
+- 1: You are shown two and take one: a tap takes the first, holding the key the second.
+- 0: Somebody who saw it will tell the story, and that is worth a Wish to you.
+
+**The Curtain**
+- 0: It opens into your kingdom: a palace in the gray fog with nothing in it but rooms and doors, for two minutes. Everybody within 32 blocks is inside, and they have to find you.
+
 **Feeling for danger**
 - 8: A whole second, and deep falls too.
 - 5: You also feel who is about to do it.
@@ -716,7 +831,14 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 - Lend a Concept on a player with a Permission needs a stone in the hand; an idea on the ground at Sequence 0 covers 8 blocks and works again every second.
 - A web is slipped by tearing it.
 - "Your puppets" in keys 1 to 3 means anything `status/Marionette` holds for you, so summoned helpers count as well.
-- Take a Face at Sequence 2, "for 3 Wishes the Mythical Form of another Pathway", is not built: it needs the Wishes of key 6 and the Mythical Forms.
+- Take a Face at Sequence 2: the Mythical Forms of eleven Pathways can be had (`status/LentForm`), at your own Sequence. Those of the others have no form that can be put on from outside yet; one more is one line.
+- Grant a Wish: at most six stars at once, and fulfilling something in the world earns only after you have read it.
+- "It had never been broken" leaves out what you or your friends have broken yourselves, or everything you dig would be there twice. Chests come back empty. The world remembers 20 000 blocks, and only since the server started.
+- "This place were smaller": what is big gets a quarter as big. The land stays as it is.
+- "I were more than I am" at Sequence 0 is a quarter more damage. When a wish twists at Sequence 0, every enemy within 32 blocks closes two eyes and is weaker for 20 seconds.
+- Something Is Wrong stays for a day from Sequence 1 on, at three places at most, and is over when the server stops.
+- Go Unseen at Sequence 0 hides the place when you look at the ground, otherwise you.
+- The kingdom stands high over the place you are at, and it is over early when nobody hostile is left in it, when you die, or when you use the key once more. Creatures try a door every five seconds.
 - When you hold as many puppets as you can, nothing is taken; no older one falls over for it. Let one go first (Give an Order).
 - Let go, a puppet falls over dead. The wiki calls it dead for all intents and purposes.
 - Through Its Eyes: whoever destroys the body you left behind throws you back into it and halves your health. Beyond Sequence 1 other worlds are open too.
@@ -727,7 +849,7 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
+`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
 
 ## One more of something
 
@@ -745,6 +867,12 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 | What a face gives | One `gift(...)` in `TakeAFace` |
 | Place | One value in `FacesFx.Place` and one `place(...)` in `ChangeThePlace` |
 | Order for puppets | One value in `ThreadsFx.Order` and one `order(...)` in `Orders` |
+| Something others wish for | One `want(...)` in `GrantAWish`; given by hand: one line in `GIFTS`; picked by players: one in `OWN` |
+| Wish of yours | One value in `MysteriesFx.Wish` and one `wish(...)` in `MakeAWish` |
+| Miracle | One value in `MysteriesFx.Miracle` and one `miracle(...)` in `StruckByAMiracle` |
+| Door of the kingdom | One value in `KingdomFx.Door` and one `behind(...)` in `Kingdom` |
+| Building of the city | One method and one line in `City` |
+| Mythical Form that can be lent | One line in `status/LentForm` |
 | Trade for puppets that work | One line in `Orders.TRADES` |
 | Word for a strange creature | One line in `GiveAnOrder.WORDS` |
 | Ability a puppet can use | One `power(...)` in `PuppetPowers` |
@@ -752,4 +880,4 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 | Creature | One `register(...)` in `FoolMobs` |
 | What a sleeve holds, what fate puts, who has instinct, what is a machine | One line in a data pack tag: `fool_sleeve_holds`, `fool_fate_can_put` (items), `fool_instinct`, `fool_machines` (creatures) |
 
-The guide shows gifts of a face, places, orders, words, cards, questions, dreams, lights, pictures, thoughts, tricks and ideas by itself.
+The guide shows gifts of a face, places, orders, words, wishes, miracles, doors, cards, questions, dreams, lights, pictures, thoughts, tricks and ideas by itself.

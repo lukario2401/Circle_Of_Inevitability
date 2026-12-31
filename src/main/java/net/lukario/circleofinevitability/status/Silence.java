@@ -45,8 +45,14 @@ public final class Silence {
         CASTS_THROUGH.add(rule);
     }
 
+    private static final java.util.List<CastsThrough> STOPS = new java.util.ArrayList<>();
+
+    /** One more reason why this key does nothing for this player now (a place without gods, where nothing above Sequence 5 works). Once, in a static block. */
+    public static void addStop(CastsThrough rule) { STOPS.add(rule); }
+
     /** True when this ability key is stopped: abilities are rooted and no addCastsThrough rule lets it through. */
     public static boolean blocksKey(Player player, int key) {
+        for (CastsThrough rule : STOPS) if (rule.castsWhileSilenced(player, key)) return true;
         if (!Root.has(player, RootRestriction.ABILITIES)) return false;
         for (CastsThrough rule : CASTS_THROUGH) {
             if (rule.castsWhileSilenced(player, key)) return false;

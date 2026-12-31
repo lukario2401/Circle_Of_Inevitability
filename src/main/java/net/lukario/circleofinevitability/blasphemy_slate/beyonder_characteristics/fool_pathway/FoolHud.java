@@ -20,7 +20,7 @@ import java.util.function.Function;
 public final class FoolHud {
 
     private static final String FOLDER = "fool_pathway/", EMBLEM = "fool_emblem", SLEEVE = "fool_sleeve", WISHES = "fool_wishes", WORMS = "fool_worms", LIVES = "fool_lives",
-            EYES = "fool_eyes", CARD = "fool_card_", BILL = "fool_bill", VEIL = "fool_veil_", SIGN = "fool_sign_", DANGER = "fool_danger", THINK = "fool_think";
+            EYES = "fool_eyes", CARD = "fool_card_", BILL = "fool_bill", VEIL = "fool_veil_", SIGN = "fool_sign_", MIRACLE = "fool_miracle_", DANGER = "fool_danger", THINK = "fool_think";
     private static final int EYE = 16, POINT = 10, SMALL = 9;
 
     /** How far you have come with an authority. The id is the last part of the picture point_&lt;authority&gt;_. */
@@ -95,6 +95,14 @@ public final class FoolHud {
         if (picture == null) ScreenImages.hide(player, CARD + number);
         else ScreenImages.show(player, CARD + number, picture, ScreenAnchor.BOTTOM_RIGHT, -fromTheEdge, -8, size, ScreenImages.FOREVER);
     }
+
+    /** The two miracles you can choose from: a tap takes the first, holding the key the second. */
+    public static void nextMiracles(ServerPlayer player, MysteriesFx.Miracle first, MysteriesFx.Miracle second) {
+        ScreenImages.show(player, MIRACLE + 1, "ability_menus/fool_pathway/miracle_" + first.id, ScreenAnchor.BOTTOM_RIGHT, -8, -48, 32, ScreenImages.FOREVER);
+        ScreenImages.show(player, MIRACLE + 2, "ability_menus/fool_pathway/miracle_" + second.id, ScreenAnchor.BOTTOM_RIGHT, -44, -48, 22, ScreenImages.FOREVER);
+    }
+
+    public static void hideMiracles(ServerPlayer player) { ScreenImages.hide(player, MIRACLE + "*"); }
 
     /** The Paper Figurines in your sleeve: 'full' of them are there, 'holds' fit in. */
     public static void sleeve(ServerPlayer player, int full, int holds) {
