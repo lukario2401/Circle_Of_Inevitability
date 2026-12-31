@@ -25,8 +25,11 @@ public final class Accessories {
     /** On the back: backpacks. */
     public static final AccessoryType BACK = AccessoryType.of("back");
 
+    /** On the belt: a revolver, drawn and put back with the belt key (Belt). */
+    public static final AccessoryType BELT = AccessoryType.of("belt");
+
     /** Every slot, top to bottom in the panel. */
-    public static final List<AccessoryType> SLOTS = List.of(BACK);
+    public static final List<AccessoryType> SLOTS = List.of(BACK, BELT);
 
     /** Where the accessory slots begin in the inventory menu (vanilla's own are 0 to 45). */
     public static final int FIRST_MENU_SLOT = 46;

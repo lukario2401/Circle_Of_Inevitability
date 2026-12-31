@@ -85,6 +85,7 @@ public final class CylinderScreen extends AbstractContainerScreen<CylinderMenu> 
 
     private void order(List<Item> now) {
         order = new ArrayList<>(now);
+        ReloadOrder.set(menu.gun(), order);        // shown at once; the server saves it
         PacketHandler.sendToServer(new SReloadOrderPacket(menu.containerId, order));
     }
 

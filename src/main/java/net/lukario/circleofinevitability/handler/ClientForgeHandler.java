@@ -73,7 +73,12 @@ public class ClientForgeHandler {
         if (CameraChordInput.click(net.lukario.circleofinevitability.client.accessory.AccessoryKeybindClient.ACCESSORY_KEY) && gameplay && !detached) {
             PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SUseAccessoryPacket(net.lukario.circleofinevitability.network.SUseAccessoryPacket.KEY));
         }
-        pollUniquenessKey(minecraft, gameplay && !detached);
+        KeyMapping belt = net.lukario.circleofinevitability.client.accessory.BeltKeyClient.BELT_KEY;
+        boolean beltClicked = CameraChordInput.click(belt), beltDown = CameraChordInput.down(belt);
+        discardClicks(belt);
+        if (net.lukario.circleofinevitability.client.accessory.BeltKeyClient.poll(minecraft.player, gameplay && !detached, beltClicked, beltDown))
+            discardClicks(net.lukario.circleofinevitability.client.UniquenessKeybindClient.UNIQUENESS_KEY);        // R moved the revolver
+        else pollUniquenessKey(minecraft, gameplay && !detached);
         net.lukario.circleofinevitability.client.SidePromptOverlay.pollKeys(gameplay && !detached);
         pollAbilityKeys(minecraft);
         CameraChordInput.finishTick();

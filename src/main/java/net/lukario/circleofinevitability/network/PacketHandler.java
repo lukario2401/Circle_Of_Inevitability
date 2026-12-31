@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(20)
+            .networkProtocolVersion(21)
             .simpleChannel();
 
     public static void register() {
@@ -417,6 +417,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(SReloadOrderPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SReloadOrderPacket::encode).decoder(SReloadOrderPacket::new)
                 .consumerMainThread(SReloadOrderPacket::handle).add();
+        // Client -> Server: the belt key
+        INSTANCE.messageBuilder(SBeltPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SBeltPacket::encode).decoder(SBeltPacket::new)
+                .consumerMainThread(SBeltPacket::handle).add();
         // Server -> Client: a revolver was fired (item/revolver/RevolverItem)
         INSTANCE.messageBuilder(CRevolverShotPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CRevolverShotPacket::encode).decoder(CRevolverShotPacket::new)

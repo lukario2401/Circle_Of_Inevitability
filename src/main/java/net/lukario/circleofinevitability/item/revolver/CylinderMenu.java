@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.revolver;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.item.OpenItemMenu;
+import net.lukario.circleofinevitability.item.accessory.Accessories;
 import net.lukario.circleofinevitability.sounds.ModSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +42,9 @@ public final class CylinderMenu extends OpenItemMenu {
     /** The middle of the cylinder on the screen, how far the chambers are from it, and the first row of the inventory. */
     public static final int CENTRE_X = 88, CENTRE_Y = 68, RING = 28, INVENTORY_Y = 130;
 
+    /** For the slot: the gun hangs on the belt (the accessory slot). */
+    public static final int ON_BELT = -2;
+
     public final int chambers;
     private final Player player;
 
@@ -65,7 +69,7 @@ public final class CylinderMenu extends OpenItemMenu {
     }
 
     public ItemStack gun() {
-        return openedIn(player.getInventory());
+        return ownSlot() == ON_BELT ? Accessories.worn(player, Accessories.BELT) : openedIn(player.getInventory());
     }
 
     /** On the server: the order its owner wants reloads to follow. */

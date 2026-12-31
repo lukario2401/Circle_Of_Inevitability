@@ -32,7 +32,13 @@ public final class LanternBelt extends Item implements Accessory {
 
 The key uses the first worn accessory that has a use.
 
-### Another slot (a ring, a belt...)
+### The belt
+
+The `belt` slot holds a revolver (tag `accessory/belt`; anything added there works the same). The belt key (R) puts it into the empty main hand
+and back (`item/accessory/Belt`). R is also the Uniqueness key: `client/accessory/BeltKeyClient` says who gets which press. A right click on the slot
+opens the gun's cylinder. It is drawn in a holster on the leg of the main hand (`client/gear/BeltGear`, model `tools/model_gen/gear/holster.py`).
+
+### Another slot (a ring, a mask...)
 
 1. In `Accessories`: `public static final AccessoryType RING = AccessoryType.of("ring");` and add it to `SLOTS`.
 2. `data/circle_of_inevitability/tags/item/accessory/ring.json`: the items that fit.

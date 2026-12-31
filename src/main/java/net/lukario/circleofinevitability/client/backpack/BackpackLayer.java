@@ -1,7 +1,9 @@
 package net.lukario.circleofinevitability.client.backpack;
 
+import net.lukario.circleofinevitability.client.gear.BeltGear;
 import net.lukario.circleofinevitability.client.gear.WornGear;
 import net.lukario.circleofinevitability.item.accessory.Accessories;
+import net.lukario.circleofinevitability.item.accessory.AccessoryType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
@@ -24,12 +26,13 @@ public final class BackpackLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (Minecraft.getInstance().level == null || !(Minecraft.getInstance().level.getEntity(state.id) instanceof Player wearer) || state.isInvisible) return;
         for (int i = 0; i < Accessories.SLOTS.size(); i++) {
             ItemStack worn = Accessories.of(wearer).getItem(i);
-            if (!worn.isEmpty()) draw(worn, pose, collector, light, state);
+            if (!worn.isEmpty()) draw(Accessories.SLOTS.get(i), worn, pose, collector, light, state);
         }
     }
 
-    /** Anything with a file accessory/<item id>.worn.json shows on the back (client/gear/WornGear). */
-    private void draw(ItemStack worn, PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state) {
-        WornGear.draw(pose, collector, light, state, getParentModel(), worn);
+    /** Anything with a file accessory/<item id>.worn.json shows on the back (client/gear/WornGear); the belt has its holster (BeltGear). */
+    private void draw(AccessoryType slot, ItemStack worn, PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state) {
+        if (slot == Accessories.BELT) BeltGear.draw(pose, collector, light, state, getParentModel(), worn);
+        else WornGear.draw(pose, collector, light, state, getParentModel(), worn);
     }
 }

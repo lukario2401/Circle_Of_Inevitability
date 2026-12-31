@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -47,7 +48,7 @@ public final class UniquenessKey {
     }
 
     /** Every Uniqueness the key reaches now, one per Uniqueness, in the order R used to look for one. */
-    public static List<Candidate> candidates(ServerPlayer player) {
+    public static List<Candidate> candidates(Player player) {
         List<Candidate> found = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (EquipmentSlot slot : ORDER) {

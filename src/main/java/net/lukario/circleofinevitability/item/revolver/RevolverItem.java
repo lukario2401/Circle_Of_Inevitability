@@ -5,6 +5,8 @@ import net.lukario.circleofinevitability.combat.Headshot;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.item.ModItems;
+import net.lukario.circleofinevitability.item.accessory.Accessories;
+import net.lukario.circleofinevitability.item.accessory.Accessory;
 import net.lukario.circleofinevitability.item.backpack.BackpackItem;
 import net.lukario.circleofinevitability.network.CRevolverShotPacket;
 import net.lukario.circleofinevitability.network.PacketHandler;
@@ -52,6 +54,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * The revolvers: revolver_1, revolver_2, ... Right click fires (the bullet is there at once), sneak + right click or an empty
@@ -65,7 +68,7 @@ import java.util.function.Function;
  * <p>To add a tier: a line in TIERS, its name in lang, its item model, a recipe.
  * What it looks like is client/revolver/RevolverClient and RevolverFx.
  */
-public final class RevolverItem extends Item {
+public final class RevolverItem extends Item implements Accessory {
 
     /**
      * @param damage      health points a bullet takes (2 = a heart)
@@ -238,16 +241,36 @@ public final class RevolverItem extends Item {
 
     // ---- loading it by hand
 
-    /** Opens the cylinder of the revolver in this inventory slot. Nothing happens if there is none. */
+    /** Opens the cylinder of the revolver in this inventory slot, or on the belt (CylinderMenu.ON_BELT). Nothing happens if there is none. */
     public static void openCylinder(ServerPlayer player, int slot) {
         Inventory inventory = player.getInventory();
-        if (slot < 0 || slot >= inventory.getContainerSize() || !(inventory.getItem(slot).getItem() instanceof RevolverItem item)) return;
-        ItemStack gun = inventory.getItem(slot);
+        if (slot != CylinderMenu.ON_BELT && (slot < 0 || slot >= inventory.getContainerSize())) return;
+        Supplier<ItemStack> there = () -> slot == CylinderMenu.ON_BELT ? Accessories.worn(player, Accessories.BELT) : inventory.getItem(slot);
+        ItemStack gun = there.get();
+        if (!(gun.getItem() instanceof RevolverItem item)) return;
         gun.remove(ModDataComponents.REVOLVER_RELOADING.get());
         gun.remove(ModDataComponents.REVOLVER_NEXT_ROUND.get());
         player.doCloseContainer();      // what is on the cursor goes back into the inventory
-        player.openMenu(new SimpleMenuProvider((id, own, p) -> new CylinderMenu(id, own, item.tier, slot, gun, () -> own.getItem(slot)), gun.getHoverName()));
+        player.openMenu(new SimpleMenuProvider((id, own, p) -> new CylinderMenu(id, own, item.tier, slot, gun, there), gun.getHoverName()));
         sound(player.level(), player, ModSounds.REVOLVER_RELOAD_OPEN.get(), 0.7f);
+    }
+
+    /** On the belt: the accessory key and a right click on its slot open the cylinder. */
+    @Override
+    public boolean hasUse() {
+        return true;
+    }
+
+    @Override
+    public void use(ServerPlayer player, ItemStack gun) {
+        openCylinder(player, CylinderMenu.ON_BELT);
+    }
+
+    /** Hung on the belt during a reload: it stays as far loaded as it is. */
+    @Override
+    public void onEquipped(ServerPlayer player, ItemStack gun) {
+        gun.remove(ModDataComponents.REVOLVER_RELOADING.get());
+        gun.remove(ModDataComponents.REVOLVER_NEXT_ROUND.get());
     }
 
     /** Right clicked with a bullet on the cursor: that one goes in behind the others. */
@@ -331,5 +354,6 @@ public final class RevolverItem extends Item {
         if (ReloadOrder.isSet(gun)) builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.order").withStyle(net.minecraft.ChatFormatting.GRAY));
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.use").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.load").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        builder.accept(Component.translatable("tooltip.circle_of_inevitability.revolver.belt", Component.keybind("key.circle_of_inevitability.belt")).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 }

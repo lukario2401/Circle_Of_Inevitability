@@ -57,6 +57,7 @@ public final class GearGameTests {
         FUNCTIONS.register("gear_headshot", () -> GearGameTests::headshot);
         FUNCTIONS.register("gear_cylinder", () -> GearGameTests::cylinder);
         FUNCTIONS.register("gear_order", () -> GearGameTests::order);
+        FUNCTIONS.register("gear_belt", () -> GearGameTests::belt);
         FUNCTIONS.register("gear_reload", () -> GearGameTests::reload);
     }
 
@@ -416,6 +417,38 @@ public final class GearGameTests {
         gun.set(ModDataComponents.REVOLVER_ROUNDS.get(), 0);
         got = reloaded(p, gun);
         h.assertTrue(got.equals(List.of(drink, burst, plain, plain, plain, plain)), "In creative every kind is at hand: " + got);
+        h.succeed();
+    }
+
+    /** The belt key: into an empty hand and back, nothing moves when the hand or the belt is taken, and its cylinder opens where it hangs. */
+    private static void belt(GameTestHelper h) {
+        ServerPlayer p = TestKit.player(h, "gear-belt");
+        ItemStack gun = new ItemStack(RevolverItem.ITEMS.get(2).get());
+        h.assertFalse(Belt.use(p), "Nothing on the belt");
+        p.getInventory().setItem(9, gun);
+        p.inventoryMenu.clicked(9, 0, ContainerInput.QUICK_MOVE, p);
+        h.assertTrue(Accessories.worn(p, Accessories.BELT).getItem() instanceof RevolverItem && Accessories.worn(p, Accessories.BACK).isEmpty(), "Shift click hangs it on the belt");
+        h.assertFalse(p.inventoryMenu.getSlot(47).mayPlace(pack(1)), "No backpack on the belt");
+        gun = Accessories.worn(p, Accessories.BELT);
+        h.assertTrue(Belt.use(p) && p.getMainHandItem() == gun && Accessories.worn(p, Accessories.BELT).isEmpty(), "Drawn");
+        gun.set(ModDataComponents.REVOLVER_RELOADING.get(), true);
+        h.assertTrue(Belt.use(p) && p.getMainHandItem().isEmpty() && Accessories.worn(p, Accessories.BELT) == gun, "Put back");
+        AccessoryEvents.tick(p);
+        h.assertFalse(RevolverItem.reloading(gun), "The reload is broken off");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+        h.assertFalse(Belt.use(p), "The hand is full");
+        ItemStack second = new ItemStack(RevolverItem.ITEMS.get(0).get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, second);
+        h.assertTrue(!Belt.use(p) && p.getMainHandItem() == second && Accessories.worn(p, Accessories.BELT) == gun, "A second gun: the belt is taken");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        p.getInventory().setItem(9, new ItemStack(ModItems.REVOLVER_BULLET.get(), 8));
+        ((Accessory) gun.getItem()).use(p, gun);
+        p.containerMenu.clicked(6, 0, ContainerInput.QUICK_MOVE, p);
+        h.assertTrue(RevolverItem.rounds(gun) == 6, "Its cylinder is loaded on the belt");
+        h.assertFalse(Belt.use(p), "Not while it is open");
+        p.closeContainer();
         h.succeed();
     }
 

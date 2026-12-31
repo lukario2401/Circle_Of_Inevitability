@@ -1,6 +1,8 @@
 package net.lukario.circleofinevitability.client.revolver;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.lukario.circleofinevitability.client.gear.GearDraw;
 import net.lukario.circleofinevitability.client.gear.GearMesh;
 import net.lukario.circleofinevitability.client.uniqueness.HandGear;
 import net.lukario.circleofinevitability.client.uniqueness.HandPlace;
@@ -9,6 +11,7 @@ import net.lukario.circleofinevitability.item.revolver.RevolverItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -68,6 +71,8 @@ public final class RevolverClient {
     /** By holder: the right arm's, the left arm's. */
     private static final Map<Player, Held[]> HELD = new WeakHashMap<>();
     private static int slot = -1;
+    /** Your main hand held no gun last tick: one that comes into it now is drawn (from the belt). */
+    private static boolean bare;
 
     /** Client setup calls this once. */
     public static void register() {
@@ -132,8 +137,9 @@ public final class RevolverClient {
         }
         if (minecraft.isPaused()) return;
         int now = minecraft.player.getInventory().getSelectedSlot();
-        boolean another = now != slot;
+        boolean another = now != slot || bare;
         slot = now;
+        bare = RevolverLooks.tier(minecraft.player.getMainHandItem()) <= 0;
         for (Player player : minecraft.level.players()) {
             for (boolean right : new boolean[]{true, false}) {
                 RevolverMotion motion = motion(player, right, player.tickCount);
@@ -162,6 +168,19 @@ public final class RevolverClient {
         List<Item> loaded = RevolverItem.loaded(stack);
         loaded.add(RevolverLooks.next(holder));                                    // the one on its way in
         parts(mesh.pose(), f, loaded, HELD.get(holder)[rightArm ? 0 : 1].last, firstPerson ? PITCH + f.pitch : 0).build(place, lit, glow);
+    }
+
+    /** At rest on a part of the body (the belt's holster), 'place' from the gun's pixels to the part's. */
+    public static void holstered(PoseStack pose, SubmitNodeCollector collector, int light, ModelPart part, ItemStack stack, int tier, Matrix4f place) {
+        GearMesh mesh = mesh(tier);
+        if (mesh == null) return;
+        RevolverMotion.Frame rest = new RevolverMotion.Frame();
+        int rounds = RevolverItem.rounds(stack);
+        for (int i = 0; i < RevolverMotion.CHAMBERS; i++) {
+            rest.turn[i] = i;
+            rest.cartridge[i] = rest.nose[i] = i < rounds;
+        }
+        GearDraw.onPart(pose, collector, light, part, mesh, parts(mesh.pose(), rest, RevolverItem.loaded(stack), null, 90), place);
     }
 
     /** In your own view, already undone from the arm that HandGear draws on. */
