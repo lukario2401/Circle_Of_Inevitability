@@ -72,5 +72,6 @@ final class SKeyPressAbilityFiveUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorMajesty(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway.doorKeyFive(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyFive(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyFive(player, level, serverLevel, false);
     }
 }

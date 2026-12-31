@@ -32,7 +32,7 @@ import java.util.UUID;
 
 /**
  * The Fool Pathway: what you say becomes true as soon as somebody believes it. Not the Miracle Invoker, which is the old Fool. Here are key 1 Destiny and the
- * Spirit World (Sequence 9), key 2 Fooling (8) and key 3 Grafting (7). The book: docs/pathways/fool_pathway/FOOL.md.
+ * Spirit World (Sequence 9), key 2 Fooling (8), key 3 Grafting (7), key 4 Shapeshifting (6) and key 5 Puppetry (5). The book: docs/pathways/fool_pathway/FOOL.md.
  *
  *   FiveEyes                       what a mind that is fooled cannot answer any more, 0 to 5
  *   Lies                           something false that comes true for whoever believes it
@@ -40,6 +40,9 @@ import java.util.UUID;
  *   Deck, SpiritVision, Coin, Dowsing, Dreams, JamFate, SpiritWalk, SevenLights, Sentences      key 1 (one more card, question, dream, jam, light or sentence: one block)
  *   PaperDaggers, Smile, Somersault, Figurines, Painting, HideAThing, Reveal, FalseThought, FoolTheWorld      key 2 (one more picture or thought: one block)
  *   AirBullet, DamageTransfer, FlamingJump, ControlFlames, SleightOfHand, TwoPlaces, NoWayOut, SkipTheMiddle, AnotherTarget, LendAConcept, NoDistance, TheStar      key 3
+ *   TakeAFace, NoFace, WipeTheFace, GiveAFace, Bookmark, BodyAndSpirit, ChangeThePlace      key 4 (one more gift of a creature or place: one block)
+ *   Puppets, Orders, PuppetPowers      the puppets, what they do all day, and which of your abilities they can use (one more: one block)
+ *   TakeThreads, PullAThread, GiveAnOrder, ThroughItsEyes, WormOfSpirit, ChangePlaces, OldThreads, ThreadsOfAConcept      key 5
  *   FoolPassives, FoolEvents       what one has without doing anything, and everything that listens to the world
  *   FoolMobs, FoolGuide            the creatures of this Pathway; what /beyonder guide says
  *
@@ -61,6 +64,8 @@ public final class FoolPathway {
     static final AbilityWheel DESTINY_KEY = destinyKey();
     static final AbilityWheel FOOLING_KEY = foolingKey();
     static final AbilityWheel GRAFTING_KEY = graftingKey();
+    static final AbilityWheel SHAPES_KEY = shapesKey();
+    static final AbilityWheel PUPPETS_KEY = puppetsKey();
 
     static {
         FiveEyes.init();
@@ -76,6 +81,13 @@ public final class FoolPathway {
         LendAConcept.init();
         Reveal.init();
         FoolPassives.init();
+        TakeAFace.init();
+        NoFace.init();
+        Bookmark.init();
+        BodyAndSpirit.init();
+        ChangeThePlace.init();
+        Puppets.init();
+        ThroughItsEyes.init();
     }
 
     private FoolPathway() {}
@@ -168,6 +180,52 @@ public final class FoolPathway {
         return key;
     }
 
+    private static AbilityWheel shapesKey() {
+        AbilityWheel key = wheel("fool_shapeshifting", "Shapeshifting");
+        add(key, "take_a_face", "Take a Face", 6, 500, TakeAFace::cast,
+                "Look at somebody for three seconds, and you remember them for good. Choose a face from your list and you have it, with the body, the voice, the clothes and the smell. A head taller or shorter than you are, no more. It is a Lie.")
+                .opens(TakeAFace::choose).free(TakeAFace::wears).notCopyable();
+        add(key, "no_face", "No Face", 6, 600, NoFace::cast,
+                "Your face is smooth: no eyes, no nose, no mouth. For 30 seconds nobody can name, describe or remember you. Stares do not find you, no blow is critical, and creatures that lose sight of you do not look for you.");
+        add(key, "wipe_the_face", "Wipe the Face", 6, 650, WipeTheFace::cast,
+                "You pass your hand over somebody's face within 16 blocks, and it is gone for three seconds, with everything that belongs to it. First of all its eyes: it sees nothing but what stands right in front of it.");
+        add(key, "give_a_face", "Give a Face", 4, 5000, GiveAFace::cast,
+                "A friend or a puppet gets a face from your list for two minutes.").opens(GiveAFace::choose).notCopyable();
+        add(key, "small_as_a_bookmark", "Small as a Bookmark", 3, 8000, Bookmark::cast,
+                "You shrink into a piece of flesh no larger than a bookmark, for two minutes at most. You slip through keyholes, lie in a picture frame or travel in the pocket of whoever picks you up, and you see and hear everything.")
+                .free(Bookmark::is).notCopyable();
+        add(key, "body_and_spirit", "Body and Spirit", 1, 18000, BodyAndSpirit::cast,
+                "There is no border any more between your body and your spirit. One press, and you are all spirit: walls, blades and chains go through you, but you can neither strike nor cast. One more, and you stand there again. 2000 a second.")
+                .free(BodyAndSpirit::is).notCopyable();
+        add(key, "change_the_place", "Change the Place", 0, 65000, ChangeThePlace::cast,
+                "Tie an idea to the land. For a minute everything within 48 blocks is what you say it is. Afterwards every block is back.").opens(ChangeThePlace::choose).free(ChangeThePlace::endsHere).notCopyable();
+        return key;
+    }
+
+    private static AbilityWheel puppetsKey() {
+        AbilityWheel key = wheel("fool_puppetry", "Puppetry");
+        add(key, "take_the_threads", "Take the Threads", 5, 900, TakeThreads::cast,
+                "Look at somebody and pull their threads into your hand, one after the other. First they get a third slower and weaker, then they belong to you. Every closed eye makes it faster. Pain tears threads: after a blow that takes a tenth of its health you have to begin again. A player is led for 3 seconds, a boss stands still.")
+                .notCopyable();
+        add(key, "pull_a_thread", "Pull a Thread", 5, 1600, PullAThread::cast,
+                "You take hold of one of the black threads that rise from everything alive, up to 24 blocks away, and pull. Its own arm strikes it as hard as it can. Armour does not help, because the blow comes from inside. It never tears the threads you are taking.");
+        add(key, "give_an_order", "Give an Order", 5, 300, GiveAnOrder::cast,
+                "Tell the puppet you look at what to do, or all of them.").opens(GiveAnOrder::choose).notCopyable();
+        add(key, "through_its_eyes", "Through Its Eyes", 5, 500, ThroughItsEyes::cast,
+                "Slip into one of your puppets within 64 blocks. You see, hear and feel what it does, and you steer it. Your own body stands there with closed eyes meanwhile. The same key brings you back.")
+                .opens(ThroughItsEyes::choose).free(player -> ThroughItsEyes.in(player) != null).notCopyable();
+        add(key, "worm_of_spirit", "Worm of Spirit", 4, 2500, WormOfSpirit::cast,
+                "Put one of your worms into a puppet. Now it can use your own abilities from Sequence 9 to 5, half as strong and for your spirituality. You have 4 worms to give. When it dies you lose a twentieth of your health, and when more than six die within a minute you lose your mind as well.")
+                .notCopyable();
+        add(key, "change_places", "Change Places", 4, 2000, ChangePlaces::cast,
+                "You and a puppet within 256 blocks change places in the blink of an eye, with or without what you wear.").opens(ChangePlaces::choose).notCopyable();
+        add(key, "old_threads", "Old Threads", 1, 24000, OldThreads::cast,
+                "Whatever was alive once gets its threads back, gets up and obeys: bones, wood, leather, a field, bread. Everything within 8 blocks of where you look.").notCopyable();
+        add(key, "threads_of_a_concept", "Threads of a Concept", 0, 60000, ThreadsOfAConcept::cast,
+                "Even a storm has threads now. Whatever an enemy's power has made within your reach is yours and turns on its maker: a storm, a field of ice, a barrier, a curse, a falling star, or somebody who has turned into an idea.").notCopyable();
+        return key;
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next. Its price follows the bar, or its own table (FoolGrowth.PRICES). */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -213,7 +271,13 @@ public final class FoolPathway {
     /** Key 3: Grafting. */
     public static void foolKeyThree(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 7)) GRAFTING_KEY.press(player); }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{DESTINY_KEY, FOOLING_KEY, GRAFTING_KEY}; }
+    /** Key 4: Shapeshifting. */
+    public static void foolKeyFour(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 6)) SHAPES_KEY.press(player); }
+
+    /** Key 5: Puppetry. */
+    public static void foolKeyFive(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 5)) PUPPETS_KEY.press(player); }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{DESTINY_KEY, FOOLING_KEY, GRAFTING_KEY, SHAPES_KEY, PUPPETS_KEY}; }
 
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {
@@ -241,8 +305,12 @@ public final class FoolPathway {
     /** This Pathway, at this Sequence or stronger. */
     public static boolean isFool(@Nullable LivingEntity entity, int sequence) { return entity != null && PATHWAY.equals(pathwayOf(entity)) && Beyonder.hasSequence(entity, sequence); }
 
-    /** 9 to 0 (9 for someone who only borrows these powers). */
+    /** Sequence 0 of any Pathway: only they see through some things. */
+    static boolean isGod(@Nullable LivingEntity entity) { return entity != null && !pathwayOf(entity).isEmpty() && Beyonder.hasSequence(entity, 0); }
+
+    /** 9 to 0 (9 for someone who only borrows these powers). A puppet with something of yours in it acts at your Sequence. */
     static int sequenceOf(LivingEntity entity) {
+        if (PuppetPowers.borrows(entity) && Puppets.master(entity) instanceof LivingEntity master && master != entity) return sequenceOf(master);
         for (int sequence = 0; sequence < 9; sequence++) if (Beyonder.hasSequence(entity, sequence)) return sequence;
         return 9;
     }
@@ -318,6 +386,7 @@ public final class FoolPathway {
     static float strikeFlat(LivingEntity you, LivingEntity target, float damage, How how) {
         if (!target.isAlive() || damage <= 0) return 0;
         if (SpiritWalk.inFull(you)) damage *= IN_THERE;
+        damage *= PuppetPowers.share(you);
         LivingEntity before = striker;
         striker = you;
         landed = 0;

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "circle_of_inevitability:fool_pathway_puppets_change_wounds",
+  "max_ticks": 260,
+  "padding": 24,
+  "required": true,
+  "setup_ticks": 1,
+  "structure": "forge:empty3x3x3"
+}

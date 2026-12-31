@@ -27,6 +27,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Move health from some to others so that no ban on healing stops it | [`Healing.transfer`](SPELL_KIT_LIFECYCLES.md#attack-tempo-and-healing), [`SecondLawEnd.evenOut`](#secondlawendevenout-health-evens-out-one-way) | `combat/`, `second_law/` |
 | Slip out of a domain, a Decree or an abolished rule at the moment it catches you | [`Zone.addEscape`](#slipping-out-of-what-binds) | `combat/` |
 | A mob that everyone sees as a player, with their skin, armor, hands and name (a double, an avatar, a clone, a stolen face) | [`Likeness`](#likeness-a-mob-with-a-players-face) | `combat/` |
+| Somebody (a player or a mob) looks like anybody else: another player, any creature, a block, a person who does not exist | [`Guise`](#guise-somebody-looks-like-anybody-or-anything) | `combat/` |
 | Real blocks that age for a while and then are what they were (wood sags, stone crumbles, iron rusts, crops wither), a few at a time however wide the field is | [`BlockAging`](#blockaging-blocks-that-age-and-grow-back) | `combat/` |
 | Real blocks that turn into others of your choice for a while (ground to ash, a plant to nothing) and always come back | [`BlockAging.turn`](#turning-blocks-into-something-of-your-own) | `combat/` |
 | Wear down whatever an enemy holds up by power (fields, walls, domes, enclosures, conjured weapons and armor) by a share of its time | [`Weathering.wear`](#weatheringwear-powers-wear-away) | `combat/` |
@@ -1495,6 +1496,7 @@ Shot.of(DAGGER).onHit((target, at) -> Spells.strike(player, target, Headshot.dam
 | `Headshot.isHead(target, at)` | Only the answer, when you know the point it was hit at |
 | `Headshot.isHead(target, from, direction)` | The same when you only know the line. Use this with a `Ray`: the point it gives is the middle of the body |
 | `Headshot.show(shooter, sl, at)` | Only the sparks and the ding |
+| `Headshot.addNoHead(who -> ...)` | Once, at setup: while it says true a hit in the head is a hit like any other |
 
 The head is everything from an eighth of the body's height below the eyes upward (`BELOW_EYES`). The revolver uses it.
 
@@ -2643,6 +2645,18 @@ THREADS.letGo(mob), THREADS.letGoAll(player)
 
 Used by the Fool's Spirit Body Threads.
 
+### Marionettes that wait and take orders
+
+For a group of `Marionette.controlInGroup` whose ability thinks for them (the Fool's `Puppets` and `Orders`). Once, at setup:
+
+```java
+Marionette.noStrings("my_group");         // no control bar over them
+Marionette.waitsForMaster("my_group");    // they stay when their master is in another world, dead or logged out
+Marionette.ownOrders("my_group");         // they do nothing by themselves, and what they cast is on their master's side
+```
+
+Then, every half second, `Marionette.send(mob, target)` (also for a cow: it is walked there and made to hit) or `Marionette.send(mob, null)`. `Marionette.sideOf(mob)` is the master, wherever they are online.
+
 ## MarionetteGroup: capped marionettes
 
 A named group on top of `Marionette.controlInGroup`, for a power with its own cap ("3 marionettes at most"). Taking one
@@ -3078,6 +3092,7 @@ A mob version of an ability uses `beyonder_mobs/MobSpells` where a player one us
 ```java
 BorrowedBlocks.lend(player, sl, here, 16, otherLevel, there, 600);      // 16 blocks round 'here' look like 'there' for 30 seconds. Returns how many blocks
 BorrowedBlocks.lend(player, sl, here, 16, otherLevel, there, BorrowedBlocks.FOR_GOOD);
+BorrowedBlocks.turn(player, sl, here, 48, 1200, (pos, was) -> was.is(Blocks.STONE) ? Blocks.WATER.defaultBlockState() : null);   // the same place, but other blocks: null leaves one as it is
 BorrowedBlocks.isLent(sl, pos);     BorrowedBlocks.giveBack(sl, here);     BorrowedBlocks.giveBackAll(sl);
 ```
 
@@ -7087,6 +7102,28 @@ BodyPose.isHeld(caster, Pose.SLEEPING)
 - `Pose.SLEEPING` makes the body very small (0.2 blocks), so a player can hardly hit it. `Pose.SWIMMING` keeps 0.6 blocks, but only players lie down in it: a mob stays upright.
 - Not saved: a relog, a respawn or a restart stands a player up. Let go of it in `leaves` and `clearState` as well.
 - The model is Sickbed in `SecondLawPatient` (`lieDown`, `getUp`): moving away, a hard blow or the clock ends it.
+
+## Guise: somebody looks like anybody or anything
+
+`combat/Guise`. For players and mobs, and the look can be a player, a creature, a block or a made up person. `Likeness` is the smaller one: a mob with a player's face.
+
+```java
+Guise.Look look = Guise.Look.of(entity);            // whoever this is, clothes and all. Null: it has no look of its own
+Guise.Look.of(Blocks.OAK_DOOR.defaultBlockState()); // a thing
+Guise.Look.nobody("Ada");                           // somebody who does not exist
+CompoundTag tag = look.save();    Guise.Look.load(tag)      // to keep it
+
+Guise.wear(who, look);            Guise.wear(who, look, 600)    // until taken off, or for 30 seconds
+Guise.of(who)                     Guise.takeOff(who)            // what they look like now, or null
+Guise.isFace(entity)              Guise.bodyOf(entity)          // is this only the look of somebody, and of whom
+Guise.figure(sl, at, yaw, look, 1200)                           // the look alone, standing somewhere
+Guise.addListener(who -> ...)                                   // a guise has come off
+```
+
+- It is only a look. Blows at it land on the body, no ability picks it, creatures do not seek it. Names above heads are `FalseName`, who falls for it is yours to decide.
+- The wearer does not see it on themselves. Nothing is saved: it is off after a logout or a restart.
+
+Used by the Fool's Take a Face, Give a Face and Dress up.
 
 ## Likeness: a mob with a player's face
 

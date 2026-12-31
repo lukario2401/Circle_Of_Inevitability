@@ -133,6 +133,14 @@ public class Config
             .comment("A Fool Beyonder can lay a False Thought into the head of a player. Off: only into those of creatures.")
             .define("foolThoughtsFoolPlayers", true);
 
+    private static final ForgeConfigSpec.BooleanValue FOOL_FACES_FOOL_PLAYERS = BUILDER
+            .comment("Players see the false faces of a Fool Beyonder (Take a Face, Give a Face), and their friends' abilities spare whoever looks like one of them. The chat always keeps real names. Off: a Fool can look like creatures and things and like people who don't exist, but not like another player.")
+            .define("foolFacesFoolPlayers", true);
+
+    private static final ForgeConfigSpec.IntValue FOOL_MOST_PUPPETS = BUILDER
+            .comment("The most puppets one Fool Beyonder can have, whatever their Sequence allows (1 at Sequence 5 up to 40 at Sequence 0). A server has to carry them.")
+            .defineInRange("foolMostPuppets", 40, 1, 200);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -153,6 +161,8 @@ public class Config
     public static DisasterBlocks darknessDisasters = DisasterBlocks.COME_BACK;
     public static boolean foolLiesFoolPlayers = true;
     public static boolean foolThoughtsFoolPlayers = true;
+    public static boolean foolFacesFoolPlayers = true;
+    public static int foolMostPuppets = 40;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -193,6 +203,8 @@ public class Config
         darknessDisasters = DARKNESS_DISASTERS.get();
         foolLiesFoolPlayers = FOOL_LIES_FOOL_PLAYERS.get();
         foolThoughtsFoolPlayers = FOOL_THOUGHTS_FOOL_PLAYERS.get();
+        foolFacesFoolPlayers = FOOL_FACES_FOOL_PLAYERS.get();
+        foolMostPuppets = FOOL_MOST_PUPPETS.get();
         darknessHidesNames = DARKNESS_HIDES_NAMES.get();
         darknessSolitudeMinutes = DARKNESS_SOLITUDE_MINUTES.get();
         DARKNESS_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());

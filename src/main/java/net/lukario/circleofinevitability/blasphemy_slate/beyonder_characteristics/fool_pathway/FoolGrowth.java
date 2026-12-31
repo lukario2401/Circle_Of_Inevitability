@@ -28,6 +28,10 @@ final class FoolGrowth {
             NO_DISTANCE = from(1, 85, 115),
             NO_DISTANCE_COST = from(1, 17000, 23000),
             STAR_COST = from(0, 70000),
+            WIPES = from(6, 15, 20, 27, 37, 50, 66, 88),
+            WIPES_COST = from(6, 650, 1500, 3200, 5800, 8500, 11500, 15000),
+            PULLS = from(5, 22, 30, 41, 56, 76, 102),
+            PULLS_COST = from(5, 1600, 3400, 6200, 9500, 13000, 17000),
             SLEEVE = from(7, 2, 3, 4, 6, 8, 10, 12, 16),
             JUMP = from(7, 30, 40, 50, 256, 1000, 1000, 100000, 100000),
             /** Which part of the bill behind a Smile is left. */
@@ -35,7 +39,7 @@ final class FoolGrowth {
 
     /** The direct attacks have a price for every Sequence: it is never raised to a share of the bar. */
     static final java.util.Map<String, GrowthList.Numbers> PRICES = java.util.Map.of("throw_a_card", CARD_COST, "paper_daggers", DAGGERS_COST, "air_bullet", BULLET_COST, "reveal", REVEAL_COST,
-            "no_distance", NO_DISTANCE_COST, "the_star", STAR_COST);
+            "no_distance", NO_DISTANCE_COST, "the_star", STAR_COST, "wipe_the_face", WIPES_COST, "pull_a_thread", PULLS_COST);
 
     static {
         GROWTH.grow("lies", "Lies and eyes")
@@ -201,6 +205,80 @@ final class FoolGrowth {
         GROWTH.grow("another_target", "Another Target").at(0, "All enemies you can see at once.");
         GROWTH.grow("lend_a_concept", "Lend a Concept").at(0, "To a whole place too, when you look at the ground, and a stone in your hand takes somebody's Permission away.");
         GROWTH.grow("no_distance", "No Distance").at(0, "A second later it strikes once more for half, and then for a quarter.");
+        // key 4
+        GROWTH.grow("take_a_face", "Take a Face")
+                .at(5, "You move and behave like them, so pets, golems and guards do not notice a thing.")
+                .at(4, "Any beast that is about your size, and you can do what it does: you smell like a wolf, fall like a cat and run like a horse.")
+                .at(3, "Any creature at all, and about half of what it has works: the wings of a Phantom, the gills of a fish.")
+                .at(1, "Also something that never lived, such as a statue or a door: look at a block while you open the list.")
+                .at(0, "The world believes it too, and the pets and beds of the other one are yours.");
+        GROWTH.grow("no_face", "No Face")
+                .at(5, "You grow false eyes where there were none. Nobody gets behind you, and whoever aims at your eyes hits nothing.")
+                .at(4, "Your bones go as well, and you fit through a gap half a block wide.")
+                .at(3, "Divination finds nobody either.")
+                .at(2, "You give yourself new limbs, and every second a tenth of your health comes back.")
+                .at(1, "You have no weight, no smell and no shadow, and nobody hears you.")
+                .at(0, "Nobody remembers that they ever fought you.");
+        GROWTH.grow("wipe_the_face", "Wipe the Face")
+                .at(5, "Its mouth goes too: it says and casts nothing.")
+                .at(4, "Its name: its own friends do not know it any more.")
+                .at(3, "Its shape: disguises fall off, and so does the Mythical Form of anybody who is not stronger than you.")
+                .at(2, "Its hands: it strikes half as hard, and neither draws, blocks nor eats.")
+                .at(1, "The one beside it as well.")
+                .at(0, "Itself: it forgets who it is, and its strongest ability is gone for 10 seconds.");
+        GROWTH.grow("give_a_face", "Give a Face")
+                .at(3, "It works on enemies too, and their friends strike at them.")
+                .at(2, "A whole group at once.")
+                .at(1, "To things as well: a chest looks like a stone, and a stone like a guard.")
+                .at(0, "It stays, and a creature that wears it for a minute becomes what it looks like.");
+        GROWTH.grow("small_as_a_bookmark", "Small as a Bookmark")
+                .at(2, "You leap out of a pocket, and your next blow does twice as much.")
+                .at(1, "As flat as a shadow on the wall, for as long as you like.")
+                .at(0, "You can do it to an enemy, who spends 5 seconds between the pages of your book.");
+        GROWTH.grow("body_and_spirit", "Body and Spirit").at(0, "Your hand is a body while the rest of you is a spirit, so you can strike.");
+        // key 5
+        GROWTH.grow("puppets", "Your puppets")
+                .at(5, "One, and three once the potion is digested. Up to 100 blocks away: after ten minutes farther than that they fall over dead.")
+                .at(4, "8, up to 256 blocks away. They get 15% stronger with every Sequence.")
+                .at(3, "12, up to 1000 blocks away.")
+                .at(2, "20, anywhere in this world.")
+                .at(1, "30, in other worlds too.")
+                .at(0, "40, anywhere.");
+        GROWTH.grow("take_the_threads", "Take the Threads")
+                .at(5, "8 blocks. In your hand after 5 seconds, yours after 30.")
+                .at(4, "24 blocks, 3 and 15 seconds, from three enemies at the same time.")
+                .at(3, "32 blocks, 2 and 10 seconds, through walls.")
+                .at(2, "48 blocks, 1.5 and 5 seconds, from eight at once.")
+                .at(1, "64 blocks, 1 and 3.5 seconds, and pain does not tear them any more.")
+                .at(0, "96 blocks. It is enough that you look at them.");
+        GROWTH.grow("pull_a_thread", "Pull a Thread")
+                .at(4, "You tie a knot: the next enemy within 6 blocks takes the same, and for 4 seconds the two cannot get more than 4 blocks apart.")
+                .at(3, "It flies where you look, up to 16 blocks.")
+                .at(2, "Eight enemies at once.")
+                .at(1, "Leather, wood, bone and string were alive once: its own boots, bow and shield turn on it, for a third on top.")
+                .at(0, "You cut: an ordinary creature falls over dead, players and bosses cannot lift their arms for 2 seconds.");
+        GROWTH.grow("give_an_order", "Give an Order")
+                .at(4, "Three new ones: Speak, Take, Dress up.")
+                .at(2, "Work: each gets a trade, a bed and a day like everybody else's.")
+                .at(1, "Be me: they use your abilities without a worm.")
+                .at(0, "You can say one word to a creature that is not yours, and it obeys for 5 seconds.");
+        GROWTH.grow("through_its_eyes", "Through Its Eyes")
+                .at(4, "It tells you what it knows, such as where its camp is and who sent it.")
+                .at(3, "From any distance.")
+                .at(2, "All of them at once, as lights in the dark.")
+                .at(1, "What happens to the puppet no longer hurts you.")
+                .at(0, "You are all of them at once, and cast from every one.");
+        GROWTH.grow("worm_of_spirit", "Worm of Spirit")
+                .at(3, "8 worms, and they bring your abilities of Sequence 4 too.")
+                .at(2, "20 worms, and a puppet that has one gets up again once.")
+                .at(1, "No puppet needs one now, so a worm makes it twice as strong instead.")
+                .at(0, "A puppet that has one uses your abilities as well as you do.");
+        GROWTH.grow("change_places", "Change Places")
+                .at(3, "It happens by itself when a blow would kill you, for three times the price.")
+                .at(2, "With any of your Lies as well.")
+                .at(1, "It takes wounds and curses along, and leaves them there.")
+                .at(0, "With whoever you look at, or two enemies change with each other.");
+        GROWTH.grow("old_threads", "Old Threads").at(0, "On a battlefield everybody gets up who ever died there.");
         // without doing anything
         GROWTH.grow("feeling_for_danger", "Feeling for danger")
                 .at(8, "A whole second, and deep falls too.")

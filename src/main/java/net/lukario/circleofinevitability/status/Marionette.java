@@ -119,6 +119,7 @@ public final class Marionette {
     private static final Set<String> BARE = new HashSet<>();            // control groups that show no strings (noStrings)
     /** Stays on the body of a summon that was killed (diedSummoned): its strings are off by the time most death handlers run. */
     private static final String DIED_SUMMONED = "circle_of_inevitability_died_summoned";
+    private static final Set<String> WAITS = new HashSet<>(), OWN_ORDERS = new HashSet<>();     // control groups that wait for their master, and that somebody else thinks for
     private static boolean aiming;                                      // true while WE are setting a marionette's target
 
     private Marionette() {}
@@ -188,6 +189,44 @@ public final class Marionette {
     /** Members of this control group (controlInGroup) show no control bar and no strings: something else holds them. Once, at setup. */
     public static void noStrings(String group) {
         BARE.add(group);
+    }
+
+    /** Members of this control group are not let go while their master is in another world, dead or logged out: they stand and wait. Once, at setup. */
+    public static void waitsForMaster(String group) {
+        WAITS.add(group);
+    }
+
+    /**
+     * Members of this control group do not choose what to do: your ability tells them with send(...). Whatever they cast is on their master's side
+     * (Spells.isEnemy and isFriend ask for the master). Once, at setup.
+     */
+    public static void ownOrders(String group) {
+        OWN_ORDERS.add(group);
+    }
+
+    /** Whose side a mob of a group with ownOrders is on: its master, wherever they are online, or null. */
+    public static LivingEntity sideOf(Mob mob) {
+        if (OWN_ORDERS.isEmpty() || !(mob.level() instanceof ServerLevel sl)) return null;
+        CompoundTag tag = marionetteTag(mob);
+        if (tag == null || !OWN_ORDERS.contains(tag.getStringOr("ControlGroup", ""))) return null;
+        UUID holder = masterId(mob);
+        if (holder == null) return null;
+        Player player = sl.getServer().getPlayerList().getPlayer(holder);
+        return player != null ? player : sl.getEntity(holder) instanceof LivingEntity one ? one : null;
+    }
+
+    /**
+     * For a group with ownOrders, every half second: it goes for this one, also when it cannot fight on its own (a cow is walked there
+     * and made to hit). Null: it stops fighting. False when it cannot be made to (its master's side, out of the world).
+     */
+    public static boolean send(Mob mob, LivingEntity target) {
+        CompoundTag tag = marionetteTag(mob);
+        if (tag == null) return false;
+        if (target != null && (target == mob || !target.isAlive() || target.isSpectator() || target.level() != mob.level() || Concealment.isHidden(target)
+                || target.getUUID().equals(masterId(mob)) || masterId(target) != null && masterId(target).equals(masterId(mob)))) return false;
+        aim(mob, target);
+        if (target != null) goesFor(mob, target, tag);
+        return true;
     }
 
     public static String groupOf(Entity entity) {
@@ -493,6 +532,10 @@ public final class Marionette {
             if (mob.distanceToSqr(master) > follow * follow) mob.getNavigation().moveTo(master, guard > 0 ? 1.3 : 1.2);
             return;
         }
+        goesFor(mob, target, tag);
+    }
+
+    private static void goesFor(Mob mob, LivingEntity target, CompoundTag tag) {
         // Monsters and neutral mobs (wolves, golems...) know how to fight whatever they target.
         // Everything else has to be walked there and made to hit.
         if (mob instanceof Enemy || mob instanceof NeutralMob) return;
@@ -505,7 +548,7 @@ public final class Marionette {
         if (tag.getIntOr(STRIKE, 0) > 0) return;
         tag.putInt(STRIKE, PUPPET_STRIKE_COOLDOWN);
         mob.swing(InteractionHand.MAIN_HAND);
-        target.hurt(sl.damageSources().mobAttack(mob), PUPPET_STRIKE_DAMAGE);
+        target.hurt(mob.damageSources().mobAttack(mob), PUPPET_STRIKE_DAMAGE);
     }
 
     // =========================
@@ -531,7 +574,12 @@ public final class Marionette {
         }
         // null when the master is gone or in another dimension (a player, or a Beyonder mob that called it up)
         LivingEntity master = sl.getEntity(holder) instanceof LivingEntity found ? found : null;
+        String group = tag.getStringOr("ControlGroup", "");
         if (master == null || !master.isAlive()) {
+            if (WAITS.contains(group)) {
+                if (mob.getTarget() != null && !OWN_ORDERS.contains(group)) aim(mob, null);
+                return;
+            }
             end(mob, false);
             return;
         }
@@ -543,7 +591,7 @@ public final class Marionette {
             tag.putInt(TURNED, turned - 1);
             if (turned == 1) aim(mob, null);                // its master's again
         }
-        if (mob.tickCount % THINK == 0) think(mob, master, sl, tag);
+        if (mob.tickCount % THINK == 0 && (turned > 0 || !OWN_ORDERS.contains(group))) think(mob, master, sl, tag);
     }
 
     // A marionette does not choose who it fights: only the targets we hand it (in aim) go through.

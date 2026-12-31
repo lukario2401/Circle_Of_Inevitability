@@ -27,10 +27,16 @@ public final class Flank {
     /** The cosine of the angle at which "behind" begins (110 degrees). */
     public static final double BEHIND = -0.342;
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> NO_BACK = new java.util.ArrayList<>();
+
     private Flank() {}
+
+    /** Once, in a static block: while it says true nobody gets behind this one (eyes on every side). */
+    public static void addNoBack(java.util.function.Predicate<LivingEntity> rule) { NO_BACK.add(rule); }
 
     /** Whether 'point' is behind its back. */
     public static boolean behind(LivingEntity one, Vec3 point) {
+        for (var rule : NO_BACK) if (rule.test(one)) return false;
         Vec3 way = point.subtract(one.position()).multiply(1, 0, 1);
         return way.lengthSqr() > 1.0E-4 && Vec3.directionFromRotation(0, one.yBodyRot).dot(way.normalize()) < BEHIND;
     }

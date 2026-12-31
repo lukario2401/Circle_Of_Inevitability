@@ -29,10 +29,16 @@ public final class Headshot {
     /** How far below the eyes the head still goes, as a part of the body's height. */
     public static final double BELOW_EYES = 0.125;
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> NO_HEAD = new java.util.ArrayList<>();
+
     private Headshot() {}
+
+    /** Once, in a static block: while it says true a shot in the head of this one is a shot like any other. */
+    public static void addNoHead(java.util.function.Predicate<LivingEntity> rule) { NO_HEAD.add(rule); }
 
     /** True if 'at' is on the target's head, or over it. */
     public static boolean isHead(LivingEntity target, Vec3 at) {
+        for (var rule : NO_HEAD) if (rule.test(target)) return false;
         return at.y >= target.getEyeY() - target.getBbHeight() * BELOW_EYES;
     }
 

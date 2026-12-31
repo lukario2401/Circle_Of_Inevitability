@@ -102,6 +102,11 @@ The abilities mobs have so far:
 | Fool | Paper Figurine | 7 | like the player's | 25 s | it is not burning: the next blow hits paper, and fingers snap behind you. Set it on fire first |
 | Fool | Reveal | 7 | like the player's | 10 s | two of its target's eyes are closed. Stand still and think |
 | Fool | False Thought | 4 | like the player's | 25 s | one of its target's eyes is closed |
+| Fool | Wipe the Face | 6 | like the player's | 13 s | its target is within 16 blocks and in sight. Before a fight it looks like a villager who waves |
+| Fool | Take the Threads | 5 | like the player's | 20 s | its target is within reach: a blow that takes a tenth of the target's health tears them |
+| Fool | Pull a Thread | 5 | like the player's | 8 s | its target is within 24 blocks and in sight |
+| Fool | Change Places | 4 | like the player's | 15 s | it has less than 60% health and its target is within 8 blocks |
+| Fool | Old Threads | 1 | like the player's | 45 s | wood, leather, bones or a field are near its target |
 | Fool | Jam Fate | 2 | like the player's | 35 s | its target is within 32 blocks and in sight: its hits are jammed |
 | Fool | No Way Out | 1 | like the player's | 70 s | its target is within 14 blocks. Stop running |
 | Fool | The Star | 0 | like the player's | 2 min | it has less than half of its health. One blow of a quarter of its health puts it out |

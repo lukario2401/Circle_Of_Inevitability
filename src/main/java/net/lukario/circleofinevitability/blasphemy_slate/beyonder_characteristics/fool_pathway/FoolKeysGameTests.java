@@ -197,7 +197,8 @@ public final class FoolKeysGameTests {
     // ---------- all of it, at every Sequence ----------
 
     /** What reaches the tests beside this one, or takes the player away. */
-    private static final Set<String> NOT_HERE = Set.of("walk_in_the_spirit_world", "speak_the_future", "fool_history", "two_places", "the_seven_lights", "fool_time");
+    private static final Set<String> NOT_HERE = Set.of("walk_in_the_spirit_world", "speak_the_future", "fool_history", "two_places", "the_seven_lights", "fool_time",
+            "small_as_a_bookmark", "body_and_spirit", "change_the_place", "take_the_threads", "pull_a_thread", "through_its_eyes", "threads_of_a_concept");
 
     private static void everything(GameTestHelper h, int sequence) {
         ServerPlayer p = player(h, sequence);

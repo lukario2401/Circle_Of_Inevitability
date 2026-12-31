@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 
 /**
- * Creatures of the Fool Pathway, for what keys 1 to 3 can do. Each can be beaten by noticing one thing (FOOL.md says which). Another power: one more register(...)
+ * Creatures of the Fool Pathway, for what keys 1 to 5 can do. Each can be beaten by noticing one thing (FOOL.md says which). Another power: one more register(...)
  * with an .entry of its own.
  */
 public final class FoolMobs {
@@ -71,6 +71,24 @@ public final class FoolMobs {
             AirBullet.snaps(mob, sl, AirBullet.STRENGTHS.getFirst());
             return true;
         });
+        // a villager you know waves at you: your wolf growls at it, and it has nothing to sell (wearsAFace)
+        add(4, "Wipe the Face", "wipe_the_face", 6, 260, 16, (mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            WipeTheFace.wipes(mob, sl, target, true);
+            return true;
+        });
+        // you get slower and do not know why: find the one who holds their hand as if there were strings in it, or let something hurt you
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 5, false, "Take the Threads", 5, 400, 24).entry("take_the_threads").sight().when((mob, target, sl) -> TakeThreads.by(mob).isEmpty() && !TakeThreads.taken(target) && TakeThreads.why(mob, target) == null && mob.distanceTo(target) <= TakeThreads.reach(mob)).cast((mob, target, sl) -> {
+            TakeThreads.begins(mob, mob, target);
+            return true;
+        }));
+        add(5, "Pull a Thread", "pull_a_thread", 5, 160, 24, (mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            PullAThread.pulls(mob, sl, target);
+            return true;
+        });
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 5, false, "Change Places", 4, 300, 24).entry("change_places").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .6f && mob.distanceTo(target) < 8).cast(ChangePlaces::mobs));
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 5, false, "Old Threads", 1, 900, 24).entry("old_threads").sight().cast((mob, target, sl) -> OldThreads.wakes(mob, sl, target.position()) > 0));
         // the more of your eyes are closed, the harder: stand still and think
         MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 2, false, "Reveal", 7, 200, 24).entry("reveal").sight().when((mob, target, sl) -> FiveEyes.of(target, mob) >= 2).cast((mob, target, sl) -> {
             MobSpells.face(mob, target);
@@ -103,6 +121,26 @@ public final class FoolMobs {
     }
 
     private static void add(int key, String name, String entry, int sequence, int rest, double range, MobAbility.Cast cast) { MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, key, false, name, sequence, rest, range).entry(entry).sight().cast(cast)); }
+
+    /** Sequence 6 and stronger, as long as it has nothing to fight: a villager who waves at whoever comes near. It drops the face as soon as it fights. */
+    static void wearsAFace(Mob mob) {
+        if (!(mob.level() instanceof ServerLevel sl) || !FoolPathway.isFool(mob, 6) || Puppets.is(mob)) return;
+        boolean wears = TakeAFace.wears(mob);
+        if (mob.getTarget() != null || mob.getLastHurtByMob() != null) {
+            if (wears) TakeAFace.off(mob, false);
+            return;
+        }
+        if (!wears) {
+            if (mob.getBbHeight() < 2.4f && sl.getNearestPlayer(mob, 48) != null) TakeAFace.mobWears(mob, sl, new net.lukario.circleofinevitability.combat.Guise.Look(net.lukario.circleofinevitability.combat.Guise.Kind.CREATURE, "minecraft:villager", "Villager", new net.minecraft.nbt.CompoundTag()));
+        } else if (sl.getNearestPlayer(mob, 16) instanceof net.minecraft.world.entity.player.Player near) {
+            mob.getLookControl().setLookAt(near);
+            mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            for (net.minecraft.world.entity.animal.wolf.Wolf wolf : sl.getEntitiesOfClass(net.minecraft.world.entity.animal.wolf.Wolf.class, mob.getBoundingBox().inflate(12), net.minecraft.world.entity.animal.wolf.Wolf::isTame)) {
+                wolf.getLookControl().setLookAt(mob);
+                sl.playSound(null, wolf.blockPosition(), net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, net.minecraft.sounds.SoundSource.NEUTRAL, .25f, 1.9f);
+            }
+        }
+    }
 
     /** You hit it, and it was paper. */
     static boolean takes(LivingEntity who, DamageSource source) {

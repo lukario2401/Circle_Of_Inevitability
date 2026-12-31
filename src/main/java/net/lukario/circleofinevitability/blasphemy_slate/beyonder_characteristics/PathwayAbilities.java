@@ -627,6 +627,10 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyTwo(player, level, sl, true)),
             new Ability("Fool", 3, "Grafting", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyThree(player, level, sl, true)),
+            new Ability("Fool", 4, "Shapeshifting", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyFour(player, level, sl, true)),
+            new Ability("Fool", 5, "Puppetry", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.foolKeyFive(player, level, sl, true)),
             // Darkness (docs/pathways/darkness_pathway/DARKNESS.md)
             new Ability("Darkness", 1, "Night", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway.darknessKeyOne(player, level, sl, true)),

@@ -23,7 +23,10 @@ public final class FoolGuide {
                 "Thinking opens them again: standing still for three seconds, or a friend who strikes them. Beasts have three, machines one. The same trick works once in 30 seconds.", 8));
         cards.add(card("Fooling somebody", "Lies", "illusion", "What you paint, fold or leave behind is a Lie. Whoever strikes it, flees from it or steps aside believes it, closes an eye, and for them it is true.",
                 "A blast tears it, whoever believes it. " + FoolGrowth.GROWTH.all("lies"), 8));
-        for (Key key : List.of(new Key("Destiny and the Spirit World", 1, FoolPathway.DESTINY_KEY), new Key("Fooling", 2, FoolPathway.FOOLING_KEY), new Key("Grafting", 3, FoolPathway.GRAFTING_KEY)))
+        cards.add(card("Puppets", "Your puppets", "take_the_threads", "Whoever you hold all threads of is your puppet for good: with its health, its strength, its abilities and its own spirituality. It does not drown, and nothing that works on the mind works on it.",
+                FoolGrowth.GROWTH.all("puppets"), 5));
+        for (Key key : List.of(new Key("Destiny and the Spirit World", 1, FoolPathway.DESTINY_KEY), new Key("Fooling", 2, FoolPathway.FOOLING_KEY), new Key("Grafting", 3, FoolPathway.GRAFTING_KEY),
+                new Key("Shapeshifting", 4, FoolPathway.SHAPES_KEY), new Key("Puppetry", 5, FoolPathway.PUPPETS_KEY)))
             for (AbilityWheel.Entry entry : key.wheel.entries()) cards.add(Card.wheel(key.name, key.slot, SNEAK_WHEEL, entry, FoolPathway.DOES.getOrDefault(entry.key(), ""), FoolGrowth.GROWTH.all(entry.key())));
         for (CardsFx.Card one : CardsFx.Card.values()) cards.add(card("The tarot deck", one.title, "card_" + one.id, Deck.says(one), "", 9));
         for (Coin.Question one : Coin.QUESTIONS.values()) cards.add(card("Questions for the coin", one.words(), one.icon(), one.turn() == null ? "The coin only answers." : "From Sequence 6 on you can turn the coin over, and the answer changes.", "", one.from()));
@@ -37,6 +40,11 @@ public final class FoolGuide {
         for (ControlFlames.Way one : ControlFlames.WAYS.values()) cards.add(card("Control Flames", one.name(), one.icon(), one.says(), "", one.from()));
         for (SleightOfHand.Trick one : SleightOfHand.TRICKS.values()) cards.add(card("Sleight of Hand", one.name(), one.icon(), one.says(), "", one.from()));
         for (GraftFx.Idea one : GraftFx.Idea.values()) cards.add(card("Ideas you can lend", one.title, "idea_" + one.id, LendAConcept.SAYS.get(one), "", 1));
+        for (TakeAFace.Gift one : TakeAFace.GIFTS) cards.add(card("What a face is good for", one.says(), "take_a_face", "From Sequence " + one.from() + " on, with the face of a creature that can do it.", "", one.from()));
+        for (FacesFx.Place one : FacesFx.Place.values()) cards.add(card("Change the Place", one.title, "place_" + one.id, ChangeThePlace.PLACES.get(one).says(), "", 0));
+        for (ThreadsFx.Order one : ThreadsFx.Order.values()) cards.add(card("Orders", one.title, "order_" + one.id, Orders.ORDERS.get(one).says(), "", one.from));
+        for (GiveAnOrder.Word one : GiveAnOrder.WORDS) cards.add(card("One word", one.word(), "one_word", one.says(), "", 0));
+        for (ThreadsFx.Old one : ThreadsFx.Old.values()) cards.add(card("Old Threads", one.title, "old_" + one.id, OldThreads.SAYS.get(one), "", 1));
         passive(cards, 9, "feeling_for_danger", "Feeling for danger", "Half a second before something hits you, the edge of your screen turns yellow on that side.", "feeling_for_danger");
         passive(cards, 9, "a_spark", "A spark between two fingers", "Touch a candle or a campfire with an empty hand, and it burns. Paper in your hand burns where you put it.", "a_spark");
         passive(cards, 8, "acrobat", "Acrobat", "Two more hearts, a quarter faster on your feet, and you fall 8 blocks without a scratch.", "acrobat");

@@ -54,6 +54,7 @@ public final class Lies {
         BiConsumer<Lie, LivingEntity> whenTrue = (lie, who) -> {};
         Consumer<Lie> onEnd = lie -> {};
         final Set<UUID> believers = new HashSet<>();
+        final java.util.Map<UUID, Integer> looks = new java.util.HashMap<>();
 
         private Lie(LivingEntity you, ServerLevel sl, Vec3 at, @Nullable LivingEntity body, String kind) {
             this.you = you;
@@ -171,10 +172,10 @@ public final class Lies {
 
     public static Lie of(LivingEntity you, LivingEntity body, String kind) { return new Lie(you, (ServerLevel) body.level(), body.position(), body, kind); }
 
-    /** Yours that stand now, the oldest first. */
+    /** Yours that stand now, the oldest first. Your own false face is not among them: that is you. */
     static List<Lie> of(LivingEntity you) {
         List<Lie> all = new ArrayList<>();
-        for (Lie lie : ALL) if (lie.you == you) all.add(lie);
+        for (Lie lie : ALL) if (lie.you == you && lie.body != you) all.add(lie);
         return all;
     }
 
@@ -205,7 +206,19 @@ public final class Lies {
     }
 
     /** Somebody strikes the body of a Lie. */
-    static void struck(LivingEntity body, LivingEntity attacker) { if (!ALL.isEmpty() && is(body) instanceof Lie lie) lie.believe(attacker); }
+    static void struck(LivingEntity body, LivingEntity attacker) { if (!ALL.isEmpty() && is(body) instanceof Lie lie && lie.body != lie.you) lie.believe(attacker); }
+
+    /** Every so often, for a Lie that is somebody (a false face, a puppet that lives on): an enemy that has stood within 8 blocks for three seconds and seen it without going for it has taken it for real. */
+    static void harmless(Lie lie, ServerLevel sl) {
+        if (lie.age() % 20 != 7 || lie.body == null) return;
+        for (LivingEntity one : Spells.enemiesAround(lie.you, sl, lie.at(), 8)) {
+            if (lie.isTrueFor(one) || one == lie.body || !one.hasLineOfSight(lie.body)) continue;
+            boolean goes = one instanceof net.minecraft.world.entity.Mob mob && (mob.getTarget() == lie.body || mob.getTarget() == lie.you) || net.lukario.circleofinevitability.combat.Provoked.within(one, lie.you, 100);
+            if (goes) lie.looks.remove(one.getUUID());
+            else if (lie.looks.merge(one.getUUID(), 1, Integer::sum) >= 3) lie.believe(one);
+        }
+        if (lie.age() % 600 == 7) lie.looks.clear();
+    }
 
     static void tearAround(ServerLevel sl, Vec3 at, double radius) { if (!ALL.isEmpty()) for (Lie lie : all()) if (lie.sl == sl && lie.at().add(0, lie.size / 2, 0).distanceTo(at) < radius + lie.size) lie.tear(); }
 

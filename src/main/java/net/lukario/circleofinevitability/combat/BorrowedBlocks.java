@@ -56,6 +56,7 @@ import java.util.concurrent.CompletableFuture;
  *
  *   BorrowedBlocks.lend(caster, sl, here, 16, otherLevel, there, 600);      // 16 blocks round 'here' are what is round 'there', 30 seconds
  *   BorrowedBlocks.lend(caster, sl, here, 48, otherLevel, there, BorrowedBlocks.FOR_GOOD);      // and it stays
+ *   BorrowedBlocks.turn(caster, sl, here, 48, 1200, (pos, is) -> ...)          // no other place: say what each block becomes for a minute; null leaves it
  *   BorrowedBlocks.isLent(sl, pos)      BorrowedBlocks.giveBack(sl, here)      BorrowedBlocks.giveBackAll(sl)
  *
  * The two spots are laid on each other, so who stands at 'here' stands as on 'there'. No more than DEEP blocks down and HIGH blocks up. Many
@@ -115,10 +116,19 @@ public final class BorrowedBlocks {
 
     /** How many blocks change. 0: it may not be, or both places are the same. */
     public static int lend(@Nullable LivingEntity cause, ServerLevel sl, Vec3 here, double radius, ServerLevel from, Vec3 there, int ticks) {
+        SafeSpots.load(from, there, (int) Math.ceil(radius));
+        BlockPos centre = BlockPos.containing(here.add(0, .1, 0)), source = BlockPos.containing(there.add(0, .1, 0));
+        return turn(cause, sl, here, radius, ticks, (pos, was) -> shown(from, source.offset(pos.subtract(centre))));
+    }
+
+    /** What a block becomes; null: it stays. */
+    @FunctionalInterface public interface Becomes { @Nullable BlockState of(BlockPos pos, BlockState was); }
+
+    /** The same without a second place: 'into' says what each block round 'here' becomes. */
+    public static int turn(@Nullable LivingEntity cause, ServerLevel sl, Vec3 here, double radius, int ticks, Becomes into) {
         if (!BlockAging.mayAge(cause, sl)) return 0;
         Loans loans = sl.getDataStorage().computeIfAbsent(Loans.TYPE);
-        BlockPos centre = BlockPos.containing(here.add(0, .1, 0)), source = BlockPos.containing(there.add(0, .1, 0));
-        SafeSpots.load(from, there, (int) Math.ceil(radius));
+        BlockPos centre = BlockPos.containing(here.add(0, .1, 0));
         int reach = (int) Math.ceil(radius);
         List<BlockPos> places = new ArrayList<>();
         for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = -Math.min(DEEP, reach); y <= Math.min(HIGH, reach); y++)
@@ -136,13 +146,13 @@ public final class BorrowedBlocks {
         LongArrayList change = new LongArrayList();
         List<BlockState> states = new ArrayList<>();
         for (BlockPos off : places) {
-            BlockPos pos = centre.offset(off), other = source.offset(off);
+            BlockPos pos = centre.offset(off);
             if (change.size() >= room) break;
             if (!sl.isLoaded(pos) || sl.isOutsideBuildHeight(pos) || hangs.contains(pos)) continue;
             EatenBlocks.restore(sl, pos);
             BlockAging.restore(sl, pos);
-            BlockState was = sl.getBlockState(pos), now = shown(from, other);
-            if (was == now || was.hasBlockEntity() || was.getDestroySpeed(sl, pos) < 0 || cause instanceof Player player && !sl.mayInteract(player, pos)) continue;
+            BlockState was = sl.getBlockState(pos), now = into.of(pos, was);
+            if (now == null || was == now || was.hasBlockEntity() || was.getDestroySpeed(sl, pos) < 0 || cause instanceof Player player && !sl.mayInteract(player, pos)) continue;
             change.add(pos.asLong());
             states.add(now);
             Loan before = loans.of(pos.asLong());

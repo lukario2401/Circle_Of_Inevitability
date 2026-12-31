@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/fool_pathway/`. Looks and sounds
 
 Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`FoolGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** the five eyes, Lies, keys 1 to 3 at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** keys 4 to 7, the Permissions, the other passives, the Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
+**Built:** the five eyes, Lies, keys 1 to 5 at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** keys 6 and 7, the Permissions, the other passives, the Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
 
 ## Built
 
@@ -19,6 +19,8 @@ Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 1, Destiny and the Spirit World (9) | `Deck`, `SpiritVision`, `Coin`, `Dowsing`, `Dreams`, `JamFate`, `SpiritWalk` (on `combat/Seclusion`), `SevenLights`, `Sentences` |
 | Key 2, Fooling (8) | `PaperDaggers`, `Smile`, `Somersault`, `Figurines`, `Painting` (Illusion), `HideAThing` (on `combat/HiddenBlocks`), `Reveal`, `FalseThought`, `FoolTheWorld` (Blind Stupidity, Fool Time, History, Fate) |
 | Key 3, Grafting (7) | `AirBullet`, `DamageTransfer`, `Flames` and `FlamingJump`, `ControlFlames`, `SleightOfHand`, `TwoPlaces` (on `combat/Passages`), `NoWayOut` (on `combat/Enclosure`), `SkipTheMiddle`, `AnotherTarget`, `LendAConcept`, `NoDistance`, `TheStar` |
+| Key 4, Shapeshifting (6) | `TakeAFace`, `GiveAFace` (on `combat/Guise`), `NoFace`, `WipeTheFace`, `Bookmark`, `BodyAndSpirit`, `ChangeThePlace` (on `combat/BorrowedBlocks`) |
+| Key 5, Puppetry (5) | `Puppets`, `Orders`, `PuppetPowers` (on `status/Marionette`), `TakeThreads`, `PullAThread`, `GiveAnOrder`, `ThroughItsEyes` (on `status/Parasite`), `WormOfSpirit`, `ChangePlaces`, `OldThreads`, `ThreadsOfAConcept` (on `combat/Works`) |
 | By itself, Sequence 9 to 7 | `FoolPassives` |
 | What you chose last, and what you keep | `Kept` (saved with the player) |
 | Creatures, guide, events | `FoolMobs`, `FoolGuide`, `FoolEvents` |
@@ -220,6 +222,111 @@ What can be pulled out of a sleeve is the item tag `fool_sleeve_holds`, what fat
 | Young | A grown creature is a small one again, and strikes like one. |
 | Open | Its name, its Sequence and its next attack can be read. |
 
+## Key 4: Shapeshifting
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Take a Face** | 6 | 500 | Look at somebody for three seconds, and you remember them for good. Choose a face from your list and you have it, with the body, the voice, the clothes and the smell. A head taller or shorter than you are, no more. It is a Lie. |
+| **No Face** | 6 | 600 | Your face is smooth: no eyes, no nose, no mouth. For 30 seconds nobody can name, describe or remember you. Stares do not find you, no blow is critical, and creatures that lose sight of you do not look for you. |
+| **Wipe the Face** | 6 | see below | You pass your hand over somebody's face within 16 blocks, and it is gone for three seconds, with everything that belongs to it. First of all its eyes: it sees nothing but what stands right in front of it. |
+| **Give a Face** | 4 | 5 000 | A friend or a puppet gets a face from your list for two minutes. |
+| **Small as a Bookmark** | 3 | 8 000 | You shrink into a piece of flesh no larger than a bookmark, for two minutes at most. You slip through keyholes, lie in a picture frame or travel in the pocket of whoever picks you up, and you see and hear everything. |
+| **Body and Spirit** | 1 | 18 000 | There is no border any more between your body and your spirit. One press, and you are all spirit: walls, blades and chains go through you, but you can neither strike nor cast. One more, and you stand there again. 2000 a second. |
+| **Change the Place** | 0 | 65 000 | Tie an idea to the land. For a minute everything within 48 blocks is what you say it is. Afterwards every block is back. |
+
+**Whom you can look like.** `/beyonder` and the list say why a face is shut: at 6 who walks on two legs and is about your size, at 4 any beast of your size, at 3 any creature, at 1 a block. "Somebody who does not exist" is always in the list. Players can be turned off with the switch `foolFacesFoolPlayers`; the chat keeps real names. In code: `TakeAFace.pick(player, title, everything, (you, look) -> ...)`, and the look itself is `combat/Guise`.
+
+| You look like | What you get from it |
+|---|---|
+| A monster | Monsters walk past you, until you strike one. Beasts, machines and pets notice the difference until Sequence 5 |
+| A villager | Golems protect you, and the neighbours ask for a neighbour's price |
+| An illager | Raids and mansions walk around you |
+| A Piglin | Nobody asks you for gold |
+| A player | Their name is above your head, and their friends and pets take you for them until you strike |
+| Somebody who does not exist | Whoever hunts you has lost you |
+
+| What a creature can do | From |
+|---|---|
+| You smell every creature within 16 blocks, through walls. | 4 |
+| You fall like a cat. | 4 |
+| You run like a horse. | 4 |
+| You jump twice as high. | 4 |
+| You see in the dark. | 4 |
+| You breathe water and swim like a fish. | 3 |
+| You fly. | 3 |
+| No fire burns you. | 3 |
+| You climb walls. | 3 |
+| You take a fifth less damage and strike harder. | 3 |
+
+| Wipe the Face takes | From |
+|---|---|
+| The eyes: it sees 3 blocks far | 6 |
+| The mouth: silence, and it loses what it was doing | 5 |
+| The name: its own kind turns on it | 4 |
+| The shape: disguises, and the Mythical Form of whoever is not stronger | 3 |
+| The hands: half as hard, no drawing, blocking or eating | 2 |
+| The face of the one beside it | 1 |
+| Itself: its strongest ability is shut for 10 seconds | 0 |
+
+| Change the Place | What becomes of it |
+|---|---|
+| The sea | The ground is deep water, and whoever wears iron sinks first. You and your friends breathe it. |
+| The sky | There is no ground. Your enemies fall until the minute is over, and only you and your friends stand. |
+| A desert at noon | No shade, no water and no rest. 8 damage a second, and nothing heals. |
+| A stage | Only you and the enemy you look at can fight. All others have to watch, and every blow they see closes an eye. |
+| A library | It has to be quiet. An enemy that strikes, casts or speaks gets a falling bookshelf, 50 damage. |
+| A city | Five thousand people stand at the windows and look at your enemies. Nobody hides there, nobody strikes as hard as usual, and an eye closes every three seconds. |
+
+## Key 5: Puppetry
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Take the Threads** | 5 | 900 | Look at somebody and pull their threads into your hand, one after the other. First they get a third slower and weaker, then they belong to you. Every closed eye makes it faster. Pain tears threads: after a blow that takes a tenth of its health you have to begin again. A player is led for 3 seconds, a boss stands still. |
+| **Pull a Thread** | 5 | see below | You take hold of one of the black threads that rise from everything alive, up to 24 blocks away, and pull. Its own arm strikes it as hard as it can. Armour does not help, because the blow comes from inside. It never tears the threads you are taking. |
+| **Give an Order** | 5 | 300 | Tell the puppet you look at what to do, or all of them. |
+| **Through Its Eyes** | 5 | 500 | Slip into one of your puppets within 64 blocks. You see, hear and feel what it does, and you steer it. Your own body stands there with closed eyes meanwhile. The same key brings you back. |
+| **Worm of Spirit** | 4 | 2 500 | Put one of your worms into a puppet. Now it can use your own abilities from Sequence 9 to 5, half as strong and for your spirituality. You have 4 worms to give. When it dies you lose a twentieth of your health, and when more than six die within a minute you lose your mind as well. |
+| **Change Places** | 4 | 2 000 | You and a puppet within 256 blocks change places in the blink of an eye, with or without what you wear. |
+| **Old Threads** | 1 | 24 000 | Whatever was alive once gets its threads back, gets up and obeys: bones, wood, leather, a field, bread. Everything within 8 blocks of where you look. |
+| **Threads of a Concept** | 0 | 60 000 | Even a storm has threads now. Whatever an enemy's power has made within your reach is yours and turns on its maker: a storm, a field of ice, a barrier, a curse, a falling star, or somebody who has turned into an idea. |
+
+| | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|
+| Reach | 8 | 24 | 32 | 48 | 64 | 96 |
+| In your hand after | 5 s | 3 s | 2 s | 1.5 s | 1 s | at once |
+| Yours after | 30 s | 15 s | 10 s | 5 s | 3.5 s | at a glance |
+| At the same time | 1 | 3 | 3 | 8 | 8 | 8 |
+| Puppets | 1, digested 3 | 8 | 12 | 20 | 30 | 40 |
+| How far away | 100 | 256 | 1000 | this world | other worlds | anywhere |
+| Worms | | 4 | 8 | 20 | 20 | 20 |
+
+Every closed eye takes a fifth off the time, five eyes are enough at once, and beasts of instinct take half as long. Machines have no threads until Sequence 0. A **player** never becomes a puppet: for 3 seconds they walk, look and strike as you do, lose a quarter of their health, and are safe for 30 seconds. A **boss** stands still for 3 seconds and loses a tenth. The most puppets on a server is the config number `foolMostPuppets`.
+
+A puppet (`Puppets`) is saved with the player and with itself. It does not drown, nothing that works on the mind works on it, and it is on your side. Too far away for ten minutes it falls over dead.
+
+| Order | From | What they do |
+|---|---|---|
+| Fight | 5 | They attack whoever you strike, and whoever strikes you. |
+| Guard | 5 | They stay within 8 blocks of the place you look at and let no enemy near. |
+| Live | 5 | They go on as if nothing had happened: a villager trades, a cow grazes. Your enemies take them for alive. |
+| Carry | 5 | They pick up what lies around and bring it to you, or to the chest you look at. |
+| Speak | 4 | They say what you write. |
+| Take | 4 | They take threads for you, one enemy each, half as fast as you. |
+| Dress up | 4 | They wear a face from your list, in shapes no living body could have. |
+| Work | 2 | Each gets a trade, a bed and a day like everybody else's. A town of them does not look like one. |
+| Be me | 1 | They fight with your abilities, without a worm. |
+
+One word (Sequence 0, a creature that is not yours, 5 seconds): **Stop**: it stands still and does nothing. **Come**: it walks to you and does nothing else. **Go**: it walks away from you. **Fight**: it attacks whoever is next to it.
+
+**With a worm** a puppet uses by itself: reveal, false thought, no distance, pull a thread, wipe the face, air bullet, paper daggers, throw a card. It stops when a fifth of your spirituality is left.
+
+**Old Threads**
+- Bones on the ground: a Skeleton gets up and serves you for a minute.
+- A tree, a fence, a wooden door: it takes hold of whoever stands next to it.
+- Leather armour, a bow, a wooden shield: it holds its owner for 3 seconds.
+- A field of wheat, a meadow: nobody but your friends gets through for half a minute.
+- Meat, bread, anything one can eat: whoever eats it becomes a puppet. Players are led for 3 seconds.
+
 ## By itself
 
 | Passive | From | What it does |
@@ -243,6 +350,10 @@ Each can be beaten by noticing one thing.
 | 9 | It draws a card and shows it to you for 1.5 seconds before it throws | Read the card. When it shows the Sun, stand in water |
 | 8 | Hurt, it stands there and laughs, and nothing hurts it | Do not strike the one who laughs. The bill comes in four seconds |
 | 7 | You hit it, and it was paper. A second later fingers snap behind you | Paper burns: set it on fire first |
+| 6 | A villager waves at you. It wipes faces as soon as it fights | Your wolf growls at it, and it has nothing to sell |
+| 5 | You get slower and do not know why: it takes your threads, or pulls one | Look for the one who holds their hand as if there were strings in it. Until you find them, let something hurt you |
+| 4 | Hurt, it changes places with somebody of its own side | Strike the one who stands there now |
+| 1 | What was alive once grabs you: wood, leather, bones | Fight it on stone |
 | 7, 4 | It reveals and lays thoughts into heads whose eyes are closed | Stand still and think |
 | 2 | It jams whether you hit | Wait it out |
 | 1 | No Way Out | Stop running |
@@ -264,6 +375,10 @@ Each can be beaten by noticing one thing.
 | Reveal: damage |  |  | 6 | 8 | 11 | 15 | 21 | 29 | 38 | 50 |
 | and for each closed eye |  |  | 4 | 5 | 7 | 10 | 14 | 19 | 25 | 35 |
 | Price |  |  | 260 | 800 | 2200 | 5000 | 9000 | 14000 | 19000 | 26000 |
+| Wipe the Face: damage | | | | 15 | 20 | 27 | 37 | 50 | 66 | 88 |
+| Price | | | | 650 | 1500 | 3200 | 5800 | 8500 | 11500 | 15000 |
+| Pull a Thread: damage | | | | | 22 | 30 | 41 | 56 | 76 | 102 |
+| Price | | | | | 1600 | 3400 | 6200 | 9500 | 13000 | 17000 |
 | No Distance: damage |  |  |  |  |  |  |  |  | 85 | 115 |
 | Price |  |  |  |  |  |  |  |  | 17000 | 23000 |
 | Figurines in the sleeve |  |  | 2 | 3 | 4 | 6 | 8 | 10 | 12 | 16 |
@@ -468,6 +583,94 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 **No Distance**
 - 0: A second later it strikes once more for half, and then for a quarter.
 
+**Take a Face**
+- 5: You move and behave like them, so pets, golems and guards do not notice a thing.
+- 4: Any beast that is about your size, and you can do what it does: you smell like a wolf, fall like a cat and run like a horse.
+- 3: Any creature at all, and about half of what it has works: the wings of a Phantom, the gills of a fish.
+- 1: Also something that never lived, such as a statue or a door: look at a block while you open the list.
+- 0: The world believes it too, and the pets and beds of the other one are yours.
+
+**No Face**
+- 5: You grow false eyes where there were none. Nobody gets behind you, and whoever aims at your eyes hits nothing.
+- 4: Your bones go as well, and you fit through a gap half a block wide.
+- 3: Divination finds nobody either.
+- 2: You give yourself new limbs, and every second a tenth of your health comes back.
+- 1: You have no weight, no smell and no shadow, and nobody hears you.
+- 0: Nobody remembers that they ever fought you.
+
+**Wipe the Face**
+- 5: Its mouth goes too: it says and casts nothing.
+- 4: Its name: its own friends do not know it any more.
+- 3: Its shape: disguises fall off, and so does the Mythical Form of anybody who is not stronger than you.
+- 2: Its hands: it strikes half as hard, and neither draws, blocks nor eats.
+- 1: The one beside it as well.
+- 0: Itself: it forgets who it is, and its strongest ability is gone for 10 seconds.
+
+**Give a Face**
+- 3: It works on enemies too, and their friends strike at them.
+- 2: A whole group at once.
+- 1: To things as well: a chest looks like a stone, and a stone like a guard.
+- 0: It stays, and a creature that wears it for a minute becomes what it looks like.
+
+**Small as a Bookmark**
+- 2: You leap out of a pocket, and your next blow does twice as much.
+- 1: As flat as a shadow on the wall, for as long as you like.
+- 0: You can do it to an enemy, who spends 5 seconds between the pages of your book.
+
+**Body and Spirit**
+- 0: Your hand is a body while the rest of you is a spirit, so you can strike.
+
+**Your puppets**
+- 5: One, and three once the potion is digested. Up to 100 blocks away: after ten minutes farther than that they fall over dead.
+- 4: 8, up to 256 blocks away. They get 15% stronger with every Sequence.
+- 3: 12, up to 1000 blocks away.
+- 2: 20, anywhere in this world.
+- 1: 30, in other worlds too.
+- 0: 40, anywhere.
+
+**Take the Threads**
+- 5: 8 blocks. In your hand after 5 seconds, yours after 30.
+- 4: 24 blocks, 3 and 15 seconds, from three enemies at the same time.
+- 3: 32 blocks, 2 and 10 seconds, through walls.
+- 2: 48 blocks, 1.5 and 5 seconds, from eight at once.
+- 1: 64 blocks, 1 and 3.5 seconds, and pain does not tear them any more.
+- 0: 96 blocks. It is enough that you look at them.
+
+**Pull a Thread**
+- 4: You tie a knot: the next enemy within 6 blocks takes the same, and for 4 seconds the two cannot get more than 4 blocks apart.
+- 3: It flies where you look, up to 16 blocks.
+- 2: Eight enemies at once.
+- 1: Leather, wood, bone and string were alive once: its own boots, bow and shield turn on it, for a third on top.
+- 0: You cut: an ordinary creature falls over dead, players and bosses cannot lift their arms for 2 seconds.
+
+**Give an Order**
+- 4: Three new ones: Speak, Take, Dress up.
+- 2: Work: each gets a trade, a bed and a day like everybody else's.
+- 1: Be me: they use your abilities without a worm.
+- 0: You can say one word to a creature that is not yours, and it obeys for 5 seconds.
+
+**Through Its Eyes**
+- 4: It tells you what it knows, such as where its camp is and who sent it.
+- 3: From any distance.
+- 2: All of them at once, as lights in the dark.
+- 1: What happens to the puppet no longer hurts you.
+- 0: You are all of them at once, and cast from every one.
+
+**Worm of Spirit**
+- 3: 8 worms, and they bring your abilities of Sequence 4 too.
+- 2: 20 worms, and a puppet that has one gets up again once.
+- 1: No puppet needs one now, so a worm makes it twice as strong instead.
+- 0: A puppet that has one uses your abilities as well as you do.
+
+**Change Places**
+- 3: It happens by itself when a blow would kill you, for three times the price.
+- 2: With any of your Lies as well.
+- 1: It takes wounds and curses along, and leaves them there.
+- 0: With whoever you look at, or two enemies change with each other.
+
+**Old Threads**
+- 0: On a battlefield everybody gets up who ever died there.
+
 **Feeling for danger**
 - 8: A whole second, and deep falls too.
 - 5: You also feel who is about to do it.
@@ -512,11 +715,19 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 - Another Target: until you choose something else, their blows go back to themselves.
 - Lend a Concept on a player with a Permission needs a stone in the hand; an idea on the ground at Sequence 0 covers 8 blocks and works again every second.
 - A web is slipped by tearing it.
-- "Your puppets" in these keys means anything `combat/Marionette` knows until key 4 is built.
+- "Your puppets" in keys 1 to 3 means anything `status/Marionette` holds for you, so summoned helpers count as well.
+- Take a Face at Sequence 2, "for 3 Wishes the Mythical Form of another Pathway", is not built: it needs the Wishes of key 6 and the Mythical Forms.
+- When you hold as many puppets as you can, nothing is taken; no older one falls over for it. Let one go first (Give an Order).
+- Let go, a puppet falls over dead. The wiki calls it dead for all intents and purposes.
+- Through Its Eyes: whoever destroys the body you left behind throws you back into it and halves your health. Beyond Sequence 1 other worlds are open too.
+- With a worm the keys 1 to 5 come out of the puppet you steer, if it is something a puppet can do (`PuppetPowers`); everything else is cast by you.
+- Change Places: "without what you wear" means that you and the puppet exchange armour.
+- Old Threads at Sequence 0 remembers the last 600 deaths since the server started, and 20 get up at once. No boss.
+- A place you change lets nothing in it change for good: every block is back after the minute, or when the server stops.
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for the keys in `FoolKeysGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
+`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
 
 ## One more of something
 
@@ -531,8 +742,14 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 | Sleight of hand | One `trick(...)` in `SleightOfHand` |
 | Something that can be skipped | One `skip(...)` in `SkipTheMiddle` |
 | Idea | One value in `GraftFx.Idea`, one line in `SAYS` and one case in `LendAConcept` |
+| What a face gives | One `gift(...)` in `TakeAFace` |
+| Place | One value in `FacesFx.Place` and one `place(...)` in `ChangeThePlace` |
+| Order for puppets | One value in `ThreadsFx.Order` and one `order(...)` in `Orders` |
+| Trade for puppets that work | One line in `Orders.TRADES` |
+| Word for a strange creature | One line in `GiveAnOrder.WORDS` |
+| Ability a puppet can use | One `power(...)` in `PuppetPowers` |
 | Passive | One line in `FoolPassives.tick`, one in `FoolGuide` |
 | Creature | One `register(...)` in `FoolMobs` |
 | What a sleeve holds, what fate puts, who has instinct, what is a machine | One line in a data pack tag: `fool_sleeve_holds`, `fool_fate_can_put` (items), `fool_instinct`, `fool_machines` (creatures) |
 
-The guide shows cards, questions, dreams, lights, pictures, thoughts, tricks and ideas by itself.
+The guide shows gifts of a face, places, orders, words, cards, questions, dreams, lights, pictures, thoughts, tricks and ideas by itself.
