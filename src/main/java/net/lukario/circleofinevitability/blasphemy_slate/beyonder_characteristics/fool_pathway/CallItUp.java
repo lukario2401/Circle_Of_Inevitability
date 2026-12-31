@@ -222,6 +222,10 @@ final class CallItUp {
     }
 
     static boolean calls(LivingEntity you, ServerLevel sl, Acquaintances.Known known, Vec3 at, int ticks) {
+        if (FoolPermissions.HISTORY.over(you) != null) {                                                  // what happened stays happened
+            FoolPermissions.refused(you);
+            return false;
+        }
         float yaw = you.getYRot();
         boolean strong = known.what() == What.STRONGER;
         if (Acquaintances.body(known, sl, at, yaw) instanceof Mob shape) {

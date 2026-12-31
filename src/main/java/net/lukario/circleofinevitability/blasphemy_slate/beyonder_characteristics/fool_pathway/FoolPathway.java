@@ -86,6 +86,7 @@ public final class FoolPathway {
         LendAConcept.init();
         Reveal.init();
         FoolPassives.init();
+        FoolPermissions.init();
         TakeAFace.init();
         NoFace.init();
         Bookmark.init();

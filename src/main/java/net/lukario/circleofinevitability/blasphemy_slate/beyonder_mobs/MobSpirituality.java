@@ -141,12 +141,19 @@ public final class MobSpirituality {
         set(mob, max(mob));
     }
 
+    private static final java.util.List<java.util.function.ToDoubleFunction<LivingEntity>> REGAINS = new java.util.ArrayList<>();
+
+    /** Once, in a static block: how fast somebody's comes back (1 as always, 0.5 half as fast). Rules multiply. */
+    public static void addRegenScale(java.util.function.ToDoubleFunction<LivingEntity> rule) { REGAINS.add(rule); }
+
     /** 'ticks' worth of getting it back (MobCasting calls this each time the mob thinks). */
     public static void regen(LivingEntity mob, int ticks) {
         float max = max(mob);
         float now = get(mob);
         if (now >= max || !net.lukario.circleofinevitability.combat.Spells.regains(mob)) return;
-        set(mob, now + regenPerTick(mob) * ticks);
+        double scale = 1;
+        for (var rule : REGAINS) scale *= rule.applyAsDouble(mob);
+        set(mob, now + (float) (regenPerTick(mob) * ticks * scale));
     }
 
     /** It is no Beyonder any more: forgotten. */

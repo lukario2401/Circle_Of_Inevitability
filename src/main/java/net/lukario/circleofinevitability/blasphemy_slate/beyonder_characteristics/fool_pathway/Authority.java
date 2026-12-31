@@ -36,6 +36,8 @@ public enum Authority {
     public final int opensAt;
     /** Held in part from this Sequence on, -1: never only in part. */
     public final int inPartFrom;
+    /** The server's switch for its Permission (the config: foolPermission...). */
+    public boolean allowed = true;
 
     Authority(String id, String title, int rgb, int key, int opensAt, int inPartFrom) {
         this.id = id;
@@ -44,6 +46,11 @@ public enum Authority {
         this.key = key;
         this.opensAt = opensAt;
         this.inPartFrom = inPartFrom;
+    }
+
+    /** The name of its switch in the config. */
+    public String configName() {
+        return "foolPermission" + name().charAt(0) + name().substring(1).toLowerCase(java.util.Locale.ROOT).replace("_", "");
     }
 
     /** The colour with everything it needs for particles and lines (0xFFRRGGBB). */

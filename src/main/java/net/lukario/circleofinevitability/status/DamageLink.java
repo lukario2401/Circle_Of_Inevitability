@@ -217,6 +217,12 @@ public final class DamageLink {
         return bond == null ? null : bond.rule;
     }
 
+    /** Who has tied this one's group together, or null. */
+    public static @org.jetbrains.annotations.Nullable UUID sharedBy(LivingEntity entity) {
+        Bond bond = entity.level() instanceof ServerLevel sl ? liveBond(entity, sl) : null;
+        return bond == null ? null : bond.credit;
+    }
+
     /** The others in this entity's group that are still alive in its dimension (empty if it is in no group). */
     public static List<LivingEntity> sharedWith(LivingEntity entity) {
         List<LivingEntity> others = new ArrayList<>();

@@ -38,7 +38,7 @@ import java.util.UUID;
 /** What a Fool has without doing anything, Sequence 9 to 7 and what grows out of it. Those of Sequence 6 and stronger come with keys 4 to 7. One more: a line in tick(...) and one in FoolGuide. */
 final class FoolPassives {
 
-    static final double WARNS = 16, WARNS_GOD = 32, ALWAYS = 24;
+    static final double WARNS = 16, WARNS_GOD = 32;
     static final int DEEP = 6;
     private static final Identifier ACROBAT = Physique.id("fool_acrobat"), HANDS = Physique.id("fool_quick_hands");
     private static final Map<UUID, Integer> KNOWN = new HashMap<>(), WEB = new HashMap<>(), WARNED = new HashMap<>();
@@ -72,8 +72,7 @@ final class FoolPassives {
         Physique.keep(you, Attributes.ATTACK_SPEED, HANDS, sequence <= 1 ? .5 : .25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, sequence <= 7);
         if (sequence <= 8) Deck.shows(you);
         if (sequence <= 7) Figurines.shows(you);
-        if (you.tickCount % 400 == 0) FoolHud.emblem(you, sequence);
-        if (sequence == 0 && you.tickCount % 40 == 0) for (LivingEntity one : FoolPathway.foes(you, sl, you.position(), ALWAYS)) if (FiveEyes.of(one, you) == 0) FiveEyes.shut(you, one, 1);
+        if (you.tickCount % 400 == 0) FoolHud.emblem(you, authority -> FoolPermissions.point(you, authority));
     }
 
     static void hearts(ServerPlayer you, int sequence) { Physique.keep(you, Attributes.MAX_HEALTH, ACROBAT, hearts(sequence), AttributeModifier.Operation.ADD_VALUE, sequence <= 8); }

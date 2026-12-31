@@ -81,11 +81,13 @@ final class FoolEvents {
         long now = server.overworld().getGameTime();
         Deck.sweep(now);
         DamageTransfer.sweep(now);
+        FoolPermissions.sweep(server, now);
     }
 
     @SubscribeEvent
     public static void onFoolPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+        FoolPermissions.tick(player, sl);
         SleightOfHand.tick(player, player.tickCount);
         Yesterday.tick(player);
         HideInTheFog.tick(player, sl);
@@ -141,12 +143,14 @@ final class FoolEvents {
         if (Coin.trapless(victim, event.getSource())) return true;
         if (BodyAndSpirit.goesThrough(attacker, victim) || HideInTheFog.unreachable(attacker, victim)) return true;
         if (attacker == null) return false;
+        if (FoolPermissions.idle(attacker) || FoolPermissions.comesApart(attacker, event.getSource())) return true;
         FiveEyes.deed(attacker);
         ChangeThePlace.loud(attacker);
         if (Somersault.turns(victim) || Reveal.bows(victim)) return true;
         if (Sentences.friendly(attacker, victim) || SevenLights.stops(attacker, victim) || JamFate.misses(attacker, victim)) return true;
         if (HideAThing.touched(attacker, victim)) return true;
         if (AnotherTarget.hitsAnother(attacker, victim, event.getAmount())) return true;
+        if (FoolPermissions.landsElsewhere(attacker, victim, event.getAmount())) return true;
         if (SomethingIsWrong.wrongPerson(attacker, victim, event.getAmount())) return true;
         if (Lies.is(victim) != null) Lies.struck(victim, attacker);
         return FiveEyes.goesPast(attacker, victim);
@@ -229,8 +233,15 @@ final class FoolEvents {
         }
         if (victim instanceof Mob mob && Puppets.is(mob) && WormOfSpirit.getsUp(mob) || LetThemOut.keeps(victim)) return true;
         if (victim instanceof ServerPlayer player && ChangePlaces.saves(player, event.getSource())) return true;
-        return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity());
+        return Sentences.cannotDie(victim) || Sentences.isBack(victim, event.getSource().getEntity()) || FoolPermissions.wakes(victim, event.getSource());
     }
+
+    /** Last of all: something has kept them alive. */
+    @SubscribeEvent(priority = Priority.MONITOR)
+    public static void onFoolEscapes(LivingDeathEvent event, boolean wasCancelled) { if (wasCancelled && !event.getEntity().level().isClientSide()) FoolPermissions.escapes(event.getEntity()); }
+
+    @SubscribeEvent(priority = Priority.MONITOR)
+    public static void onFoolTotem(net.minecraftforge.event.entity.living.LivingUseTotemEvent event, boolean wasCancelled) { if (!wasCancelled && !event.getEntity().level().isClientSide()) FoolPermissions.escapes(event.getEntity()); }
 
     /** It is really dead: after everything above that could have saved it, before its threads are taken off it (status/Marionette). */
     @SubscribeEvent(priority = (byte) (Priority.NORMAL + 10))
@@ -293,7 +304,7 @@ final class FoolEvents {
     public static boolean onFoolSought(LivingChangeTargetEvent event) {
         LivingEntity mob = event.getEntity(), target = event.getNewTarget();
         if (target == null || mob.level().isClientSide()) return false;
-        return TakeAFace.passes(target, mob) || Coin.peaceful(target, mob) || HideAThing.forgotten(target) || Sentences.friendly(mob, target);
+        return TakeAFace.passes(target, mob) || Coin.peaceful(target, mob) || HideAThing.forgotten(target) || Sentences.friendly(mob, target) || FoolPermissions.idle(mob) || FoolPermissions.serves(mob, target) || FoolPermissions.unknown(mob, target);
     }
 
     // ---------- hands ----------
@@ -437,6 +448,7 @@ final class FoolEvents {
         LendAConcept.forget(who);
         TheStar.forget(who);
         FoolPassives.forget(who);
+        FoolPermissions.forget(who);
         TakeAFace.forget(player);
         NoFace.forget(player);
         Bookmark.forget(player);
@@ -495,6 +507,7 @@ final class FoolEvents {
         LendAConcept.stops();
         TheStar.stops();
         FoolPassives.stops();
+        FoolPermissions.stops();
         TakeAFace.stops();
         NoFace.stops();
         WipeTheFace.stops();

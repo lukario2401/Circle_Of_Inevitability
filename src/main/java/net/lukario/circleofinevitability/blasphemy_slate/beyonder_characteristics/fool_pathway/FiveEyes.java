@@ -158,7 +158,7 @@ public final class FiveEyes {
     }
 
     private static boolean shut(LivingEntity you, LivingEntity who, int many, int most) {
-        if (many <= 0 || most <= 0 || !who.isAlive() || who == you || !(who.level() instanceof ServerLevel sl) || !Spells.isEnemy(you, who) || Construct.isBuilt(who)) return false;
+        if (many <= 0 || most <= 0 || !who.isAlive() || who == you || !(who.level() instanceof ServerLevel sl) || !Spells.isEnemy(you, who) || Construct.isBuilt(who) || FoolPermissions.seesThrough(you, who)) return false;
         if (who instanceof Player player && (player.isSpectator() || player.isCreative())) return false;
         Mind mind = MINDS.computeIfAbsent(who.getUUID(), id -> new Mind(who, you));
         if (mind.stareUntil > now(who)) return false;
@@ -198,7 +198,7 @@ public final class FiveEyes {
     public static void open(LivingEntity who, int many) {
         Mind mind = MINDS.get(who.getUUID());
         if (mind == null || mind.shut == 0 || many <= 0) return;
-        int least = mind.by.isAlive() && FoolPathway.isFool(mind.by, 0) && most(mind.by, who) > 0 ? 1 : 0;
+        int least = mind.by.isAlive() && (mind.by instanceof Player ? FoolPermissions.FOOLING.holds(mind.by, 0) && FoolPermissions.FOOLING.binds(mind.by, who) : FoolPathway.isFool(mind.by, 0)) && most(mind.by, who) > 0 ? 1 : 0;
         int after = Math.max(least, mind.shut - many);
         if (after == mind.shut) return;
         if (mind.stareUntil > now(who)) comesRound(mind);
