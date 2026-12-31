@@ -125,7 +125,7 @@ final class Figurines {
     }
 
     /** Once somebody believes it, it fights half as hard as you do. */
-    private static void fights(Lies.Lie lie, LivingEntity who) {
+    static void fights(Lies.Lie lie, LivingEntity who) {
         if (!(lie.body instanceof Mob body)) return;
         AttributeInstance blow = body.getAttribute(Attributes.ATTACK_DAMAGE);
         double half = FoolGrowth.CARD.at(FoolPathway.sequenceOf(lie.you)) / 2;

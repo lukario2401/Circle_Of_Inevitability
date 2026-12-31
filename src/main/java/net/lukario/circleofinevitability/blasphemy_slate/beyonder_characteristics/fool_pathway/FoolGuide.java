@@ -59,6 +59,17 @@ public final class FoolGuide {
         passive(cards, 7, "the_air_pipe", "The air pipe", "You breathe under water, down to 5 blocks deep.", "the_air_pipe");
         passive(cards, 7, "soft_bones", "Soft bones", "Webs, ropes, chains and cages hold you half as long.", "soft_bones");
         passive(cards, 7, "quick_hands", "Quick hands", "You strike, draw, load and eat a quarter faster, and when you sneak nothing hears your steps.", "quick_hands");
+        passive(cards, 9, "a_good_memory", "A good memory", "You remember what lies in which chest, every sign you have read and every old building and land you have been to: /beyonder memory. Pick a line, and the dowsing rod leads there.", "a_good_memory");
+        passive(cards, 8, "who_is_behind_the_door", "Who is behind the door", "Stand in front of a door or a wall, and you see who is behind it, 4 blocks deep.", "who_is_behind_the_door");
+        passive(cards, 6, "you_know_everybody", "You know everybody", "No disguise works on you.", "you_know_everybody");
+        passive(cards, 4, "half_a_god", "Half a god", "Four more hearts, and a fifth of all damage does not get through.", "half_a_god");
+        passive(cards, 4, "fifty_heads", "Fifty heads", "Your mind is spread over your worms: fear, sleep, charm and madness last a fifth as long on you.", "fifty_heads");
+        passive(cards, 3, "prayers", "Prayers", "Whoever writes the three lines of your honorific name in the chat is heard. You see where they are, and you can send them a thing, a card, or yourself for 8000. Friends only need to say your name.", "prayers");
+        passive(cards, 2, "getting_up_from_the_dead", "Getting up from the dead", "When you die, your worms are waiting in the fog of history. Five seconds later you stand up within 32 blocks of your body with half of your health. Four times, and one comes back with every Minecraft day.", "getting_up_from_the_dead");
+        passive(cards, 2, "everything_grows_back", "Everything grows back", "2% of your health comes back every second, whatever is happening to you.", "everything_grows_back");
+        passive(cards, 0, "a_weak_body", "A weak body", "Blasts and lightning, which hit everything at once, do a quarter more to you.", "a_weak_body");
+        passive(cards, 0, "careful_what_you_say", "Careful what you say", "Small things you mention in the chat simply happen. Write that it looks like rain, and it rains. Wish somebody luck, and they have it. /beyonder words off switches it off.", "careful_what_you_say");
+        for (Authority one : Authority.values()) cards.add(card("Permissions", one.title, "permission_" + one.id, FoolPermissions.of(one).text(), (one.inPartFrom > 0 ? "In part from Sequence " + one.inPartFrom + ", in full at 0. " : "At Sequence 0. ") + "32 blocks at Sequence 2, 64 at 1, 128 at 0. Switch it with /beyonder permission.", Math.max(one.inPartFrom, 0)));
         return new AbilityGuide(FoolPathway.PATHWAY, cards);
     }
 

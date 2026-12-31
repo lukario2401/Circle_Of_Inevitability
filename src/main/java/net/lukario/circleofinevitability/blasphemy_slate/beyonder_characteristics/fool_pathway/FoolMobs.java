@@ -160,6 +160,8 @@ public final class FoolMobs {
             FoolForms.grows(mob, sl);
             return true;
         }));
+        // a hall full of people, and all of them attack you except one: that one is the Fool
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 2, false, "A Hall of People", 0, 1200, 20).entry("blind_stupidity").sight().when((mob, target, sl) -> !HallOfPeople.stands(mob) && !FoolForms.is(mob)).cast((mob, target, sl) -> HallOfPeople.fills(mob, target, sl)));
         // everybody is drawn to it: one hard blow puts it out in its own hands
         MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 3, false, "The Star", 0, 2400, 24).entry("the_star").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .5f && !TheStar.is(mob)).cast((mob, target, sl) -> {
             TheStar.shines(mob, sl);

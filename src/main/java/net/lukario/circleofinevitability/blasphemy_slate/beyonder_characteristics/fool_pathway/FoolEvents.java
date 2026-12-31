@@ -71,6 +71,7 @@ final class FoolEvents {
         TakeThreads.tick();
         ChangeThePlace.tick();
         SomethingIsWrong.tick();
+        HallOfPeople.tick(time);
         MakeAWish.tick(time);
         TheCurtain.tick();
         Kingdom.tick();
@@ -202,6 +203,7 @@ final class FoolEvents {
         JamFate.wears(victim, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         if (attacker == null) return;
         GoUnseen.struck(attacker);
+        HallOfPeople.struck(victim);
         FoolMatchups.struck(victim, attacker, event.getSource(), amount);
         Acquaintances.fought(attacker, victim);
         Deck.hurt(victim, attacker, amount);
@@ -541,6 +543,7 @@ final class FoolEvents {
         FoolPermissions.stops();
         FoolForms.stops();
         FoolDeeds.stops();
+        HallOfPeople.stops();
         FoolRituals.stops();
         FoolAscension.stops();
         TakeAFace.stops();
