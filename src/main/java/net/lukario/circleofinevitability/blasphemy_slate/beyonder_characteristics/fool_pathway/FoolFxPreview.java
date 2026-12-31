@@ -219,7 +219,7 @@ public final class FoolFxPreview {
                 .show("card_remembers", 60, s -> CardsFx.remembers(s.eyes(), CardsFx.Card.values()[4], s.you(), s.target(), s.target()))
                 .show("somebody_else", 40, s -> CardsFx.somebodyElseDidIt(s.eyes(), s.target(), s.you()))
                 .show("for_everybody", 50, s -> CardsFx.forEverybody(s.eyes(), s.you().position(), 8));
-        for (CardsFx.Card card : CardsFx.Card.values()) GALLERY.show(card.id, 60, s -> CardsFx.comesTrue(s.eyes(), card, s.you(), s.target(), s.you(), 0));
+        for (CardsFx.Card card : CardsFx.Card.values()) GALLERY.show("card_" + card.id, 60, s -> CardsFx.comesTrue(s.eyes(), card, s.you(), s.target(), s.you(), 0));
         GALLERY.show("wheel_turns", 170, s -> {
             for (int i = 0; i < 4; i++) {
                 int turn = i;
@@ -425,7 +425,8 @@ public final class FoolFxPreview {
                 }
             });
         }
-        GALLERY.show("paint_runs", 70, s -> {
+        GALLERY.show("brush", 50, s -> FoolingFx.brushHeld(s.eyes(), s.you(), 40, s.tag()))
+                .show("paint_runs", 70, s -> {
                     FoolingFx.painted(s.eyes(), FoolingFx.Picture.WALL, s.spot(), s.back(), 1, 60, s.tag());
                     s.later(30, () -> FoolingFx.runsAway(s.eyes(), s.spot(), s.back(), 1, s.tag()));
                 })
@@ -823,6 +824,7 @@ public final class FoolFxPreview {
                     FormsFx.worldForgets(s.eyes(), all(s));
                     s.later(FormsFx.FORGOTTEN, () -> FormsFx.telegram(s.eyes(), s.target()));
                 })
+                .show("emblem", 80, s -> FormsFx.emblem(s.eyes(), s.target(), s.you(), 70, s.tag()))
                 .show("prayer", 70, s -> FormsFx.prays(s.eyes(), s.target(), s.you()))
                 .show("mask_without_eyes", 60, s -> FormsFx.mask(s.eyes(), up(s.spot(), 1.5), s.back(), 1, 50, s.tag()));
     }

@@ -156,6 +156,12 @@ public final class FormsFx {
         FoolSounds.play(eyes, chest(who), "advance", 1.8f, 1f);
     }
 
+    /** The whole emblem hangs over them, an eye without a pupil and nine twisted lines: they have received an authority, or somebody asks who they are. */
+    public static void emblem(Eyes eyes, LivingEntity who, LivingEntity viewer, int ticks, String tag) {
+        eyes.on(SHELF.living("emblem", ticks, 9).fade(10, 14).tag(tag).key(0, pose().scale(.3f)).key(14, pose().scale(1), ModelFx.Ease.OUT), who, new Vec3(0, who.getBbHeight() + 1.8, 0), viewer == null ? who.yBodyRot : Eyes.facingYaw(who, viewer));
+        FoolSounds.play(eyes, top(who), "permission", 1.2f, 1f);
+    }
+
     /** So long the whole world stands still. */
     public static final int FORGOTTEN = 24;
 

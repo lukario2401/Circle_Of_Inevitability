@@ -155,6 +155,11 @@ public final class FoolingFx {
         });
     }
 
+    /** The brush in your hand, wet with old yellow, before you have decided what to paint. */
+    public static void brushHeld(Eyes eyes, LivingEntity who, int ticks, String tag) {
+        eyes.held(SHELF.still("brush", 0, ticks).scale(.6f).fade(2, 3).tag(tag).key(0, pose().forward(.6f).right(.35f).pitch(25)), who, who.getBbHeight() * .58);
+    }
+
     private static void brush(Eyes eyes, Vec3 at, float yaw, float size) {
         eyes.at(SHELF.run("paint_comes", 20).scale(size), at, yaw);
         for (int i = 0; i < 12; i++) eyes.about(confetti(i).size(.07f), at.add(0, 1.5 * size, 0), 2.6 * size, 2.4 * size, 1);
