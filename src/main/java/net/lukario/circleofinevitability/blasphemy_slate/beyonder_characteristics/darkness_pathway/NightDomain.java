@@ -209,7 +209,7 @@ final class NightDomain {
         for (LivingEntity one : enemiesIn(domain.you)) {
             if (age % 40 == 0) Tide.raise(domain.you, one, 1);
             if (age % 20 == 0) BlackHair.quietly(() -> DarknessPathway.strike(domain.you, one, DarknessPathway.grown(domain.you, 4, DAMAGE), DarknessPathway.How.PLAIN));
-            if (age % 200 == 0 && one.isAlive()) Misfortune.add(one, domain.you, 1, Misfortune.MAX_LEVEL, 600);
+            if (age % 200 == 0 && one.isAlive()) Curse.gives(domain.you, one, 1, Misfortune.MAX_LEVEL);
         }
     }
 

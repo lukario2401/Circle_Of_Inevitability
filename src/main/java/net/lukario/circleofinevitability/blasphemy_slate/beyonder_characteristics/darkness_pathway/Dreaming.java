@@ -132,7 +132,7 @@ final class Dreaming {
                 sleep.onWake.add(() -> Moods.horror(you, one, 60));
                 if (SequenceGap.of(you, one) >= 2) BlackHair.quietly(() -> DarknessPathway.strike(you, one, BENEATH, DarknessPathway.How.TRUE));
             }
-            if (sequence <= 1 && one.isAlive()) Misfortune.add(one, you, 3, Misfortune.MAX_LEVEL, 600);
+            if (sequence <= 1 && one.isAlive()) Curse.gives(you, one, 3, Misfortune.MAX_LEVEL);
         }
         for (LivingEntity one : fell) if (Sleepers.of(one) instanceof Sleepers.Sleep sleep) sleep.with = List.copyOf(fell);
         if (fell.isEmpty()) Spells.tell(you, net.minecraft.network.chat.Component.literal("The dream slips off. It has only just woken from one, or it never sleeps."));

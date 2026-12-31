@@ -113,6 +113,10 @@ The abilities mobs have so far:
 | Darkness | Cross Out | 2 | like the player's | 8 s | its target is within 22 blocks and in sight. It stands still while it draws |
 | Darkness | Unwritten | 2 | like the player's | 20 s | its target is a player within 32 blocks and in sight |
 | Darkness | Reveal | 2 | like the player's | 20 s | its target is hidden |
+| Darkness | Curse of Misfortune | 4 | like the player's | 35 s | its target is within 28 blocks, in sight and has no black star yet |
+| Darkness | Let It Happen | 4 | like the player's | 10 s | its target is within 28 blocks, in sight and has Misfortune |
+| Darkness | Ill-Fated Ground | 2 | like the player's | 45 s | its target is within 32 blocks. Leave the ground |
+| Darkness | Black Charge | 1 | like the player's | 12 s | its target is within 28 blocks and in sight. The ground trembles for half a second, then it rides straight ahead |
 | Darkness | Wolf's Jaws | 4 | like the player's | 6 s | its target is within 28 blocks and in sight. Keep moving |
 | Darkness | Night Domain | 4 | like the player's | 50 s | its target is within 12 blocks: black water inside. Shoot from outside |
 | Darkness | Demonic Wolf | 4 | like the player's | 2 min | it has less than 60% health |

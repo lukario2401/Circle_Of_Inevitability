@@ -50,6 +50,9 @@ import java.util.function.Predicate;
  *   Misfortune.addImmunity(entity -> ...)               // some cannot be cursed (a Pathway's own authority)
  *   Misfortune.addHalfLevels(entity -> ...)             // some carry only half the levels (bosses)
  *   Misfortune.addListener((victim, mishap, source) -> ...)   // the look and sound of each mishap
+ *   Misfortune.addCertain(target, you, 5, 100)          // nothing its own Pathway has turns it away, and its mishaps strike it
+ *   Misfortune.happensNow(target, 1)                    // its next mishap, now, one step worse (null: it has none)
+ *   Misfortune.takeAll(target)                          // all of it is taken from it: how much it was
  *
  * The mishaps (each needs its level; one is picked at random from those the level allows):
  *   STUMBLE        1  Slowness IV for STUMBLE_TICKS and a little trip
@@ -109,6 +112,7 @@ public final class Misfortune {
     private static final String UNTIL = "until";              // game time
     private static final String SOURCE = "source";
     private static final String CATASTROPHE = "catastrophe";
+    private static final String CERTAIN = "certain";          // laid so that nothing of its own turns it away
     private static final String FUMBLED = "fumbled";          // the next blow is weaker
     private static final String BACKFIRES = "backfires";     // the next shot flies wide
 
@@ -186,6 +190,27 @@ public final class Misfortune {
         return level(target);
     }
 
+    /**
+     * The same, and nothing it has of its own turns it away: no stand-in, no immunity, no half share, and it strikes even whoever is spared by
+     * their own Misfortune. Only bosses still carry half. For a curse that the fate Pathways themselves cannot refuse; ask who it is for first.
+     */
+    public static int addCertain(LivingEntity target, LivingEntity source, int levels, int max) {
+        if (target.level().isClientSide() || levels <= 0 || !target.isAlive() || target instanceof Player player && (player.isCreative() || player.isSpectator())) return 0;
+        int cap = Math.clamp(max, 1, TOP);
+        if (Spells.isBoss(target)) {
+            cap = Math.max(1, cap / 2);
+            levels = Math.max(1, levels / 2);
+        }
+        CompoundTag tag = target.getPersistentData().getCompoundOrEmpty(TAG);
+        double had = amount(target), now = Math.max(had, Math.min(cap, had + levels));
+        tag.remove("explicit_source");
+        if (source instanceof Player player) tag.store(SOURCE, UUIDUtil.CODEC, player.getUUID());
+        tag.putBoolean(CERTAIN, true);
+        target.getPersistentData().put(TAG, tag);
+        if (now > had) FortuneBars.addExact(target, FortuneBars.Bar.MISFORTUNE, now - had);
+        return level(target);
+    }
+
     /** An explicitly chosen curse may affect an ally; ordinary automatic curse applications keep friendly protection. */
     public static int addDeliberate(LivingEntity target, Player source, int levels, int ticks) {
         int applied = add(target, source, levels, 10, ticks);
@@ -229,7 +254,54 @@ public final class Misfortune {
 
     /** Takes one mishap's cost off its Misfortune. */
     private static void use(LivingEntity victim, Mishap mishap) {
-        if (victim.isAlive()) FortuneBars.spend(victim, FortuneBars.Bar.MISFORTUNE, Math.min(cost(mishap), amount(victim)));
+        if (!victim.isAlive()) return;
+        boolean before = using;
+        using = true;
+        try { FortuneBars.spend(victim, FortuneBars.Bar.MISFORTUNE, Math.min(cost(mishap), amount(victim))); }
+        finally { using = before; }
+    }
+
+    private static boolean using;
+
+    /** True while a mishap uses some of it up, or takeAll takes it: a FortuneBars rule that keeps Misfortune from falling lets that through. */
+    public static boolean isBeingUsed() { return using; }
+
+    /** All of it is taken from it, for something that is made of it. Returns how much it was. */
+    public static double takeAll(LivingEntity target) {
+        double had = amount(target);
+        if (had <= 0 || target.level().isClientSide()) return 0;
+        boolean before = using;
+        using = true;
+        try { clear(target); }
+        finally { using = before; }
+        return had - amount(target);
+    }
+
+    /**
+     * Its next mishap happens now, 'worse' steps worse than the one it would have been (as far as its level allows such a thing to
+     * a player). The pause after the last one does not matter, a new one begins. Returns what happened, or null: it has no Misfortune, or nothing befalls it.
+     */
+    public static @org.jetbrains.annotations.Nullable Mishap happensNow(LivingEntity victim, int worse) {
+        if (!(victim.level() instanceof ServerLevel sl) || !victim.isAlive() || level(victim) <= 0 || isSafe(victim)
+                || victim instanceof Player p && (p.isCreative() || p.isSpectator())) return null;
+        int level = level(victim);
+        Mishap chosen = roll(victim, level);
+        for (int i = 0; i < worse && chosen.ordinal() + 1 < Mishap.values().length; i++) {
+            Mishap next = Mishap.values()[chosen.ordinal() + 1];
+            if (!playerMay(victim, next, level)) break;
+            chosen = next;
+        }
+        CompoundTag tag = victim.getPersistentData().getCompoundOrEmpty(TAG);
+        tag.putLong(RECOVERY, sl.getGameTime() + DisasterBalance.recovery(level, !(victim instanceof Player)));
+        victim.getPersistentData().put(TAG, tag);
+        befall(victim, chosen);
+        use(victim, chosen);
+        return chosen;
+    }
+
+    /** Its mishaps do not strike it: immune or spared, and not cursed with certainty (addCertain). */
+    private static boolean isSafe(LivingEntity victim) {
+        return (spared(victim) || isImmune(victim)) && !victim.getPersistentData().getCompoundOrEmpty(TAG).getBooleanOr(CERTAIN, false);
     }
 
     /** True when its own Misfortune must not strike it (it still carries it). */
@@ -255,8 +327,9 @@ public final class Misfortune {
 
     /** All of its Misfortune gone (the bar too). */
     public static void clear(LivingEntity target) {
-        target.getPersistentData().remove(TAG);
         if (!target.level().isClientSide()) FortuneBars.set(target, FortuneBars.Bar.MISFORTUNE, 0);
+        if (target.isAlive() && level(target) > 0) return;         // something keeps it from falling (FortuneBars.addRule)
+        target.getPersistentData().remove(TAG);
     }
 
     public static boolean isImmune(LivingEntity entity) {
@@ -279,8 +352,8 @@ public final class Misfortune {
 
     /** Forced spell attempt, still respecting immunity, player-safe effects and shared recovery. */
     public static boolean trigger(LivingEntity victim, boolean severe) {
-        if (!(victim.level() instanceof ServerLevel sl) || !victim.isAlive() || isImmune(victim) || level(victim) <= 0
-                || spared(victim) || victim instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
+        if (!(victim.level() instanceof ServerLevel sl) || !victim.isAlive() || level(victim) <= 0
+                || isSafe(victim) || victim instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
         CompoundTag tag = victim.getPersistentData().getCompoundOrEmpty(TAG);
         long now = sl.getGameTime();
         if (tag.getLongOr(RECOVERY, 0L) > now) return false;
@@ -519,7 +592,7 @@ public final class Misfortune {
             entity.getPersistentData().remove(TAG);               // the extras (source, fumble...) go; a sliver of bar may stay
             return;
         }
-        if (spared(entity) || isImmune(entity)) return;
+        if (isSafe(entity)) return;
         CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(TAG);
         long now = entity.level().getGameTime();
         long decay = tag.getLongOr("snake_decay", 0L);

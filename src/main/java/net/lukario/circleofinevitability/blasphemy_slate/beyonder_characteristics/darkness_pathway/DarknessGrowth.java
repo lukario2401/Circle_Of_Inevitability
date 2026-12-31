@@ -46,7 +46,12 @@ final class DarknessGrowth {
             PULL = from(7, 16, 24, 32, 40, 48, 56, 64, 100000),
             PULL_SLOWLY = from(7, 48, 72, 96, 160, 192, 224, 256, 100000),
             SOUL = from(7, 96, 128, 160, 512, 640, 768, 1000, 1000),
-            WORLD = from(3, 40, 64, 96, 128);
+            WORLD = from(3, 40, 64, 96, 128),
+            CURSE = from(4, 5, 8, 12, 25, 40),
+            HAPPENS = from(4, 22, 30, 40, 54, 73),
+            CHARGE = from(1, 75, 100),
+            CHARGE_COST = from(1, 18000, 24000),
+            IS_ME = from(1, 60, 80);
 
     static {
         GROWTH.grow("the_tide", "The Tide")
@@ -267,6 +272,23 @@ final class DarknessGrowth {
                 .at(1, "It works on everybody who has a spirit, at half strength.")
                 .at(0, "It works on everybody.");
         GROWTH.grow("commander_of_spirits", "Commander of Spirits").at(0, "128 blocks, bosses sleep for 60 seconds, and what serves you stays with you.");
+        // key 6
+        GROWTH.grow("curse_of_misfortune", "Curse of Misfortune")
+                .at(3, "8 Misfortune, and it is catching: whoever comes within 3 blocks of the star gets 2, once.")
+                .at(2, "12 Misfortune, and nobody sees the star but you, not even the one who has it.")
+                .at(1, "25 Misfortune, and the fate Pathways cannot turn away any Misfortune of yours: Wheel Of Fortune, Eternal Aeon and Eternal Edict.")
+                .at(0, "40 Misfortune, for everybody you can see.");
+        GROWTH.grow("let_it_happen", "Let It Happen")
+                .at(3, "30 damage, and it is loud: everybody within 6 blocks of the star is in Horror for 2 seconds.")
+                .at(2, "40 damage, and nobody knows that it was you.")
+                .at(1, "54 damage, and the next three mishaps come one after the other.")
+                .at(0, "73 damage, for every enemy with Misfortune within 64 blocks.");
+        GROWTH.grow("ill_fated_ground", "Ill-Fated Ground")
+                .at(1, "24 blocks, and it follows whoever has the most Misfortune.")
+                .at(0, "48 blocks, and it stays until dawn.");
+        GROWTH.grow("black_charge", "Black Charge").at(0, "100 damage, and three charges for one price, each where you look.");
+        GROWTH.grow("your_misfortune_is_me", "Your Misfortune Is Me").at(0, "80 damage, twice a second, within 128 blocks.");
+        GROWTH.grow("a_nations_misfortune", "A Nation's Misfortune").at(0, "As far as anybody can see, at least 20 Misfortune, and two disasters at once.");
         // key 5
         GROWTH.grow("dark_mist", "Dark Mist")
                 .at(3, "Whoever walks into it is in Horror.")

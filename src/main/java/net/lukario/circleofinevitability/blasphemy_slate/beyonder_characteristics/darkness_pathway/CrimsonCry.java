@@ -79,7 +79,7 @@ final class CrimsonCry {
         DarknessPathway.strike(you, one, damage * more, sequence <= 6 ? DarknessPathway.How.THROUGH : DarknessPathway.How.PLAIN);
         if (!one.isAlive()) return;
         Moods.horror(you, one, HORROR);
-        if (sequence <= 1) Misfortune.add(one, you, 1, Misfortune.MAX_LEVEL, 600);
+        if (sequence <= 1) Curse.gives(you, one, 1, Misfortune.MAX_LEVEL);
     }
 
     /** At Sequence 8 a blow takes the rest of it out of your mouth. */

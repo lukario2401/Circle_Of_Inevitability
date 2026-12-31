@@ -61,6 +61,9 @@ final class DarknessEvents {
         ConcealedWorld.tick(server);
         Symbols.tick();
         TenebrousHeaven.tick(server);
+        Curse.tick(server.getTickCount());
+        IllFated.tick();
+        Nation.tick();
         for (ServerLevel sl : server.getAllLevels()) Endings.tick(sl);
         if (server.getTickCount() % 200 != 0) return;
         long now = server.overworld().getGameTime();
@@ -198,7 +201,32 @@ final class DarknessEvents {
     public static void onDarknessDrops(LivingDropsEvent event) { OnlyADream.dies(event.getEntity(), event.getDrops()); }
 
     @SubscribeEvent
-    public static void onDarknessEats(LivingEntityUseItemEvent.Finish event) { if (!event.getEntity().level().isClientSide()) OnlyADream.uses(event.getEntity(), event.getItem()); }
+    public static void onDarknessEats(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity().level().isClientSide()) return;
+        OnlyADream.uses(event.getEntity(), event.getItem());
+        IllFated.swallows(event.getEntity());
+    }
+
+    // ---------- bad luck ----------
+
+    @SubscribeEvent
+    public static void onDarknessChews(LivingEntityUseItemEvent.Tick event) { if (!event.getEntity().level().isClientSide()) IllFated.chews(event.getEntity()); }
+
+    /** In a drought nothing can be drunk. */
+    @SubscribeEvent
+    public static boolean onDarknessDrinks(LivingEntityUseItemEvent.Start event) { return Nation.isDry(event.getEntity(), event.getItem()); }
+
+    @SubscribeEvent
+    public static void onDarknessHeals(net.minecraftforge.event.entity.living.LivingHealEvent event) { if (!event.getEntity().level().isClientSide()) event.setAmount(IllFated.heals(event.getEntity(), event.getAmount())); }
+
+    @SubscribeEvent
+    public static void onDarknessShoots(net.minecraftforge.event.entity.EntityJoinLevelEvent event) { if (event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot && event.getLevel() instanceof ServerLevel sl) IllFated.shoots(shot, sl); }
+
+    @SubscribeEvent
+    public static void onDarknessPearl(net.minecraftforge.event.entity.EntityTeleportEvent.EnderPearl event) { IllFated.throwsPearl(event); }
+
+    @SubscribeEvent
+    public static boolean onDarknessTrades(PlayerInteractEvent.EntityInteractSpecific event) { return event.getEntity() instanceof ServerPlayer player && Nation.refusesTrade(player, event.getTarget()); }
 
     @SubscribeEvent(priority = Priority.LOWEST)
     public static void onDarknessTotem(LivingUseTotemEvent event) { OnlyADream.uses(event.getEntity(), event.getTotem()); }
@@ -233,6 +261,10 @@ final class DarknessEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var who = player.getUUID();
         ConcealedWorld.forget(player);
+        Curse.forget(player);
+        IllFated.forget(player);
+        BlackCharge.forget(player);
+        Nation.ends(player);
         Symbols.forget(player);
         TenebrousHeaven.forget(player);
         Spirits.forget(player);
@@ -296,5 +328,10 @@ final class DarknessEvents {
         ConcealedWorld.stops();
         Symbols.stops();
         TenebrousHeaven.stops();
+        Curse.stops();
+        IllFated.stops();
+        BlackCharge.stops();
+        MisfortuneIsMe.stops();
+        Nation.stops();
     }
 }

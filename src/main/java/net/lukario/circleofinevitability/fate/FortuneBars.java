@@ -40,6 +40,7 @@ import java.util.function.Consumer;
  *   FortuneBars.addListener((e, bar, before, after) -> { if (FortuneBars.crossed(before, after, 100)) ... });
  *   FortuneBars.onReach(Bar.FORTUNE, 100, e -> ...)  // shorthand for that
  *   FortuneBars.addFillModifier((e, bar, amount) -> multiplier)  // e.g. dormant die = 0.25, Luck >= 150 doubles Misfortune
+ *   FortuneBars.addRule((e, bar, before, after) -> after)       // the last word on every change: 'before' keeps the bar where it is
  *   FortuneBars.snapshot(e) / restore(e, snapshot)
  *
  * Server owned and saved in the entity's persistent data; kept through death (PlayerEvent.Clone copies them, so a
@@ -78,6 +79,12 @@ public final class FortuneBars {
         double multiplier(LivingEntity entity, Bar bar, double amount);
     }
 
+    /** What a bar really becomes when something would change it: 'after' lets it happen, 'before' forbids it, anything between is a part of it. */
+    @FunctionalInterface
+    public interface Rule {
+        double becomes(LivingEntity entity, Bar bar, double before, double after);
+    }
+
     /** All four at once, for saving and putting back (a rewind, a Circle). */
     public record Snapshot(double luck, double hex, double fortune, double misfortune) {
         public static final Snapshot EMPTY = new Snapshot(0, 0, 0, 0);
@@ -103,6 +110,7 @@ public final class FortuneBars {
 
     private static final List<BarListener> LISTENERS = new ArrayList<>();
     private static final List<FillModifier> MODIFIERS = new ArrayList<>();
+    private static final List<Rule> RULES = new ArrayList<>();
     private static final Set<UUID> DIRTY = new HashSet<>();
 
     private FortuneBars() {}
@@ -145,7 +153,7 @@ public final class FortuneBars {
         if (!Double.isFinite(value)) throw new IllegalArgumentException("A fortune bar must be finite");
         if (entity == null || entity.level().isClientSide()) return;
         double before = get(entity, bar);
-        double after = clamp(bar, value);
+        double after = ruled(entity, bar, before, clamp(bar, value));
         if (after == before) return;
         CompoundTag tag = read(entity);
         tag.putDouble(bar.key(), after);
@@ -216,7 +224,10 @@ public final class FortuneBars {
     public static double transferable(LivingEntity from, LivingEntity to, Bar bar, double amount) {
         if (from == null || to == null || from == to || from.level() != to.level() || from.level().isClientSide()) return 0;
         if (!Double.isFinite(amount) || amount <= 0) return 0;
-        return received(get(from, bar), get(to, bar), bar.max, amount, Luck.resistance(to));
+        double had = get(from, bar), has = get(to, bar);
+        double moved = received(had, has, bar.max, amount, Luck.resistance(to));
+        // what a rule holds back on either side does not move
+        return Math.max(0, Math.min(had - ruled(from, bar, had, had - moved), ruled(to, bar, has, has + moved) - has));
     }
 
     /**
@@ -248,6 +259,26 @@ public final class FortuneBars {
 
     public static void addFillModifier(FillModifier modifier) {
         MODIFIERS.add(modifier);
+    }
+
+    /**
+     * One more rule with the last word on every change of a bar, whoever makes it (fill, spend, set, transfer): a luck that cannot get better,
+     * a bar that cannot fall below something. Once, in a static block. The dead are not asked about: what empties a bar at death works.
+     */
+    public static void addRule(Rule rule) {
+        RULES.add(rule);
+    }
+
+    private static double ruled(LivingEntity entity, Bar bar, double before, double after) {
+        if (after == before || !entity.isAlive()) return after;
+        for (Rule rule : RULES) {
+            try {
+                after = clamp(bar, rule.becomes(entity, bar, before, after));
+            } catch (Exception e) {
+                CircleOfInevitability.LOGGER.error("A fortune bar rule failed", e);
+            }
+        }
+        return after;
     }
 
     /** The product of every fill modifier for this addition (1 when none). */

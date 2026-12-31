@@ -127,7 +127,7 @@ final class Erase {
 
     private static void back(LivingEntity you, ServerLevel sl, LivingEntity who, int sequence, String tag) {
         ConcealmentFx.erasedBack(Eyes.all(sl), who.position(), who.yBodyRot, net.lukario.circleofinevitability.particles.fx.FxPlaces.bodySize(who), tag);
-        if (sequence <= 1 && Spells.isEnemy(you, who)) Misfortune.add(who, you, 3, Misfortune.MAX_LEVEL, 600);
+        if (sequence <= 1 && Spells.isEnemy(you, who)) Curse.gives(you, who, 3, Misfortune.MAX_LEVEL);
     }
 
     static void second(ServerPlayer player) {

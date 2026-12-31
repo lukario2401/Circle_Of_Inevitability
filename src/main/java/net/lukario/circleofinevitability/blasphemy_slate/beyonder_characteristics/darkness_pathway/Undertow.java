@@ -94,7 +94,7 @@ final class Undertow {
                 }
                 continue;
             }
-            if (sequence <= 1) Misfortune.add(one, you, 2, Misfortune.MAX_LEVEL, 600);
+            if (sequence <= 1) Curse.gives(you, one, 2, Misfortune.MAX_LEVEL);
             if (!asleep && !(tide >= Tide.MOUTH && Tide.goesUnder(you, one))) Tide.lower(one, 3);
             if (sequence <= 5) {
                 int ticks = DarknessPathway.holdFor(one, "undertow", DarknessPathway.great(one) ? KEPT / 2 : KEPT);

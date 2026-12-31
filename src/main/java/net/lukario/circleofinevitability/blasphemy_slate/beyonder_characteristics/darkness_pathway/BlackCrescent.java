@@ -175,7 +175,7 @@ final class BlackCrescent {
         if (!target.isAlive()) return;
         Tide.raise(you, target, 1);
         if (sequence <= 3) Moods.horror(you, target, HORROR);
-        if (sequence <= 1) Misfortune.add(target, you, 1, Misfortune.MAX_LEVEL, 600);
+        if (sequence <= 1) Curse.gives(you, target, 1, Misfortune.MAX_LEVEL);
         if (unnoticed && target instanceof Mob mob) looksWrong(mob, you, way);
     }
 

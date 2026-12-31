@@ -193,7 +193,7 @@ final class Poems {
                     CRACKS.put(one.getUUID(), new Crack(recital.sl.getGameTime() + ticks, recital.sequence == 0 ? 1.5f : recital.sequence <= 4 ? 4 / 3f : 1.25f));
                     PoemsFx.soulCrack(recital.eyes(), one, recital.lines.getOrDefault(one.getUUID(), 1), ticks, DarknessPathway.tag("crack", one));
                     if (recital.sequence <= 1) {
-                        Misfortune.add(one, recital.you, 1, Misfortune.MAX_LEVEL, 200);
+                        Curse.gives(recital.you, one, 1, Misfortune.MAX_LEVEL);
                         Misfortune.trigger(one, false);
                     }
                 });
@@ -386,7 +386,7 @@ final class Poems {
         int[] worn = WORN_DOWN.get(one.getUUID());
         WORN_DOWN.put(one.getUUID(), new int[]{(worn != null && worn[1] > now ? worn[0] : 0) + 1, now + WORN});
         PoemsFx.resists(Eyes.all((ServerLevel) one.level()), one);
-        if (DarknessPathway.sequenceOf(you) <= 1) Misfortune.add(one, you, 1, Misfortune.MAX_LEVEL, 600);
+        if (DarknessPathway.sequenceOf(you) <= 1) Curse.gives(you, one, 1, Misfortune.MAX_LEVEL);
         return true;
     }
 
@@ -441,7 +441,7 @@ final class Poems {
         boolean moves = one.getKnownMovement().horizontalDistanceSqr() > .0004;
         Moods.horror(recital.you, one, DarknessPathway.grownTime(recital.you, 8, ticks));
         if (moves) Tide.raise(recital.you, one, recital.strength);
-        if (recital.sequence <= 1 && Misfortune.level(one) < 3) Misfortune.add(one, recital.you, 1, 3, 600);
+        if (recital.sequence <= 1 && Misfortune.level(one) < 3) Curse.gives(recital.you, one, 1, 3);
     }
 
     private static void runs(Recital recital, LivingEntity one, int line) {

@@ -21,7 +21,7 @@ import java.util.UUID;
 
 /**
  * The Darkness Pathway: the Night is yours and the Tide is theirs. Not the Servant Of Concealment, which is the old Pathway of that name. Here are key 1
- * Night (Sequence 9), key 2 Midnight Poems (8), key 3 Dreams (7), key 4 Spirits (6) and key 5 Concealment (4). The book: docs/pathways/darkness_pathway/DARKNESS.md.
+ * Night (Sequence 9), key 2 Midnight Poems (8), key 3 Dreams (7), key 4 Spirits (6), key 5 Concealment (4) and key 6 Misfortune (4). The book: docs/pathways/darkness_pathway/DARKNESS.md.
  *
  *   Night                          how deep the night is for you, 0 to 10, and what that gives
  *   Tide, Moods, Sleepers          the water in an enemy, Calm and Horror, whoever sleeps because of you
@@ -31,6 +31,7 @@ import java.util.UUID;
  *   Undertow, NightmareLimbs, Dreaming, DreamShapes, DreamWalk, NightmareWorld, OnlyADream      key 3 (one more dream: one line in DreamShapes)
  *   Spirits, Teeth, WildSpirits, TapTooth, Requiem, Knell, WildHunt, Bloodlines, Commander      key 4 (one more spirit or blood: one block)
  *   DarkMist, CutTheTies, CrossOut, Erase, ErasePart, Unwritten, Reveal, ConcealedWorld, Symbols, TenebrousHeaven      key 5
+ *   Curse, IllFated, BlackCharge, MisfortuneIsMe, Nation, AddedUp, Broken      key 6 (one more disaster or catastrophe: one block)
  *   DarknessPassives, DarknessEvents       what one has without doing anything, and everything that listens to the world
  *   DarknessMobs, DarknessGuide    the creatures of this Pathway; what /beyonder guide says
  *
@@ -55,6 +56,7 @@ public final class DarknessPathway {
     static final AbilityWheel DREAMS_KEY = dreamsKey();
     static final AbilityWheel SPIRITS_KEY = spiritsKey();
     static final AbilityWheel CONCEALMENT_KEY = concealmentKey();
+    static final AbilityWheel MISFORTUNE_KEY = misfortuneKey();
 
     static {
         Moods.init();
@@ -66,6 +68,9 @@ public final class DarknessPathway {
         WildSpirits.init();
         CutTheTies.init();
         Erase.init();
+        Curse.init();
+        IllFated.init();
+        MisfortuneIsMe.init();
         net.lukario.circleofinevitability.combat.Unspoken.init();
     }
 
@@ -186,6 +191,26 @@ public final class DarknessPathway {
         return key;
     }
 
+    private static AbilityWheel misfortuneKey() {
+        AbilityWheel key = wheel("darkness_misfortune", "Misfortune");
+        add(key, "curse_of_misfortune", "Curse of Misfortune", 4, 7000, Curse::cast,
+                "A small black star appears over the head of the enemy you look at within 32 blocks, and it has 5 Misfortune more. As long as the star is there, for 30 seconds, its luck does not get better.").notCopyable();
+        add(key, "let_it_happen", "Let It Happen", 4, 4000, Curse::letItHappen,
+                "You close your hand. The next mishap of the enemy you look at happens now, one level worse than it would have been, and the black star falls on its head: 22 damage. It needs to have Misfortune.");
+        add(key, "ill_fated_ground", "Ill-Fated Ground", 2, 22000, IllFated::cast,
+                "For 30 seconds everything goes wrong within 16 blocks of the spot you look at. Enemies on it get 1 Misfortune every 2 seconds, up to 15. Their arrows miss, their potions are half as good, ladders give way under them, pearls land somewhere else, and nothing they eat fills them.").notCopyable();
+        attack(key, "black_charge", "Black Charge", 1, player -> DarknessGrowth.CHARGE_COST.at(sequenceOf(player)), BlackCharge::cast,
+                "The ground trembles for half a second. Then you ride 32 blocks straight ahead, over people, through walls and across open air, and nothing holds or hurts you. Everybody in your way is struck and thrown aside, and their next mishap happens at once.").free(BlackCharge::again).notCopyable();
+        add(key, "your_misfortune_is_me", "Your Misfortune Is Me", 1, 40000, MisfortuneIsMe::cast,
+                "For 30 seconds you are gone, and you are their bad luck in person. Whenever an enemy within 64 blocks has a mishap, you step out of the dark beside it and strike for 60, once a second at most. Nobody can touch you in between. The key brings you back.")
+                .free(MisfortuneIsMe::is).notCopyable();
+        add(key, "a_nations_misfortune", "A Nation's Misfortune", 1, 45000, Nation::cast,
+                "Everything within 128 blocks declines for 3 minutes. The sky turns grey, fields wither, golems rust to half their health, traders leave, and every enemy has at least 10 Misfortune. Then the place has its disaster: a flood by the water, a quake in the mountains and underground, a drought where it is hot, a long winter where it is cold, and a storm everywhere else.").notCopyable();
+        add(key, "catastrophe", "Catastrophe", 0, 70000, AddedUp::cast,
+                "All the Misfortune of all enemies within 128 blocks is taken from them, added up, and comes back as one thing. Any at all: the Storm. 75: the Quake. 150: the Flood. 250: the Falling Moon, where you look.").notCopyable();
+        return key;
+    }
+
     /** One entry: its hover text says what it does, what it has learnt so far and what comes next, and its price follows the bar and the Night. */
     static AbilityWheel add(AbilityWheel wheel, String id, String name, int sequence, int cost, AbilityWheel.Cast cast, String does) {
         DOES.put(id, does);
@@ -205,6 +230,7 @@ public final class DarknessPathway {
             case "knell" -> DarknessGrowth.KNELL_COST.at(6);
             case "wild_hunt" -> DarknessGrowth.HUNT_COST.at(5);
             case "cross_out" -> DarknessGrowth.CROSS_COST.at(2);
+            case "black_charge" -> DarknessGrowth.CHARGE_COST.at(1);
             default -> DarknessGrowth.LIMBS_COST.at(7);
         };
         return add(wheel, id, name, sequence, first, cast, does).costBy((player, now) -> (int) Math.round(cost.applyAsDouble(player) * now / first * cheaper(player)));
@@ -236,7 +262,10 @@ public final class DarknessPathway {
     /** Key 5: Concealment. */
     public static void darknessKeyFive(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 4)) CONCEALMENT_KEY.press(player); }
 
-    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY, SPIRITS_KEY, CONCEALMENT_KEY}; }
+    /** Key 6: Misfortune. */
+    public static void darknessKeySix(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 4)) MISFORTUNE_KEY.press(player); }
+
+    static AbilityWheel[] keys() { return new AbilityWheel[]{NIGHT_KEY, POEMS_KEY, DREAMS_KEY, SPIRITS_KEY, CONCEALMENT_KEY, MISFORTUNE_KEY}; }
 
     /** Casts this entry now, as if its key had been pressed: for a list whose choice is the cast. */
     static void fire(ServerPlayer player, String id) {

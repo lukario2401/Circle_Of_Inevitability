@@ -109,7 +109,7 @@ final class Lamps {
         beside.forEach((one, many) -> {
             if (!one.isAlive()) return;
             Tide.raise(you, one, 1);
-            if (sequence <= 1) Misfortune.add(one, you, Math.min(3, many), Misfortune.MAX_LEVEL, 600);
+            if (sequence <= 1) Curse.gives(you, one, Math.min(3, many), Misfortune.MAX_LEVEL);
         });
         if (middle.equals(you.position())) return;                                                                  // a whole town at once: no patch and no watch at your own feet
         if (sequence <= 6) {

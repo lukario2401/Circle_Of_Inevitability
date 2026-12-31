@@ -73,7 +73,7 @@ final class CutTheTies {
         LivingEntity by = free != null ? free.by : (LivingEntity) target;
         if ((free == null ? DarknessPathway.sequenceOf(by) : free.sequence) > 1 || Spells.isFriend(by, one) || SOUGHT.getOrDefault(reader.getUUID(), 0L) > now(reader)) return;
         SOUGHT.put(reader.getUUID(), now(reader) + SEEKS_AGAIN);
-        Misfortune.add(one, by, 2, Misfortune.MAX_LEVEL, 600);
+        Curse.gives(by, one, 2, Misfortune.MAX_LEVEL);
     }
 
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {

@@ -103,6 +103,13 @@ public class Config
             .comment("Darkness Pathway: Erase a Part and Cross Out may take blocks out of the world for a few seconds; they come back by themselves. false: the ground and all buildings stay.")
             .define("darknessErasesBlocks", true);
 
+    /** What the disasters of the Darkness Pathway do to blocks. */
+    public enum DisasterBlocks { COME_BACK, STAY_BROKEN, NOTHING }
+
+    private static final ForgeConfigSpec.EnumValue<DisasterBlocks> DARKNESS_DISASTERS = BUILDER
+            .comment("Darkness Pathway: what Ill-Fated Ground, A Nation's Misfortune and Catastrophe do to blocks. COME_BACK: everything is as it was a little later. STAY_BROKEN: it is real, cracks, craters and withered fields stay. NOTHING: no block changes.")
+            .defineEnum("darknessDisasters", DisasterBlocks.COME_BACK);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -118,6 +125,7 @@ public class Config
     public static boolean darknessBlackScreen = true;
     public static boolean darknessSpiritsWander = true;
     public static boolean darknessErasesBlocks = true;
+    public static DisasterBlocks darknessDisasters = DisasterBlocks.COME_BACK;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -155,6 +163,7 @@ public class Config
         darknessBlackScreen = DARKNESS_BLACK_SCREEN.get();
         darknessSpiritsWander = DARKNESS_SPIRITS_WANDER.get();
         darknessErasesBlocks = DARKNESS_ERASES_BLOCKS.get();
+        darknessDisasters = DARKNESS_DISASTERS.get();
         DOOR_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();

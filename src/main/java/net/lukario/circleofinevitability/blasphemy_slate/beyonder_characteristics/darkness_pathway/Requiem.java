@@ -89,7 +89,7 @@ final class Requiem {
                 mob.getPersistentData().putString(PEACE, sequence <= 4 && kind == BodyKind.SPIRIT ? "all" : you.getUUID().toString());
             }
         }
-        if (sequence <= 1) for (int i = 0; i < Math.min(4, rests / 20); i++) Later.run(sl, 20 * i + 1, () -> { if (one.isAlive()) Misfortune.add(one, you, 1, Misfortune.MAX_LEVEL, 600); });
+        if (sequence <= 1) for (int i = 0; i < Math.min(4, rests / 20); i++) Later.run(sl, 20 * i + 1, () -> { if (one.isAlive()) Curse.gives(you, one, 1, Misfortune.MAX_LEVEL); });
         return true;
     }
 

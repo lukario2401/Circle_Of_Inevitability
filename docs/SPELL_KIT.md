@@ -3875,7 +3875,13 @@ Misfortune.addHalfLevels(entity -> ...);            // some carry only half (bos
 Misfortune.addListener((victim, mishap, source) -> ...);   // the look and sound of each mishap
 Misfortune.addSpared(entity -> ...);                // carries it but it never goes off on them (the Wheel of Fortune's holder)
 Misfortune.amount(entity);                          // exact, 0..100
+Misfortune.happensNow(target, 1);                   // its next mishap, now, one step worse; what it was, or null (it has none, or nothing befalls it)
+Misfortune.takeAll(target);                         // all of it is taken from it; returns how much it was (Darkness's Catastrophe adds it up)
+Misfortune.addCertain(target, you, 5, 100);         // no stand-in, no immunity, no half share turns it away, and it strikes even whoever is spared
+Misfortune.isBeingUsed();                           // for a FortuneBars rule: true while a mishap or takeAll takes some
 ```
+
+`addCertain` asks nobody: decide yourself for whom it is (`Curse.gives` of the Darkness Pathway uses it for the three fate Pathways). Bosses still carry half.
 
 Fortune mirrors it (`status/GoodFortune`): the `FORTUNE` bar is a level of good fortune that brings good events by itself (glimmer, mend, keen edge, steady, encounter; past 10 golden streak, guardian, miracle, bounty), each using up its `Boon.cost`. `GoodFortune.addSpared` and `GoodFortune.Hooks.encounter` (the Wheel of Fortune's encounters) plug into it.
 
@@ -3929,6 +3935,14 @@ FortuneBars.addListener((e, bar, before, after) -> {             // every change
 FortuneBars.onReach(Bar.MISFORTUNE, 100, e -> ...);              // shorthand: rose to 100 or more
 FortuneBars.addFillModifier((e, bar, amount) -> bar == Bar.MISFORTUNE && FortuneBars.get(e, Bar.LUCK) >= 150 ? 2 : 1);
 ```
+
+One rule can have the last word on every change of a bar, whoever makes it: `after` lets it happen, `before` forbids it.
+
+```java
+FortuneBars.addRule((e, bar, before, after) -> bar == Bar.MISFORTUNE && after < before && hasStar(e) && !Misfortune.isBeingUsed() ? before : after);
+```
+
+It counts for fill, spend, `set`, `transfer` (what is held back on one side does not move) and `Misfortune.clear`. The dead are not asked about.
 
 - Server owned, saved in the entity's persistent data and kept through death (`PlayerEvent.Clone` copies them, so a `LivingDeathEvent` listener can still change them on the dying body first). On the client the calls read the saved value and change nothing.
 - Fill modifiers multiply only additions through `add` (with a positive amount). Spending, `set`, `addExact` and transfers ignore them.

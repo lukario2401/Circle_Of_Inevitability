@@ -21,7 +21,7 @@ import net.minecraft.world.entity.Mob;
 import java.util.HashSet;
 
 /**
- * Creatures of the Darkness Pathway, for what keys 1 to 5 can do. Each can be beaten by noticing one thing (DARKNESS.md says which). Another power: one
+ * Creatures of the Darkness Pathway, for what keys 1 to 6 can do. Each can be beaten by noticing one thing (DARKNESS.md says which). Another power: one
  * more register(...) with an .entry of its own.
  */
 public final class DarknessMobs {
@@ -122,6 +122,28 @@ public final class DarknessMobs {
         }));
         MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 5, false, "Reveal", 2, 400, 40).entry("reveal").when((mob, target, sl) -> Reveal.isHidden(target)).cast((mob, target, sl) -> {
             Reveal.reveals(mob, sl);
+            return true;
+        }));
+        // a black star over your head: do not come near your friends with it, and be somewhere safe when it closes its hand
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 6, false, "Curse of Misfortune", 4, 700, 28).entry("curse_of_misfortune").sight().when((mob, target, sl) -> !Curse.hasStar(target)).cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            return Curse.curses(mob, sl, target);
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 6, false, "Let It Happen", 4, 200, 28).entry("let_it_happen").sight().when((mob, target, sl) -> net.lukario.circleofinevitability.status.Misfortune.level(target) > 0).cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            Curse.letsHappen(mob, sl, List.of(target));
+            return true;
+        }));
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 6, false, "Ill-Fated Ground", 2, 900, 32).entry("ill_fated_ground").when((mob, target, sl) -> IllFated.where(mob) == null).cast((mob, target, sl) -> {
+            IllFated.opens(mob, sl, MobSpells.groundUnder(mob, sl, target), IllFated.WIDE, IllFated.LASTS);
+            return true;
+        }));
+        // you stumble, a stone falls, and it rides over you: the ground trembles for half a second, step to the side
+        MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 6, false, "Black Charge", 1, 240, 28).entry("black_charge").sight().when((mob, target, sl) -> !BlackCharge.isRiding(mob)).cast((mob, target, sl) -> {
+            MobSpells.face(mob, target);
+            net.minecraft.world.phys.Vec3 way = target.position().subtract(mob.position()).multiply(1, 0, 1);
+            if (way.lengthSqr() < .01) return false;
+            BlackCharge.charges(mob, sl, way.normalize());
             return true;
         }));
         MobAbilities.register(MobKit.ability(DarknessPathway.PATHWAY, 1, false, "Reap", 0, 500, 40).entry("reap").sight().cast((mob, target, sl) -> {

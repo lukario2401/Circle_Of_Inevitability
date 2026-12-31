@@ -122,7 +122,7 @@ final class DarkMist {
     static void struck(LivingEntity victim, LivingEntity attacker) {
         if (MISTS.isEmpty()) return;
         for (Mist mist : MISTS.values()) if ((mist.lure == victim || mist.who == victim) && mist.sequence <= 1 && Spells.isEnemy(mist.by, attacker)) {
-            Misfortune.add(attacker, mist.by, 2, Misfortune.MAX_LEVEL, 600);
+            Curse.gives(mist.by, attacker, 2, Misfortune.MAX_LEVEL);
             return;
         }
     }

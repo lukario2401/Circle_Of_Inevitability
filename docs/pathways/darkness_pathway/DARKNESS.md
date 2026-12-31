@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/darkness_pathway/`. Looks and so
 
 Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`DarknessGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** keys 1 to 5 with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the spirits that wander at night, the passives of Sequences 9, 8 and 6 and what they grow into, and the creatures for these keys. **To come:** keys 6 and 7 (misfortune, horror), the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The keys that are there do not wait for them.
+**Built:** keys 1 to 6 with every entry down to Sequence 0, the Night, the Tide, Calm and Horror, the spirits that wander at night, the passives of Sequences 9, 8 and 6 and what they grow into, and the creatures for these keys. **To come:** key 7 (horror), the Permissions, potions, rituals and acting, the other passives, the Mythical Form. The keys that are there do not wait for them.
 
 ## Built
 
@@ -26,6 +26,7 @@ Play it: `/beyonder pathway @s "Darkness"`, `/beyonder sequence @s 0`. Sneak + a
 | Which of them sit in your teeth | `Teeth` (saved with the player) |
 | The ones that wander at night | `WildSpirits` (on `status/SeenBySome`) |
 | Key 5, Concealment (4) | `DarkMist`, `CutTheTies`, `CrossOut` (on `combat/Stroke`), `Erase`, `ErasePart` (on `combat/HiddenBlocks`, `EatenBlocks`, `status/EffectBan`), `Unwritten` (on `combat/Unspoken`), `Reveal` (on `combat/WhatHappened`), `ConcealedWorld`, `Symbols`, `TenebrousHeaven` |
+| Key 6, Misfortune (4) | `Curse` (the star, Let It Happen, and the one door for all Misfortune of this Pathway), `IllFated`, `BlackCharge`, `MisfortuneIsMe` (on `status/Phase`), `Nation` (the five disasters), `AddedUp` (Catastrophe), `Broken` (what they do to blocks) |
 | By itself | `DarknessPassives` |
 | What you chose last, and whom you have met | `Kept` (saved with the player) |
 | Beyonder mobs | `DarknessMobs` |
@@ -180,6 +181,37 @@ They wander at night, one or two at a time, near whoever can see them (Sequence 
 
 **Concealed World**: its list says whether you go along or stay outside. **Erase** at Sequence 0: its list says whether creatures come back. **Erase a Part** at Sequence 0: its list has the effects you can cross out by name. **Tenebrous Heaven**: its list is Take this place, Go there or back, Throw somebody in (39 000), Let them all go, Give the place back.
 
+## Key 6: Misfortune
+
+| Ability | From | Price | What it does |
+|---|---|---|---|
+| **Curse of Misfortune** | 4 | 7 000 | A small black star appears over the head of the enemy you look at within 32 blocks, and it has 5 Misfortune more. As long as the star is there, for 30 seconds, its luck does not get better. |
+| **Let It Happen** | 4 | 4 000 | You close your hand. The next mishap of the enemy you look at happens now, one level worse than it would have been, and the black star falls on its head: 22 damage. It needs to have Misfortune. |
+| **Ill-Fated Ground** | 2 | 22 000 | For 30 seconds everything goes wrong within 16 blocks of the spot you look at. Enemies on it get 1 Misfortune every 2 seconds, up to 15. Their arrows miss, their potions are half as good, ladders give way under them, pearls land somewhere else, and nothing they eat fills them. |
+| **Black Charge** | 1 | 18 000, at 0 24 000 | The ground trembles for half a second. Then you ride 32 blocks straight ahead, over people, through walls and across open air, and nothing holds or hurts you. Everybody in your way is struck and thrown aside, and their next mishap happens at once. |
+| **Your Misfortune Is Me** | 1 | 40 000 | For 30 seconds you are gone, and you are their bad luck in person. Whenever an enemy within 64 blocks has a mishap, you step out of the dark beside it and strike for 60, once a second at most. Nobody can touch you in between. The key brings you back. |
+| **A Nation's Misfortune** | 1 | 45 000 | Everything within 128 blocks declines for 3 minutes. The sky turns grey, fields wither, golems rust to half their health, traders leave, and every enemy has at least 10 Misfortune. Then the place has its disaster: a flood by the water, a quake in the mountains and underground, a drought where it is hot, a long winter where it is cold, and a storm everywhere else. |
+| **Catastrophe** | 0 | 70 000 | All the Misfortune of all enemies within 128 blocks is taken from them, added up, and comes back as one thing. Any at all: the Storm. 75: the Quake. 150: the Flood. 250: the Falling Moon, where you look. |
+
+It has no meter of its own: it is the Misfortune every Pathway uses (`status/Misfortune`, 0 to 100), with the same mishaps, and each mishap uses some of it up. 10 is already very bad. **The black star** lets it fall only that way: no cleansing, no milk and no blessing helps while it is there, and neither Luck nor Fortune rises. On players and bosses the star stays half as long, and bosses carry half of any Misfortune.
+
+| A Nation's Misfortune, by the place | What happens |
+|---|---|
+| By the sea or a river | **The Flood.** The water stands two blocks high and gives 1 Tide every second. Whoever is higher up is safe |
+| In the mountains, or underground | **The Quake.** Every 5 seconds the ground breaks open under up to twelve of them: 20 damage and a fall |
+| Where it is hot | **The Drought.** Nothing can be drunk, nothing heals, and fire goes from one to the next and does not go out |
+| Where it is cold | **The long winter.** Whoever stands still for 3 seconds freezes for 3 seconds |
+| Everywhere else | **The Storm.** Every 3 seconds lightning strikes whoever has the most Misfortune: 30 damage |
+
+It begins to decline at once, and the disaster comes after 5 seconds. The overlay tells you which one.
+
+| Catastrophe, when it adds up to | What comes |
+|---|---|
+| 1 | **The Storm.** Each of those it was taken from is struck every 2 seconds for 10 seconds, 25 each time |
+| 75 | **The Quake.** 80 damage, and buried up to the neck for 4 seconds, players and bosses for 2 |
+| 150 | **The Flood.** Black water rolls over 96 blocks, from 24 behind you: 120 damage and 6 Tide |
+| 250 | **The Falling Moon.** Where you look: 250 damage within 24 blocks, 120 within 48 |
+
 ## Numbers
 
 | Sequence | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
@@ -212,6 +244,11 @@ They wander at night, one or two at a time, near whoever can see them (Sequence 
 | Break a Tooth: damage | | | | | | 30 | 40 | 54 | 73 | 98 |
 | Cross Out: damage | | | | | | | | 48 | 65 | 88 |
 | Cross Out: price | | | | | | | | 13000 | 18000 | 24000 |
+| Curse of Misfortune: how much | | | | | | 5 | 8 | 12 | 25 | 40 |
+| Let It Happen: damage | | | | | | 22 | 30 | 40 | 54 | 73 |
+| Black Charge: damage | | | | | | | | | 75 | 100 |
+| Black Charge: price | | | | | | | | | 18000 | 24000 |
+| Your Misfortune Is Me: damage | | | | | | | | | 60 | 80 |
 | Pull into a Dream: reach | | | 16 | 24 | 32 | 40 | 48 | 56 | 64 | everywhere |
 | Pull slowly: reach | | | 48 | 72 | 96 | 160 | 192 | 224 | 256 | everywhere |
 | Walk in Dreams: how far | | | 96 | 128 | 160 | 512 | 640 | 768 | 1000 | 1000 |
@@ -242,6 +279,9 @@ Each can be beaten by noticing one thing.
 | 4 | Black jaws under you, darkness that runs out of it like water, and a wolf with eight legs when it is hurt | Do not stand still. Stay outside the darkness and shoot |
 | 3 | Draws a bone sword, and everybody hears it. Four waves | You have one second: a ward, or light of 12 and more |
 | 2 | It is not there, and then your legs are not there either. A pencil line crosses you out, and the next thing you do comes to nothing | Look for the pencil: it stands still for a second while it draws |
+| 4 | A black star over your head, and then it closes its hand | Let the mishaps come while you stand somewhere safe. From Sequence 3 on keep away from your friends as long as the star is there |
+| 2 | The ground under you is ill-fated: no potion, no pearl, no ladder is any good on it | Leave it. From Sequence 1 on it follows whoever has the most Misfortune |
+| 1 | You stumble, a stone falls, and it rides over you | The ground trembles for half a second, and it rides straight ahead: step to the side |
 | 0 | Lifts a scythe for a second, then half a circle of 48 blocks | Get behind it |
 
 ## Add your own
@@ -277,13 +317,21 @@ spirit(Spirit.MUD_SPIRIT, 600, "It wraps itself around you...", "2 Tide.")
 
 **A blood** is one constant in `SpiritsFx.Blood` and one `blood(...)` in `Bloodlines`. The ritual gives it with `Bloodlines.gives(player, blood, extra)`. **A part of a body** is one constant in `ConcealmentFx.Part` and one line in `ErasePart.gone`; **an effect to cross out** one line in `ErasePart.EFFECTS`. **What sits in the teeth of a creature**: `DarknessMobs.TEETH`.
 
+**A disaster of A Nation's Misfortune** is one value in `MisfortuneFx.Disaster` (name, icon) and one line in `Nation`: where it belongs, how often it beats, what a beat does. The first whose place it is comes, at Sequence 0 the first two.
+
+```java
+disaster(Disaster.DROUGHT, (sl, at) -> sl.getBiome(at).value().getBaseTemperature() >= 1, 20, Nation::drought);
+```
+
+**A Catastrophe** is one value in `MisfortuneFx.Catastrophe` (name, icon, from how much Misfortune on) and one line in `AddedUp.ALL`. Both have a card in `DarknessGuide`. What they do to blocks goes through `Broken`, so that the setting of the server counts. **Misfortune from anything in this Pathway**: `Curse.gives(you, who, 2, Misfortune.MAX_LEVEL)`, never `Misfortune.add`, or the rule for the fate Pathways at Sequence 1 is lost (one more such Pathway: its name in `Curse.FATE`).
+
 **Another power for its creatures** is one `MobAbilities.register(...)` in `DarknessMobs`, with an `.entry` of its own. **Another Pathway or a sealed artifact** can use `Tide`, `Moods` and `Night`: all three are public, with examples at the top of the class. `Tide.addFlow` makes the water rise or fall for a reason of yours, `Tide.addFloor` says who never goes under.
 
-**A key** (for keys 6 and 7): a wheel like `nightKey()`, its place in `DarknessPathway.keys()`, its method beside `darknessKeyOne`, one line in `PathwayAbilities`, `SKeyPressAbility…Used` and `AbilityCatalogBootstrap`, its cards in `DarknessGuide`.
+**A key** (for key 7): a wheel like `nightKey()`, its place in `DarknessPathway.keys()`, its method beside `darknessKeyOne`, one line in `PathwayAbilities`, `SKeyPressAbility…Used` and `AbilityCatalogBootstrap`, its cards in `DarknessGuide`.
 
 ## Settings of a server
 
-`darknessPutsOutLights`: false, and lamps stay as they are. `darknessWaterOnScreen`: false, and players see the water on them only as a small gauge. `darknessSpiritsWander`: false, and no spirits come by themselves. `darknessErasesBlocks`: false, and Cross Out and Erase a Part leave the ground and all buildings alone. `darknessBlackScreen`: false, and the screen only gets darker when somebody goes under. Lamps are blocks that come back by themselves, also after a restart, and nothing is touched where mobGriefing or the spawn protection forbid it.
+`darknessPutsOutLights`: false, and lamps stay as they are. `darknessWaterOnScreen`: false, and players see the water on them only as a small gauge. `darknessSpiritsWander`: false, and no spirits come by themselves. `darknessErasesBlocks`: false, and Cross Out and Erase a Part leave the ground and all buildings alone. `darknessDisasters`: what key 6 does to blocks. `COME_BACK` (first set): cracks, craters, ladders and withered fields are as they were a little later. `STAY_BROKEN`: it is real, and fire of a Drought really burns. `NOTHING`: no block changes. `darknessBlackScreen`: false, and the screen only gets darker when somebody goes under. Lamps are blocks that come back by themselves, also after a restart, and nothing is touched where mobGriefing or the spawn protection forbid it.
 
 ## Where it differs from the design
 
@@ -299,6 +347,14 @@ spirit(Spirit.MUD_SPIRIT, 600, "It wraps itself around you...", "2 Tide.")
 - Reveal shows what happened as a list, not as figures that move. It remembers only since the server started.
 - Concealed World: 10 minutes at most with you inside. Everybody is back when you leave the game or the server stops.
 - Tenebrous Heaven is a real place in your world. Friends can enter, and it is hidden, only while you are in the game; the place itself is remembered. New monsters in it vanish.
+- Curse of Misfortune: one star at a time on each enemy. At Sequence 0 it is for everybody in front of you, up to 128 blocks.
+- The black star does not stop their own mishaps from using the Misfortune up, or it would never end.
+- "The fate Pathways cannot turn it away" counts from Sequence 1 on for every Misfortune this Pathway gives, not only for the star. Whoever is immune for another reason stays immune.
+- Ill-Fated Ground: every shot goes wide, not only arrows. A potion works half as long and heals half as much. Golden apples keep their effects.
+- Black Charge at Sequence 0: the second and the third charge are free for 8 seconds after the one before.
+- A Nation's Misfortune: cattle, fish, bats and villagers get no Misfortune and no disaster as long as they have nothing against you, or none would be left within a minute. Traders who wander disappear, villagers trade with nobody but you and your friends. It is over when you die or leave the game.
+- Its Flood and the black Flood are a look, no real water. Its Quake opens a crack 10 blocks long and 5 deep. Fire spreads from creature to creature; blocks burn only with `STAY_BROKEN`.
+- At Sequence 0, where only one disaster belongs to a place, the Quake is the second: there is ground everywhere.
 - Nightfall always brings the same moon; there is no choice of one.
 - Nightmare Limbs carry somebody, not a chest.
 - Eyes of the night does not take away fog, nor outline the concealed. Ask the Night shows them at Sequence 2.
@@ -306,7 +362,7 @@ spirit(Spirit.MUD_SPIRIT, 600, "It wraps itself around you...", "2 Tide.")
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 111, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss.
+`./gradlew runGameTestServer -PonlyTests=darkness_pathway_*`: 135, in `DarknessKeysGameTests` (every entry at every Sequence, and one for each ability of keys 1 to 3), `DarknessSpiritsGameTests` (key 4 and what spirits do for the other keys), `DarknessConcealmentGameTests` (key 5), `DarknessMisfortuneGameTests` (key 6) and `DarknessModelGameTests`. The helpers at the top of the class make a player, a closed dark room and a target; a mob with 1000 health counts as a boss.
 
 ## How each ability grows
 
@@ -595,6 +651,31 @@ spirit(Spirit.MUD_SPIRIT, 600, "It wraps itself around you...", "2 Tide.")
 **Concealed World**
 - 1: They are sealed twice as long, and the well moves once.
 - 0: All enemies you see within 48 blocks.
+
+**Curse of Misfortune**
+- 3: 8 Misfortune, and it is catching: whoever comes within 3 blocks of the star gets 2, once.
+- 2: 12 Misfortune, and nobody sees the star but you, not even the one who has it.
+- 1: 25 Misfortune, and the fate Pathways cannot turn away any Misfortune of yours: Wheel Of Fortune, Eternal Aeon and Eternal Edict.
+- 0: 40 Misfortune, for everybody you can see.
+
+**Let It Happen**
+- 3: 30 damage, and it is loud: everybody within 6 blocks of the star is in Horror for 2 seconds.
+- 2: 40 damage, and nobody knows that it was you.
+- 1: 54 damage, and the next three mishaps come one after the other.
+- 0: 73 damage, for every enemy with Misfortune within 64 blocks.
+
+**Ill-Fated Ground**
+- 1: 24 blocks, and it follows whoever has the most Misfortune.
+- 0: 48 blocks, and it stays until dawn.
+
+**Black Charge**
+- 0: 100 damage, and three charges for one price, each where you look.
+
+**Your Misfortune Is Me**
+- 0: 80 damage, twice a second, within 128 blocks.
+
+**A Nation's Misfortune**
+- 0: As far as anybody can see, at least 20 Misfortune, and two disasters at once.
 
 **Sleepless**
 - 6: A nap fills half of your bar, once a night.

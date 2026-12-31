@@ -174,7 +174,7 @@ public final class DarknessKeysGameTests {
     // ---------- all of it, at every Sequence ----------
 
     /** What reaches the tests beside this one. */
-    private static final Set<String> NOT_HERE = Set.of("nightfall", "it_was_only_a_dream", "commander_of_spirits", "symbols_of_concealment_and_terror", "tenebrous_heaven", "concealed_world", "reveal");
+    private static final Set<String> NOT_HERE = Set.of("nightfall", "it_was_only_a_dream", "commander_of_spirits", "symbols_of_concealment_and_terror", "tenebrous_heaven", "concealed_world", "reveal", "a_nations_misfortune", "catastrophe", "black_charge");
 
     private static void everything(GameTestHelper h, int sequence) {
         ServerPlayer p = player(h, sequence);
@@ -200,7 +200,8 @@ public final class DarknessKeysGameTests {
         h.onEachTick(() -> came[0] |= lost(one) + lost(other) > 0 && Tide.points(one) + Tide.points(other) > 0);
         h.runAfterDelay(15 * at[0] + 140, () -> {
             if (Elsewhere.isAway(p)) Elsewhere.back(p);
-            h.assertTrue(p.isAlive() && one.isAlive() && other.isAlive(), "nobody died of it");
+            // (at Sequence 0 the bad luck of key 6 alone is enough to kill them)
+            h.assertTrue(p.isAlive() && (sequence == 0 || one.isAlive() && other.isAlive()), "nobody died of it: " + p.getHealth() + ", " + one.getHealth() + ", " + other.getHealth());
             h.assertTrue(came[0], "and something came of it");
             h.succeed();
         });

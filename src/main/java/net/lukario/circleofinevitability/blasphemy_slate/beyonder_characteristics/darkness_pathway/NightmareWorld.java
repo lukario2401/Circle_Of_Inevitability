@@ -84,7 +84,7 @@ final class NightmareWorld {
                 DreamsFx.fallsAsleep(Eyes.all(sl), one, Math.min(time, LASTS), Dreaming.tag(one));
                 if (one instanceof ServerPlayer player) DarknessHud.dreams(player, time);
                 if (sequence <= 1) sleep.onWake.add(() -> {                                                     // what went wrong in it goes wrong outside too
-                    Misfortune.add(one, you, 3, Misfortune.MAX_LEVEL, 600);
+                    Curse.gives(you, one, 3, Misfortune.MAX_LEVEL);
                     Misfortune.trigger(one, false);
                 });
             }
