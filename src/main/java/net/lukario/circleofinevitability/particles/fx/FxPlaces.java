@@ -53,6 +53,11 @@ public final class FxPlaces {
         return Math.clamp(Math.max(one.getBbHeight() / 1.8f, one.getBbWidth() / .75f), .5f, 6f);
     }
 
+    /** The exact scale of something skin-tight that was drawn on a person 32 units high: a player's 32 units are only 1.875 blocks in the world. See Eyes.onFace for the head alone. */
+    public static float personSize(Entity one) {
+        return one.getBbHeight() / 1.92f;
+    }
+
     /** The same for what lies on the ground round a body or hangs over it. */
     public static float wideSize(Entity one) {
         return Math.clamp(one.getBbWidth() / .6f, .7f, 6f);

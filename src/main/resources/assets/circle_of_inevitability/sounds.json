@@ -19520,5 +19520,2506 @@
         "name": "circle_of_inevitability:gear/accessories_close"
       }
     ]
+  },
+  "fool_pathway.a_destiny": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_destiny",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_destiny"
+      }
+    ]
+  },
+  "fool_pathway.a_spirit_world": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_spirit_world",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_spirit_world"
+      }
+    ]
+  },
+  "fool_pathway.a_fooling": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_fooling",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_fooling"
+      }
+    ]
+  },
+  "fool_pathway.a_grafting": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_grafting",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_grafting"
+      }
+    ]
+  },
+  "fool_pathway.a_shapeshifting": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_shapeshifting",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_shapeshifting"
+      }
+    ]
+  },
+  "fool_pathway.a_puppetry": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_puppetry",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_puppetry"
+      }
+    ]
+  },
+  "fool_pathway.a_mysteries": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_mysteries",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_mysteries"
+      }
+    ]
+  },
+  "fool_pathway.a_history": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_history",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_history"
+      }
+    ]
+  },
+  "fool_pathway.a_miracles": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.a_miracles",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/a_miracles"
+      }
+    ]
+  },
+  "fool_pathway.eye_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.eye_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/eye_opens"
+      }
+    ]
+  },
+  "fool_pathway.eye_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.eye_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/eye_shuts"
+      }
+    ]
+  },
+  "fool_pathway.all_eyes_shut": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.all_eyes_shut",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/all_eyes_shut",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.thinks": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.thinks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/thinks"
+      }
+    ]
+  },
+  "fool_pathway.believed": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.believed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/believed",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.lie_torn": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.lie_torn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/lie_torn"
+      }
+    ]
+  },
+  "fool_pathway.permission": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.permission",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/permission",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.refused": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.refused",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/refused"
+      }
+    ]
+  },
+  "fool_pathway.danger": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.danger",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/danger"
+      }
+    ]
+  },
+  "fool_pathway.prayer": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.prayer",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/prayer"
+      }
+    ]
+  },
+  "fool_pathway.advance": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.advance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/advance",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.card": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_3"
+      }
+    ]
+  },
+  "fool_pathway.card_hits": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_hits",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_hits_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_hits_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_hits_3"
+      }
+    ]
+  },
+  "fool_pathway.card_true": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_true",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_true",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.deck_shuffled": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.deck_shuffled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/deck_shuffled"
+      }
+    ]
+  },
+  "fool_pathway.deck_empty": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.deck_empty",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/deck_empty"
+      }
+    ]
+  },
+  "fool_pathway.next_card": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.next_card",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/next_card"
+      }
+    ]
+  },
+  "fool_pathway.card_under": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_under",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_under"
+      }
+    ]
+  },
+  "fool_pathway.card_the_magician": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_magician",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_magician",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_moon": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_moon",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_moon",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_sun": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_sun",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_sun",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_star": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_star",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_star",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_strength": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_strength",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_strength",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_chariot": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_chariot",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_chariot",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_hermit": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_hermit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_hermit",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_temperance": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_temperance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_temperance",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_lovers": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_lovers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_lovers",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_high_priestess": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_high_priestess",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_high_priestess",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_hanged_man": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_hanged_man",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_hanged_man",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_wheel_of_fortune": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_wheel_of_fortune",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_wheel_of_fortune",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_tower": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_tower",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_tower",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_devil": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_devil",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_devil",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_justice": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_justice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_justice",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_empress": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_empress",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_empress",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_death": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_death",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_emperor": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_emperor",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_emperor",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_hierophant": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_hierophant",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_hierophant",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_judgement": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_judgement",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_judgement",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_world": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_world",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_world",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.card_the_fool": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.card_the_fool",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/card_the_fool",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.spirit_vision": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.spirit_vision",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/spirit_vision"
+      }
+    ]
+  },
+  "fool_pathway.coin_flicked": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.coin_flicked",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/coin_flicked"
+      }
+    ]
+  },
+  "fool_pathway.coin_lands": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.coin_lands",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/coin_lands"
+      }
+    ]
+  },
+  "fool_pathway.coin_edge": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.coin_edge",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/coin_edge"
+      }
+    ]
+  },
+  "fool_pathway.coin_turned": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.coin_turned",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/coin_turned",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.rod_pulls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.rod_pulls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/rod_pulls"
+      }
+    ]
+  },
+  "fool_pathway.rod_found": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.rod_found",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/rod_found"
+      }
+    ]
+  },
+  "fool_pathway.dream": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dream",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dream"
+      }
+    ]
+  },
+  "fool_pathway.dream_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dream_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dream_ends"
+      }
+    ]
+  },
+  "fool_pathway.fate_jams": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.fate_jams",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/fate_jams",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.fate_flows": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.fate_flows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/fate_flows"
+      }
+    ]
+  },
+  "fool_pathway.spirit_leaves": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.spirit_leaves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/spirit_leaves"
+      }
+    ]
+  },
+  "fool_pathway.spirit_step": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.spirit_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/spirit_step_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/spirit_step_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/spirit_step_3"
+      }
+    ]
+  },
+  "fool_pathway.spirit_comes_back": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.spirit_comes_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/spirit_comes_back"
+      }
+    ]
+  },
+  "fool_pathway.light_red": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_red",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_red",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_orange": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_orange",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_orange",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_yellow": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_yellow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_yellow",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_green": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_green",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_green",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_blue": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_blue",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_blue",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_indigo": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_indigo",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_indigo",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_violet": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_violet",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_violet",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.light_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_strikes",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.light_goes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.light_goes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/light_goes",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.future_spoken": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.future_spoken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/future_spoken",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.ground_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.ground_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/ground_opens",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.nobody_leaves": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.nobody_leaves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/nobody_leaves",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.nobody_dies": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.nobody_dies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/nobody_dies",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.help_comes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.help_comes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/help_comes",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.accident": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.accident",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/accident_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/accident_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/accident_3"
+      }
+    ]
+  },
+  "fool_pathway.my_friend": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.my_friend",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/my_friend",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.i_am_back": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.i_am_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/i_am_back",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.dagger": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dagger",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_3"
+      }
+    ]
+  },
+  "fool_pathway.dagger_sticks": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dagger_sticks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_sticks_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_sticks_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_sticks_3"
+      }
+    ]
+  },
+  "fool_pathway.dagger_cuts": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dagger_cuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_cuts_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_cuts_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/dagger_cuts_3"
+      }
+    ]
+  },
+  "fool_pathway.cane": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.cane",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/cane"
+      }
+    ]
+  },
+  "fool_pathway.brick": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.brick",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/brick"
+      }
+    ]
+  },
+  "fool_pathway.paper_birds": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.paper_birds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/paper_birds"
+      }
+    ]
+  },
+  "fool_pathway.cuts_open": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.cuts_open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/cuts_open"
+      }
+    ]
+  },
+  "fool_pathway.daggers_back": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.daggers_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/daggers_back"
+      }
+    ]
+  },
+  "fool_pathway.figurine_folded": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.figurine_folded",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/figurine_folded"
+      }
+    ]
+  },
+  "fool_pathway.figurine_takes_it": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.figurine_takes_it",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/figurine_takes_it",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.figurine_grows": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.figurine_grows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/figurine_grows"
+      }
+    ]
+  },
+  "fool_pathway.figurine_burns": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.figurine_burns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/figurine_burns"
+      }
+    ]
+  },
+  "fool_pathway.smile": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.smile",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/smile"
+      }
+    ]
+  },
+  "fool_pathway.smile_blow": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.smile_blow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/smile_blow_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/smile_blow_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/smile_blow_3"
+      }
+    ]
+  },
+  "fool_pathway.bill": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.bill",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/bill",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.bill_passed_on": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.bill_passed_on",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/bill_passed_on"
+      }
+    ]
+  },
+  "fool_pathway.somersault": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.somersault",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/somersault"
+      }
+    ]
+  },
+  "fool_pathway.laugh": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.laugh",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/laugh_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/laugh_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/laugh_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.image_bursts": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.image_bursts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/image_bursts"
+      }
+    ]
+  },
+  "fool_pathway.confetti": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.confetti",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/confetti"
+      }
+    ]
+  },
+  "fool_pathway.paints": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.paints",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/paints"
+      }
+    ]
+  },
+  "fool_pathway.paint_runs": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.paint_runs",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/paint_runs"
+      }
+    ]
+  },
+  "fool_pathway.painted_fire": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.painted_fire",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/painted_fire"
+      }
+    ]
+  },
+  "fool_pathway.pit_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.pit_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/pit_falls"
+      }
+    ]
+  },
+  "fool_pathway.wall_stops": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wall_stops",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wall_stops_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/wall_stops_2"
+      }
+    ]
+  },
+  "fool_pathway.beast_roars": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.beast_roars",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/beast_roars",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.beast_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.beast_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/beast_strikes",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.painted_thunder": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.painted_thunder",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/painted_thunder",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.treasure_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.treasure_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/treasure_shuts"
+      }
+    ]
+  },
+  "fool_pathway.crowd": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.crowd",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/crowd",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.sky_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.sky_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/sky_falls",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "fool_pathway.made_up": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.made_up",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/made_up"
+      }
+    ]
+  },
+  "fool_pathway.hides": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.hides",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/hides"
+      }
+    ]
+  },
+  "fool_pathway.found_again": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.found_again",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/found_again"
+      }
+    ]
+  },
+  "fool_pathway.bow": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.bow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/bow",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.reveal": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.reveal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/reveal",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.applauded": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.applauded",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/applauded",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.thought": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.thought",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/thought_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thought_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thought_3"
+      }
+    ]
+  },
+  "fool_pathway.blind": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.blind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/blind",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.time_fooled": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.time_fooled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/time_fooled",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.history_fooled": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.history_fooled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/history_fooled",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.fate_fooled": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.fate_fooled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/fate_fooled",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.snap": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.snap",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/snap_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/snap_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/snap_3"
+      }
+    ]
+  },
+  "fool_pathway.air_bullet": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.air_bullet",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_bullet_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_bullet_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_bullet_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.air_steam": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.air_steam",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_steam",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.air_cannon": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.air_cannon",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_cannon",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.air_artillery": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.air_artillery",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_artillery",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "fool_pathway.air_hits": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.air_hits",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_hits_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_hits_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_hits_3"
+      }
+    ]
+  },
+  "fool_pathway.air_bounces": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.air_bounces",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/air_bounces"
+      }
+    ]
+  },
+  "fool_pathway.wound_moves": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wound_moves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wound_moves"
+      }
+    ]
+  },
+  "fool_pathway.wound_given": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wound_given",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wound_given"
+      }
+    ]
+  },
+  "fool_pathway.into_the_flame": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.into_the_flame",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/into_the_flame"
+      }
+    ]
+  },
+  "fool_pathway.out_of_the_flame": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.out_of_the_flame",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/out_of_the_flame",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.flames_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.flames_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/flames_rise"
+      }
+    ]
+  },
+  "fool_pathway.flames_sink": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.flames_sink",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/flames_sink"
+      }
+    ]
+  },
+  "fool_pathway.fire_whip": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.fire_whip",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/fire_whip",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.flame_waits": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.flame_waits",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/flame_waits"
+      }
+    ]
+  },
+  "fool_pathway.cold_flame": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.cold_flame",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/cold_flame"
+      }
+    ]
+  },
+  "fool_pathway.in_the_sleeve": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.in_the_sleeve",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/in_the_sleeve"
+      }
+    ]
+  },
+  "fool_pathway.hands_change": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.hands_change",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/hands_change"
+      }
+    ]
+  },
+  "fool_pathway.out_of_the_hat": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.out_of_the_hat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/out_of_the_hat"
+      }
+    ]
+  },
+  "fool_pathway.seam": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.seam",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/seam",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.goes_through": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.goes_through",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/goes_through_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/goes_through_2"
+      }
+    ]
+  },
+  "fool_pathway.seam_opens_again": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.seam_opens_again",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/seam_opens_again"
+      }
+    ]
+  },
+  "fool_pathway.no_way_out": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.no_way_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/no_way_out",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.way_turns": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.way_turns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/way_turns"
+      }
+    ]
+  },
+  "fool_pathway.skipped": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.skipped",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/skipped"
+      }
+    ]
+  },
+  "fool_pathway.other_target": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.other_target",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/other_target",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.idea_lent": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.idea_lent",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/idea_lent",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.idea_goes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.idea_goes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/idea_goes"
+      }
+    ]
+  },
+  "fool_pathway.authority_tied": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.authority_tied",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/authority_tied",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.no_distance": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.no_distance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/no_distance",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.star_taken": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.star_taken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/star_taken",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.star_burns": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.star_burns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/star_burns",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.star_goes_out": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.star_goes_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/star_goes_out",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "fool_pathway.star_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.star_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/star_breaks",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.face_learnt": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.face_learnt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/face_learnt"
+      }
+    ]
+  },
+  "fool_pathway.face_changes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.face_changes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/face_changes"
+      }
+    ]
+  },
+  "fool_pathway.face_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.face_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/face_falls"
+      }
+    ]
+  },
+  "fool_pathway.no_face": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.no_face",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/no_face"
+      }
+    ]
+  },
+  "fool_pathway.limb_grows": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.limb_grows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/limb_grows"
+      }
+    ]
+  },
+  "fool_pathway.wiped": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wiped",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wiped_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/wiped_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/wiped_3"
+      }
+    ]
+  },
+  "fool_pathway.wiped_away": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wiped_away",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wiped_away",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.face_given": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.face_given",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/face_given"
+      }
+    ]
+  },
+  "fool_pathway.mask_put_on": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.mask_put_on",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/mask_put_on"
+      }
+    ]
+  },
+  "fool_pathway.shrinks": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.shrinks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/shrinks"
+      }
+    ]
+  },
+  "fool_pathway.grows_back": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.grows_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/grows_back"
+      }
+    ]
+  },
+  "fool_pathway.book_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.book_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/book_shuts"
+      }
+    ]
+  },
+  "fool_pathway.all_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.all_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/all_spirit"
+      }
+    ]
+  },
+  "fool_pathway.all_body": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.all_body",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/all_body"
+      }
+    ]
+  },
+  "fool_pathway.place_kneaded": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_kneaded",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_kneaded",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.place_sea": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_sea",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_sea",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.place_sky": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_sky",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_sky",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.place_heat": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_heat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_heat",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.place_stage": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_stage",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_stage",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.place_library": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_library",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_library",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.shelf_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.shelf_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/shelf_falls",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.place_city": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.place_city",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/place_city",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.threads_reached": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.threads_reached",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/threads_reached"
+      }
+    ]
+  },
+  "fool_pathway.thread_caught": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.thread_caught",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_caught_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_caught_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_caught_3"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_caught_4"
+      }
+    ]
+  },
+  "fool_pathway.threads_torn": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.threads_torn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/threads_torn"
+      }
+    ]
+  },
+  "fool_pathway.puppet_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.puppet_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/puppet_rises",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.puppet_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.puppet_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/puppet_falls"
+      }
+    ]
+  },
+  "fool_pathway.thread_pulled": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.thread_pulled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_pulled_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_pulled_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/thread_pulled_3"
+      }
+    ]
+  },
+  "fool_pathway.knot": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.knot",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/knot"
+      }
+    ]
+  },
+  "fool_pathway.thrown": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.thrown",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/thrown"
+      }
+    ]
+  },
+  "fool_pathway.cut_off": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.cut_off",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/cut_off"
+      }
+    ]
+  },
+  "fool_pathway.order": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.order",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/order_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/order_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/order_3"
+      }
+    ]
+  },
+  "fool_pathway.into_its_eyes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.into_its_eyes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/into_its_eyes"
+      }
+    ]
+  },
+  "fool_pathway.out_of_its_eyes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.out_of_its_eyes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/out_of_its_eyes"
+      }
+    ]
+  },
+  "fool_pathway.worm_goes_in": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.worm_goes_in",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/worm_goes_in"
+      }
+    ]
+  },
+  "fool_pathway.worm_dies": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.worm_dies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/worm_dies"
+      }
+    ]
+  },
+  "fool_pathway.places_change": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.places_change",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/places_change"
+      }
+    ]
+  },
+  "fool_pathway.bones_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.bones_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/bones_rise",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.wood_grabs": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wood_grabs",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wood_grabs"
+      }
+    ]
+  },
+  "fool_pathway.field_closes": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.field_closes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/field_closes"
+      }
+    ]
+  },
+  "fool_pathway.concept_taken": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.concept_taken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/concept_taken",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.one_word": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.one_word",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/one_word",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.something_wrong": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.something_wrong",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/something_wrong",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.lamp_flickers": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.lamp_flickers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/lamp_flickers"
+      }
+    ]
+  },
+  "fool_pathway.wrong_step": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wrong_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wrong_step_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/wrong_step_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/wrong_step_3"
+      }
+    ]
+  },
+  "fool_pathway.door_by_itself": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_by_itself",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_by_itself"
+      }
+    ]
+  },
+  "fool_pathway.worms": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.worms",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/worms",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.worm_bites": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.worm_bites",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/worm_bites_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/worm_bites_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/worm_bites_3"
+      }
+    ]
+  },
+  "fool_pathway.tentacles": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.tentacles",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/tentacles",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.you_stand_up": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.you_stand_up",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/you_stand_up"
+      }
+    ]
+  },
+  "fool_pathway.unseen": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.unseen",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/unseen"
+      }
+    ]
+  },
+  "fool_pathway.seen_again": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.seen_again",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/seen_again"
+      }
+    ]
+  },
+  "fool_pathway.wish_seen": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wish_seen",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wish_seen"
+      }
+    ]
+  },
+  "fool_pathway.wish_granted": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wish_granted",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wish_granted",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.wish_made": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wish_made",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wish_made",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.wish_twists": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wish_twists",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wish_twists",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.well_again": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.well_again",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/well_again"
+      }
+    ]
+  },
+  "fool_pathway.unsaid": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.unsaid",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/unsaid",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.mended": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.mended",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/mended",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.friends_come": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.friends_come",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/friends_come",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.smaller": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.smaller",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/smaller",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.no_gods": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.no_gods",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/no_gods",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.more": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.more",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/more",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.city_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.city_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/city_rises",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "fool_pathway.miracle": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.miracle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/miracle",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.train": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.train",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/train",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.anchor": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.anchor",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/anchor",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.wave": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wave",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.whale": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.whale",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/whale",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "fool_pathway.clear_lightning": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.clear_lightning",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/clear_lightning_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/clear_lightning_2",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "fool_pathway.church_bell": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.church_bell",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/church_bell",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.piano": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.piano",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/piano",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.weapon_bursts": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.weapon_bursts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/weapon_bursts",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.curtain": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.curtain",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/curtain",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.curtain_stops": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.curtain_stops",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/curtain_stops"
+      }
+    ]
+  },
+  "fool_pathway.curtain_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.curtain_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/curtain_opens",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.kingdom": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.kingdom",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/kingdom",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.kingdom_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.kingdom_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/kingdom_ends",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.doors_change": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.doors_change",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/doors_change",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.door_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_opens"
+      }
+    ]
+  },
+  "fool_pathway.door_wet": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_wet",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_wet"
+      }
+    ]
+  },
+  "fool_pathway.door_low": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_low",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_low"
+      }
+    ]
+  },
+  "fool_pathway.door_warm": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_warm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_warm"
+      }
+    ]
+  },
+  "fool_pathway.door_glass": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_glass",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_glass"
+      }
+    ]
+  },
+  "fool_pathway.door_ajar": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_ajar",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_ajar"
+      }
+    ]
+  },
+  "fool_pathway.door_silent": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_silent",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_silent"
+      }
+    ]
+  },
+  "fool_pathway.door_painted": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_painted",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_painted"
+      }
+    ]
+  },
+  "fool_pathway.door_right": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_right",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_right"
+      }
+    ]
+  },
+  "fool_pathway.door_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.door_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/door_breaks",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.yesterday": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.yesterday",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/yesterday",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.tomorrow": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.tomorrow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/tomorrow",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.called_up": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.called_up",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/called_up",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.called_strong": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.called_strong",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/called_strong",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.back_into_the_fog": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.back_into_the_fog",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/back_into_the_fog"
+      }
+    ]
+  },
+  "fool_pathway.fog": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.fog",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/fog",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.cold": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.cold",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/cold"
+      }
+    ]
+  },
+  "fool_pathway.into_the_fog": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.into_the_fog",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/into_the_fog"
+      }
+    ]
+  },
+  "fool_pathway.out_of_the_fog": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.out_of_the_fog",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/out_of_the_fog"
+      }
+    ]
+  },
+  "fool_pathway.left_in_the_fog": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.left_in_the_fog",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/left_in_the_fog",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.wounds": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.wounds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/wounds"
+      }
+    ]
+  },
+  "fool_pathway.scene": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.scene",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/scene",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.scene_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.scene_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/scene_ends",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.hall": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.hall",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/hall",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.battlefield": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.battlefield",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/battlefield",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.silver_city": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.silver_city",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/silver_city",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.dark_finds": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dark_finds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dark_finds"
+      }
+    ]
+  },
+  "fool_pathway.weather": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.weather",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/weather",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.scene_kept": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.scene_kept",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/scene_kept"
+      }
+    ]
+  },
+  "fool_pathway.change": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.change",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/change",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.form_4": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.form_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/form_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.form_3": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.form_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/form_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.form_2": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.form_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/form_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fool_pathway.form_1": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.form_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/form_1",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "fool_pathway.form_0": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.form_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/form_0",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "fool_pathway.form_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.form_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/form_ends",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.heaps": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.heaps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/heaps",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.crawls": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.crawls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/crawls_1"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/crawls_2"
+      },
+      {
+        "name": "circle_of_inevitability:fool_pathway/crawls_3"
+      }
+    ]
+  },
+  "fool_pathway.hem": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.hem",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/hem",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fool_pathway.comes_back": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.comes_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/comes_back",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fool_pathway.dies": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.dies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/dies",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fool_pathway.world_forgets": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.world_forgets",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/world_forgets"
+      }
+    ]
+  },
+  "fool_pathway.telegram": {
+    "subtitle": "subtitles.circle_of_inevitability.fool_pathway.telegram",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fool_pathway/telegram"
+      }
+    ]
   }
 }

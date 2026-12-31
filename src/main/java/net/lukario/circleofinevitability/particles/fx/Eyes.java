@@ -152,6 +152,15 @@ public final class Eyes {
         send(fx.following(one, new Vec3(0, above, 0)).turningWithHead(), one.position().add(0, one.getBbHeight() + above, 0), Vec3.ZERO, true);
     }
 
+    /**
+     * On somebody's face: for a model that was drawn over the head of a person 32 units high with its feet at 0 (a mask, a smile, skin that runs). It is fitted to
+     * whoever it is, sits exactly on their head and turns and nods with it. Its scale comes on top of that, so 1.05 stands off a little.
+     */
+    public void onFace(ModelFx fx, Entity one) {
+        float size = FxPlaces.personSize(one);
+        onHead(fx.scale(fx.scaleX() * size, fx.scaleY() * size, fx.scaleZ() * size), one, -one.getBbHeight());
+    }
+
     /** Beside somebody as 'viewer' sees them, to the right of the body, 'above' blocks over their feet, its front towards the viewer: a gauge, a name plate. */
     public void beside(ModelFx fx, Entity one, Entity viewer, double gap, double above) {
         float yaw = facingYaw(one, viewer);
