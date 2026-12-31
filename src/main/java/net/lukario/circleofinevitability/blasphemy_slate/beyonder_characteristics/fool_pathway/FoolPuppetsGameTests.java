@@ -347,11 +347,11 @@ public final class FoolPuppetsGameTests {
         ServerPlayer p = player(h, 1);
         Mob puppet = puppet(h, p, 5.5, 9.5);
         p.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
-        p.setHealth(p.getMaxHealth() - 40);
+        p.setHealth(p.getMaxHealth() - 40);                                                       // (up to twice 3% of it may grow back first)
         done(h, p, "change_places");
         h.runAfterDelay(8, () -> {
             h.assertTrue(!p.hasEffect(MobEffects.POISON) && lost(p) < 2, "you have left it there: " + lost(p));
-            h.assertTrue(lost(puppet) >= 39, "and it has your wounds: " + lost(puppet));
+            h.assertTrue(lost(puppet) >= 32, "and it has your wounds: " + lost(puppet));
             h.succeed();
         });
     }
