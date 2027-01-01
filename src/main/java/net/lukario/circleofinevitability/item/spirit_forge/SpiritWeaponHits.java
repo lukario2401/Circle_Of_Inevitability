@@ -176,12 +176,16 @@ public final class SpiritWeaponHits {
         ForgedWeapon weapon = SpiritWeapons.of(player.getMainHandItem());
         if (weapon == null || weapon.type().minReach() <= 0 || charges(player)
                 || Spells.distanceToBody(target, player.getEyePosition()) >= weapon.type().minReach()) return false;
-        long now = player.level().getGameTime();
-        if (now - TOO_NEAR_TOLD.getOrDefault(player.getUUID(), -20L) >= 20) {
-            TOO_NEAR_TOLD.put(player.getUUID(), now);
-            player.sendOverlayMessage(Component.translatable("message.circle_of_inevitability.spirit_weapon.too_near").withStyle(ChatFormatting.GRAY));
-        }
+        tellTooNear(player);
         return true;
+    }
+
+    /** Says so, once a second at most. */
+    static void tellTooNear(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        if (now - TOO_NEAR_TOLD.getOrDefault(player.getUUID(), -20L) < 20) return;
+        TOO_NEAR_TOLD.put(player.getUUID(), now);
+        player.sendOverlayMessage(Component.translatable("message.circle_of_inevitability.spirit_weapon.too_near").withStyle(ChatFormatting.GRAY));
     }
 
     /** LOWEST: whatever cancels the attack, and whatever else strikes at once (a pathway's combo), has had its turn. */

@@ -13,11 +13,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -126,6 +128,7 @@ public final class AttackChains {
         final ServerLevel level;
         final WeaponType type;
         final Item item;
+        final ForgedWeapon weapon;
         final int index;
         final Step step;
         final long start, since;
@@ -134,8 +137,8 @@ public final class AttackChains {
         final boolean sprinting;
         boolean done;
 
-        Swing(ServerLevel level, WeaponType type, Item item, int index, long start, long since, float charge, @Nullable Entity clicked, boolean sprinting) {
-            this.level = level; this.type = type; this.item = item; this.index = index; this.step = CHAINS.get(type).get(index);
+        Swing(ServerLevel level, WeaponType type, Item item, ForgedWeapon weapon, int index, long start, long since, float charge, @Nullable Entity clicked, boolean sprinting) {
+            this.level = level; this.type = type; this.item = item; this.weapon = weapon; this.index = index; this.step = CHAINS.get(type).get(index);
             this.start = start; this.since = since; this.charge = charge; this.clicked = clicked; this.sprinting = sprinting;
         }
     }
@@ -143,6 +146,10 @@ public final class AttackChains {
     private static final class State {
         Swing last;
         boolean landing;
+        /** Nothing refused the attack that is landing (a root, a form without hands). */
+        boolean allowed;
+        /** The one being hit in place of whoever was aimed at: nobody was, but the arc caught them. */
+        boolean swept;
         List<Entity> struck = List.of();
     }
 
@@ -170,7 +177,15 @@ public final class AttackChains {
         return true;
     }
 
-    @SubscribeEvent
+    /** The blow itself. LOW: whatever refuses an attack has had its say; then those beside the target are spared as well. */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onAttackChainsLands(AttackEntityEvent event) {
+        State state = event.getEntity() instanceof ServerPlayer player ? STATES.get(player.getUUID()) : null;
+        if (state != null && state.landing) state.allowed = true;
+    }
+
+    /** LOWEST: a click that something else took (a station, a door struck through) begins no step of its own. */
+    @SubscribeEvent(priority = Priority.LOWEST)
     public static void onAttackChainsBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(event.getEntity() instanceof ServerPlayer player)) return;
         ForgedWeapon weapon = SpiritWeapons.of(player.getMainHandItem());
@@ -199,7 +214,7 @@ public final class AttackChains {
         if (weapon == null) return;
         boolean goesOn = before != null && before.type == weapon.type() && now - before.start <= RESET;
         int index = goesOn ? (before.index + 1) % CHAINS.get(weapon.type()).size() : 0;
-        Swing swing = new Swing(player.level(), weapon.type(), stack.getItem(), index, now, before == null ? NEVER : now - before.start,
+        Swing swing = new Swing(player.level(), weapon.type(), stack.getItem(), weapon, index, now, before == null ? NEVER : now - before.start,
                 chargeNow(player, weapon.type()), clicked, player.isSprinting());
         state.last = swing;
         onSwing(player, stack, weapon);
@@ -234,7 +249,9 @@ public final class AttackChains {
         swing.done = true;
         ItemStack stack = player.getMainHandItem();
         ForgedWeapon weapon = SpiritWeapons.of(stack);
-        if (!player.isAlive() || player.isSpectator() || player.level() != swing.level || weapon == null || stack.getItem() != swing.item) return;
+        if (!player.isAlive() || player.isSpectator() || player.level() != swing.level || weapon == null || stack.getItem() != swing.item
+                || !weapon.withAwake(false).equals(swing.weapon.withAwake(false))) return;                     // another one of the same kind
+        if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND) return;              // a spear raised for its charge: the jab is broken off
         ServerLevel sl = swing.level;
         Vec3 eye = player.getEyePosition();
         double reach = reach(player, swing.type);
@@ -242,14 +259,21 @@ public final class AttackChains {
         Entity main = mainTarget(player, sl, swing, eye, reach);
         if (main != null && tooClose(main, eye, swing.type)) {
             Spells.sound(sl, main.position(), SoundEvents.PLAYER_ATTACK_NODAMAGE, .7f, .7f);    // the shaft, not the point
+            SpiritWeaponHits.tellTooNear(player);
             main = null;
         }
         List<LivingEntity> others = swing.charge > ARC_CHARGE ? inArc(player, sl, swing, eye, reach, main) : List.of();
+        // nobody aimed at: the nearest in the arc is attacked in their place, so that an arc always goes through the game's own attack (what
+        // refuses attacks, what an attack gives away, the Pathway's effects), with the strength it has for those in the arc
+        state.swept = main == null && !others.isEmpty();
+        if (state.swept) main = others.remove(nearest(others, eye));
         state.landing = true;
+        state.allowed = false;
         try {
             if (main != null) {
                 state.struck.add(main);
                 attack(player, main, swing);
+                if (!state.allowed) return;
             }
             float share = swing.step.others() * (.2f + .8f * swing.charge * swing.charge);      // vanilla's own curve for a weak swing
             for (LivingEntity other : others) {
@@ -261,6 +285,7 @@ public final class AttackChains {
             }
         } finally {
             state.landing = false;
+            state.swept = false;
         }
     }
 
@@ -309,11 +334,23 @@ public final class AttackChains {
         Vec3 ahead = Spells.flatLook(player);
         List<LivingEntity> all = Spells.enemiesAround(player, sl, eye, reach);
         all.removeIf(one -> {
-            if (one == main || tooClose(one, eye, swing.type) || !seen(player, sl, eye, one)) return true;
+            if (one == main || isPartOf(main, one) || tooClose(one, eye, swing.type) || !seen(player, sl, eye, one)) return true;
             Vec3 toIt = one.getBoundingBox().getCenter().subtract(eye).multiply(1, 0, 1);
             return swing.step.arc() < 360 && toIt.lengthSqr() > .01 && toIt.normalize().dot(ahead) < narrowest;
         });
         return all;
+    }
+
+    /** A dragon is clicked at one of its parts, which are no living bodies: the dragon itself is not hit once more by the arc. */
+    private static boolean isPartOf(@Nullable Entity main, LivingEntity one) {
+        return main != null && !(main instanceof LivingEntity) && one instanceof EnderDragon && main.getBoundingBox().intersects(one.getBoundingBox().inflate(4));
+    }
+
+    /** The place in the list of the one nearest to this point. */
+    private static int nearest(List<LivingEntity> all, Vec3 from) {
+        int best = 0;
+        for (int i = 1; i < all.size(); i++) if (distance(all.get(i), from) < distance(all.get(best), from)) best = i;
+        return best;
     }
 
     static boolean seen(ServerPlayer player, ServerLevel sl, Vec3 eye, LivingEntity one) {
@@ -397,7 +434,8 @@ public final class AttackChains {
 
     /** What this step of the chain multiplies the hit by; asked once, just before the hit. */
     public static float damageFactor(ServerPlayer player, LivingEntity target, ForgedWeapon weapon) {
-        Swing swing = last(player);
-        return swing != null && landing(player) ? swing.step.share() : 1f;
+        State state = STATES.get(player.getUUID());
+        if (state == null || !state.landing || state.last == null) return 1f;
+        return state.swept ? state.last.step.others() : state.last.step.share();
     }
 }

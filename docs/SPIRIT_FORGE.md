@@ -212,7 +212,8 @@ Code: `item/spirit_forge/AttackChains`. A forged weapon always swings its own ch
 3. That hit goes through `player.attack` with the charge of the click put back, so `AttackEntityEvent`, hurt events, crits,
    `MeleeCombo`s, tempers and enchantments all happen at the landing, on top of the weapon's own damage.
 4. Everybody else in the arc (in reach, in sight, no friends) is hit through `SpiritWeapons.strike` with `others` of a full
-   hit. Needs a charge over 40%. An arc hits also when nobody was aimed at.
+   hit. Needs a charge over 40%. An arc hits also when nobody was aimed at: the nearest in it then takes the attack of step 3, at `others`.
+   When something refuses that attack (a root, a form without hands), nobody in the arc is hit.
 5. The spear does nothing to anyone nearer than 2 blocks.
 
 A click while a blow is on its way is dropped, unless it is less than 2 ticks from landing: then it lands at once and the next
@@ -331,7 +332,7 @@ for the needed time. Score: time inside, divided by all the time since it was fi
 Before the smelt begins, sneaking with an empty hand takes ingot and metal back. To **reheat** a billet put it in again and pump: it cannot burn. An empty hand takes it out at 95% heat (or when
 the fuel is gone), a sneaking one at any time. A quenched blade is refused.
 
-**2. Anvil.** Lay a smelted billet on it. An empty hand steps through the weapons whose blueprint you know, until the first strike. Left click strikes the cell you look at, 7 ticks apart at most.
+**2. Anvil.** Lay a smelted billet on it. An empty hand steps through the weapons whose blueprint you know, until the first strike. Each press of the left button strikes the cell you look at once, 7 ticks apart at least.
 White and orange metal moves up to 2 units a strike, red 1. Each unit goes to the neighbour that lacks metal most; where none lacks any it runs on toward the nearest cell that does, up to
 3 cells (red: 1). Metal is never lost. It ends when the outline is matched, when no strikes are left, or with sneak + left click. Score: how much of the error of the first bar is gone.
 Sneak with an empty hand to take it off for the fire: shape, strikes and cold strikes stay in the billet.
@@ -413,8 +414,10 @@ One file, `data/<namespace>/circle_of_inevitability/forge_outline/<name>.json`, 
 
 - Every number: `ForgeTuning`. Two values with `_WEAK` and `_STRONG` are for Sequence 9 and 0, with a straight line between them.
 - The games without Minecraft in them: `SmeltGame`, `HammerGame`, `QuenchGame`, `RuneGame`. The block entities around them: `CrucibleBlockEntity` and so on, with hands, smith, saving and breaking in
-  `StationBlockEntity`. What they ask of the rest of the mod: `ForgeHooks`. Left clicks: `StationEvents`; clicks on the floating runes: `RuneClicks` and `SRunePacket`.
-- The server decides everything: it works out the struck cell, the rune and the turn of the head from its own player.
+  `StationBlockEntity`. What they ask of the rest of the mod: `ForgeHooks`. Strikes: `AnvilClicks` and `SAnvilStrikePacket`; clicks on the floating runes: `RuneClicks` and
+  `SRunePacket`. Both take the click before the game does; `StationEvents` only keeps a working station from being broken.
+- The server decides everything. The client says only where a press of the button met the metal or which rune it was, and is believed when its player looks there, or nearly (`AIM_NEAR`). The turn of the
+  head comes from the server's own player.
 
 ### Hooks for models
 

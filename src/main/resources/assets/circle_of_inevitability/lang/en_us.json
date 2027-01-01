@@ -3485,6 +3485,7 @@
   "message.circle_of_inevitability.spirit_forge.anvil_full": "There is already a billet on the anvil",
   "message.circle_of_inevitability.spirit_forge.has_shape": "It already has its shape. Quench it while it glows",
   "message.circle_of_inevitability.spirit_forge.no_blueprint": "You know no weapon to forge. Find a blueprint first",
+  "message.circle_of_inevitability.spirit_forge.unknown_weapon": "You do not know this weapon. Find its blueprint first",
   "message.circle_of_inevitability.spirit_forge.weapon": "%s: %s strikes. Empty hand: another weapon",
   "message.circle_of_inevitability.spirit_forge.take_off": "Sneak with an empty hand to take it off",
   "message.circle_of_inevitability.spirit_forge.take_off_done": "It is finished. Take it with an empty hand",

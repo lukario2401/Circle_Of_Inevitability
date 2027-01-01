@@ -34,6 +34,7 @@ public final class SpiritForgeChainGameTests {
         FUNCTIONS.register("spirit_forge_chain_lands_later", () -> SpiritForgeChainGameTests::landsLater);
         FUNCTIONS.register("spirit_forge_chain_steps", () -> SpiritForgeChainGameTests::steps);
         FUNCTIONS.register("spirit_forge_chain_scythe_arc", () -> SpiritForgeChainGameTests::scytheArc);
+        FUNCTIONS.register("spirit_forge_chain_arc_unaimed", () -> SpiritForgeChainGameTests::arcUnaimed);
         FUNCTIONS.register("spirit_forge_chain_rapier_one", () -> SpiritForgeChainGameTests::rapierOne);
         FUNCTIONS.register("spirit_forge_chain_spear_close", () -> SpiritForgeChainGameTests::spearClose);
         FUNCTIONS.register("spirit_forge_chain_charge", () -> SpiritForgeChainGameTests::charge);
@@ -73,6 +74,7 @@ public final class SpiritForgeChainGameTests {
         Vec3 at = h.absoluteVec(new Vec3(1.5 + x, 1, 1.5 + z));
         husk.setPos(at.x, at.y, at.z);
         TestKit.health(husk, 200, 200);
+        h.runAfterDelay(10, () -> husk.setHealth(200));                     // the smith's first swing may have grazed them
         return husk;
     }
 
@@ -159,6 +161,19 @@ public final class SpiritForgeChainGameTests {
         h.runAfterDelay(CHARGED + 9 + CHARGED + 9, () -> {
             var struck = AttackChains.lastStruck(p);
             h.assertTrue(struck.contains(behind) && !struck.contains(ahead) && !struck.contains(left), "Turned round, it is the other way round");
+            h.succeed();
+        });
+    }
+
+    /** Nobody on the crosshair: the nearest in the arc takes the attack, the others are swept along. */
+    private static void arcUnaimed(GameTestHelper h) {
+        ServerPlayer p = smith(h, WeaponType.SWORD);
+        Mob far = husk(h, -1.6, 1.5), near = husk(h, 1.2, 1.2), behind = husk(h, 0, -1.5);
+        h.runAfterDelay(CHARGED, () -> AirSwings.swung(p));
+        h.runAfterDelay(CHARGED + 6, () -> {
+            var struck = AttackChains.lastStruck(p);
+            h.assertTrue(struck.size() == 2 && struck.get(0) == near && struck.contains(far), "The nearest first, then the other: " + struck);
+            h.assertTrue(hurt(near) && hurt(far) && !hurt(behind), "Both in the arc are hurt, nobody behind");
             h.succeed();
         });
     }

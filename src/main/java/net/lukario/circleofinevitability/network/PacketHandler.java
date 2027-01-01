@@ -446,6 +446,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(SRunePacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SRunePacket::encode).decoder(SRunePacket::new)
                 .consumerMainThread(SRunePacket::handle).add();
+        // Client -> Server: one strike at the billet on the spirit anvil
+        INSTANCE.messageBuilder(SAnvilStrikePacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SAnvilStrikePacket::encode).decoder(SAnvilStrikePacket::new)
+                .consumerMainThread(SAnvilStrikePacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

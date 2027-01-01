@@ -188,7 +188,7 @@ public class CrucibleBlockEntity extends StationBlockEntity {
                 changed();
             }
             case BURNED -> ruin(sl, near, "ruined.burned");
-            case NONE -> { if (time() % ForgeTuning.SMELT_SYNC == 0) glows(); }
+            case NONE -> { if (time() % ForgeTuning.SMELT_SYNC == 0 && (lit || near != null || game.temperature > ForgeTuning.COLD + .5f)) glows(); }
         }
         if (game.running && game.burn > .3f && time() % 10 == 0) particles(sl, ParticleTypes.LARGE_SMOKE, 4, .2);
     }
@@ -229,8 +229,8 @@ public class CrucibleBlockEntity extends StationBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        if (!metal.isEmpty()) out.store("Metal", ItemStack.OPTIONAL_CODEC, metal);
-        if (!ingot.isEmpty()) out.store("Ingot", ItemStack.OPTIONAL_CODEC, ingot);
+        if (!metal.isEmpty()) out.store("Metal", ItemStack.CODEC, metal);
+        if (!ingot.isEmpty()) out.store("Ingot", ItemStack.CODEC, ingot);
         out.putInt("Fuel", fuel);
         out.putBoolean("Lit", lit);
         out.putBoolean("Made", made);
@@ -249,8 +249,8 @@ public class CrucibleBlockEntity extends StationBlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        metal = in.read("Metal", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        ingot = in.read("Ingot", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        metal = in.read("Metal", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        ingot = in.read("Ingot", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         fuel = in.getIntOr("Fuel", 0);
         lit = in.getBooleanOr("Lit", false);
         made = in.getBooleanOr("Made", false);

@@ -145,11 +145,6 @@ public class AltarBlockEntity extends StationBlockEntity {
         presses(player, meets(from, way, runeAt(rune), .12) >= 0 ? rune : aimed(player.getEyePosition(), player.getLookAngle()));
     }
 
-    /** A left click on the altar itself, when the look goes through a rune. */
-    public void leftClicked(ServerPlayer player) {
-        if (game.running && mayWork(player)) presses(player, aimed(player.getEyePosition(), player.getLookAngle()));
-    }
-
     private void presses(ServerPlayer player, int rune) {
         Billet billet = work();
         if (!(level instanceof ServerLevel sl) || billet == null || rune < 0 || !game.listens()) return;
@@ -251,8 +246,8 @@ public class AltarBlockEntity extends StationBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        if (!hilt.isEmpty()) out.store("Hilt", ItemStack.OPTIONAL_CODEC, hilt);
-        if (!finished.isEmpty()) out.store("Finished", ItemStack.OPTIONAL_CODEC, finished);
+        if (!hilt.isEmpty()) out.store("Hilt", ItemStack.CODEC, hilt);
+        if (!finished.isEmpty()) out.store("Finished", ItemStack.CODEC, finished);
         out.putBoolean("Awakening", game.running);
         out.putBoolean("Showing", game.showing);
         out.putInt("Lit", game.lit);
@@ -264,8 +259,8 @@ public class AltarBlockEntity extends StationBlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        hilt = in.read("Hilt", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        finished = in.read("Finished", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        hilt = in.read("Hilt", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        finished = in.read("Finished", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         game.running = in.getBooleanOr("Awakening", false);
         game.showing = in.getBooleanOr("Showing", false);
         game.lit = in.getIntOr("Lit", -1);

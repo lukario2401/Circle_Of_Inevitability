@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * Step 2: the billet lies on the anvil under the outline of a weapon, and each left click strikes the cell the smith looks at (HammerGame).
  * An empty hand chooses the weapon before the first strike; sneaking with one takes the billet off. All of the game is in the billet, so it can
- * be carried to the fire and back. StationEvents hands the left clicks over.
+ * be carried to the fire and back. Left clicks come from the client as SAnvilStrikePacket, one for each press.
  */
 public class AnvilBlockEntity extends StationBlockEntity {
 
@@ -71,13 +71,20 @@ public class AnvilBlockEntity extends StationBlockEntity {
     public String weapon() { return work() instanceof Billet billet ? billet.type() : ""; }
 
     /** The cell this look falls on, or -1. */
-    public int aimed(Vec3 eye, Vec3 look) {
-        int columns = columns(), rows = rows();
-        if (columns == 0) return -1;
+    public int aimed(Vec3 eye, Vec3 look) { return meets(eye, look) instanceof Vec3 at ? cellAt(at.x, at.z) : -1; }
+
+    /** Where this look meets the metal, in the block turned to the north, or null. */
+    public @Nullable Vec3 meets(Vec3 eye, Vec3 look) {
         Vec3 from = toLocal(eye), way = turn(look);
-        if (way.y > -1e-4 || from.y <= TOP) return -1;
+        if (way.y > -1e-4 || from.y <= TOP) return null;
         double far = (TOP - from.y) / way.y, x = from.x + way.x * far, z = from.z + way.z * far;
-        if (x < LEFT || x >= RIGHT || z < BACK || z >= FRONT || far * way.length() > ForgeTuning.NEAR) return -1;
+        return x < LEFT || x >= RIGHT || z < BACK || z >= FRONT || far * way.length() > ForgeTuning.NEAR ? null : new Vec3(x, TOP, z);
+    }
+
+    /** The cell at that spot, or -1 (also for what is no number). */
+    private int cellAt(double x, double z) {
+        int columns = columns(), rows = rows();
+        if (columns == 0 || !(x >= LEFT && x < RIGHT && z >= BACK && z < FRONT)) return -1;
         return Math.min(rows - 1, (int) ((z - BACK) / (FRONT - BACK) * rows)) * columns + Math.min(columns - 1, (int) ((x - LEFT) / (RIGHT - LEFT) * columns));
     }
 
@@ -139,8 +146,23 @@ public class AnvilBlockEntity extends StationBlockEntity {
 
     // ---- striking
 
-    /** A left click of this player, STRIKE_REST apart at least however fast they click or hold the button. Server only. */
-    public void leftClicked(ServerPlayer player) {
+    /**
+     * The client's word for one press of the button (SAnvilStrikePacket): where it meets the metal. Believed when the smith looks that way, or nearly
+     * (their last turn may still be on its way); otherwise it is where the server sees them look.
+     */
+    public void pressed(ServerPlayer player, float x, float z) {
+        if (!isNear(player) || !holdsOff(player.isShiftKeyDown())) return;
+        int cell = cellAt(x, z);
+        Vec3 way = toWorld(new Vec3(x, TOP, z)).subtract(player.getEyePosition());
+        if (cell >= 0 && way.y < 0 && way.normalize().dot(player.getLookAngle()) >= ForgeTuning.AIM_NEAR) leftClicked(player, cell);
+        else leftClicked(player);
+    }
+
+    /** A strike where this player looks. */
+    public void leftClicked(ServerPlayer player) { leftClicked(player, aimed(player.getEyePosition(), player.getLookAngle())); }
+
+    /** STRIKE_REST apart at least, however fast they click. Server only. */
+    private void leftClicked(ServerPlayer player, int cell) {
         if (!(level instanceof ServerLevel sl) || isRemoved() || !mayWork(player)) return;
         Billet billet = work();
         if (billet == null || time() - struckAt < ForgeTuning.STRIKE_REST || time() - finishedAt < ForgeTuning.NO_BREAK) return;
@@ -151,8 +173,9 @@ public class AnvilBlockEntity extends StationBlockEntity {
         // another smith may know other weapons, or the one it was meant for is gone
         if (billet.strikes() == 0 && !choices(player, billet).contains(billet.type())) nextWeapon(player, billet);
         else if (!hasOutline()) hint(player, "no_blueprint");
+        else if (!ForgeHooks.known(player).contains(billet.type())) hint(player, "unknown_weapon");          // somebody else began it
         else if (player.isShiftKeyDown()) finish(player, billet);
-        else strike(sl, player, billet, aimed(player.getEyePosition(), player.getLookAngle()));
+        else strike(sl, player, billet, cell);
         claim(player);
     }
 

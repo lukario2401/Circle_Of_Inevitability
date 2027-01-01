@@ -38,6 +38,8 @@ public final class ForgeTuning {
 
     // ---- 2 anvil
     public static final int STRIKE_REST = 7;
+    /** How near to the smith's look, as the server knows it, the spot must be that their client says they struck: the cosine of 35 degrees. */
+    public static final double AIM_NEAR = .82;
     public static final int WHITE_MOVES = 2, RED_MOVES = 1, WHITE_RUNS = 3, RED_RUNS = 1;
     public static final int BAR_THICK = 4;
     public static final float SLACK_WEAK = 1.6f, SLACK_STRONG = 1.2f;

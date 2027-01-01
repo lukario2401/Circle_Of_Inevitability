@@ -186,7 +186,7 @@ public class BasinBlockEntity extends StationBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        if (!characteristic.isEmpty()) out.store("Characteristic", ItemStack.OPTIONAL_CODEC, characteristic);
+        if (!characteristic.isEmpty()) out.store("Characteristic", ItemStack.CODEC, characteristic);
         out.putInt("Water", water);
         out.putBoolean("Quenching", game.running);
         out.putInt("Age", game.age);
@@ -199,7 +199,7 @@ public class BasinBlockEntity extends StationBlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        characteristic = in.read("Characteristic", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        characteristic = in.read("Characteristic", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         water = in.getIntOr("Water", 0);
         game.running = in.getBooleanOr("Quenching", false);
         game.age = in.getIntOr("Age", 0);

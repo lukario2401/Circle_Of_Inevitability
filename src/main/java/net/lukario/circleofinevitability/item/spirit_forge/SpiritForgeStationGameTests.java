@@ -530,6 +530,12 @@ public final class SpiritForgeStationGameTests {
         if (anvil.hasOutline()) aim(anvil, p, cell);
         anvil.leftClicked(p);
     }
+    private static float spotX(AnvilBlockEntity anvil, int cell) {
+        return (float) (AnvilBlockEntity.LEFT + (AnvilBlockEntity.RIGHT - AnvilBlockEntity.LEFT) * (cell % anvil.columns() + .5) / anvil.columns());
+    }
+    private static float spotZ(AnvilBlockEntity anvil, int cell) {
+        return (float) (AnvilBlockEntity.BACK + (AnvilBlockEntity.FRONT - AnvilBlockEntity.BACK) * (cell / anvil.columns() + .5) / anvil.rows());
+    }
     private static void aim(AnvilBlockEntity anvil, ServerPlayer p, int cell) {
         look(p, anvil.toWorld(new Vec3(AnvilBlockEntity.LEFT + (AnvilBlockEntity.RIGHT - AnvilBlockEntity.LEFT) * (cell % anvil.columns() + .5) / anvil.columns(),
                 AnvilBlockEntity.TOP, AnvilBlockEntity.BACK + (AnvilBlockEntity.FRONT - AnvilBlockEntity.BACK) * (cell / anvil.columns() + .5) / anvil.rows())));
@@ -587,6 +593,14 @@ public final class SpiritForgeStationGameTests {
             p.setXRot(-60);
             anvil.leftClicked(p);
             check(h, anvil.work().strikes() == 1, "Struck with a look at the sky");
+            // the client's word: believed when the look is nearly there, not when it is elsewhere
+            int other = cell % anvil.columns() > 0 ? cell - 1 : cell + 1;
+            anvil.pressed(p, spotX(anvil, other), spotZ(anvil, other));
+            anvil.pressed(p, Float.NaN, Float.NaN);
+            check(h, anvil.work().strikes() == 1, "A strike was believed of somebody who looks at the sky");
+            aim(anvil, p, cell);
+            anvil.pressed(p, spotX(anvil, other), spotZ(anvil, other));
+            check(h, anvil.work().strikes() == 2 && anvil.struckCell() == other, "The client said cell " + other + ", struck was " + anvil.struckCell());
             breaks(h, anvil);
         }
         h.succeed();

@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -53,6 +54,8 @@ public abstract class StationBlockEntity extends BlockEntity {
     /** Ticks since the smith was last seen. */
     private int away;
     private long handsAt = -1000;
+    /** The last thing went from here into a hand. */
+    private boolean gave;
     /** Just read from the disk: what was running then was given up. */
     private boolean fresh;
     /** Who is breaking the block by hand, and the game time of that: it counts only within that tick. */
@@ -131,6 +134,10 @@ public abstract class StationBlockEntity extends BlockEntity {
     /** A right click. */
     public final void use(ServerPlayer player) {
         if (!(level instanceof ServerLevel) || isRemoved() || !isNear(player) || !mayWork(player)) return;
+        if (gave && handsRest()) {                                                     // the button that took it is still down: it must not put it back in
+            handsAt = time();
+            return;
+        }
         clicked(player, player.getMainHandItem());
         claim(player);
     }
@@ -192,6 +199,7 @@ public abstract class StationBlockEntity extends BlockEntity {
     protected ItemStack take(ItemStack held, int count) {
         if (held.getCount() < count) return ItemStack.EMPTY;
         handsAt = time();
+        gave = false;
         return held.split(count);
     }
 
@@ -208,6 +216,7 @@ public abstract class StationBlockEntity extends BlockEntity {
         if (stack.isEmpty() || !canGive(player)) return false;
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         handsAt = time();
+        gave = true;
         sound(SoundEvents.ITEM_PICKUP, .6f, .9f);
         return true;
     }
@@ -284,7 +293,7 @@ public abstract class StationBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        if (!piece.isEmpty()) out.store("Piece", ItemStack.OPTIONAL_CODEC, piece);
+        if (!piece.isEmpty()) out.store("Piece", ItemStack.CODEC, piece);
         if (smith != null) out.store("Smith", UUIDUtil.CODEC, smith);
         out.putString("SmithName", smithName);
     }
@@ -292,12 +301,16 @@ public abstract class StationBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        piece = in.read("Piece", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        piece = in.read("Piece", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         smith = in.read("Smith", UUIDUtil.CODEC).orElse(null);
         smithName = in.getStringOr("SmithName", "");
         away = 0;
         fresh = true;
     }
+
+    /** What is drawn over and beside the block (runes, gauge, weapon) is not gone as soon as the block itself is out of view. */
+    @Override
+    public AABB getRenderBoundingBox() { return new AABB(worldPosition).inflate(1); }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }

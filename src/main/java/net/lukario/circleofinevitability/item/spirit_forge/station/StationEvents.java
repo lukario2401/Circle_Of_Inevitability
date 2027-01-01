@@ -12,7 +12,7 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
-/** Clicks a block never hears of by itself: the left click that strikes the metal or a rune, and sneaking with an empty main hand. */
+/** Left clicks break no station that is at work (the strikes themselves are packets: AnvilClicks, RuneClicks); and sneaking with an empty main hand, which a block never hears of. */
 @EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = EventBusSubscriber.Bus.FORGE)
 public final class StationEvents {
 
@@ -29,7 +29,7 @@ public final class StationEvents {
         return !player.isSpectator() && level.getBlockEntity(pos) instanceof StationBlockEntity station && station.refusesBreak(player);
     }
 
-    /** Both sides: it is a strike, or somebody else's work, and breaks nothing (in creative one click would). */
+    /** Both sides: a station at work, or somebody else's, does not break (in creative one click would). Strikes come by SAnvilStrikePacket. */
     @SubscribeEvent
     public static boolean onStationStruck(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.ABORT) return false;
@@ -42,10 +42,6 @@ public final class StationEvents {
         if (!holdsOff(event.getLevel(), event.getPos(), event.getEntity())) {
             if (starts != null && station != null) station.warnsOfBreaking(starts);
             return false;
-        }
-        if (starts != null) {
-            if (station instanceof AnvilBlockEntity anvil) anvil.leftClicked(starts);
-            else if (station instanceof AltarBlockEntity altar) altar.leftClicked(starts);
         }
         return true;
     }
