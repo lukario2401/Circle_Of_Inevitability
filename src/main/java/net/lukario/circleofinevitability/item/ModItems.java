@@ -263,6 +263,13 @@ public final class ModItems {
     public static final RegistryObject<Item> RUMOR = ITEMS.register("rumor",
             () -> new net.lukario.circleofinevitability.structure.RumorItem(properties("rumor").stacksTo(16).rarity(Rarity.UNCOMMON)));
 
+    // The Spirit Forge (item/spirit_forge): spirit_dagger .. spirit_spear, the stations, shards and ingots
+    static {
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.register(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.registerItems(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterials.registerItems(ITEMS, ModItems::properties);
+    }
+
     private ModItems() {}
 
     /** Properties with the item's id already set (the name is the one given to ITEMS.register). */

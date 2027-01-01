@@ -24,6 +24,16 @@ public final class ModDataComponents {
                     .networkSynchronized(BeyonderCharacteristic.STREAM_CODEC)
                     .build());
 
+    // ---- Spirit Forge, part 1
+    /** What a forged spirit weapon is (item/spirit_forge/ForgedWeapon). */
+    public static final RegistryObject<DataComponentType<net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon>> FORGED_WEAPON =
+            DATA_COMPONENTS.register("forged_weapon", () -> DataComponentType.<net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon>builder()
+                    .persistent(net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon.CODEC)
+                    .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon.STREAM_CODEC)
+                    .build());
+    // ---- Spirit Forge, part 4 (the billet)
+    // ---- Spirit Forge, part 5 (which weapon a blueprint is of)
+
     /** There (true) while a warden's candle burns (structure/CandleItem). */
     public static final RegistryObject<DataComponentType<Boolean>> CANDLE_LIT =
             DATA_COMPONENTS.register("candle_lit", () -> DataComponentType.<Boolean>builder()

@@ -288,6 +288,14 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleFxGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleAcrossGameTests.FUNCTIONS.register(modEventBus);
 
+        // ---- The Spirit Forge: its stations, and one line for each part's tests
+        net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeWeaponGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeLookGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMoveGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeStationGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMaterialGameTests.FUNCTIONS.register(modEventBus);
+
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

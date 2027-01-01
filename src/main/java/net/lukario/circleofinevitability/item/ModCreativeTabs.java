@@ -105,6 +105,16 @@ public final class ModCreativeTabs {
                 add(out, Mounts.breeds().stream().map(Mounts.Breed::whistle).toList());
             });
 
+    /** The Spirit Forge: stations, shards, ingots, blueprints and books, then the weapons, each of every Sequence. */
+    public static final RegistryObject<CreativeModeTab> SPIRIT_FORGE = tab("spirit_forge",
+            () -> new ItemStack(net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.ITEMS
+                    .get(net.lukario.circleofinevitability.item.spirit_forge.WeaponType.SWORD).get()),
+            out -> {
+                out.addAll(net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.samples());
+                out.addAll(net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterials.samples());
+                out.addAll(net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.samples());
+            });
+
     public static final RegistryObject<CreativeModeTab> SPIRITUALITY = tab("spirituality",
             () -> new ItemStack(SpiritBoost.POTIONS.get(SpiritBoost.POTIONS.size() - 1).get()),
             out -> {
