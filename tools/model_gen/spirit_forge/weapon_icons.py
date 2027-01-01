@@ -306,16 +306,15 @@ def katana(b):
 
 @weapon
 def scythe(b):
+    """A long thin shaft and one great crescent to its left; behind the shaft no more than a spur, or it looks like a pickaxe."""
     b.channel = True
-    b.fill(b.spots(-13, 7, -.5, .5), 'wood', lambda t, s: 5 if s < 0 else 4 if s < .5 else 2)
-    b.fill(b.spots(-15, -13, -.5, .5), 'metal', lambda t, s: 6 if s < 0 else 3)
-    b.fill(b.spots(-13, -12.4, -1, 1), 'brass', lambda t, s: 6 if s < 0 else 4)
-    b.light(b.spots(3, 6, 0, .5))
-    grip(b, -7, .5, -.5, 1)
-    b.rod([(3, 1), (3.4, 3.5)], .5, 'hilt', 4)
-    b.disc(3.5, 4, .5, 'brass', 5)
-    outer = b.xy(curve([(25, 7.5), (19, 3.6), (11.5, 4), (4.6, 9.4), (1.4, 18.6)]))
-    inner = b.xy(curve([(1.4, 18.6), (6, 13.4), (12, 10.6), (18.5, 10.6), (24, 12.5)]))
+    b.fill(b.spots(-13, 4, 0, .5), 'wood', lambda t, s: 5 if s < .5 else 3)
+    b.fill(b.spots(-15, -13.5, 0, .5), 'metal', lambda t, s: 6 if s < .5 else 3)
+    b.fill(b.spots(-13.4, -12.9, -.5, 1), 'brass', lambda t, s: 6 if s < .5 else 4)
+    grip(b, -8.5, -1.5, -.5, .5)
+    b.rod([(1.2, .8), (1.5, 2.2)], .4, 'hilt', 4)
+    outer = b.xy(curve([(26, 8), (22, 5), (16.5, 3.4), (10.6, 4.9), (5.4, 9.4), (2.2, 15.6), (1.2, 23.4)]))
+    inner = b.xy(curve([(1.2, 23.4), (4.6, 16.2), (9, 11.6), (14, 9.3), (18.5, 9.4), (22.4, 11.6)]))
 
     def blade():
         got = set(b.poly(outer + inner, 'metal', 5))
@@ -325,25 +324,24 @@ def scythe(b):
             elif (x, y - 1) not in got:
                 b.dot(x, y, 'metal', 3)                                    # the back
     b.before(blade)
-    vein = b.xy(curve([(22, 8), (18, 6.6), (12, 7), (7, 10.4), (3.6, 15.4)], 12))
+    vein = b.xy(curve([(23, 8.5), (19.5, 6.9), (15.5, 6.3), (11, 7.7), (7, 11.2), (4, 16.4)], 12))
     line = []
     for (x0, y0), (x1, y1) in zip(vein, vein[1:]):
         line += b.line(*(math.floor(v) for v in (x0, y0, x1, y1)), 'metal', 3)
-    b.light([(x, y + 1) for x, y in line if x > 7 and (x, y + 1) in b.px] + line, line[:-8])
-    for x, y in ((17, 7), (12, 7), (8, 10)):
-        b.light([(x - i // 2, y + 1 + i) for i in range(3)])
+    b.light(line, line[:-8])
+    for x, y in ((19, 7), (15, 7), (11, 8), (7, 12)):
+        b.light([(x - i // 2, y + i) for i in range(2)])
 
     def head():
-        b.rod([(8.6, 1.5), (8.5, 3.6), (7.2, 5)], .7, 'metal', lambda t, s: 5 if s < 3 else 4, .4)
-        b.fill(b.spots(6.5, 10.5, -1.5, 2), 'black', lambda t, s: 6 if s < -.5 else 5 if s < .8 else 3)
-        b.fill(b.spots(6, 6.9, -1.5, 2), 'brass', lambda t, s: 6 if s < 0 else 4)
-        b.fill(b.spots(10.2, 11, -1.5, 2), 'brass', lambda t, s: 6 if s < 0 else 4)
-        b.fill(b.spots(11.1, 12.6, -.5, 1), 'black', lambda t, s: 6 if s < 0 else 4)
+        b.fill(b.spots(4.5, 9.5, 0, .5), 'black', lambda t, s: 6 if s < .5 else 4)
+        b.fill(b.spots(4, 4.5, -.5, 1), 'brass', lambda t, s: 6 if s < .5 else 4)
+        b.fill(b.spots(9, 9.5, -.5, 1), 'brass', lambda t, s: 6 if s < .5 else 4)
+        b.fill(b.spots(9.6, 10.6, 0, .5), 'metal', lambda t, s: 6 if s < .5 else 4)
     b.before(head)
-    b.gem((24, 7), (25, 7), (24, 8), (25, 8))
-    b.ghost(-20, 20, 1, lambda t: -99, only=lambda x, y: x < 19 and y > 9 and x + y < 27)
-    for x, y in ((8, 7), (12, 5), (16, 5), (20, 5)):
-        b.feather(*b.ts(x, y), -1, 3, 2)
+    b.gem((23, 9), (22, 9), (22, 8), (23, 8))
+    b.ghost(-20, 20, 1, lambda t: -99, only=lambda x, y: x < 18 and y > 9 and x + y < 27)
+    for x, y, long in ((5, 10, 3), (8, 7, 4), (12, 5, 3), (16, 5, 2), (20, 5, 3)):
+        b.feather(*b.ts(x, y), -1, long, 2)
 
 
 @weapon

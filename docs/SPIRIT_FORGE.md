@@ -159,31 +159,31 @@ SpiritForgeLooks.drawWeapon(frame, place, type, sequence, hilt, awake, light);  
 
 `ForgeMesh` does the same for any mesh file.
 
+### Particles
+
+A weapon that is awake in the main hand gives off small particles along its blade (`client/spirit_forge/TemperAuras`, client only, nothing is sent): faint motes in the
+colours of its Sequence, those of its temper, and now and then a glint on a masterwork. Waking runs a light from the grip to the tip, falling asleep lets ash sink. Asleep: nothing.
+
+| Temper | Looks like |
+|---|---|
+| Red Priest | embers and short flames that rise from the edge |
+| Sun | warm gold motes and tiny suns that drift outward |
+| Darkness | black and violet wisps that sink |
+| Tyrant | a short blue-white arc from one place on the blade to another, about once a second, and sea spray |
+| Twilight Giant | dusk-orange dust that falls, and glints |
+| Moon | pale crimson and silver crescents and drops that float |
+
+- **A new temper**: one line in `TemperAuras.TEMPERS`, by the same name as in `Tempers`: its `ParticleFx`, how many a second, how far from the middle of the blade, and which way they go.
+- **Limits**: 3 a tick for each player you see, half as many beyond 16 blocks, none beyond 32. In your own view 1 a tick, small, beside the cutting edge and never near the crosshair. Nothing while a
+  swing plays (`ChainTrails` draws that), an item is used or the player is not drawn. The game's particle setting holds, except for the Tyrant's arc (a `SlashFx`, like every slash).
+- **Where the blade is**: `BladePlace.bladePoint(type, share, rightArm, bodyYaw, crouching)`, blocks from the feet, share 0 at the root and 1 at the tip. Its table holds how large each weapon is in the hand,
+  where the fist is in your own view, and the middle of the blade. After a change of a weapon run `auras_preview.py --check`: it measures the models and says which number is off.
+- **Without the game**: `python3 tools/model_gen/spirit_forge/auras_preview.py out.png` runs the real class and draws all six tempers; `--wakes` waking, falling asleep and the masterwork.
+
 ### Stations
 
-What stands still is the block model (`blockstates/spirit_<station>.json`, `facing` is where its front looks). What moves or glows is drawn by
-`client/spirit_forge/StationLooks`. A block entity implements `StationLook` and its client ticker calls `StationLooks.seen(this)` every tick; three ticks
-after the last call the station is gone. `partial` is how far the frame is between two ticks.
-
-| Station | Asks | For |
-|---|---|---|
-| all | `station()`, `at()`, `facing()` | which one (`StationLook.CRUCIBLE` ...), where, how it stands |
-| crucible | `heat`, `burning` | coals, flames, sparks, the colour of the melt |
-| | `pump` | the bellows: 0 open, 1 pressed |
-| | `melt` | how full of metal, 0 to 1 |
-| anvil | `billet()` | thickness of the metal, [row][column], 0 = none |
-| | `outline()` | where the weapon wants metal: the ghost lines |
-| | `billetHeat` | its colour and light |
-| | `hammer`, `struckRow()`, `struckColumn()` | 0 rests, 1 on that cell (-1: the middle) |
-| basin | `blade()`, `billetHeat` | the blade in the cradle and how hot it is |
-| | `lowered`, `leanX`, `leanZ` | 0 up, 1 down; how far it leans, in degrees |
-| | `water()`, `waterLevel`, `steam` | colour, 0 to 1 full, 0 to 1 |
-| | `sigils()` | the colour the marks on the rim shine in, -1 = they don't |
-| altar | `weapon()`, `hilted()` | the weapon on it, with or without its hilt |
-| | `runes()`, `lit()`, `runeFlash` | how many (up to 8, from the smith's left), which shine (bits), 1 as one is lit and then back to 0 |
-
-Columns run along the anvil (west to east when it faces north), rows from its front to its back. Everything but the first two has a default, so a station
-only says what it has. All distances and angles of the moves are in the table at the top of `StationLooks`.
+What stands still is the block model (`blockstates/spirit_<station>.json`, `facing` is where its front looks). What moves (bellows, coals, flames, hammer, cradles, ring, crystals) are `StationPart`
+classes in `client/spirit_forge/station`, registered with `StationParts.set("spirit_<station>", part)`; ours are in `ForgeStationParts`. What a part is told and where it draws is in part 4, "Hooks for models".
 
 ### Adding more
 
@@ -191,7 +191,7 @@ only says what it has. All distances and angles of the moves are in the table at
   `forge_kit.py`, a drawing in `weapon_icons.py`. In Java its line in `WeaponType` is enough.
 - **A hilt**: a line in `Hilt`, its id in `HILTS` in `forge_kit.py`, a grip for every weapon and its icon. Run all weapon scripts again.
 - **A tier**: a line in `IngotTier`, its vein and heart in both colour tables, then `icons.py`.
-- **A station**: a `Station('spirit_<id>')` (a part named `base` stands still, the others move), its id in `StationLook`, a method in `StationLooks`.
+- **A station**: a `Station('spirit_<id>')` (a part named `base` stands still, the others move) and a `StationPart` for what moves, in `ForgeStationParts`.
 
 ### Looking at it without the game
 

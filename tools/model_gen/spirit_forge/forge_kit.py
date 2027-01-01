@@ -275,6 +275,10 @@ class Weapon:
         """Every model and texture, the meshes, and items/<id>.json that puts the layers together."""
         s, off = self.fit()
         show = self.display()
+        for who in HAND:                                                   # the game turns a left hand's entry about: so its edge leads too
+            r = show[f'{who}_righthand']
+            x, y, z = r['rotation']
+            show[f'{who}_lefthand'] = {**r, 'rotation': [x, -y, -z]}
         for name, g in self.layers().items():
             g.write_texture(f'item/spirit_forge/{self.id}_{name}')
             ref = f'{NS}:item/spirit_forge/{self.id}_{name}'
@@ -411,7 +415,7 @@ def _skin():
 
 class Station(ForgeGear):
     """A block with moving parts. Parts named 'base' and those with still=True are its block model (always there); the others are drawn by
-    client/spirit_forge/StationLooks, which moves them. (0, 0, 0): the middle of its floor, front -z, 16 units a block."""
+    client/spirit_forge/station/ForgeStationParts, which moves them. (0, 0, 0): the middle of its floor, front -z, 16 units a block."""
 
     def __init__(self, id, density=2):
         super().__init__(id, density)

@@ -536,7 +536,7 @@ def book(name):
 
 SHEET = 'print'
 # weapon: how large it is drawn on its sheet, where its middle lies
-BLUEPRINTS = {'dagger': (.68, 15, 18), 'sword': (.72, 15, 17.5), 'rapier': (.72, 15.5, 17.5), 'katana': (.74, 15, 18), 'scythe': (.76, 15.5, 18), 'spear': (.72, 15, 17.5)}
+BLUEPRINTS = {'dagger': (.68, 15, 18), 'sword': (.72, 15, 17.5), 'rapier': (.72, 15.5, 17.5), 'katana': (.74, 15, 18), 'scythe': (.78, 15, 17.5), 'spear': (.72, 15, 17.5)}
 
 
 def blueprint(name):
