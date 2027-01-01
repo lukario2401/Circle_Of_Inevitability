@@ -37,7 +37,7 @@ Everybody has five. Each time somebody falls for you one closes.
 
 | Closed | What it does |
 |---|---|
-| 1 | A quarter of their blows and shots at you and your friends goes past |
+| 1 | A fifth of their blows and shots at you and your friends goes past |
 | 2 | They lose what they were doing |
 | 3 | Your direct attacks do a quarter more. Players are told that something is wrong |
 | 4 | Every fourth thing they begin comes to nothing |
@@ -1094,7 +1094,7 @@ In the config: `foolLiesFoolPlayers`, `foolThoughtsFoolPlayers`, `foolFacesFoolP
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 38 for key 7 in `FoolHistoryGameTests`, 6 for models and pictures in `FoolModelGameTests`, 42 for everything that holds the keys together in `FoolTogetherGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits. `FoolKeysGameTests.player` switches all nine Permissions off, because they reach the tests beside it: `FoolTogetherGameTests.holds` switches on the ones a test is about.
+`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 38 for key 7 in `FoolHistoryGameTests`, 6 for models and pictures in `FoolModelGameTests`, 42 for everything that holds the keys together in `FoolTogetherGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a fifth of their blows goes past: do not count on one that hits. `FoolKeysGameTests.player` switches all nine Permissions off, because they reach the tests beside it: `FoolTogetherGameTests.holds` switches on the ones a test is about.
 
 ## One more of something
 

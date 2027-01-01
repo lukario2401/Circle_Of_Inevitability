@@ -631,7 +631,12 @@ public final class FoolTogetherGameTests {
     private static void becomes(GameTestHelper h) {
         ServerPlayer p = player(h, 0), other = enemy(h, 5.5, 5.5, "Sun", 5);
         Mob mob = mob(h, 7.5, 7.5);
-        FoolAscension.becomes(p);
+        FoolAscension.reaches = one -> one == other || one == mob;
+        try {
+            FoolAscension.becomes(p);
+        } finally {
+            FoolAscension.reaches = one -> true;
+        }
         h.assertTrue(FoolAscension.handsAreEmpty(other) && !FoolAscension.handsAreEmpty(p), "for a moment nobody knows what they are doing");
         h.runAfterDelay(40, () -> {
             h.assertTrue(!FoolAscension.handsAreEmpty(other) && mob.isAlive(), "a moment, no longer");

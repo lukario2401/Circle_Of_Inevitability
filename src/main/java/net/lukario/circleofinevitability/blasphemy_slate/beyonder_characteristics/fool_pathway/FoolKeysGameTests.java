@@ -268,7 +268,7 @@ public final class FoolKeysGameTests {
         FiveEyes.shut(p, mob, 1);
         int went = 0;
         for (int i = 0; i < 200; i++) if (FiveEyes.goesPast(mob, p)) went++;
-        h.assertTrue(went > 25 && went < 80, "about a quarter goes past: " + went);
+        h.assertTrue(went > 12 && went < 75, "about a fifth goes past: " + went);
         h.assertTrue(!FiveEyes.goesPast(p, mob), "yours do not");
         h.succeed();
     }

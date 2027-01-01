@@ -28,6 +28,8 @@ final class FoolAscension {
     static final List<String> TELEGRAMS = List.of("MY DEAREST STOP I THINK OF YOU EVERY DAY STOP PLEASE COME HOME STOP YOURS %s",
             "I HAVE NEVER TOLD ANYBODY STOP IT IS YOU STOP IT WAS ALWAYS YOU STOP %s", "THE MOON IS RED TONIGHT AND I MISS YOU STOP DO NOT TELL MY MOTHER STOP %s");
     private static final Until EMPTY = new Until();
+    /** Whom it can happen to: everybody. A test narrows it to its own room, or it stops all the tests beside it. */
+    static java.util.function.Predicate<LivingEntity> reaches = one -> true;
 
     private FoolAscension() {}
 
@@ -57,7 +59,7 @@ final class FoolAscension {
 
     private static void forgets(ServerPlayer you, ServerLevel sl) {
         Map<java.util.UUID, LivingEntity> all = new java.util.LinkedHashMap<>();
-        for (ServerPlayer player : sl.players()) for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(AROUND), one -> one.isAlive() && one != you && !one.isSpectator())) all.put(one.getUUID(), one);
+        for (ServerPlayer player : sl.players()) for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(AROUND), one -> one.isAlive() && one != you && !one.isSpectator() && reaches.test(one))) all.put(one.getUUID(), one);
         if (all.isEmpty()) return;
         FormsFx.worldForgets(Eyes.all(sl), all.values());
         for (LivingEntity one : all.values()) {
