@@ -12,7 +12,7 @@ public final class SpiritCrucibleBlock extends StationBlock {
 
     private static final MapCodec<SpiritCrucibleBlock> CODEC = simpleCodec(SpiritCrucibleBlock::new);
 
-    public SpiritCrucibleBlock(Properties properties) { super(Block.box(1, 0, 1, 15, 15, 15), properties); }
+    public SpiritCrucibleBlock(Properties properties) { super(properties, new double[]{2, 0, 2, 14, 9, 14}, new double[]{3, 9, 3, 13, 15, 13}); }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }

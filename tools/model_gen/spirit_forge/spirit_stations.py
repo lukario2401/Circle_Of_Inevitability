@@ -3,19 +3,21 @@
     python3 tools/model_gen/spirit_forge/spirit_stations.py                    writes both (block, item, moving parts, textures)
     python3 tools/model_gen/spirit_forge/spirit_stations.py --look DIR [basin|altar]   pictures only
 
-Space: see forge_kit.Station. Seen by the smith who stands in front (at -z) his left hand is +x, his right hand -x.
+Space: see forge_kit.Station. Seen by the smith who stands in front (at -z) his left hand is +x, his right hand -x. Both stations are built round what
+client/spirit_forge/station/BasinShape and AltarShape draw over them (blade, water, gauge, runes): those measures are fixed, see "the numbers" below.
+With --forge CLASSES (the folder stations_preview.py is given, see there) the pictures show the real minigame over the model.
 
-spirit_basin: a copper lined oak tub under an iron arch. Moving parts
-    cradle   the tongs. Turn it by the lean, then move it down by 0 .. LOWER (in that order: it then goes down along the leaning chain)
-    chain    made at its full length LOWER: the same turn, then scale y by lowered / LOWER (hide it at 0)
-    water    the surface at WATER; move y for the level. Tinted by the code
-    sigils   the marks round the rim; shine while a Characteristic is in the water. Tinted by the code
-    winch    the drum and its crank: turn about x by WINCH degrees for each unit the cradle goes down
-spirit_altar: a slate and walnut desk. Moving parts
+spirit_basin: a copper lined oak tub, clear inside from -5 to 5, and a wrought iron crane at its back. Moving parts
+    cradle   the tongs, pivot GRIP: where they hold the blade's upper end. Up: as built. In the quench: the blade's turn, then GRIP moves to the end of the blade
+    chain    hangs from HANG, made CHAIN long: turn it to the cradle's ring (GRIP + RING, moved with the cradle), then scale y by distance / CHAIN
+    winch    the drum and its crank: turn about x by WINCH degrees for each unit of chain that is out
+    water    the surface when full (FULL); move y. For a look that draws the water itself, and for the item. Tinted by the code
+    sigils   the marks round the rim and inside; shine while a Characteristic is in the water. Tinted by the code
+spirit_altar: a walnut table on a slate body, its front a leaning panel with eight rune stones. Top at TOP, clear and flat for the blade. Moving parts
     rune_0 .. rune_7   the sign of each rune stone, from the smith's left to his right. Tinted by the code; each has its dull sign in the base
-    ring               signs that float round over the bench: turn about y. Tinted by the code
-    crystal_left, crystal_right   bob in y and turn about y. Tinted by the code
-    cradle             the two horned props the weapon lies on
+    ring               a wide ring of signs high over the altar once the weapon is awake: turn about y. Tinted by the code
+    crystal_left, crystal_right   float in claws beside the back corners: bob in y and turn about y. Tinted by the code
+    cradle             the horned skull at the back whose horns go round the weapon. It stands still
 """
 import argparse
 import json
@@ -27,29 +29,25 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from forge_kit import (ASSETS, BONE, BRASS, CORES, IRON, NS, PLAYER, STEEL, VEIN, VEINS, WOOD, Gear, Mat, Station, _skin,       # noqa: E402
-                       clouds, mix, moved, render, rgb, sheet, speckle, turned, view, write_json)
+import forge_kit                                                          # noqa: E402
+from forge_kit import (ASSETS, BONE, BRASS, CORES, IRON, NS, VEIN, VEINS, Gear, Mat, Station, clouds, mix, moved, render, rgb, sheet,       # noqa: E402
+                       speckle, turned, view, write_json)
 
 D = 3                                                                      # pixels a unit: signs of 7 x 7 need it
 
-# ---- the numbers the code needs (client/spirit_forge/StationLooks)
+# ---- the numbers. Those in the first lines are the minigame's (BasinShape, AltarShape): the models fit round them
 
-LOWER = 9.5                                                                # how far the basin's cradle goes down
-WATER = 9.4                                                                # the surface when the basin is full
-HANG = (0, 21.6, 0)                                                        # where the chain leaves the pulley: pivot of cradle and chain
-JAWS = (0, 18.5, 0)                                                        # where the tongs hold the blade, cradle up
+EMPTY, FULL = 4.5, 12.6                                                    # the water's surface with nothing in it, and with three
+CLEAR = 5.0                                                                # the water is drawn as a square from -CLEAR to CLEAR
+UNDER, DRY = .37, 4.0                                                      # this much of the blade is under water; the floor it stands on without any
+TOP = 13.0                                                                 # the altar's top: the blade lies over it, x -6.7 .. 6.7, z -3.4 .. 3.4
+BLADE_UP, TIPPED = 1.52, 15                                                # how high over it, and how far its flat is tipped to the smith
+
+HANG = (0, 28.7, 1.6)                                                      # where the chain leaves the pulley: pivot of the chain
+GRIP = (0, 26.0, -.3)                                                      # where the tongs hold, cradle up: its pivot
+RING = (0, 2.4, 1.9)                                                       # from GRIP to the ring the chain is hooked into: up and back, clear of the gauge
+CHAIN = 9.0                                                                # how long the chain is made
 WINCH = 62                                                                 # degrees the crank turns for a unit of chain
-TILT = 33.0                                                                # the altar's desk, degrees
-LIE = (0, 14.5, 2.9)                                                      # the middle of the weapon on the altar
-LEAN = 35.0                                                                # how far its flat is tipped toward the smith
-
-# how each weapon hangs in the basin: its scale, the point of it (its own units) that lies in JAWS, its turn there (x, y, z; x first, as GearMesh.turn),
-# and how much of LOWER it goes down. Point down is a half turn about z; the scythe hangs by its head, blade down, its shaft away to the back
-# (so it stops before the shaft meets the rim)
-HANGS = {'spirit_dagger': (.55, (0, 3.2, 0), (0, 0, 180), 1), 'spirit_sword': (.47, (0, 3.4, 0), (0, 0, 180), 1), 'spirit_rapier': (.38, (0, 3.6, 0), (0, 0, 180), 1),
-         'spirit_katana': (.40, (0, 2.6, 0), (0, 0, 180), 1), 'spirit_spear': (.45, (0, 15, 0), (0, 0, 180), 1), 'spirit_scythe': (.44, (0, 21, 0), (-45, 0, 90), .72)}
-# and how large it is on the altar; its middle goes to LIE
-LIES = {'spirit_dagger': .6, 'spirit_sword': .5, 'spirit_rapier': .48, 'spirit_katana': .46, 'spirit_spear': .36, 'spirit_scythe': .4}
 
 # ---- materials
 
@@ -83,11 +81,11 @@ RUNES = [  # threshold, eye, mountain, star, moon, key, hourglass, trident
     ['  #  ', '# # #', ' ### ', '# # #', '  #  '], [' ### ', '  ###', '   ##', '  ###', ' ### '], [' ### ', ' # # ', '#####', '  #  ', '  #  '],
     ['#####', ' # # ', '  #  ', ' # # ', '#####'], ['# # #', '# # #', '#####', '  #  ', ' ### '],
 ]
-SIGILS = {  # the basin's, by the side they are on: two moons in front, trident and sunken sun beside them; anchor, hourglass, lozenge at the back
-    2: [' ##   ## ', '##  #  ##', '#  ###  #', '##  #  ##', ' ##   ## '], 3: ['#   #   #', '#   #   #', '##  #  ##', ' ####### ', '    #    '],
-    1: ['    #    ', '  #   #  ', '#  ###  #', '  #####  ', '#########'], 7: ['    #    ', '  #####  ', '    #    ', '#   #   #', ' ####### '],
-    6: [' ####### ', '  #   #  ', '   ###   ', '  #   #  ', ' ####### '], 5: ['    #    ', '   # #   ', '#  # #  #', '   # #   ', '    #    '],
+SIGILS = {  # the basin's, by the side they are on: two moons in front, trident and sunken sun left and right, the hourglass at the back
+    2: [' ##   ## ', '##  #  ##', '#  ###  #', '##  #  ##', ' ##   ## '], 0: ['#   #   #', '#   #   #', '##  #  ##', ' ####### ', '    #    '],
+    4: ['    #    ', '  #   #  ', '#  ###  #', '  #####  ', '#########'], 6: [' ####### ', '  #   #  ', '   ###   ', '  #   #  ', ' ####### '],
 }
+CORNER = {1: 1, 3: 5, 5: 3, 7: 4}                                          # which of RUNES is on the basin's cut corners
 LID = ['  #####  ', ' #     # ', '#  ###  #', '#  # #  #', '#  ###  #', ' #     # ', '  #####  ']
 
 # ---- helpers
@@ -115,19 +113,77 @@ def path(part, points, wide, deep, mat, over=.12, **more):
     return [bar(part, a, b, wide - .03 * (i % 2), deep - .04 * (i % 2), mat, over, **more) for i, (a, b) in enumerate(zip(points, points[1:]))]
 
 
-def eight(part, near, far, low, high, mat, sides=range(8), sink=.02, wide=None, **more):
+def tube(part, points, wide, deep, mat, across=None, **more):
+    """A bent rod through these points. Its turn goes on from piece to piece, so nothing twists, and each piece is just so long that the outside of a bend
+    closes. wide, deep: numbers, or (start, end); mat may be a function of the piece's number. 'across': the way its width lies at the start."""
+    p = [np.array(q, float) for q in points]
+    ways = [(b - a) / np.linalg.norm(b - a) for a, b in zip(p, p[1:])]
+    n = len(ways)
+    size = lambda v, k: v if not isinstance(v, tuple) else v[0] + (v[1] - v[0]) * k / max(1, n - 1)
+    x, out = None if across is None else np.array(across, float), []
+    for i, y in enumerate(ways):
+        if x is None:
+            x = np.cross(y, (0, 0, 1.0) if abs(y[2]) < .9 else (0, 1.0, 0))
+        x = x - y * (x @ y)
+        x /= np.linalg.norm(x)
+        z, w, d = np.cross(x, y), size(wide, i) - .03 * (i % 2), size(deep, i) - .03 * (i % 2)
+        ends = [.0, .0]
+        for k, j in ((0, i - 1), (1, i + 1)):
+            if 0 <= j < n:
+                bend = ways[j] - y * (ways[j] @ y)
+                if np.linalg.norm(bend) > 1e-6:
+                    half = math.acos(max(-1, min(1, float(ways[j] @ y)))) / 2
+                    bend /= np.linalg.norm(bend)
+                    ends[k] = (abs(bend @ x) * w / 2 + abs(bend @ z) * d / 2) * math.tan(half) + .01
+        a, b = p[i] - y * ends[0], p[i + 1] + y * ends[1]
+        mid, h = (a + b) / 2, np.array((w / 2, np.linalg.norm(b - a) / 2, d / 2))
+        out.append(part.box(mid - h, mid + h, (mat(i) if callable(mat) else mat).but(along='y'), turn=angles(np.stack([x, y, z], 1)), about=mid, **more))
+    return out
+
+
+CUT = .9                                                                   # the tub is a square with cut corners: those sides lie this much further out
+
+
+def side(i, r):
+    """Side i of an eight-sided ring: how far from the middle it is, and half its length. 'r': how far the front is from the middle."""
+    a, d = r, r + CUT
+    return (d, a * math.sqrt(2) - d) if i % 2 else (a, d * math.sqrt(2) - a)
+
+
+def smooth(points, n):
+    """n pieces of a smooth line through these points, all about the same length."""
+    p = np.array(points, float)
+    p = np.concatenate([[2 * p[0] - p[1]], p, [2 * p[-1] - p[-2]]])
+    out = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        for t in np.linspace(0, 1, 50, endpoint=False):
+            out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
+    out = np.array(out + [p[-2]])
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(out, axis=0), axis=1))])
+    return [out[min(len(out) - 1, np.searchsorted(run, w - 1e-9))] for w in np.linspace(0, run[-1], n + 1)]
+
+
+def eight(part, near, far, low, high, mat, sides=range(8), sink=.02, **more):
     """The walls of an eight-sided ring: 'near' and 'far' from the middle to its inner and outer face. Side 0 is at +x, 2 the front (-z), 4 at -x, 6 the back.
     Local 'east' is the outside, 'west' the inside."""
     out = []
     for i in sides:
-        half = wide / 2 if wide else far * math.tan(math.pi / 8)
-        out.append(part.box((near, low + sink * (i % 2), -half), (far, high - sink * (i % 2), half), mat(i) if callable(mat) else mat, turn=(0, 45 * i, 0), about=(0, 0, 0), **more))
+        r, half = side(i, far)
+        out.append(part.box((near + CUT * (i % 2), low + sink * (i % 2), -half), (r, high - sink * (i % 2), half), mat(i) if callable(mat) else mat, turn=(0, 45 * i, 0), about=(0, 0, 0),
+                            **more))
     return out
 
 
-def spot(i, r, y, side=0.0):
-    """A point on side i of the ring, 'r' from the middle, 'side' along it."""
-    return turned(0, 45 * i, 0) @ np.array([r, y, side])
+def slab(part, r, low, high, mat, **more):
+    """An eight-sided plate."""
+    for i in range(4):
+        a, half = side(i, r)
+        part.box((-a, low, -half), (a, high, half), mat, turn=(0, 45 * i, 0), about=(0, 0, 0), only=('east', 'west', 'up'), **more)
+
+
+def spot(i, r, y, along=0.0):
+    """A point on side i of the ring, 'r' from the middle (of the front: see side), 'along' it."""
+    return turned(0, 45 * i, 0) @ np.array([r + CUT * (i % 2), y, along])
 
 
 def sign(rows, colour=(255, 255, 255, 255), x=0, y=0, clear=True, halo=None):
@@ -200,9 +256,18 @@ def octa(part, at, r, lo, hi, axis, mat, **more):
 
 # ---- the basin
 
-RIM = (5.65, 11.25, 7.25, 9.6)                                            # the sloping plates: from (far from the middle, high) to (far, high)
-GROOVE = 5.25                                                              # the line cut into the lip
-INNER, WALL = 4.95, 6.15                                                   # from the middle to the lining and to the outside of the staves
+RIM = (5.95, 13.65, 7.75, 11.65)                                           # the sloping plates: from (far from the middle, high) to (far, high)
+GROOVE = 5.5                                                               # the line cut into the lip
+INNER, WALL = 5.06, 6.75                                                   # from the middle to the lining and to the outside of the staves
+POST = np.array((-6.9, 0, 6.9))                                            # the crane's foot, on the back right corner
+REACH = math.hypot(HANG[0] - POST[0], HANG[2] - POST[2])                   # from there to over the pulley
+AHEAD = (np.array((HANG[0], 0, HANG[2])) - POST) / REACH                   # and the way there
+SIDEWAYS = np.cross(AHEAD, (0, 1, 0))
+
+
+def crane(s, y):
+    """A point of the crane: 's' from its post toward the pulley, and how high."""
+    return POST + AHEAD * s + np.array((0, y, 0))
 
 
 def basin():
@@ -210,81 +275,115 @@ def basin():
     b = g.part('base')
 
     # two steps of wet stone
-    b.prism('y', (0, 0), 7.75, 0, 1.0, WET, caps=(True, True))
-    b.prism('y', (0, 0), 7.1, .9, 1.9, WET.but(tone=.52), caps=(False, True))
+    slab(b, 7.95, 0, 1.0, WET)
+    slab(b, 7.3, .9, 1.9, WET.but(tone=.52))
 
-    # oak staves, three to a side, no two quite alike
+    # oak staves, no two quite alike
     rng = np.random.default_rng(4)
     for i in range(8):
-        half = WALL * math.tan(math.pi / 8)
-        for k in range(3):
-            w = 2 * half / 3
+        far, half = side(i, WALL)
+        n = 2 if i % 2 else 5
+        for k in range(n):
+            w = 2 * half / n
             z = -half + k * w
-            out = WALL + rng.uniform(-.1, .1)
-            b.box((INNER + .15, 1.8, z), (out, 10.2, z + w), OAK.but(seed=3 + k + 3 * i, tone=.47 + rng.uniform(-.07, .07)), turn=(0, 45 * i, 0), about=(0, 0, 0),
-                  skip=('west', 'down', 'up')).draw('east', stave)
+            out = far + rng.uniform(-.1, .1)
+            b.box((INNER + CUT * (i % 2) + .15, 1.8, z), (out, 12.2, z + w), OAK.but(seed=3 + k + 5 * i, tone=.47 + rng.uniform(-.07, .07)), turn=(0, 45 * i, 0), about=(0, 0, 0),
+                  only=('east',)).draw('east', stave)
     # copper inside, and the floor
-    for w in eight(b, INNER, INNER + .25, 1.6, 10.6, LINING, only=('west',)):
-        w.draw('west', patina(.42, low=8.6)).draw('west', waterline)
-    b.prism('y', (0, 0), INNER + .2, 1.2, 2.0, LINING.but(tone=.25), caps=(False, True))
+    for w in eight(b, INNER, INNER + .25, 2.2, 13.0, LINING, only=('west',)):
+        w.draw('west', patina(.42, low=10.8)).draw('west', waterline)
+    b.box((-INNER - .2, 1.9, -INNER - .2), (INNER + .2, 2.8, INNER + .2), LINING.but(tone=.25), only=('up',))
 
     # iron hoops
-    for low, high, r in ((3.0, 4.15, WALL + .22), (7.5, 8.65, WALL + .24)):
-        for w in eight(b, WALL - .3, r, low, high, BLACK.but(tone=.5), skip=('west',)):
-            w.draw('east', rivets((.12, .34), (.88, .34)))
+    for low, high, r in ((3.3, 4.5, WALL + .24), (9.3, 10.5, WALL + .26)):
+        for i, w in enumerate(eight(b, WALL - .3, r, low, high, BLACK.but(tone=.5), skip=('west',))):
+            w.draw('east', rivets(*[(u, .34) for u in ((.18, .82) if i % 2 else (.07, .36, .64, .93))]))
     # the rim: a flat lip with a groove, then copper plates that slope to the outside and carry the sigils
-    for w in eight(b, INNER - .2, 5.75, 10.3, 11.3, COPPER, skip=('down',)):
+    for w in eight(b, CLEAR - .06, 6.05, 12.75, 13.7, COPPER, skip=('down',)):
         w.draw('up', patina(.3, 7)).draw('up', groove).draw('west', patina(.4, 9))
     for i in range(8):
         mid, M, long, half = rim_plate(i, -.3)
         p = b.box(mid - (long, .3, half), mid + (long, .3, half), COPPER.but(tone=.56), turn=angles(M), about=mid, skip=('down', 'west'))
-        p.draw('up', patina(.24, 21, rim=True))
-        if i % 4:
-            p.draw('up', on_plate(engraved, SIGILS[i], fill='12231F', lip=.1))
+        p.draw('up', patina(.22, 21, rim=True)).draw('up', on_plate(engraved, plate_signs(i), fill='12231F', lip=.1))
         # a strap over the seam to the next plate
-        k = 1 / math.cos(math.pi / 8)
-        p0, p1 = np.array([(RIM[0] - .1) * k, RIM[1], 0]), np.array([RIM[2] * k, RIM[3], 0])
-        S = turned(0, 45 * i + 22.5, 0) @ turned(0, 0, math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])))
-        at, l = turned(0, 45 * i + 22.5, 0) @ ((p0 + p1) / 2), np.linalg.norm(p1 - p0)
+        p0, p1 = corner(i, RIM[0] - .1, RIM[1]), corner(i, RIM[2], RIM[3])
+        flat = math.hypot(p1[0] - p0[0], p1[2] - p0[2])
+        S = turned(0, 45 * i + 22.5, 0) @ turned(0, 0, math.degrees(math.atan2(p1[1] - p0[1], flat)))
+        at, l = (p0 + p1) / 2, np.linalg.norm(p1 - p0)
         b.box(at - (l / 2, .35, .36), at + (l / 2, .14, .36), BLACK.but(tone=.4, edge=.2, along='x'), turn=angles(S), about=at, skip=('down',)).draw('up', rivets((.5, .8)))
-    for w in eight(b, WALL - .2, 7.0, 9.1, 9.6, COPPER.but(tone=.4), skip=('west',)):
+    for w in eight(b, WALL - .2, 7.4, 11.1, 11.65, COPPER.but(tone=.4), skip=('west',)):
         w.draw('east', patina(.55, 5))
 
-    # the arch over it, wrought iron
-    for s in (1, -1):
-        b.box((s * 6.95, 1.0, -.75), (s * 8.0, 19.0, .75), BLACK, skip=('down',)).draw(('north', 'south', 'east', 'west'), hammered)
-        b.box((s * 6.6, .95, -1.35), (s * 8.25, 2.6, 1.35), BLACK.but(tone=.5))
-        b.box((s * 6.5, 9.2, -1.15), (s * 8.2, 11.9, 1.15), BLACK.but(tone=.52)).draw(('north', 'south'), rivets((.5, .2), (.5, .75)))
-        b.box((s * 6.8, 18.2, -.95), (s * 8.15, 19.2, .95), BRASS)
-        arch = [(s * 7.45, 19.0, 0), (s * 7.05, 20.9, 0), (s * 5.6, 22.5, 0), (s * 3.3, 23.4, 0), (s * .0, 23.65, 0)]
-        path(b, arch, .95, 1.3, BLACK)
-        # a scroll under each shoulder
-        curl = [(s * 6.7, 21.4, 0), (s * 6.3, 20.2, 0), (s * 5.85, 19.3, 0), (s * 5.0, 18.9, 0), (s * 4.15, 19.3, 0), (s * 4.0, 20.25, 0), (s * 4.6, 20.8, 0), (s * 5.15, 20.3, 0)]
-        path(b, curl, .62, .66, BLACK.but(tone=.6), over=.1)
-    b.box((-.95, 22.9, -.95), (.95, 24.2, .95), BRASS)
-    b.box((-.5, 24.1, -.5), (.5, 24.7, .5), BRASS.but(tone=.6))
-    for z in (-1.15, .9):                                  # a green stone in the keystone, front and back
-        b.box((-.34, 23.2, z), (.34, 23.9, z + .25), IRIS, skip=('up', 'down'))
-    # the pulley between two cheeks
-    for z in (-.75, .5):
-        b.box((-.55, 21.5, z), (.55, 23.0, z + .25), BRASS.but(along='y'))
-    octa(b, (0, 22.1), 1.15, -.42, -.16, 'z', BLACK.but(tone=.55))
-    octa(b, (0, 22.1), 1.15, .16, .42, 'z', BLACK.but(tone=.55))
-    octa(b, (0, 22.1), .8, -.2, .2, 'z', BLACK.but(tone=.35), caps=(False, False))
-    # inside the arch the chain runs to the right post, out of a brass eye and down to the winch
-    b.box((-6.95, 17.5, -.5), (-5.75, 18.15, .5), BRASS.but(tone=.5))
-    links(b, (-6.2, 17.7, 0), (-6.2, 14.4, 0), pitch=1.65)
-
+    the_crane(b)
     medallion(b)
     tap(b)
+    for s in (1, -1):
+        handle(b, s)
     return basin_moving(g)
+
+
+def the_crane(b):
+    """A round iron post on the back right corner; from it a neck swings over to the middle and carries the pulley."""
+    x, z = POST[0], POST[2]
+    b.box((x - 1.05, 0, z - 1.05), (x + 1.05, 1.5, z + 1.05), WET.but(tone=.56), skip=('down',))
+    b.box((x - .95, 1.4, z - .95), (x + .95, 2.5, z + .95), BLACK.but(tone=.5))
+    for p in b.prism('y', (x, z), .68, 2.4, 19.0, BLACK.but(along='y'), caps=(False, False)):
+        p.draw(('east', 'west'), hammered)
+    for y in (3.25, 9.25):                                 # held to the hoops
+        b.box((WALL + CUT - .1, y, -.95), (WALL + CUT + 2.95, y + 1.3, .95), BLACK.but(tone=.54), turn=(0, 225, 0), about=(0, 0, 0)).draw(('north', 'south'), rivets((.5, .2), (.5, .75)))
+    b.prism('y', (x, z), .95, 13.4, 14.0, BRASS.but(tone=.5), caps=(True, True))
+    b.prism('y', (x, z), 1.15, 18.8, 19.95, BRASS, caps=(True, True))
+
+    neck = [(0, 19.9), (.1, 22.3), (.6, 24.5), (1.6, 26.5), (3.1, 28.25), (5.0, 29.55), (7.0, 30.3), (REACH, 30.55)]
+    for p in tube(b, [crane(*p) for p in neck], (1.35, .95), (1.75, 1.15), BLACK.but(tone=.46), across=SIDEWAYS):
+        p.draw(('north', 'south', 'east', 'west'), hammered)
+    for k, t in ((1, .5), (4, .5)):                        # brass bands round it
+        p, q = crane(*neck[k]), crane(*neck[k + 1])
+        y = (q - p) / np.linalg.norm(q - p)
+        at, h = p + (q - p) * t, np.array((.95 - .05 * k, .36, 1.14 - .06 * k))
+        b.box(at - h, at + h, BRASS.but(tone=.52), turn=angles(np.stack([SIDEWAYS, y, np.cross(SIDEWAYS, y)], 1)), about=at)
+    tip = [(REACH + .7, 30.6), (10.5, 30.75), (11.5, 30.35), (11.95, 29.5), (11.55, 28.75), (10.8, 28.75), (10.45, 29.35)]
+    tube(b, [crane(*p) for p in tip], (.8, .5), (.85, .5), BLACK.but(tone=.52), across=SIDEWAYS)
+    # a great scroll in the bend
+    turn = [math.radians(172 - 45 * k) for k in range(10)]
+    wide = [2.95, 2.55, 2.3, 2.0, 1.75, 1.5, 1.3, 1.1, .9, .75]
+    tube(b, [crane(3.5 + .87 * r * math.cos(t), 25.5 + .87 * r * math.sin(t)) for r, t in zip(wide, turn)], (.66, .5), (.72, .5), BLACK.but(tone=.6), across=SIDEWAYS)
+
+    # over the pulley: a brass block with a green stone, in front and behind
+    X, Y, Z = HANG
+    b.box((X - .95, Y + 1.25, Z - .95), (X + .95, Y + 2.7, Z + .95), BRASS)
+    b.box((X - .55, Y + 2.6, Z - .55), (X + .55, Y + 3.2, Z + .55), BRASS.but(tone=.6))
+    for z in (-1.15, .9):
+        b.box((X - .36, Y + 1.6, Z + z), (X + .36, Y + 2.35, Z + z + .25), IRIS, skip=('up', 'down'))
+    for z in (-.75, .5):
+        b.box((X - .55, Y - .1, Z + z), (X + .55, Y + 1.35, Z + z + .25), BRASS.but(along='y'))
+    octa(b, (X, Y + .5), 1.15, Z - .42, Z - .16, 'z', BLACK.but(tone=.55))
+    octa(b, (X, Y + .5), 1.15, Z + .16, Z + .42, 'z', BLACK.but(tone=.55))
+    b.box((X - .8, Y - .3, Z - .2), (X + .8, Y + 1.3, Z + .2), BLACK.but(tone=.3))
+    # the chain comes out of the post through a brass eye and goes down to the winch
+    b.box((-6.3, 20.1, POST[2] - .5), (-4.9, 20.75, POST[2] + .5), BRASS.but(tone=.5))
+    links(b, (-5.4, 20.3, POST[2]), (-5.4, 17.1, POST[2]), pitch=1.6)
+
+
+def corner(i, r, y):
+    """Where side i of the ring meets the next."""
+    far, half = side(i, r)
+    return turned(0, 45 * i, 0) @ np.array([far, y, -half])
 
 
 def rim_plate(i, over=0.0):
     """(middle, turn, half its length down the slope, half its width) of the copper plate on side i."""
     M = turned(0, 45 * i, 0) @ turned(0, 0, math.degrees(math.atan2(RIM[3] - RIM[1], RIM[2] - RIM[0])))
-    long = math.hypot(RIM[2] - RIM[0], RIM[3] - RIM[1])
-    return spot(i, (RIM[0] + RIM[2]) / 2, (RIM[1] + RIM[3]) / 2) + M @ np.array([0, over, 0]), M, long / 2, 6.45 * math.tan(math.pi / 8)
+    long, r = math.hypot(RIM[2] - RIM[0], RIM[3] - RIM[1]), (RIM[0] + RIM[2]) / 2
+    return spot(i, r, (RIM[1] + RIM[3]) / 2) + M @ np.array([0, over, 0]), M, long / 2, side(i, r)[1]
+
+
+def plate_signs(i):
+    """What a plate carries: a rune on a cut corner, on a long side its sigil between two small marks."""
+    if i % 2:
+        return RUNES[CORNER[i]]
+    mark = ['   #   ', '  ###  ', ' ## ## ', '  ###  ', '   #   ']
+    return [m + row + m for m, row in zip(mark, SIGILS[i])]
 
 
 def on_plate(how, rows, **more):
@@ -300,18 +399,18 @@ def stave(c):
     """A dark seam, and the wood wet at the foot and under the rim."""
     c.px[:, 0, :3] = (c.px[:, 0, :3] * .55).astype(np.uint8)
     y = c.world[..., 1]
-    wet = np.clip((4.2 - y) / 3 + (clouds(c.world * np.array([1, .3, 1]), .8, 31) - .5) * .9, 0, 1) * .45
+    wet = np.clip((4.6 - y) / 3 + (clouds(c.world * np.array([1, .3, 1]), .8, 31) - .5) * .9, 0, 1) * .45
     c.px[..., :3] = (c.px[..., :3] * (1 - wet[..., None]) + np.array([14, 22, 24]) * wet[..., None]).astype(np.uint8)
-    salt = (clouds(c.world * np.array([1, .22, 1]), .55, 77) > .8) & (y > 4.3) & (y < 9)
+    salt = (clouds(c.world * np.array([1, .22, 1]), .55, 77) > .8) & (y > 4.6) & (y < 11)
     c.px[salt, :3] = (c.px[salt, :3] * .7 + np.array([150, 160, 150]) * .3).astype(np.uint8)
 
 
 def waterline(c):
     """Lime where the water stood, darkness under it."""
     y = c.world[..., 1]
-    ring = (np.abs(y - 9.75 - (clouds(c.world, .8, 3) - .5) * .5) < .19) | ((np.abs(y - 8.2) < .17) & (speckle(c.world, .4, 8) > .5))
+    ring = (np.abs(y - 12.55 - (clouds(c.world, .8, 3) - .5) * .5) < .19) | ((np.abs(y - 9.9) < .17) & (speckle(c.world, .4, 8) > .5)) | ((np.abs(y - 7.2) < .17) & (speckle(c.world, .4, 9) > .7))
     c.px[ring, :3] = (c.px[ring, :3] * .35 + np.array([196, 205, 190]) * .65).astype(np.uint8)
-    k = np.clip((9.3 - y) / 9, 0, .75)[..., None]
+    k = np.clip((11.8 - y) / 11, 0, .75)[..., None]
     c.px[..., :3] = (c.px[..., :3] * (1 - k) + np.array([7, 16, 20]) * k).astype(np.uint8)
 
 
@@ -344,23 +443,24 @@ def links(part, a, b, pitch=1.9):
 
 def medallion(b):
     """The eye on the front."""
-    r = WALL + .2
-    octa(b, (0, 5.85), 2.25, -r - .25, -WALL + .4, 'z', BRASS.but(tone=.46), caps=(True, False))
-    octa(b, (0, 5.85), 1.85, -r - .4, -r, 'z', BRASS.but(tone=.3), caps=(True, False))
+    r, y = WALL + .2, 6.9
+    octa(b, (0, y), 2.3, -r - .25, -WALL + .4, 'z', BRASS.but(tone=.46), caps=(True, False))
+    octa(b, (0, y), 1.9, -r - .4, -r, 'z', BRASS.but(tone=.3), caps=(True, False))
     lid = BRASS.but(tone=.64)
     for s in (1, -1):
         for t in (1, -1):
-            bar(b, (s * 1.75, 5.85, -r - .5), (s * .5, 5.85 + t * .95, -r - .5), .36, .3, lid, over=.1)
-        bar(b, (-.6, 5.85 + s * .98, -r - .5), (.6, 5.85 + s * .98, -r - .5), .36, .28, lid)
-    octa(b, (0, 5.85), .62, -r - .62, -r - .3, 'z', IRIS, caps=(True, False))
-    b.box((-.17, 5.4, -r - .72), (.17, 6.3, -r - .5), DARK)
+            bar(b, (s * 1.75, y, -r - .5), (s * .5, y + t * .95, -r - .5), .36, .3, lid, over=.1)
+        bar(b, (-.6, y + s * .98, -r - .5), (.6, y + s * .98, -r - .5), .36, .28, lid)
+    octa(b, (0, y), .62, -r - .62, -r - .3, 'z', IRIS, caps=(True, False))
+    b.box((-.17, y - .45, -r - .72), (.17, y + .45, -r - .5), DARK)
 
 
 def tap(b):
-    """A brass tap low on the front left."""
+    """A brass tap low on the front left corner."""
     def box(frm, to, mat=BRASS, **more):
-        b.box(frm, to, mat, turn=(0, 45, 0), about=(0, 0, 0), **more)
-    box((6.2, 4.7, -.6), (6.6, 5.9, .6), BRASS.but(tone=.4))
+        b.box([v + o for v, o in zip(frm, move)], [v + o for v, o in zip(to, move)], mat, turn=(0, 45, 0), about=(0, 0, 0), **more)
+    move = (WALL + CUT - 6.15, .9, 0)
+    box((6.0, 4.7, -.6), (6.6, 5.9, .6), BRASS.but(tone=.4))
     box((6.5, 5.0, -.28), (7.9, 5.6, .28), BRASS.but(along='x', tone=.46))
     box((7.0, 4.85, -.42), (7.6, 5.85, .42), BRASS.but(tone=.54))
     box((7.16, 5.8, -.15), (7.44, 6.45, .15))
@@ -369,47 +469,61 @@ def tap(b):
     box((7.68, 4.05, -.34), (8.38, 4.35, .34), BRASS.but(tone=.62))
 
 
-def basin_moving(g):
-    # the winch on the right post: a drum inside, a crank outside
-    w = g.part('winch', pivot=(-7.5, 13.9, 0))
-    w.prism('x', (13.9, 0), .8, -6.95, -5.2, BLACK.but(tone=.6), caps=(False, False))
-    for x in (-5.35, -6.95):
-        w.prism('x', (13.9, 0), 1.25, x, x + .3, BRASS, sides=8, first=22.5)
-    w.prism('x', (13.9, 0), .5, -8.9, -7.9, BLACK.but(tone=.5))
-    bar(w, (-8.65, 13.5, 0), (-8.65, 11.2, 0), .9, .4, BLACK.but(tone=.52))
-    w.prism('x', (11.5, 0), .42, -10.9, -8.7, OAK.but(along='x', tone=.6))
+def handle(b, s):
+    """An iron ring on a plate, to carry the tub by."""
+    x = s * WALL
+    b.box((x - s * .2, 6.3, -1.0), (x + s * .32, 8.0, 1.0), BLACK.but(tone=.5), skip=('west' if s > 0 else 'east',)).draw(('east', 'west'), rivets((.14, .15), (.86, .15), (.14, .75), (.86, .75)))
+    b.box((x + s * .2, 6.85, -.42), (x + s * .85, 7.6, .42), BLACK.but(tone=.6))
+    ring = [(x + s * .62, 7.1 - 1.15 + 1.15 * math.cos(t), 1.25 * math.sin(t)) for t in (math.radians(a) for a in (26, 78, 129, 180, 231, 282, 334))]
+    tube(b, ring, .34, .34, BLACK.but(tone=.64))
 
-    c = g.part('cradle', pivot=HANG)
+
+def basin_moving(g):
+    # the winch on the post: a drum inside, a crank outside
+    x, z, y = POST[0], POST[2], 16.4
+    w = g.part('winch', pivot=(x, y, z))
+    w.prism('x', (y, z), .8, x + .65, x + 2.5, BLACK.but(tone=.6), caps=(False, False))
+    for at in (x + .6, x + 2.25):
+        w.prism('x', (y, z), 1.25, at, at + .3, BRASS, sides=8, first=22.5)
+    w.prism('x', (y, z), .5, x - 1.35, x - .5, BLACK.but(tone=.5))
+    bar(w, (x - 1.1, y - .4, z), (x - 1.1, y - 2.7, z), .9, .4, BLACK.but(tone=.52))
+    w.prism('x', (y - 2.4, z), .42, x - 3.3, x - 1.15, OAK.but(along='x', tone=.6))
+
+    c = g.part('cradle', pivot=GRIP)
     M = BLACK.but(tone=.56)
-    # a ring, a hinge and two curved arms that close under the guard
+    at = lambda x, y, z: np.array(GRIP) + (x, y, z)
+    X, Y, Z = RING
+    # a ring, a hinge behind the blade's end, and two curved arms that come round it and close from both sides
     for s in (1, -1):
-        bar(c, (s * .42, 20.55, 0), (s * .42, 21.5, 0), .26, .4, M)
-        path(c, [(s * .1, 20.35, 0), (s * 1.75, 20.05, 0), (s * 2.55, 19.3, 0), (s * 2.3, 18.55, 0), (s * 1.3, 18.2, 0)], .62, .8, M, over=.1)
-        c.box((s * .55, 17.85, -.75), (s * 1.5, 18.55, .75), BRASS.but(tone=.52))
-        c.box((s * .5, 18.5, -.55), (s * .95, 18.95, .55), BRASS.but(tone=.62))
-        c.box((s * 2.3, 18.8, -.55), (s * 2.75, 19.5, .55), M.but(tone=.64))
-    c.box((-.7, 21.3, -.2), (.7, 21.6, .2), M)
-    octa(c, (0, 20.35), .58, -.62, .62, 'z', BRASS.but(tone=.6))
+        bar(c, at(s * .42, 1.5, Z), at(s * .42, Y - .1, Z), .26, .4, M)
+        tube(c, [at(s * .1, 1.3, Z), at(s * 1.5, 1.25, Z - .25), at(s * 2.45, .55, Z - .9), at(s * 2.5, -.5, Z - 1.6), at(s * 1.7, -1.15, 0)], .66, .8, M, across=(0, 0, 1))
+        c.box(at(s * .74, -1.85, -.75), at(s * 1.75, -.75, .75), BRASS.but(tone=.52))
+        c.box(at(s * .7, -.85, -.55), at(s * 1.2, -.3, .55), BRASS.but(tone=.62))
+        c.box(at(s * 2.3, -.45, Z - 1.75), at(s * 2.85, .4, Z - .75), M.but(tone=.64))
+    c.box(at(-.7, Y - .3, Z - .2), at(.7, Y, Z + .2), M)
+    octa(c, (GRIP[0], GRIP[1] + 1.3), .6, GRIP[2] + Z - .62, GRIP[2] + Z + .62, 'z', BRASS.but(tone=.6))
 
     h = g.part('chain', pivot=HANG, item=False)
-    links(h, HANG, (0, HANG[1] - LOWER, 0))
+    links(h, HANG, (HANG[0], HANG[1] - CHAIN, HANG[2]), pitch=1.8)
 
     # marks that shine: on the plates, on the inside over the water, and the line along the lip
-    s = g.part('sigils', pivot=(0, 11, 0), item=False)
+    s = g.part('sigils', pivot=(0, 13, 0), item=False)
     for i in range(8):
-        if i % 4:
-            mid, M2, long, half = rim_plate(i, .06)
-            s.box(mid - (long, .01, half), mid + (long, .01, half), MARK, turn=angles(M2), about=mid, only=('up',)).draw('up', on_plate(sign, SIGILS[i], halo=HALO))
-        h = 11.35 + .03 * (i % 2)
-        half = GROOVE * math.tan(math.pi / 8)
-        s.box((GROOVE - 1 / D / 2, h, -half), (GROOVE + 1 / D / 2, h + .01, half), MARK.but(ramp=['E1E1E1']), turn=(0, 45 * i, 0), about=(0, 0, 0), only=('up',))
-        inside = s.box((INNER - .26, 9.72, -1.9), (INNER - .25, 11.25, 1.9), MARK, turn=(0, 45 * i, 0), about=(0, 0, 0), only=('west',))
-        inside.draw('west', band(i, 2))
+        mid, M2, long, half = rim_plate(i, .06)
+        s.box(mid - (long, .01, half), mid + (long, .01, half), MARK, turn=angles(M2), about=mid, only=('up',)).draw('up', on_plate(sign, plate_signs(i), halo=HALO))
+        h = 13.75 + .03 * (i % 2)
+        far, half = side(i, GROOVE)
+        s.box((far - 1 / D / 2, h, -half), (far + 1 / D / 2, h + .01, half), MARK.but(ramp=['E1E1E1']), turn=(0, 45 * i, 0), about=(0, 0, 0), only=('up',))
+        n = 1 if i % 2 else 3
+        far, half = side(i, INNER - .05)[0], n * 1.1
+        inside = s.box((far - .01, 10.75, -half), (far, 12.42, half), MARK, turn=(0, 45 * i, 0), about=(0, 0, 0), only=('west',))
+        inside.draw('west', band(i, n))
     for x in s.boxes:
         x.ghost = True
 
-    p = g.part('water', pivot=(0, WATER, 0))
-    top = p.disc('y', (0, 0), INNER + .05, WATER, 'up', POOL, sides=8)
+    p = g.part('water', pivot=(0, FULL, 0))
+    r = CLEAR + .03
+    top = p.box((-r, FULL - .01, -r), (r, FULL, r), POOL, only=('up',))
     top.ghost = True
     top.draw('up', ripples)
     return g
@@ -422,7 +536,8 @@ def band(first, count):
         for k in range(count):
             rows = RUNES[(first * 3 + k * 5) % 8]
             sign(rows, (235, 235, 235, 255), round((k + .5) * c.w / count - 2.5), 0, clear=False)(c)
-        c.dot(c.w // 2, 2, (190, 190, 190))
+            if k:
+                c.dot(round(k * c.w / count - .5), 2, (190, 190, 190))
     return fn
 
 
@@ -435,28 +550,32 @@ def ripples(c):
     g = 142 + 44 * k + 46 * (n - .5)
     shine = (k > .88) & (n > .52)
     g = np.where(shine, 250, g)
-    inside = c.px[..., 3] > 0
+    inside = np.abs(x) + np.abs(z) < (INNER + CUT) * math.sqrt(2)          # the tub's corners are cut
     c.px[..., :3] = np.clip(np.round(g / 14) * 14, 0, 255)[..., None].astype(np.uint8)
     c.px[..., 3] = np.where(inside, np.where(shine, 215, 168), 0)
 
 
 # ---- the altar
 
-TOP = 12.0                                                                 # the flat top
-EDGE = -.45                                                                # where it bends down to the front
-DESK = 9.0                                                                 # the slope's length
+WOODEN = TOP - .14                                                         # the table's own top, just under that of the cloth
+FRONT = -7.4                                                               # its front edge: the row of lights lies at z -6.5
+TILT = 81.0                                                                # the front panel: how steep,
+PANEL = (11.6, -6.45)                                                      # where its upper edge is (y, z),
+DESK = 8.85                                                                # and its length down the slope
 STONE_R = 1.17                                                             # half a rune stone
+CLAWS = (9.6, 5.5, 10.4)                                                   # the crystals' claws: x, z, and where they stand
+FLOATS = 3.35                                                              # the middle of a crystal over that
 
 
 def desk(x, s, out=0.0):
-    """A point of the sloping desk: x, 's' down the slope from the bend, 'out' over its surface."""
+    """A point of the front panel: x, 's' down the slope from its upper edge, 'out' over its surface."""
     a = math.radians(TILT)
-    return np.array([x, TOP - s * math.sin(a) + out * math.cos(a), EDGE - s * math.cos(a) - out * math.sin(a)])
+    return np.array([x, PANEL[0] - s * math.sin(a) + out * math.cos(a), PANEL[1] - s * math.cos(a) - out * math.sin(a)])
 
 
 def rune_places():
     """(x, s) of the eight stones: an arc open to the top, all the same way apart."""
-    rx, ry, s0 = 6.45, 6.75, .4
+    rx, ry, s0 = 6.3, 6.6, .42
     t = np.linspace(0, math.pi, 4001)
     p = np.stack([rx * np.cos(t), s0 + ry * np.sin(t)], 1)
     run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
@@ -477,30 +596,28 @@ def altar():
     g = Station('spirit_altar', D)
     b = g.part('base')
 
-    # foot
-    b.box((-7.9, 0, -6.4), (7.9, 1.1, 7.8), DEEP, skip=())
-    b.box((-7.3, 1.0, -5.7), (7.3, 2.0, 7.3), DEEP.but(tone=.56), skip=('down',))
-    # two piers, the wall behind and the niche between them
+    # foot, body, a pillar at each corner, mouldings
+    b.box((-7.9, 0, -8.0), (7.9, 1.3, 7.8), DEEP, skip=())
+    b.box((-7.5, 1.2, -7.7), (7.5, 2.7, 7.4), DEEP.but(tone=.56), skip=('down',))
+    b.box((-6.4, 2.6, -6.2), (6.4, 11.6, 6.3), DEEP.but(tone=.4), skip=('down', 'up', 'north')).draw('south', seal).draw(('east', 'west'), panel)
     for s in (1, -1):
-        b.box((s * 3.1, 1.9, -3.6), (s * 6.9, 8.4, 6.8), DEEP, skip=('down', 'up')).draw(('east', 'west'), panel).draw('north', panel)
-        b.box((s * 2.9, 8.2, -3.9), (s * 7.2, 9.0, 7.1), DEEP.but(tone=.6))
-        b.box((s * 3.2, 8.9, -2.6), (s * 7.0, 10.5, 6.9), DEEP, skip=('up', 'down'))
-        # a slim column with a brass cap and foot before each pier
-        b.prism('y', (s * 6.3, -4.5), .62, 1.9, 7.3, SLATE.but(tone=.5, along='y'), caps=(False, False))
-        b.box((s * 5.45, 1.9, -5.35), (s * 7.15, 2.7, -3.65), BRASS.but(tone=.5))
-        b.box((s * 5.45, 6.6, -5.35), (s * 7.15, 7.35, -3.6), BRASS.but(tone=.5))
-    b.box((-3.2, 1.9, 2.4), (3.2, 10.4, 6.6), DEEP.but(tone=.34), skip=('up', 'down', 'east', 'west')).draw('south', seal)
-    b.box((-3.2, 7.2, -2.4), (3.2, 10.4, 2.5), DEEP.but(tone=.4), skip=('up',))
-    books(b)
+        for z0, z1 in ((-6.2, -4.3), (4.1, 6.9)):
+            b.box((s * (4.0 if z0 > 0 else 6.0), 2.6, z0), (s * 7.05, 10.7, z1), DEEP, skip=('down', 'up')).draw(('east', 'west', 'south'), panel)
+        b.box((s * 6.0, 2.6, -6.15), (s * 7.3, 3.6, 7.15), DEEP.but(tone=.58), skip=('down',))
+        b.box((s * 3.8, 2.6, 4.0), (s * 7.28, 3.58, 7.13), DEEP.but(tone=.58), skip=('down',))
+        b.box((s * 6.0, 10.6, -6.15), (s * 7.5, 11.7, 7.3), DEEP.but(tone=.6), skip=('up',))
+    b.box((-7.45, 10.62, 5.9), (7.45, 11.68, 7.25), DEEP.but(tone=.6), skip=('up',))
 
-    # the top: walnut with a brass band
-    b.box((-8, 10.4, EDGE), (8, TOP, 7.9), WALNUT, skip=('north',)).draw('up', table)
-    b.box((-8.12, 10.85, EDGE - .3), (8.12, 11.3, 8.02), BRASS, skip=('north', 'up', 'down'))
-    # the desk: slate in a walnut frame
-    on_desk(b, -8, 8, -.3, DESK, -1.35, 0, WALNUT, skip=('south',))
-    on_desk(b, -7.78, 7.78, -.1, DESK - .35, -.5, .12, SLATE, skip=('down', 'south')).draw('up', chart)
-    on_desk(b, -8.12, 8.12, -.3, DESK + .12, -.95, -.5, BRASS, skip=('south', 'up', 'down'))
-    on_desk(b, -7.0, 7.0, DESK - .5, DESK - .05, -.1, .55, BRASS.but(along='x', tone=.55))
+    # the top: walnut with a brass band, a strip of slate along its front for the row of lights and the hilt
+    b.box((-8, 11.55, FRONT), (8, WOODEN, 7.9), WALNUT).draw('up', table)
+    b.box((-8.12, 12.0, FRONT - .12), (8.12, 12.45, 8.02), BRASS, skip=('up', 'down'))
+    b.box((-7.67, 12.5, FRONT + .15), (7.67, TOP - .06, -3.3), SLATE.but(tone=.34), only=('up', 'north', 'east', 'west')).draw('up', strip)
+    # the front: slate in a walnut frame
+    on_desk(b, -7.8, 7.8, -.1, DESK, -1.3, 0, WALNUT, skip=('south',))
+    on_desk(b, -7.55, 7.55, .0, DESK - .2, -.5, .12, SLATE, skip=('down', 'south')).draw('up', chart)
+    for s in (1, -1):                                      # a thin brass bead on both sides
+        on_desk(b, s * 7.62, s * 7.95, -.05, DESK - .02, -.8, .3, BRASS.but(along='z', tone=.5), skip=('down',))
+    on_desk(b, -7.9, 7.9, DESK - .42, DESK + .06, -.9, .62, BRASS.but(along='x', tone=.55))
     for i, (x, s) in enumerate(rune_places()):
         for (r, k, low, high, mat) in ((STONE_R + .17, .74, .05, .3, BRASS.but(tone=.46)), (STONE_R, 5 / 7, .1, .44, GEM.but(seed=i))):
             one = on_desk(b, x - r, x + r, s - r * k, s + r * k, low, high, mat, skip=('down',))
@@ -509,11 +626,23 @@ def altar():
 
     runner(b)
     for s in (1, -1):
-        stand(b, s * 6.4, 6.2)
-    candle(b, 3.0, 6.3, 3.4, 1)
-    candle(b, 1.35, 6.9, 2.0, 2)
-    candle(b, -3.0, 6.5, 2.5, 3)
+        sconce(b, s)
+    candle(b, 6.6, 6.8, 2.5, 1)                            # the flames of the high ones stand between two of the floating runes, as the smith sees them
+    candle(b, 4.8, 7.0, 1.5, 2)
+    books(b)
+    candle(b, -6.5, 6.8, .75, 3, WOODEN + 1.84)
+    candle(b, -3.1, 7.0, 1.9, 4)
     return altar_moving(g)
+
+
+def strip(c):
+    """Slate along the front: a thin line of brass round it, and a short mark every two units at its back."""
+    line, pale = rgb('8A6A2C'), rgb('3A4054')
+    c.px[0] = c.px[c.h - 3] = line                         # (the cloth hides its last two rows)
+    c.px[:, 0] = c.px[:, c.w - 1] = line
+    for k in range(-3, 4):
+        x = c.w // 2 + k * 6
+        c.px[c.h - 5 if k % 2 else c.h - 6:c.h - 4, x] = pale
 
 
 def flip(rows):
@@ -536,8 +665,8 @@ def panel(c):
 
 def table(c):
     """Planks."""
-    for z in (1.2, 3.5, 5.8):
-        y = int((z - EDGE) * D)
+    for z in (-4.5, -1.5, 1.5, 4.6, 6.3):
+        y = int((z - FRONT) * D)
         if 0 <= y < c.h:
             c.px[y, :, :3] = (c.px[y, :, :3] * .6).astype(np.uint8)
 
@@ -560,6 +689,11 @@ def chart(c):
     for k in range(9):
         t = math.pi * k / 8
         lay((np.abs(np.hypot(x, s - .35) * np.sin(a - t)) < px * .5) & (r > .7) & (r < .97) & (np.cos(a - t) > 0), pale)
+    # in the lower corners a star and a quarter ring
+    for side_ in (1, -1):
+        u, v = side_ * x - 6.1, s - 7.15
+        lay((np.abs(np.hypot(7.55 - side_ * x, 8.6 - s) - 2.75) < px * .55), pale)
+        lay(((np.abs(u) < px * .55) & (np.abs(v) < .72)) | ((np.abs(v) < px * .55) & (np.abs(u) < .72)) | (np.abs(u) + np.abs(v) < .4), brass)
     # the eye: two lids, an iris
     ex, es = x / 2.6, s - 1.95
     lid = 1.2 * np.clip(1 - ex ** 2, 0, 1) ** .8
@@ -581,36 +715,39 @@ def seal(c):
 
 
 def books(b):
-    """What is kept in the niche."""
-    for k, (x0, x1, colour) in enumerate(((-2.9, .2, '5A1F1C'), (-2.5, .5, '1F4A3A'), (-2.7, -.1, '4A3A1C'))):
+    """Two books at the back, a candle stands on them."""
+    for k, (x0, x1, z, colour) in enumerate(((-7.7, -4.5, 5.8, '5A1F1C'), (-7.4, -4.9, 5.95, '1F4A3A'))):
         m = Mat([mix(colour, '000000', .5), colour, mix(colour, 'FFFFFF', .2)], 'leather', edge=.25, tone=.5)
-        y, z = 2.0 + .98 * k, -3.0 + .25 * k
-        b.box((x0, y, z), (x1, y + .2, z + 3.2), m, skip=('down',))
-        b.box((x0 + .15, y + .15, z + .15), (x1 - .15, y + .8, z + 3.1), PAGES)
-        b.box((x0, y + .75, z), (x1, y + .95, z + 3.2), m)
-    b.box((1.0, 2.9, -2.8), (2.67, 4.4, -.9), BONE, skip=('down',)).draw('north', skull)
-    b.box((1.15, 2.0, -2.7), (2.5, 2.95, -1.3), BONE.but(tone=.46)).draw('north', teeth)
-
-
-def skull(c):
-    c.rows(['     ', ' # # ', ' # # ', '     ', '  #  '], {'#': '1A1410'}, y=max(0, c.h - 5))
-
-
-def teeth(c):
-    for x in range(0, c.w, 2):
-        c.px[c.h - 2:, x, :3] = rgb('2A211A')[:3]
+        y = WOODEN + .93 * k
+        b.box((x0, y, z), (x1, y + .2, z + 1.95), m, skip=('down',))
+        b.box((x0 + .15, y + .15, z + .12), (x1 - .15, y + .75, z + 1.85), PAGES)
+        b.box((x0, y + .7, z), (x1, y + .9, z + 1.95), m)
+        b.box((x0 - .02, y + .02, z + 1.8), (x1 + .02, y + .88, z + 2.02), m)
 
 
 def runner(b):
-    """A velvet cloth along the top that hangs down at both ends, with a gold hem and tassels."""
-    z0, z1 = .35, 4.65
-    hem = lambda c: gold(c)
-    b.box((-8.25, TOP - .05, z0), (8.25, TOP + .16, z1), VELVET, skip=('down',)).draw('up', hem)
+    """A velvet cloth across the top, the weapon's bed: it hangs down at both ends, with a gold hem and tassels."""
+    z0, z1 = -3.5, 3.75
+    b.box((-8.25, TOP - .3, z0), (8.25, TOP, z1), VELVET, skip=('down',)).draw('up', woven).draw('up', gold)
     for s in (1, -1):
-        b.box((s * 8.1, 6.6, z0), (s * 8.3, TOP + .1, z1), VELVET, skip=('up',)).draw(('east', 'west'), hang)
-        for k in range(4):
-            z = z0 + .3 + k * (z1 - z0 - 1.1) / 3
-            b.box((s * 8.1, 5.7 - .1 * (k % 2), z), (s * 8.32, 6.65, z + .5), BRASS.but(along='y', tone=.58), skip=('up',))
+        b.box((s * 8.1, 6.4, z0), (s * 8.3, TOP - .05, z1), VELVET, skip=('up',)).draw(('east', 'west'), hang)
+        for k in range(6):
+            z = z0 + .35 + k * (z1 - z0 - 1.2) / 5
+            b.box((s * 8.1, 5.5 - .1 * (k % 2), z), (s * 8.32, 6.45, z + .5), BRASS.but(along='y', tone=.58), skip=('up',))
+
+
+def woven(c):
+    """Eight rays round a ring, darker thread in the velvet, so that an empty altar waits for something."""
+    x, z = c.local[..., 0], c.local[..., 2] - c.local[c.h // 2, 0, 2]
+    r, a, w = np.hypot(x, z), np.arctan2(z, x), .6 / D
+    on = (np.abs(r - 2.75) < w) | (np.abs(r - 1.15) < w)
+    for k in range(8):
+        t = math.pi * k / 4 + math.pi / 8
+        on |= (np.abs(r * np.sin(a - t)) < w * .8) & (np.cos(a - t) > 0) & (r > 1.5) & (r < 2.4)
+    for s in (1, -1):                                      # and a lozenge on each side
+        on |= np.abs(np.abs(x - s * 5.0) + np.abs(z) - 1.5) < w * 1.2
+        on |= np.abs(x - s * 5.0) + np.abs(z) < .5
+    c.px[on, :3] = np.clip(c.px[on, :3] * .55 + np.array(rgb('A07BC8')[:3]) * .42, 0, 255).astype(np.uint8)
 
 
 def gold(c):
@@ -623,28 +760,30 @@ def hang(c):
     gold_at = rgb('B8923C')
     c.px[:, 1] = c.px[:, c.w - 2] = gold_at
     c.px[c.h - 2, 1:c.w - 1] = gold_at
-    c.rows(LID, {'#': 'B8923C'}, (c.w - 9) // 2, 4)
+    c.rows(LID, {'#': 'B8923C'}, (c.w - 9) // 2, 6)
 
 
-def stand(b, x, z):
-    """A brass claw that a crystal floats over."""
-    b.prism('y', (x, z), 1.15, TOP - .05, TOP + .35, BRASS.but(tone=.45), caps=(False, True))
-    b.prism('y', (x, z), .45, TOP + .3, TOP + .8, BRASS.but(tone=.5, along='y'), caps=(False, True))
+def sconce(b, s):
+    """An arm at the back corner that ends in a claw; a crystal floats over it."""
+    x, z, y = s * CLAWS[0], CLAWS[1], CLAWS[2]
+    b.box((s * 7.0, 7.3, z - .8), (s * 7.4, 10.3, z + .8), BRASS.but(tone=.46, along='y')).draw(('east', 'west'), rivets((.5, .1), (.5, .85)))
+    tube(b, [(s * 7.3, 8.0, z), (s * 8.3, 7.9, z), (s * 9.2, 8.4, z), (x, 9.4, z), (x, y - .2, z)], (.8, .6), (.7, .6), BRASS.but(tone=.52), across=(0, 0, 1))
+    b.prism('y', (x, z), 1.0, y - .3, y + .2, BRASS.but(tone=.5), caps=(True, True))
+    b.prism('y', (x, z), .45, y + .15, y + .7, BRASS.but(tone=.5, along='y'), caps=(False, True))
     for k in range(4):
         d = turned(0, 90 * k + 45, 0) @ np.array([1.0, 0, 0])
-        p = np.array([x, 0, z])
-        bar(b, p + d * .3 + (0, TOP + .55, 0), p + d * 1.05 + (0, TOP + .95, 0), .34, .36, BRASS, over=.08)
-        bar(b, p + d * 1.05 + (0, TOP + .9, 0), p + d * 1.0 + (0, TOP + 1.9, 0), .3, .32, BRASS.but(tone=.62), over=.05)
+        p = np.array([x, y, z])
+        tube(b, [p + d * .4 + (0, .25, 0), p + d * 1.2 + (0, .75, 0), p + d * 1.12 + (0, 1.85, 0)], (.36, .28), (.36, .28), BRASS.but(tone=.58))
 
 
-def candle(b, x, z, high, seed):
+def candle(b, x, z, high, seed, y=None):
     rng = np.random.default_rng(seed)
-    y = TOP
-    b.prism('y', (x, z), .95, y - .05, y + .25, BRASS.but(tone=.5), caps=(False, True))
-    b.prism('y', (x, z), .58, y + .2, y + high, WAX.but(seed=seed), caps=(False, True), cap=WAX.but(tone=.75))
+    y = WOODEN if y is None else y
+    b.prism('y', (x, z), .85, y - .05, y + .22, BRASS.but(tone=.5), caps=(False, True))
+    b.prism('y', (x, z), .56, y + .2, y + high, WAX.but(seed=seed), caps=(False, True), cap=WAX.but(tone=.75))
     for k in range(3):
         a = rng.uniform(0, 360)
-        d = turned(0, a, 0) @ np.array([.58, 0, 0])
+        d = turned(0, a, 0) @ np.array([.56, 0, 0])
         l = rng.uniform(.3, .75) * high
         b.box((x + d[0] - .17, y + high - l, z + d[2] - .17), (x + d[0] + .17, y + high - .02 * k, z + d[2] + .17), WAX.but(tone=.68), turn=(0, a, 0))
     b.box((x - .08, y + high - .1, z - .08), (x + .08, y + high + .3, z + .08), DARK)
@@ -663,46 +802,78 @@ def flame(tip):
 
 
 def altar_moving(g):
-    # two horned props; the weapon lies between their horns, its flat tipped to the smith
-    c = g.part('cradle', pivot=(0, TOP, LIE[2]))
-    a = math.radians(LEAN)
-    back, over = np.array([0, math.sin(a), math.cos(a)]), np.array([0, math.cos(a), -math.sin(a)])
-    for s in (1, -1):
-        x = s * 4.1
-        at = np.array(LIE) + (x, 0, 0) - over * .35
-        c.box((x - .9, TOP + .1, LIE[2] - 1.5), (x + .9, TOP + .55, LIE[2] + 1.5), BRASS.but(tone=.5))
-        c.box((x - .45, TOP + .5, LIE[2] - .55), (x + .45, TOP + 1.9, LIE[2] + .65), BRASS.but(tone=.42, along='y'))
-        pad = VELVET.but(ramp=['2A0A10', '43101A', '621A26', '812836', 'A03E4A', 'BF6068'])
-        c.box(at - (.62, .5, 1.45), at + (.62, .05, 1.45), pad, turn=(-LEAN, 0, 0), about=at)
-        c.box(at - (.78, .8, 1.6), at - (-.78, .42, -1.6), BRASS.but(tone=.55), turn=(-LEAN, 0, 0), about=at)
-        front = [at - back * 1.5 - over * .5, at - back * 2.1 + over * .35, at - back * 1.95 + over * 1.25, at - back * 1.55 + over * 1.75]
-        rear = [at + back * 1.5 - over * .5, at + back * 2.3 + over * .5, at + back * 2.35 + over * 1.7, at + back * 1.9 + over * 2.8, at + back * 1.25 + over * 3.4]
-        for line in (front, rear):
-            for k, (p, q) in enumerate(zip(line, line[1:])):
-                w = .85 - .18 * k
-                bar(c, p + (s * .2 * k ** 1.3, 0, 0), q + (s * .2 * (k + 1) ** 1.3, 0, 0), w, w, HORN.but(tone=.34 + .13 * k), over=.1)
+    horned(g.part('cradle', pivot=(0, TOP, 5.0)))
 
-    glow = 'rune_{}'
     for i, (x, s) in enumerate(rune_places()):
         mid = desk(x, s, .42)
-        p = g.part(glow.format(i), pivot=mid, item=False)
+        p = g.part(f'rune_{i}', pivot=mid, item=False)
         e = on_desk(p, x - STONE_R, x + STONE_R, s - STONE_R, s + STONE_R, .5, .51, MARK, only=('up',))
         e.ghost = True
         e.draw('up', lit_stone(flip(RUNES[i])))
 
     for name, s in (('crystal_left', 1), ('crystal_right', -1)):
-        x, z, y = s * 6.4, 6.2, TOP + 3.35
-        p = g.part(name, pivot=(x, y, z))
-        crystal(p, x, y, z, .92, .8, 2.0)
+        x, z, y = s * CLAWS[0], CLAWS[1], CLAWS[2] + FLOATS
+        crystal(g.part(name, pivot=(x, y, z)), x, y, z, .92, .8, 2.0)
 
-    r = g.part('ring', pivot=(0, 21.5, LIE[2]), item=False)
-    sides, far = 16, 5.8
+    r = g.part('ring', pivot=(0, HALO_Y, 0), item=False)
+    sides, far = 20, 8.6
     half = far * math.tan(math.pi / sides)
-    for i in range(sides):
-        e = r.box((far - .01, 20.33, LIE[2] - half), (far, 22.67, LIE[2] + half), MARK, turn=(0, 360 * i / sides, 0), about=(0, 0, LIE[2]), only=('east', 'west'))
+    for i in range(sides):                                 # a wide crown of signs that opens a little upward
+        e = r.box((far - .01, HALO_Y - 1.17, -half), (far, HALO_Y + 1.17, half), MARK, turn=angles(turned(0, 360 * i / sides, 0) @ turned(0, 0, -14)), about=turned(0, 360 * i / sides, 0) @ np.array([far, HALO_Y, 0]),
+                  only=('east', 'west'))
+        move = e.about - np.array([far, HALO_Y, 0])
+        e.frm, e.to = e.frm + move, e.to + move
         e.ghost = True
         e.draw(('east', 'west'), ring_signs(i))
     return g
+
+
+HALO_Y = 28.6                                                              # the ring of signs
+
+
+def horned(c):
+    """A horned skull that lies behind the weapon and looks up at the smith; its horns go round the weapon's ends."""
+    at, look = np.array((0, TOP, 5.0)), (18, 0, 0)
+    M = turned(*look)
+
+    def box(frm, to, mat, **more):
+        return c.box(np.array(frm) + at, np.array(to) + at, mat, turn=look, about=at, **more)
+    box((-1.3, 1.35, -.55), (1.3, 3.35, 1.3), BONE.but(tone=.56))                                        # the skull,
+    box((-.95, 3.25, -.35), (.95, 3.65, 1.0), BONE.but(tone=.6), skip=('down',))
+    box((-1.42, 2.22, -.86), (1.42, 2.72, -.2), BONE.but(tone=.64))                                         # brows,
+    for s in (1, -1):
+        box((s * .5, 1.38, -.66), (s * 1.14, 2.3, -.5), DARK)                                           # eyes,
+        box((s * .75, 1.0, -.85), (s * 1.42, 1.6, .2), BONE.but(tone=.6))                                # cheeks,
+    box((-.44, 1.3, -.9), (.44, 2.4, .2), BONE.but(tone=.66))                                           # muzzle,
+    box((-.8, .1, -.95), (.8, 1.48, .5), BONE.but(tone=.52)).draw('north', nose)
+    box((-.62, -.05, -1.15), (.62, .75, .3), BONE.but(tone=.58)).draw('north', teeth)
+    box((-.46, 2.65, -.75), (.46, 3.5, -.45), BRASS.but(tone=.56))                                       # a stone on its brow
+    box((-.25, 2.8, -.9), (.25, 3.32, -.7), IRIS, skip=('down',))
+    for s in (1, -1):
+        line = smooth([at + M @ np.array((s * .9, 2.8, .4)), (s * 2.4, 16.25, 6.1), (s * 4.3, 15.75, 6.1), (s * 6.1, 14.7, 5.2), (s * 7.75, 14.1, 3.3), (s * 8.1, 14.25, 1.0), (s * 7.5, 15.75, -1.2)], 11)
+        tube(c, line, (1.6, .4), (1.5, .38), lambda k: HORN.but(tone=.3 + .05 * k))
+        tube(c, [at + M @ np.array((s * 1.12, 2.86, .4)), at + M @ np.array((s * 1.5, 2.95, .5))], 1.85, 1.75, BRASS.but(tone=.5))
+    for x in c.boxes:
+        if x.to[1] - x.frm[1] > 1 and any(m.ramp == HORN.ramp for m in x.mats.values()):
+            x.draw(('north', 'south', 'east', 'west'), grown)
+
+
+def grown(c):
+    """Rings of growth across a horn."""
+    y = np.floor(c.local[..., 1] * D + .5).astype(int)
+    c.px[y % 3 == 0, :3] = (c.px[y % 3 == 0, :3] * .8).astype(np.uint8)
+
+
+def nose(c):
+    """Two slits low on the muzzle."""
+    m, y = c.w // 2, c.h // 3
+    for x in (m - 1, m + (c.w % 2)):
+        c.px[y:y + 2, x, :3] = rgb('1A1410')[:3]
+    c.px[:y - 1, m, :3] = (c.px[:y - 1, m, :3] * .8).astype(np.uint8)
+
+
+def teeth(c):
+    c.px[c.h - 1, ::2, :3] = rgb('2A211A')[:3]
 
 
 def crystal(p, x, y, z, r, half, tip):
@@ -792,32 +963,36 @@ def shown(g, poses=None, colours=None, hide=()):
     return out
 
 
-_blade = {}
+_cache = {}
 
 
-def blade(hot=False):
-    """Something like a sword, to hang and to lay."""
-    if hot not in _blade:
-        g = Gear('blade', 2)
-        m = STEEL.but(along='y') if not hot else Mat(['C83A08', 'EE6410', 'FF9024', 'FFB84A', 'FFE08A'], 'brushed', rough=.2, edge=.3, tone=.5, along='y', glow=15)
-        p = g.part('all')
-        p.box((-1.5, 3, -.4), (1.5, 18.5, .4), m)
-        p.box((-1.0, 18, -.35), (1.0, 20, .35), m)
-        p.box((-.5, 19.5, -.3), (.5, 21, .3), m)
-        p.box((-3, 2, -.8), (3, 3.2, .8), m if hot else BRASS)
-        p.box((-.6, -5, -.5), (.6, 2, .5), m if hot else WOOD)
-        g.paint(rays=8)
-        _blade[hot] = g
-    return _blade[hot].quads(), _blade[hot].image
+def weapon(id='spirit_sword', sequence=6, awake=True, hilt='leather'):
+    """The real weapon out of its mesh files: [(quads, picture)] in its own units."""
+    key = id, sequence, awake, hilt
+    if key not in _cache:
+        out, tints = [], [rgb(c)[:3] for c in forge_kit.colours(sequence)]
+        for layer in ('body', hilt, 'awake' if awake else 'asleep'):
+            with open(os.path.join(ASSETS, 'gear/spirit_forge', f'{id}_{layer}.mesh.json')) as f:
+                data = json.load(f)
+            image, by = Image.open(os.path.join(ASSETS, data['texture'].split(':')[1])).convert('RGBA'), {}
+            for p in data['parts']:
+                for kind in ('lit', 'glow'):
+                    for q, t in zip(p[kind], p.get(kind + '_tint') or [-1] * len(p[kind])):
+                        c = np.array(q[:12], float).reshape(4, 3)
+                        n = np.cross(c[3] - c[0], c[1] - c[0])
+                        by.setdefault(t, []).append((c, tuple(q[12:16]), n / max(1e-9, np.linalg.norm(n)), 15 if kind == 'glow' else 0))
+            out += [(quads, image if t < 0 else painted(image, '%02X%02X%02X' % tints[t])) for t, quads in by.items()]
+        _cache[key] = out
+    return _cache[key]
 
 
 def ground():
-    g = _blade.get('ground')
+    g = _cache.get('ground')
     if g is None:
         g = Gear('ground', 1)
         g.part('all').box((-40, -1, -40), (40, 0, 40), Mat(['4A4E50', '54585A', '5E6365', '686D6F'], 'cast', rough=.35, edge=0, shade=0, tone=.5), only=('up',)).draw('up', tiles)
         g.paint(rays=4)
-        _blade['ground'] = g
+        _cache['ground'] = g
     return g.quads(), g.image
 
 
@@ -827,53 +1002,105 @@ def tiles(c):
         c.px[:, (k + 8) % c.w, :3] = (c.px[:, (k + 8) % c.w, :3] * .82).astype(np.uint8)
 
 
-def eyes(items, size=(760, 620), at=(0, 11, 0), eye=(0, 25.9, -30), fov=52, back=(44, 48, 57)):
+def eyes(items, size=(760, 620), at=(0, 15, 0), eye=(0, 25.9, -32), fov=56, back=(44, 48, 57)):
     """As the smith sees it, who stands there."""
     return render([ground()] + items, eye, at, size, fov=fov, back=back)
 
 
-def hung(items, pose, id='spirit_sword'):
-    """A weapon [(quads, picture)] in the basin's cradle."""
-    scale, hold, turn, _ = HANGS[id]
-    R = turned(*turn) * scale
-    t, (M, u), p = np.array(JAWS) - R @ np.array(hold), pose, np.array(HANG)
-    return [(moved(q, M @ R, M @ (t - p) + p + u), im) for q, im in items]
+def played(items, lines, size=(560, 480), eye=(0, 25.9, -26), at=(0, 15.5, 0), fov=58, world='dark'):
+    """The same with the minigame over it, drawn by the game's own classes (stations_preview.py). lines: what StationsDump is told."""
+    import stations_preview as sp
+    sp.CLASSES = FORGE
+    block = lambda p: np.array(p, float) / 16 + (.5, 0, .5)
+    eye, packed, day = block(eye), *(sp.DAY if world == 'day' else sp.NIGHT)
+    canvas = sp.Canvas(sp.Camera(eye, block(at), fov), size, world, 0.0)
+    late = []
+    for quads, image in items:
+        tex = np.asarray(image.convert('RGBA'), float) / 255
+        h, w = tex.shape[:2]
+        faces = {'solid': [], 'soft': []}
+        for c, (x, y, sw, sh), n, glow in quads:
+            thin = tex[y:y + sh, x:x + sw, 3]
+            uv = np.array([(x, y), (x + sw, y), (x + sw, y + sh), (x, y + sh)]) / (w, h)
+            row = np.concatenate([block(c) - canvas.camera.eye, np.clip(uv, 0, .99999), np.repeat(n[None] if not glow else [(.2, 1, -.7)], 4, 0)], 1)[[0, 3, 2, 1]]
+            faces['soft' if ((thin > .1) & (thin < .98)).any() else 'solid'].append((row, glow))
+        for way, rows in faces.items():
+            if rows:
+                p = np.array([r for r, _ in rows])
+                light = np.array([[1.0 if g else 0 if world == 'day' else .7] * 4 for _, g in rows])
+                late.append((way, (p, np.ones(p.shape[:2] + (4,)), light), tex))
+    for way, mesh, tex in sorted(late, key=lambda e: e[0] != 'solid'):
+        canvas.faces(mesh, tex, way)
+    if lines:
+        sheet_ = np.asarray(sp.fx.stations_sheet()).astype(float) / 255
+        for mesh, way in zip(sp.dump([f'at {eye[0]} {eye[1]} {eye[2]} {packed} {day}', *lines]), ('solid', 'soft', 'glow')):
+            canvas.faces(mesh, sheet_, way)
+    return canvas.picture()
 
 
-LYING = angles(np.array([[0, -1, 0], [-math.sin(math.radians(LEAN)), 0, math.cos(math.radians(LEAN))], [-math.cos(math.radians(LEAN)), 0, -math.sin(math.radians(LEAN))]], float))
+FORGE = None                                                               # --forge
 
 
-def laid(items, id='spirit_sword', low=-5.0, top=21.0):
-    """A weapon on the altar: tip to the smith's right (-x), edge up and back, flat to the smith. low, top: its ends along its own y."""
-    k = LIES[id]
-    return [(moved(q, turned(*LYING) * k, np.array(LIE) + np.array([k * (top + low) / 2, 0, 0])), im) for q, im in items]
+def cells(id, sequence=0):
+    """The weapon's outline, as StationsDump wants a blade."""
+    import stations_preview as sp
+    return '/'.join(sp.outline(id, sequence))
 
 
-def basin_pose(lowered, leanx=0.0, leanz=0.0):
-    R = turned(leanx, 0, leanz)
-    d = LOWER * lowered
-    return {'cradle': (R, R @ np.array([0, -d, 0])), 'chain': (R @ np.diag([1, max(d / LOWER, 1e-3), 1]), np.zeros(3)), 'winch': (turned(WINCH * d, 0, 0), np.zeros(3))}
+# ---- the basin at work
+
+def grip(water, over, lean=(0, 0), rise=0.0):
+    """(turn, where the blade's upper end is) as BasinShape has it. over: how much of the blade is over the water. lean: to the smith's right, toward him."""
+    foot = EMPTY + (FULL - EMPTY) * water / 3 if water > .02 else DRY + over / (1 - UNDER) * UNDER
+    R = turned(-lean[1], 0, lean[0])
+    return R, np.array((0, foot + rise, 0)) + R @ np.array((0, over, 0))
 
 
-def basin_shown(g, lowered=0.0, lean=(0, 0), water='3F6FD0', glow=None, hot=None):
-    p = basin_pose(lowered, *lean)
-    out = shown(g, p, {'water': water, 'sigils': glow or '000000'}, hide=[n for n, off in (('sigils', not glow), ('chain', lowered < .02)) if off])
-    return out + (hung([blade(hot)], p['cradle']) if hot is not None else [])
+def basin_pose(at=None):
+    """Where the moving parts are while the tongs hold 'at' (see grip), or up."""
+    R, to = at or (np.eye(3), np.array(GRIP, float))
+    way = to + R @ np.array(RING) - HANG
+    far = float(np.linalg.norm(way))
+    turn = turned(-math.degrees(math.asin(way[2] / far)), 0, math.degrees(math.atan2(way[0], -way[1])))
+    return {'cradle': (R, to - GRIP), 'chain': (turn @ np.diag([1, far / CHAIN, 1]), np.zeros(3)), 'winch': (turned(WINCH * (far - .3), 0, 0), np.zeros(3))}
 
 
-def altar_shown(g, lit=(), sequence=6, turn=0.0, weapon=True, flash=None, bob=0.0):
-    v, k = VEINS[sequence], CORES[sequence]
-    poses = {'ring': place(turned(0, turn, 0)), 'crystal_left': place(move=(0, bob, 0)), 'crystal_right': place(move=(0, -bob, 0))}
-    hide = [f'rune_{i}' for i in range(8) if i not in lit] + ([] if lit else ['ring'])
-    colours = {f'rune_{i}': k if i == flash else v for i in range(8)}
-    colours.update(ring=v, crystal=mix(v, 'FFFFFF', .15) if lit else mix(v, '404048', .45))
-    colours = {n: '%02X%02X%02X' % tuple(rgb(c)[:3]) for n, c in colours.items()}
-    return shown(g, poses, colours, hide) + (laid([blade()]) if weapon else [])
+def basin_shown(g, at=None, water=3.0, colour='3F6FD0', glow=None, extra=(), own=True):
+    out = shown(g, {**basin_pose(at), 'water': place(move=(0, (EMPTY - FULL) * (1 - water / 3), 0))}, {'water': colour, 'sigils': glow or '000000'},
+                hide=[n for n, off in (('sigils', not glow), ('water', not own or water <= 0)) if off])
+    return out + list(extra)
 
 
-def beside(items):
-    """With a player next to it."""
-    return items + [(moved(PLAYER(), turned(0, 200, 0), np.array([19, 0, -4])), _skin())]
+# how a real weapon hangs in the tongs: its scale, its turn, and the point of it that is at the grip
+HANGS = {'spirit_dagger': (.80, (0, 0, 180), (0, -5.0, 0)), 'spirit_sword': (.55, (0, 0, 180), (0, -6.0, 0)), 'spirit_rapier': (.50, (0, 0, 180), (0, -5.0, 0)),
+         'spirit_katana': (.43, (0, 0, 180), (1.6, -9.4, 0)), 'spirit_spear': (.30, (0, 0, 180), (0, -18.4, 0)), 'spirit_scythe': (.33, (0, 0, 160), (1.5, -16.4, 0))}
+
+
+def hung(id, at, **how):
+    k, turn, hold = HANGS[id]
+    R, to = at
+    M = R @ turned(*turn) * k
+    return [(moved(q, M, to - M @ np.array(hold)), im) for q, im in weapon(id, **how)]
+
+
+def basin_line(water, sequence=7, blade='spirit_sword', progress=None, lean=(0, 0), **more):
+    """A line for StationsDump, and where the tongs are then."""
+    import stations_preview as sp
+    metal = 0 if sequence >= 7 else 1 if sequence >= 4 else 2
+    k = dict(water=water, time=44, metal=metal, vein='0x' + VEINS[sequence], heatBefore=.82)
+    if progress is None:
+        return sp.shape('basin', **k), None
+    rows = cells(blade, sequence).split('/')
+    cell = min(1.06 / 12, 1.06 / len(rows[0]), .5 / len(rows)) * 16
+    t = min(1, progress / .07)
+    rise = 5.76 * (1 - t * t * (3 - 2 * t))
+    return (sp.shape('basin', **{**k, **dict(billet=True, quenching=True, progress=progress, leanX=lean[0] / 24, leanY=lean[1] / 24, blade='/'.join(rows), bothWays=True), **more}),
+            grip(water, len(rows[0]) * cell * (1 - UNDER), lean, rise))
+
+
+def basin_played(g, glow=None, world='dark', size=(560, 480), view_from=None, **how):
+    line, at = basin_line(**how)
+    return played(basin_shown(g, at, how['water'], glow=glow, own=False), [line], size, world=world, **(view_from or {}))
 
 
 def look_basin(folder, g):
@@ -881,20 +1108,75 @@ def look_basin(folder, g):
     save = lambda im, n: im.save(os.path.join(folder, n))
     rest = basin_shown(g)
     save(sheet([view(rest, y, p, (470, 560)) for y, p in ((0, 30), (35, 25), (90, 12), (180, 25), (325, 35), (0, 80), (0, 5), (215, 20))], 4), 'basin_round.png')
-    full = basin_shown(g, 0, hot=True, glow='FFB020')
-    save(sheet([eyes(full), eyes(basin_shown(g, .55, (4, 7), hot=True, glow=VEINS[6]))], 2), 'basin_work.png')
-    save(sheet([view(beside(rest), 20, 15, (620, 620)), view(basin_shown(g, 1, (-3, -6), hot=False, glow=VEINS[4], water='6A3FA0'), 25, 40, (620, 620))], 2), 'basin_more.png')
+    hang = grip(2, 10.2, (8, 5))
+    save(sheet([eyes(i, at=(0, 17, 0), fov=62) for i in (rest, basin_shown(g, hang, 2, 'B04838', VEINS[2], hung('spirit_sword', hang, sequence=2)))], 2), 'basin_eye.png')
+    if FORGE:
+        jobs = [dict(water=3), dict(water=2, progress=.02), dict(water=2, progress=.25, lean=(3, 0), glow='58C95A'), dict(water=2, progress=.42, lean=(20, 0), glow='58C95A'),
+                dict(water=1, progress=.6, lean=(-9, 12), sequence=2, blade='spirit_katana', glow=VEINS[2]), dict(water=0, progress=.9, lean=(-3, 0)),
+                dict(water=2, progress=.3, lean=(-14, -6), world='day'), dict(water=2, progress=.35, lean=(6, 0), glow='58C95A', view_from=dict(eye=(25, 27, -14), at=(0, 15, 0)))]
+        save(sheet([basin_played(g, **j) for j in jobs], 4), 'basin_work.png')
     g.image.resize((g.image.width * 3, g.image.height * 3), Image.NEAREST).save(os.path.join(folder, 'basin_texture.png'))
+
+
+# ---- the altar at work
+
+LIE = (0, TOP + BLADE_UP, 0)                                               # the weapon's middle goes here, as the minigame's blade: it floats a hair over the cloth
+# how a real weapon lies on the altar: its scale, and the point of it (x, y) that goes to LIE. Its tip to the smith's left
+LIES = {'spirit_dagger': (.62, (0, 3.6)), 'spirit_sword': (.49, (0, 7.5)), 'spirit_rapier': (.44, (0, 10.0)), 'spirit_katana': (.385, (0, 7.9)), 'spirit_spear': (.27, (0, 6.3)),
+        'spirit_scythe': (.285, (-6.5, 4.0))}
+
+
+def lying(id):
+    """Its turn on the altar: tip to +x, flat up and a little to the smith, edge to the front (the scythe's blade to the back, where there is room)."""
+    a, way = math.radians(TIPPED), -1 if id == 'spirit_scythe' else 1
+    y, z = np.array((1.0, 0, 0)), np.array((0, math.cos(a), -math.sin(a))) * way
+    return np.stack([np.cross(y, z), y, z], 1)
+
+
+def laid(id='spirit_sword', **how):
+    k, (x, y) = LIES[id]
+    M = lying(id) * k
+    return [(moved(q, M, np.array(LIE) - M @ np.array((x, y, 0))), im) for q, im in weapon(id, **how)]
+
+
+def altar_shown(g, lit=(), sequence=6, turn=0.0, flash=None, bob=0.0, awake=False, extra=()):
+    v, k = VEINS[sequence], CORES[sequence]
+    poses = {'ring': place(turned(0, turn, 0)), 'crystal_left': place(move=(0, bob, 0)), 'crystal_right': place(move=(0, -bob, 0))}
+    hide = [f'rune_{i}' for i in range(8) if i not in lit] + ([] if awake else ['ring'])
+    colours = {f'rune_{i}': k if i == flash else v for i in range(8)}
+    colours.update(ring=v, crystal=mix(v, 'FFFFFF', .15) if lit else mix(v, '404048', .45))
+    colours = {n: '%02X%02X%02X' % tuple(rgb(c)[:3]) for n, c in colours.items()}
+    return shown(g, poses, colours, hide) + list(extra)
+
+
+def altar_line(sequence=4, blade='spirit_sword', rune=None, **more):
+    import stations_preview as sp
+    at = [v for i in range(5) for v in (round(.5 + (i - 2) * .22, 3), 1.35, .5)]
+    k = dict(billet=True, runes=1, at=at, litAge=[2.2 if i == rune else 1000 for i in range(5)], row=4, done=0, light=0, metal=0 if sequence >= 7 else 1 if sequence >= 4 else 2,
+             vein='0x' + VEINS[sequence], blade=cells(blade, sequence), time=44)
+    return sp.shape('altar', **{**k, **more})
+
+
+def altar_played(g, lit=(), awake=False, flash=None, world='dark', size=(560, 480), view_from=None, extra=(), **how):
+    q = how.get('sequence', 4)
+    return played(altar_shown(g, lit, q, 12, flash, awake=awake, extra=extra), [altar_line(**how)], size, world=world, **(view_from or {}))
 
 
 def look_altar(folder, g):
     os.makedirs(folder, exist_ok=True)
     save = lambda im, n: im.save(os.path.join(folder, n))
-    rest = altar_shown(g, weapon=False)
+    rest = altar_shown(g)
     save(sheet([view(rest, y, p, (560, 480)) for y, p in ((0, 30), (35, 25), (90, 12), (180, 25), (325, 35), (0, 80), (0, 5), (215, 20))], 4), 'altar_round.png')
-    save(sheet([eyes(altar_shown(g)), eyes(altar_shown(g, range(8), 6, 20, flash=7))], 2), 'altar_work.png')
-    save(sheet([eyes(altar_shown(g, range(n), q, 15 * n, flash=n - 1), (500, 420)) for n, q in ((1, 9), (2, 8), (3, 7), (4, 5), (5, 4), (6, 3), (7, 2), (8, 1))], 4), 'altar_lit.png')
-    save(sheet([view(beside(altar_shown(g)), 20, 15, (620, 560)), view(altar_shown(g, range(8), 4, 10), 30, 35, (620, 560))], 2), 'altar_more.png')
+    save(sheet([eyes(rest), eyes(altar_shown(g, range(8), 6, 20, 7, awake=True, extra=laid('spirit_sword', sequence=6)))], 2), 'altar_eye.png')
+    if FORGE:
+        floating = [(moved(q, turned(0, 25, 0) @ lying('spirit_sword') * .6, np.array((0, 18.4, 0)) - turned(0, 25, 0) @ lying('spirit_sword') @ np.array((0, 7.5, 0)) * .6), im)
+                    for q, im in weapon('spirit_sword', 4)]
+        jobs = [dict(runes=0, row=0), dict(lit=range(2), rune=3, showing=True), dict(lit=range(4), flash=3, done=2, light=.5, aimed=1), dict(lit=range(6), flash=5, rune=0, done=3, light=.72),
+                dict(lit=range(3), sequence=1, blade='spirit_scythe', done=1, light=.2, wrong=2, row=7), dict(lit=range(8), awake=True, billet=False, finished=True, runes=0, finishedAge=30, extra=floating),
+                dict(lit=range(4), rune=2, done=2, light=.5, world='day'), dict(lit=range(5), rune=1, done=3, light=.6, view_from=dict(eye=(25, 27, -14), at=(0, 15, 0)))]
+        save(sheet([altar_played(g, **j) for j in jobs], 4), 'altar_work.png')
+    save(sheet([eyes(altar_shown(g, range(n), q, 15 * n, n - 1, awake=n == 8, extra=laid(w, sequence=q, awake=n == 8)), (500, 440)) for n, q, w in (
+        (1, 9, 'spirit_dagger'), (2, 8, 'spirit_sword'), (3, 7, 'spirit_rapier'), (4, 5, 'spirit_katana'), (5, 4, 'spirit_spear'), (6, 3, 'spirit_scythe'), (7, 2, 'spirit_sword'), (8, 1, 'spirit_katana'))], 4), 'altar_lit.png')
     g.image.resize((g.image.width * 3, g.image.height * 3), Image.NEAREST).save(os.path.join(folder, 'altar_texture.png'))
 
 
@@ -915,7 +1197,7 @@ def save(g, tint):
 
 
 def slot_turn(g):
-    return g.in_slot(28, 212, size=15.2, offset=(8, 0, 8))
+    return g.in_slot(28, 146 if g.name == 'spirit_basin' else 212, size=15.2, offset=(8, 0, 8))
 
 
 def in_slot(g, tint, k=12):
@@ -932,7 +1214,10 @@ def main():
     ap.add_argument('which', nargs='*', help='basin, altar or both')
     ap.add_argument('--look', metavar='DIR', help='only draw pictures, into this folder')
     ap.add_argument('--fast', action='store_true', help='rough light, for a quick look')
+    ap.add_argument('--forge', metavar='CLASSES', help='the compiled minigames (see stations_preview.py), for pictures with them over the model')
     o = ap.parse_args()
+    global FORGE
+    FORGE = o.forge
     for name in o.which or ALL:
         build, look = ALL[name]
         g = build()

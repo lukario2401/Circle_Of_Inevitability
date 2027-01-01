@@ -90,6 +90,7 @@ final class AltarRenderer extends StationRenderer<AltarBlockEntity, AltarRendere
         view.heat = in.heat;
         view.awake = in.runes;
         view.done = in.light;
+        view.finished = finished;
         view.flare = 0;
         for (int i = 0; i < AltarShape.RUNES; i++) view.flare = Math.max(view.flare, AltarShape.flare(in, i));
         return in.billet || in.finished || in.runes > 0 || !state.item.isEmpty();

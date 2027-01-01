@@ -145,6 +145,21 @@ def round_rod(part, at, lean, r, y0, y1, mat, **more):
     return [band(part, at, lean, (r, r * .58), y0, y1, mat, **more), band(part, at, lean, (r * .58, r - .012), y0 + .006, y1 - .006, mat, **more)]
 
 
+def strip(part, a, b, normal, half, mat, over=(.04, .04)):
+    """A thin flat strip from a to b (x, y, z) that lies on a surface with this normal: one side branch of a vein, straight however it is turned."""
+    a, b = np.array(a, float), np.array(b, float)
+    y = (b - a) / np.linalg.norm(b - a)
+    z = np.array(normal, float)
+    z -= y * (z @ y)
+    z /= np.linalg.norm(z)
+    x = np.cross(y, z)
+    turn = [math.degrees(v) for v in (math.atan2(y[2], z[2]), -math.asin(max(-1, min(1, x[2]))), math.atan2(x[1], x[0]))]
+    m, long = (a + b) / 2, float(np.linalg.norm(b - a))
+    out = part.box((m[0] - half, m[1] - long / 2 - over[0], m[2] - .05), (m[0] + half, m[1] + long / 2 + over[1], m[2]), mat, turn=turn, about=m, only=('south',))
+    out.ghost = True
+    return out
+
+
 def inside(line, q, side, slack=.02):
     """Whether all points are on that side (+1 right, -1 left) of the line."""
     return bool((line.near(np.array(q))[1] * side >= -slack).all())
@@ -194,7 +209,7 @@ class Dull(Mat):
     """The vein asleep: gray inside the strokes, clear elsewhere. where(canvas) -> points in the strokes' plane."""
 
     def __init__(self, strokes, where=None, **changes):
-        self.__dict__.update(VEIN_ASLEEP.but(**{'ramp': ['505050', '6A6A6A', '838383', '9C9C9C', 'B4B4B4', 'CCCCCC'], 'tone': .5, **changes}).__dict__)
+        self.__dict__.update(VEIN_ASLEEP.but(**{'ramp': DULL.ramp, 'tone': .5, **changes}).__dict__)
         self.strokes, self.where = strokes, where or (lambda c: c.world[..., :2])
 
     def paint(self, c, frame=0):
@@ -202,6 +217,9 @@ class Dull(Mat):
         deep = self.strokes.far(self.where(c))
         out[..., 3] = np.where(deep >= -.04, 255, 0)
         return out
+
+
+DULL = VEIN_ASLEEP.but(ramp=['505050', '6A6A6A', '838383', '9C9C9C', 'B4B4B4', 'CCCCCC'], tone=.5)
 
 
 class Spirit(Mat):
@@ -293,7 +311,7 @@ def bone_grip(part, line, s0, s1, hx, hz, n, spur=.55, back=1):
     for i in range(0, n, 2):                                                     # what shows between them
         a, b = s0 + i * step, min(s1, s0 + (i + 2) * step)
         at, lean = mid((a + b) / 2)
-        band(part, at, lean, (hx * .86, hz * .84), -(b - a) / 2 - .05, (b - a) / 2 + .05, dark)
+        band(part, at, lean, (hx * .95, hz * .84), -(b - a) / 2 - .05, (b - a) / 2 + .05, dark)
     for i in range(n):
         s = s0 + (i + .5) * step
         at, lean = mid(s)
@@ -423,14 +441,23 @@ class Katana:
 
     def veins(self):
         """A river with its arms: it runs up under the back, and each arm leaves for the temper line, toward the tip."""
-        sway = lambda s: .775 + .055 * math.sin(s * .8 + .6)
-        main = [self.spot(s, sway(s)) for s in np.linspace(-.3, self.mid.long - 1.9, 70)]
-        strokes = [(main, .27, .12)]
-        for i, (s, long, deep) in enumerate([(2.3, 2.6, .36), (5.3, 2.3, .42), (8.3, 2.8, .34), (11.4, 2.3, .42), (14.3, 2.6, .36), (17.1, 2.2, .44)]):
+        sway = lambda s: .795 + .03 * math.sin(s * .8 + .6)
+        self.main = [self.spot(s, sway(s)) for s in self.cuts + [self.k + 1.1]]
+        self.arms = []                                                           # [(s, v), ...]: each on the flat first, then down the bevel
+        for s, long, deep in ((2.1, 2.7, .34), (5.2, 2.4, .40), (8.2, 2.8, .32), (11.3, 2.4, .40), (14.2, 2.6, .34), (17.0, 2.2, .42)):
             v0 = sway(s)
-            arm = lambda t: (s + long * (.25 * t + .75 * t * t), v0 + (deep - v0) * (1 - (1 - t) ** 1.7))
-            strokes.append(([self.spot(*arm(t)) for t in np.linspace(0, 1, 10)], .15, .12))
-        self.nerve, self.heart = Strokes(strokes), Strokes([(main, .125, .1)])
+            self.arms.append([(s, v0), (s + .42 * long, .585), (s + .72 * long, .585 + (deep - .585) * .62), (s + long, deep)])
+
+    def surface(self, s, v, side):
+        """(place, way out) on the blade's skin, side +1 or -1."""
+        i = int(np.clip(np.searchsorted(self.cuts, s) - 1, 0, len(self.cuts) - 2))
+        m = (self.cuts[i] + self.cuts[i + 1]) / 2
+        z, w = self.half(m), self.wide(m)
+        r, slope = self.mid.right(s), 0.0
+        if v < .575:
+            slope = (z - .08) / (.66 * w)
+            z = .05 + slope * v * w
+        return np.array([*self.spot(s, v), side * z]), np.array([-slope * r[0], -slope * r[1], side])
 
     def blade(self):
         b = self.w.body.part('blade')
@@ -452,9 +479,6 @@ class Katana:
             if c.face in ('east',):
                 z = np.abs(c.world[..., 2])
                 t = np.where(z < .16, .78, .5) + noise
-            deep = self.nerve.far(q, .24)
-            if c.face in FLAT:
-                t = np.where((deep > 0) & (ridge > .6), np.minimum(t, .16), np.where(deep > .06, t - .16, t))      # the channel the vein lies in
             return t
         M = Art(STEEL, steel, edge=.0)
         for i, (a, e) in enumerate(zip(self.cuts, self.cuts[1:])):
@@ -462,7 +486,7 @@ class Katana:
             z = self.half(m)
             w = self.wide(m)
             slab(b, self.back.at(self.on_back(a)), self.back.at(self.on_back(e)), -.42 * w, 0, z, M, skip=('up', 'down', 'west'))
-            wedge(b, self.edge.at(self.on_edge(a)), self.edge.at(self.on_edge(e)), 0, .66 * w, .05, z - .03, M)
+            wedge(b, self.edge.at(self.on_edge(a)), self.edge.at(self.on_edge(e)), 0, .6 * w, .05, .05 + (z - .08) * .6 / .66, M)
         # the point: short pieces that turn with the edge, filled up from the back
         E, S = self.edge, self.back
         e0, s0 = self.on_edge(self.k), self.on_back(self.k)
@@ -480,6 +504,7 @@ class Katana:
         a, e, t = (E.at(at[4]) + S.at(s0 + (S.long - s0) * .5)) / 2, (E.at(at[6]) + S.at(s0 + (S.long - s0) * .82)) / 2, S.at(S.long - .1)
         slab(b, a, e, -.3, .3, .2, M, over=(0, .1))                                        # fills the point from within
         slab(b, e, t, -.13, .1, .1, M, over=(.1, 0))
+        self.stream(b, STEEL.but(tone=.14, edge=0), .34, .21, .018)                          # the groove the vein lies in
 
     def along(self, s):
         """(place, lean) on the grip's line, s from the fist."""
@@ -563,39 +588,45 @@ class Katana:
 
     # ---- the vein
 
-    def skin(self, part, mat, out, branches=True, over=(.02, .02)):
-        """Clear plates a hair over the blade's faces, for the vein to lie on."""
-        for i, (a, e) in enumerate(zip(self.cuts + [self.k + 1.6], self.cuts[1:] + [self.k + 1.6])):
-            if i == len(self.cuts) - 1:
-                a, e = self.k, self.k + 1.5
-            m = (a + e) / 2
-            z, w = self.half(m), self.wide(min(m, self.k))
-            slab(part, self.back.at(self.on_back(a)), self.back.at(self.on_back(e)), -.42 * w, -.05, z + out, mat, only=FLAT).ghost = True
-            if branches and i < len(self.cuts) - 1:
-                for x in wedge(part, self.edge.at(self.on_edge(a)), self.edge.at(self.on_edge(e)), 0, .66 * w, .05 + out, z - .03 + out, mat, faces=('out',)):
-                    x.frm[0] += .3
-                    x.to[0] -= .07 * w
-                    x.ghost = True
+    def stream(self, part, mat, w0, w1, out):
+        """The vein's trunk: flat pieces along its line, through the blade, so that it has no stair steps."""
+        n = len(self.main) - 1
+        for i, (p, q) in enumerate(zip(self.main, self.main[1:])):
+            w = w0 + (w1 - w0) * i / n
+            slab(part, p, q, -w, w, self.half(i * self.cuts[1] - self.cuts[1]) + out, mat, over=(.04, .04), only=FLAT).ghost = True
+
+    def branches(self, part, mat, out=.05):
+        for arm in self.arms:
+            for side in (1, -1):
+                for j, (a, e) in enumerate(zip(arm, arm[1:])):
+                    _, normal = self.surface((a[0] + e[0]) / 2, (a[1] + e[1]) / 2, side)
+                    lift = np.array([0, 0, side * (.048 if j == 0 else out)])
+                    if j == 0:
+                        p, q = self.surface(*a, side)[0], self.surface(e[0], .58, side)[0]
+                    else:
+                        p, q = (self.surface(s, min(v, .574), side)[0] for s, v in (a, e))
+                    strip(part, p + lift, q + lift, normal, (.17, .155, .1)[j], mat, over=(.03, .05)).ghost = True
 
     def asleep(self):
-        g = self.w.asleep
-        self.skin(g.part('vein'), Dull(self.nerve), .02)
+        p = self.w.asleep.part('vein')
+        self.stream(p, DULL, .24, .13, .042)
+        self.branches(p, DULL)
 
     def awake(self):
         g = self.w.awake
         mid = self.mid
 
         def vein(c, phase):
-            q = c.world[..., :2]
-            s, deep = kept(c, 's', lambda: mid.near(q)[0]), kept(c, 'deep', lambda: self.nerve.far(q, .04))
-            return pulse(s, phase, 9) * .8 + .2 * drift(s, s * 0, phase, 1.5, 3), np.where(deep >= 0, 1.0, 0)
+            s = kept(c, 's', lambda: mid.near(c.world[..., :2])[0])
+            return pulse(s, phase, 9) * .8 + .2 * drift(s, s * 0, phase, 1.5, 3), np.ones_like(s)
 
         def heart(c, phase):
-            q = c.world[..., :2]
-            s, deep = kept(c, 's', lambda: mid.near(q)[0]), kept(c, 'deep', lambda: self.heart.far(q))
-            return .55 + .45 * pulse(s, phase, 9), np.where(deep >= 0, 1.0, 0)
-        self.skin(g.part('vein'), Spirit(vein, VEIN, low=.5), .02)
-        self.skin(g.part('heart'), Spirit(heart, CORE, low=.6), .045, branches=False)
+            s = kept(c, 's', lambda: mid.near(c.world[..., :2])[0])
+            return .55 + .45 * pulse(s, phase, 9), np.ones_like(s)
+        v = g.part('vein')
+        self.stream(v, Spirit(vein, VEIN, low=.5), .24, .13, .042)
+        self.branches(v, Spirit(vein, VEIN, low=.5))
+        self.stream(g.part('heart'), Spirit(heart, CORE, low=.6), .12, .06, .066)
         self.second_edge(g.part('spirit'))
 
     def second_edge(self, part):
@@ -726,9 +757,23 @@ class Wrap:
         return self.strokes.far(self.where(c), extra)
 
 
-class WrapDull(Dull):
-    def __init__(self, wrap, **changes):
-        super().__init__(wrap.strokes, wrap.where, **changes)
+def creeper(part, line, r, vine, half, mat):
+    """A vine that winds round a rod of eight sides (round_rod): strips from one corner to the next, so that each lies flat on a side.
+    vine: [(angle about the rod, how far along)]; half: half its width at its start and at its end."""
+    def side(a):
+        return int(np.searchsorted((-150, -120, -60, -30, 30, 60, 120, 150), (math.degrees(a) + 180) % 360 - 180)) % 8
+
+    def spot(a, v):
+        x, z = abs(math.cos(a)), abs(math.sin(a))
+        far = r * min(1 / max(x, 1e-6), 1 / max(z, 1e-6), 1.58 / (x + z))
+        p = line.at(v) + line.right(v) * math.cos(a) * far
+        return np.array([p[0], p[1], math.sin(a) * far])
+    cuts = [0] + [i for i in range(1, len(vine)) if side(vine[i][0]) != side(vine[i - 1][0])] + [len(vine) - 1]
+    for i, j in zip(cuts, cuts[1:]):
+        (a, v), (b, u) = vine[i], vine[j]
+        m = math.radians(180 + 45 * side((a + b) / 2))
+        w = line.right((u + v) / 2)
+        strip(part, spot(a, v), spot(b, u), (w[0] * math.cos(m), w[1] * math.cos(m), math.sin(m)), half[0] + (half[1] - half[0]) * (i + j) / 2 / len(vine), mat)
 
 
 def leather_spiral(part, line, s0, s1, r, turns, tail=True, dark=0.0, tilt=(-13, 15)):
@@ -737,7 +782,7 @@ def leather_spiral(part, line, s0, s1, r, turns, tail=True, dark=0.0, tilt=(-13,
     n = max(1, round((s1 - s0) / 3))
     for i in range(n):                                                            # dark leather beneath
         a, b = s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n
-        band(part, line.at((a + b) / 2), line.lean((a + b) / 2), (r * 1.04, r * 1.03 - .025 * (i % 2)), (a - b) / 2 - .03, (b - a) / 2 + .03, LEATHER.but(tone=.24), skip=('up', 'down'))
+        band(part, line.at((a + b) / 2), line.lean((a + b) / 2), (r * 1.08, r * 1.07 - .015 * (i % 2)), (a - b) / 2 - .03, (b - a) / 2 + .03, LEATHER.but(tone=.24), skip=('up', 'down'))
     for i in range(turns):
         s = s0 + .25 + step * (i + .5)
         at, l = line.at(s), line.lean(s)
@@ -753,16 +798,16 @@ def leather_spiral(part, line, s0, s1, r, turns, tail=True, dark=0.0, tilt=(-13,
 
 
 class Scythe:
-    R = .70                                                                       # half the shaft's width
+    R = .64                                                                       # half the shaft's width
 
     def __init__(self):
-        self.w = Held('spirit_scythe', (.2, -5.6, -6.2, .76), density=3, hand_scale=.94)
+        self.w = Held('spirit_scythe', (1.6, -7.8, -6.2, .95), density=3, hand_scale=.88)
         self.w.asleep.density = self.w.awake.density = 4
         self.shaft = Line.through([(1.5, -14.6), (1.55, -10.5), (.75, -5), (0, 0), (-.35, 4), (-1.15, 9), (-1.0, 13.5), (-.1, 17.4), (.35, 20.6)])
         self.zero = float(self.shaft.near(np.array([[0.0, 0.0]]))[0][0])           # the fist, along the shaft
-        self.blade = Crescent([(-.2, 16.6), (-4.2, 17.9), (-8.2, 17.3), (-12.2, 15.0), (-15.6, 11.7), (-18.2, 7.6)],
-                              [(-.2, 20.6), (-3.6, 22.2), (-7.8, 22.3), (-12.2, 20.0), (-15.9, 15.2), (-18.3, 7.4)])
-        self.cuts = np.linspace(0, .945, 14) ** .98
+        self.blade = Crescent([(-.4, 16.1), (-4.6, 17.6), (-9.0, 17.2), (-13.2, 14.8), (-16.8, 10.7), (-19.6, 5.2)],
+                              [(-.4, 20.0), (-3.7, 22.5), (-8.2, 23.0), (-13.0, 20.8), (-17.0, 15.4), (-19.7, 5.0)])
+        self.cuts = np.linspace(0, .945, 13) ** .98
         self.veins()
         self.head()
         self.joint()
@@ -776,24 +821,27 @@ class Scythe:
 
     def veins(self):
         b = self.blade
-        sway = lambda t: .60 + .035 * math.sin(t * 9)
-        main = [b.spot(t, sway(t)) for t in np.linspace(-.02, .95, 70)]
-        strokes = [(main, .30, .13)]
-        for i, t in enumerate((.10, .21, .32, .43, .54, .65, .76)):                  # like the ribs of a wing: down to the edge, and a short one up
-            v0 = sway(t)
-            strokes.append(([b.spot(t + .085 * q ** 1.6, v0 - (v0 - .32) * q) for q in np.linspace(0, 1, 9)], .18, .14))
-            strokes.append(([b.spot(t + .05 + .06 * q ** 1.4, sway(t + .05) + (.8 - v0) * q) for q in np.linspace(0, 1, 7)], .14, .125))
-        self.nerve, self.heart = Strokes(strokes), Strokes([(main, .14, .1)])
+        sway = lambda t: .60 - .13 * t * t + .03 * math.sin(t * 9)                    # it stays clear of the rib along the back
+        self.main = Line([b.spot(t, sway(t)) for t in np.linspace(0, .95, 120)])
+        self.nerve = Strokes([(self.main.p, .32, .13)])                              # for the channel in the steel. The light itself is strips, see 'stream'
+        # its branches are strips (see 'ribs'), like the ribs of a wing: long ones down to the edge, short ones up. [(where on the blade it starts, its points, half widths)]
+        self.branches = []
+        for i, t in enumerate((.12, .22, .32, .42, .52, .62, .73)):
+            v0, k = sway(t), 1 - .35 * i / 6
+            self.branches.append((t, [b.spot(t + .085 * q ** 1.5, v0 - (v0 - .35) * q) for q in (0, .55, 1)], (.19 * k, .11 * k)))
+            if i < 5:
+                t += .055
+                end = min(.79, .97 - min(.95 / b.wide(t + .055), .36))                # it stops short of the rib
+                self.branches.append((t, [b.spot(t + .055 * q, sway(t) + (end - sway(t)) * q) for q in (0, 1)], (.11 * k,)))
         # two roots that creep down the shaft from the jewel and cross
         r, top, z = self.R, self.shaft.long - 3.2, self.zero
         q = 2 * math.pi * r / 4
-        roots = []
-        for k, low in ((1, z + 5.0), (-1, z + 6.8)):
+        roots, self.vines = [], []
+        for k, low in ((1, z + 5.0), (-1, z + 6.6)):
             at = lambda v: k * (q + .95 * q * math.sin((top - v) * .62))
-            roots.append(([(at(v), v) for v in np.linspace(top, low, 60)], .2, .13))
-            for j, v in enumerate(np.arange(top - 2.4, low + 1.2, -2.7)):
-                side = 1 if j % 2 else -1
-                roots.append(([(at(v) + side * .8 * t ** .8, v - 1.3 * t) for t in np.linspace(0, 1, 6)], .13, .125))
+            ys = np.linspace(top, low, 120)
+            roots.append(([(at(v), v) for v in ys], .17, .12))
+            self.vines.append([(at(v) / r, v) for v in ys])
         self.roots = Wrap(self.shaft, r, roots)
 
     def head(self):
@@ -824,24 +872,26 @@ class Scythe:
         for i, (a, e) in enumerate(zip(self.cuts, self.cuts[1:])):
             m = (a + e) / 2
             w, z = b.wide(m), self.half(m)
-            slab(g, B.at(a * B.long), B.at(e * B.long), -min(.95, w * .36), 0, z + .2 - .12 * m, D, skip=('up', 'down'))
-            slab(g, ridge.at(a * ridge.long), ridge.at(e * ridge.long), 0, max(.1, w * .69 - .3), z, M, only=FLAT, over=(.3, .3))
-            wedge(g, E.at(a * E.long), E.at(e * E.long), 0, w * .31 + .12, .045, z - .04, M)
+            slab(g, B.at(a * B.long), B.at(e * B.long), -min(.95, w * .36), 0, z + .13 - .06 * m, D, skip=('up', 'down'))
+            p, q = ridge.at(a * ridge.long), ridge.at(e * ridge.long)
+            d = (q - p) / np.hypot(*(q - p)) * .3
+            slab(g, p, q, 0, roomy(p - d * bool(i), q + d, 1, B, -1, max(.14, w * .69 - .3), -.1), z, M, only=FLAT, over=(.3 if i else 0, .3))
+            wedge(g, E.at(a * E.long), E.at(e * E.long), 0, w * .31 + .12, .045, z - .04, M, over=(.22, .22))
         p, q = b.spot(.93, .5), b.spot(.975, .5)                                        # the needle it ends in
         d = (q - p) / np.hypot(*(q - p))
         for w, z, a, e in ((b.wide(.945) * .5, .17, 0, .9), (b.wide(.97) * .5, .13, .7, 1.7), (.08, .085, 1.5, 2.5)):
             slab(g, p + d * a, p + d * e, -w, w, z, D.but(tone=.72, edge=.2), over=(0, 0))
         # thorns along the back, bent away from the stroke
         r = lambda a: np.array([-math.sin(math.radians(a)), math.cos(math.radians(a))])
-        for i, (t, long) in enumerate(((.15, 2.7), (.30, 2.5), (.45, 2.1), (.60, 1.6))):
+        for i, (t, long) in enumerate(((.24, 2.1), (.41, 1.9), (.58, 1.6))):
             p, l = B.at(t * B.long), B.lean(t * B.long)
             p = p - B.right(t * B.long) * .25
-            for j, (turn, part, w) in enumerate(((-112, .42, .44), (-130, .36, .29), (-150, .34, .14))):
+            for j, (turn, part, w) in enumerate(((-114, .44, .36), (-132, .36, .22), (-150, .34, .1))):
                 q = p + r(l + turn) * long * part
-                slab(g, p, q, -w, w * .8, (.36, .27, .16)[j] - .008 * i, D.but(tone=.5) if j else D, over=(.12, .08 if j < 2 else 0))
+                slab(g, p, q, -w, w * .8, (.3, .2, .1)[j] - .008 * i, D.but(tone=.5) if j else D, over=(.12, .08 if j < 2 else 0))
                 p = q
-        # a fang under the heel, the small brother of the beak behind
-        horn(g, [(-2.0, 17.5), (-2.5, 16.1), (-3.35, 14.95), (-4.5, 14.1), (-5.9, 13.7)], (.74, .54, .34, .15), (.46, .36, .25, .14))
+        # a small barb under the heel
+        horn(g, [(-1.55, 16.9), (-1.85, 15.8), (-2.5, 15.05), (-3.4, 14.75)], (.42, .28, .12), (.34, .25, .12))
 
     def at_shaft(self, s):
         """(place, lean) on the shaft, s from the fist."""
@@ -851,24 +901,21 @@ class Scythe:
         g = self.w.body.part('joint')
         iron, gold = IRON.but(tone=.34), OLD_BRASS
         top = self.shaft.long - self.zero
-        # socket the blade is set in, its bands, the spike over it
-        for s0, s1, r, m in ((top - 5.3, top - .1, 1.0, iron), (top - 5.7, top - 5.15, 1.2, gold), (top - 4.75, top - 4.45, 1.14, iron.but(tone=.5)), (top - .75, top - .3, 1.18, gold)):
+        # socket the blade is set in and its bands, slimmer toward the top. All of it stays small: the blade is what one should see
+        for s0, s1, r, m in ((top - 4.6, top - 1.45, .72, iron), (top - 4.95, top - 4.5, .86, gold), (top - 1.6, top - 1.3, .80, gold)):
             at, l = self.at_shaft((s0 + s1) / 2)
             round_rod(g, at, l, r, (s0 - s1) / 2, (s1 - s0) / 2, m)
         # cheeks that clasp the heel
-        at = np.array([-.35, 18.6])
-        g.box((at[0] - 2.3, at[1] - 1.5, -.78), (at[0] + 1.0, at[1] + 1.5, .78), iron, turn=(0, 0, 6))
-        g.box((at[0] - 2.75, at[1] - .95, -.7), (at[0] - 2.1, at[1] + .95, .7), iron.but(tone=.44), turn=(0, 0, 6))
-        for y in (-1.15, 1.15):
-            g.box((at[0] - 2.0, at[1] + y - .17, -.9), (at[0] - 1.65, at[1] + y + .17, .9), gold, turn=(0, 0, 6))
+        at = np.array([-.35, 18.3])
+        g.box((at[0] - 1.9, at[1] - 1.25, -.545), (at[0] + .6, at[1] + 1.25, .545), iron, turn=(0, 0, 6))
+        g.box((at[0] - 2.25, at[1] - .75, -.485), (at[0] - 1.8, at[1] + .75, .485), iron.but(tone=.44), turn=(0, 0, 6))
         # the setting of the jewel: a diamond frame on both sides
-        self.jewel = at + (.1, 0)
-        x, y = self.jewel
-        g.box((x - 1.12, y - 1.12, -1.17), (x + 1.12, y + 1.12, 1.17), gold, turn=(0, 0, 45)).draw(FLAT, setting)
-        # the beak behind, and a horn that crowns the shaft
-        horn(g, [(.5, 18.8), (2.4, 19.2), (4.0, 18.85), (5.3, 17.9), (6.1, 16.5), (6.3, 14.9)], (.98, .78, .57, .36, .16), (.64, .52, .4, .28, .16))
-        horn(g, [(.15, 19.8), (.45, 21.3), (1.2, 22.6), (2.4, 23.5), (3.9, 23.9)], (.72, .54, .35, .15), (.66, .48, .32, .16))
-        g.box((1.3, 18.0, -.86), (1.72, 20.15, .86), gold, turn=(0, 0, 9))
+        self.jewel = at
+        x, y = at
+        g.box((x - .84, y - .84, -.84), (x + .84, y + .84, .84), gold, turn=(0, 0, 45)).draw(FLAT, setting)
+        # behind it no more than a spur that weighs against the blade, and the shaft's own point
+        horn(g, [(.35, 18.3), (1.25, 18.25), (1.85, 17.8), (2.1, 17.15)], (.34, .24, .12), (.3, .22, .12))
+        horn(g, [(.12, 19.0), (.22, 20.2), (.0, 21.3)], (.33, .15), (.33, .15))
 
     def staff(self):
         g = self.w.body.part('shaft')
@@ -899,61 +946,57 @@ class Scythe:
         # the second grip: a peg held by a clamp
         at, l = self.at_shaft(9.0)
         round_rod(g, at, l, r * 1.35, -.62, .62, iron)
-        self.peg = Line([(at[0] + .4, at[1] - .05), (at[0] + 1.5, at[1] + .12), (at[0] + 4.4, at[1] + .95)])
+        self.peg = Line([(at[0] + .4, at[1] - .05), (at[0] + 1.3, at[1] + .08), (at[0] + 3.5, at[1] + .7)])
         p, pl = self.peg.at(.95), self.peg.lean(.95)
-        band(g, p, pl, (.62, .62), -.45, .22, gold.but(tone=.45))
-        for i, (a, b) in enumerate(((.5, 4.0),)):
-            band(g, self.peg.at((a + b) / 2), self.peg.lean(3), (.36, .36), (a - b) / 2, (b - a) / 2, EBONY)
-        p = self.peg.at(4.05)
-        band(g, p, self.peg.lean(3), (.68, .68), -.2, .28, iron)
-        band(g, p, self.peg.lean(3), (.44, .44), .25, .55, gold, spin=45)
+        band(g, p, pl, (.56, .56), -.42, .18, gold.but(tone=.45))
+        for i, (a, b) in enumerate(((.5, 3.2),)):
+            band(g, self.peg.at((a + b) / 2), self.peg.lean(2.5), (.34, .34), (a - b) / 2, (b - a) / 2, EBONY)
+        p = self.peg.at(3.2)
+        band(g, p, self.peg.lean(2.5), (.58, .58), -.2, .24, iron)
+        band(g, p, self.peg.lean(2.5), (.36, .36), .2, .45, gold, spin=45)
 
     def grips(self):
         L, z, r = self.shaft, self.zero, self.R
         s0, s1 = z - 4.42, z + 4.42
         p = self.w.hilts['leather'].part('grip')
         leather_spiral(p, L, s0, s1, r, 9)
-        leather_spiral(p, self.peg, 1.2, 3.9, .42, 3, tail=False, tilt=(0, 12))
+        leather_spiral(p, self.peg, 1.15, 3.05, .38, 2, tail=False, tilt=(0, 12))
         p = self.w.hilts['bone'].part('grip')
         bone_grip(p, L, s0, s1, r * 1.16, r * 1.3, 7, spur=.5)
-        bone_grip(p, self.peg, 1.15, 3.9, .5, .55, 3, spur=0)
+        bone_grip(p, self.peg, 1.1, 3.05, .45, .5, 2, spur=0)
         p = self.w.hilts['blaze'].part('grip')
-        blaze_grip(p, L, s0, s1, r * 1.35, r * 1.35, 4, rods=((-.8, 0), (.8, 0), (0, -.8), (0, .8)), thick=.30, specks=6, core=False, claws=False, turned=False)
-        blaze_grip(p, self.peg, 1.15, 3.9, .5, .5, 2, rods=((0, 0),), thick=.46, specks=2, core=False)
+        blaze_grip(p, L, s0, s1, r * 1.35, r * 1.35, 4, rods=((-.8, 0), (.8, 0), (0, -.8), (0, .8)), thick=.30, specks=4, core=False, claws=False, turned=False)
+        blaze_grip(p, self.peg, 1.1, 3.05, .46, .46, 2, rods=((0, 0),), thick=.42, specks=1, core=False)
 
     # ---- the vein
 
-    def skin(self, part, mat, out, until=1.0):
-        b = self.blade
-        ridge = b.line(.305)
-        for i, (a, e) in enumerate(zip(self.cuts, self.cuts[1:])):
+    def stream(self, part, mat, w0, w1, out):
+        """The vein itself: strips along its line, through the blade, so that it has no stair steps."""
+        for a, e in zip(self.cuts, self.cuts[1:]):
             m = (a + e) / 2
-            if m > until:
-                break
-            w, z = b.wide(m), self.half(m)
-            slab(part, ridge.at(a * ridge.long), ridge.at(e * ridge.long), 0, max(.1, w * .695 - min(.9, w * .33)), z + out, mat, only=FLAT, over=(.16, .16)).ghost = True
+            w = w0 + (w1 - w0) * m
+            slab(part, self.main.at(a / .95 * self.main.long), self.main.at(e / .95 * self.main.long), -w, w, self.half(a) + .018 + out, mat, only=FLAT, over=(.05, .05)).ghost = True
+
+    def ribs(self, part, mat):
+        for i, (t, pts, half) in enumerate(self.branches):
+            for j, (p, q) in enumerate(zip(pts, pts[1:])):
+                slab(part, p, q, -half[j], half[j], self.half(t) + .086 + .011 * j, mat, over=(.05, .03), only=FLAT).ghost = True
 
     def creep(self, part, mat):
-        r, top = self.R, self.shaft.long - 4.9
-        cuts = np.linspace(0, self.shaft.long - 4.5, 12)
-        for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
-            if b < self.zero + 5.1:
-                continue
-            a = max(a, self.zero + 5.0)
-            at, l = self.shaft.at((a + b) / 2), self.shaft.lean((a + b) / 2)
-            for x in round_rod(part, at, l, r + .02 + .022 * (i % 2), (a - b) / 2 - .03, (b - a) / 2 + .03, mat, skip=('up', 'down')):
-                x.ghost = True
+        for vine in self.vines:
+            creeper(part, self.shaft, self.R + .05, [p for p in vine if p[1] < self.shaft.long - 4.5], (.17, .08), mat)
 
     def gem(self, part, mat, heart=None):
         x, y = self.jewel
-        part.box((x - .78, y - .78, -1.3), (x + .78, y + .78, 1.3), mat, turn=(0, 0, 45), only=FLAT + ('east', 'west', 'up', 'down'))
+        part.box((x - .58, y - .58, -.95), (x + .58, y + .58, .95), mat, turn=(0, 0, 45), only=FLAT + ('east', 'west', 'up', 'down'))
         if heart:
-            part.box((x - .42, y - .42, -1.4), (x + .42, y + .42, 1.4), heart, turn=(0, 0, 45))
+            part.box((x - .31, y - .31, -1.03), (x + .31, y + .31, 1.03), heart, turn=(0, 0, 45))
 
     def asleep(self):
         p = self.w.asleep.part('vein')
-        self.skin(p, Dull(self.nerve), .02)
-        self.creep(p, WrapDull(self.roots))
+        self.stream(p, DULL, .30, .12, .02)
+        self.ribs(p, DULL)
+        self.creep(p, DULL)
         self.gem(p, Art(VEIN_ASLEEP, cut_gem, ramp=['404040', '5A5A5A', '747474', '909090', 'B0B0B0', 'D4D4D4']))
 
     def awake(self):
@@ -963,23 +1006,21 @@ class Scythe:
         def far(c):                                                                  # along the blade from the jewel
             return kept(c, 's', lambda: mid.near(c.world[..., :2])[0])
 
+        solid = lambda c: np.ones((c.h, c.w))
+
         def vein(c, phase):
-            s, deep = far(c), kept(c, 'deep', lambda: self.nerve.far(c.world[..., :2], .03))
-            return pulse(s, phase, 11) * .8 + .2 * drift(s, s * 0, phase, 1.5, 3), np.where(deep >= 0, 1.0, 0)
-
-        def heart(c, phase):
-            s, deep = far(c), kept(c, 'deep', lambda: self.heart.far(c.world[..., :2]))
-            return .5 + .5 * pulse(s, phase, 11), np.where(deep >= 0, 1.0, 0)
-
+            s = far(c)
+            return pulse(s, phase, 11) * .8 + .2 * drift(s, s * 0, phase, 1.5, 3), solid(c)
         def root(c, phase):
             s = kept(c, 's', lambda: self.shaft.long - self.shaft.near(c.world[..., :2])[0])
-            return pulse(s, phase, 11), np.where(kept(c, 'deep', lambda: self.roots.far(c, .03)) >= 0, 1.0, 0)
+            return pulse(s, phase, 11), solid(c)
 
         def jewel(c, phase):
             return np.clip(cut_gem(c, np.full((c.h, c.w), .5)) + .25 * math.sin(phase * 2 * math.pi), 0, 1), np.ones((c.h, c.w))
         v = g.part('vein')
-        self.skin(v, Spirit(vein, VEIN, low=.5), .02)
-        self.skin(v, Spirit(heart, CORE, low=.6), .07, until=.95)
+        self.stream(v, Spirit(vein, VEIN, low=.5), .30, .12, .02)
+        self.ribs(v, Spirit(vein, VEIN, low=.55))
+        self.stream(v, Spirit(lambda c, phase: (.5 + .5 * pulse(far(c), phase, 11), solid(c)), CORE, low=.6), .13, .05, .105)
         self.creep(v, Spirit(root, VEIN, low=.45))
         self.gem(v, Spirit(jewel, VEIN, low=.5), Spirit(lambda c, p: (.8 + .2 * math.sin(p * 2 * math.pi) + np.zeros((c.h, c.w)), np.ones((c.h, c.w))), CORE, low=.5))
         self.flames(g.part('spirit'))
@@ -987,8 +1028,8 @@ class Scythe:
     def flames(self, part):
         """Fire of the spirit on the back, blown away from the stroke, and a second point and edge of light inside the curve."""
         b, B = self.blade, self.blade.back
-        for i, t in enumerate((.10, .20, .30, .40, .50, .60, .70, .79, .87)):
-            size = (3.0, 3.8, 4.4, 4.7, 4.6, 4.2, 3.6, 2.9, 2.2)[i]
+        for i, t in enumerate((.19, .29, .39, .49, .59, .69, .78, .87)):
+            size = (2.9, 3.6, 3.9, 3.8, 3.5, 3.0, 2.5, 2.0)[i]
             p, l = B.at(t * B.long), B.lean(t * B.long)
             a = math.radians(l - 104 + 5 * math.sin(i * 2.2))
             d = np.array([-math.sin(a), math.cos(a)])
@@ -1053,33 +1094,36 @@ class Spear:
     def veins(self):
         """A leaf's: a stem up the ridge, ribs that leave it in turn for both edges."""
         stem = [(0, y) for y in np.linspace(21.8, 29.3, 30)]
-        strokes = [(stem, .22, .12)]
+        self.nerve, self.heart = Strokes([(stem, .22, .12)]), Strokes([(stem, .125, .1)])
         x = lambda y: abs(float(np.interp(y, self.leaf.p[:, 1], self.leaf.p[:, 0])))
+        self.ribs = []                                                             # [(from, to, half its width)], straight pieces on the skin
         for side in (-1, 1):
-            strokes.append(([(side * .98, y) for y in np.linspace(18.3, 21.2, 9)] + [(side * .8, 22.0), (side * .45, 22.7), (0, 23.2)], .15, .15))      # round the window
-            strokes.append(([(side * .98, 18.4), (side * .8, 17.6), (side * .4, 17.1)], .15, .125))
-            for y in (19.6, 22.9, 25.3) if side > 0 else (18.6, 21.4, 24.1, 26.4):
-                start = .98 if y < 22 else .05
-                end = x(y + 1.5) - .42
-                strokes.append(([(side * (start + (end - start) * q), y + 1.7 * q ** 1.6) for q in np.linspace(0, 1, 8)], .165, .15))
-        self.nerve, self.heart = Strokes(strokes), Strokes([(stem, .125, .1)])
+            round_it = [(.97, 17.9), (.97, 21.3), (.5, 22.55), (.1, 23.1)]                # round the window
+            self.ribs += [((side * a, c), (side * b, d), .13) for (a, c), (b, d) in zip(round_it, round_it[1:])]
+            for y in (19.4, 22.9, 25.3) if side > 0 else (18.5, 21.1, 24.1, 26.4):
+                start, end = .97 if y < 22 else .12, x(y + 1.5) - .36
+                self.ribs.append(((side * start, y), (side * end, y + 1.3 + .3 * (y > 22)), .12 - .015 * (y > 25)))
         r, z = self.R, self.zero
         turn = 2 * math.pi * r
-        roots = []
-        for k, low in ((.3, 4.2),):                                            # two thin shoots wind down the shaft
-            at = lambda y: k * turn + (11.5 - y) * .46
-            ys = np.linspace(11.5, low, 50)
-            roots.append(([(at(y), y + z) for y in ys], .17, .125))
-            for j, y in enumerate(np.arange(10.4, low + 1, -1.5)):
-                roots.append(([(at(y) - .7 * q, y + z - 1.1 * q) for q in np.linspace(0, 1, 5)], .13, .125))
-        wrap = lambda x: (x + turn / 2) % turn - turn / 2
-        cut = []
-        for p, a, b in roots:                                                     # a stroke that passes the seam goes on at the other side
-            p = np.array(p)
-            k = np.round((p[:, 0] - wrap(p[:, 0])) / turn)
-            for v in np.unique(k):
-                cut.append(([(x - v * turn, y) for x, y in p], a, b))
-        self.roots = Wrap(self.shaft, r, cut)
+        ys = np.linspace(11.5, 4.2, 60)                                              # a thin shoot winds down the shaft
+        at = lambda y: .3 * turn + (11.5 - y) * .46
+        self.vine = [(at(y) / r, y + z) for y in ys]
+        self.roots = Wrap(self.shaft, r, [([(at(y), y + z) for y in ys], .1, .06)])
+
+    def surface(self, x, y):
+        """(how high, its slope as (x, y)) the skin of the head's front is here."""
+        best = (-1, None)
+        for a, e in zip(self.cuts, self.cuts[1:]):
+            p, q = self.leaf.at(a), self.leaf.at(e)
+            d = (q - p) / np.hypot(*(q - p))
+            at = np.array([-abs(x), y]) - p
+            if -.1 <= at @ d <= np.hypot(*(q - p)) + .1:
+                wide = -(p[0] + q[0]) / 2 / max(.3, d[1])
+                slope = (self.thick((p[1] + q[1]) / 2) - .05) / wide
+                high = .05 + slope * (at[0] * d[1] - at[1] * d[0])
+                if high > best[0]:
+                    best = (high, slope * np.array([d[1] * (1 if x < 0 else -1), -d[0]]))
+        return best
 
     def head(self):
         g, E = self.w.body.part('head'), self.leaf
@@ -1093,9 +1137,6 @@ class Spear:
             t = np.where(np.abs(u) > .66, .49, .70) + noise * .35
             
             t = np.where(np.abs(u) < .3, .96, t)
-            if c.face in FLAT:
-                deep = self.nerve.far(c.world[..., :2], .14)
-                t = np.where((deep > 0) & (np.abs(u) > .5), np.minimum(t, .2), t)
             return t
         M = Art(STEEL, steel, edge=.05)
         self.cuts = E.bends(0, E.long, 10, 9.0)
@@ -1196,30 +1237,22 @@ class Spear:
 
     # ---- the vein
 
-    def skin(self, part, mat, out):
-        E = self.leaf
-        for i, (a, e) in enumerate(zip(self.cuts, self.cuts[1:])):
-            p, q = E.at(a), E.at(e)
-            y, x = (p[1] + q[1]) / 2, -(p[0] + q[0]) / 2
-            if y < 16.6 or y > 28.6:
-                continue
-            slot = self.SLOT[0] < y < self.SLOT[1]
-            z = self.thick(y)
+    def skin(self, part, mat, out=.04):
+        """The ribs: straight strips on the slanted faces, so that they have no stair steps."""
+        for i, (p, q, half) in enumerate(self.ribs):
+            _, slope = self.surface((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            p, q = np.array(p), np.array(q)
+            a, b = self.surface(*p)[0], self.surface(*q)[0]
+            out_here = out + .013 * (i % 3) + max(self.surface(*(p + (q - p) * t))[0] - a - (b - a) * t for t in np.linspace(0, 1, 15))      # over every joint on its way
             for side in (1, -1):
-                f = lambda v: (v[0] * side, v[1])
-                wide = (x - (.77 if slot else .1)) / max(.3, math.cos(math.radians(E.lean((a + e) / 2))))
-                slope = (z - .05) / x
-                for b in wedge(part, f(p), f(q), side * .25, side * wide, .05 + slope * .25 + out, .05 + slope * wide + out, mat, over=(.08, .08), faces=('out',)):
-                    b.ghost = True
+                strip(part, (*p, side * (a + out_here)), (*q, side * (b + out_here)), (-slope[0], -slope[1], side), half, mat, over=(.05, .05))
 
     def stem(self, part, mat, out):
         for y0, y1, r in ((21.95, 24.55, .43), (24.55, 27.35, .37), (27.35, 29.0, .28)):
             part.box((-r - out, y0, -r - out), (r + out, y1, r + out), mat, turn=(0, 45, 0), skip=('up', 'down')).ghost = True
 
     def creep(self, part, mat):
-        for i, (a, b) in enumerate(((4.2, 7.6), (7.6, 10.5))):
-            for x in round_rod(part, (0, 0), 0, self.R + .022 + .0 * i, a, b, mat, skip=('up', 'down')):
-                x.ghost = True
+        creeper(part, self.shaft, self.R + .045, self.vine, (.15, .09), mat)
 
     def crystal(self, part, mat, heart=None):
         """What hangs in the window of the head."""
@@ -1233,9 +1266,9 @@ class Spear:
 
     def asleep(self):
         p = self.w.asleep.part('vein')
-        self.skin(p, Dull(self.nerve), .02)
+        self.skin(p, DULL)
         self.stem(p, Dull(self.nerve), .02)
-        self.creep(p, WrapDull(self.roots))
+        self.creep(p, DULL)
         self.crystal(p, Art(VEIN_ASLEEP, cut_gem, ramp=['404040', '5A5A5A', '747474', '909090', 'B0B0B0', 'D4D4D4']))
 
     def awake(self):
@@ -1244,18 +1277,14 @@ class Spear:
         flat = lambda c: np.ones((c.h, c.w))
 
         def vein(c, phase):
-            deep = kept(c, 'deep', lambda: self.nerve.far(c.world[..., :2], .02))
-            return pulse(y(c), phase, 9) * .8 + .2 * drift(y(c), y(c) * 0, phase, 1.5, 3), np.where(deep >= 0, 1.0, 0)
+            return pulse(y(c), phase, 9) * .8 + .2 * drift(y(c), y(c) * 0, phase, 1.5, 3), flat(c)
 
         def heart(c, phase):
             return .5 + .5 * pulse(y(c), phase, 9), np.where(kept(c, 'deep', lambda: self.heart.far(c.world[..., :2])) >= 0, 1.0, 0)
-
-        def root(c, phase):
-            return pulse(y(c), phase, 9), np.where(kept(c, 'deep', lambda: self.roots.far(c, .02)) >= 0, 1.0, 0)
         v = g.part('vein')
-        self.skin(v, Spirit(vein, VEIN, low=.5), .02)
+        self.skin(v, Spirit(vein, VEIN, low=.5))
         self.stem(v, Spirit(heart, CORE, low=.6), .03)
-        self.creep(v, Spirit(root, VEIN, low=.45))
+        self.creep(v, Spirit(lambda c, phase: (pulse(y(c), phase, 9), flat(c)), VEIN, low=.45))
         self.crystal(v, Spirit(lambda c, p: (np.clip(cut_gem(c, flat(c)) + .25 * math.sin(p * 2 * math.pi), 0, 1), flat(c)), VEIN, low=.5),
                      Spirit(lambda c, p: (.75 + .25 * math.sin(p * 2 * math.pi) + 0 * y(c), flat(c)), CORE, low=.5))
         s = g.part('spirit')

@@ -12,7 +12,7 @@ public final class SpiritAltarBlock extends StationBlock {
 
     private static final MapCodec<SpiritAltarBlock> CODEC = simpleCodec(SpiritAltarBlock::new);
 
-    public SpiritAltarBlock(Properties properties) { super(Block.box(0, 0, 0, 16, 13, 16), properties); }
+    public SpiritAltarBlock(Properties properties) { super(properties, new double[]{0, 0, 0, 16, 13, 16}); }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
