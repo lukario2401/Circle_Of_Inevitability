@@ -27,15 +27,16 @@ When the billet turns red, sneak with an empty hand to take it off. Put it back 
 It keeps its shape and its strikes.
 ---
 # Cold metal
-Never strike dark metal. Three cold strikes crack it, and heating it again does not undo them.
-A cracked billet is lost, and the metal and the spirit ingot with it.
+Never strike dark metal. Three cold strikes crack it, and reheating does not undo them.
+A cracked billet is lost. For a Paragon who is its equal it only costs score.
 ---
 # Hard ingots
 A stronger ingot has a more detailed outline, so there is more to get right.
 Learn a weapon with a weak ingot first.
 ---
 # The craftsman
-A Paragon of Sequence 6 or stronger has steadier hands. The metal cools more slowly, each step forgives one more mistake, and the work is never Crude.
+A Paragon is helped in every step: a lot on weaker ingots, a little on stronger.
+On an ingot of their own Sequence or weaker nothing is ever lost. A mistake only costs score.
 ---
 # What comes next
 When the shape is right, the blade goes into the water while it still glows white or orange.

@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
+
 import java.util.Arrays;
 
 /**
@@ -150,7 +152,12 @@ public final class HammerGame {
         return effort;
     }
 
-    public static int allowed(int par, int sequence) { return (int) Math.ceil(par * ForgeTuning.at(sequence, ForgeTuning.SLACK_WEAK, ForgeTuning.SLACK_STRONG)); }
+    /** Strikes in all. help: of the smith's pathway (SmithHelp), 0 for none. */
+    public static int allowed(int par, int sequence, float help) {
+        return (int) Math.ceil(par * ForgeTuning.at(sequence, ForgeTuning.SLACK_WEAK, ForgeTuning.SLACK_STRONG) * SmithHelp.strikes(help));
+    }
+    /** What strikes on cold metal take off the score: the one that would have cracked it, and each after that. */
+    public static float coldCosts(int coldStrikes) { return ForgeTuning.COLD_COSTS * Math.max(0, coldStrikes - ForgeTuning.COLD_STRIKES + 1); }
     /** How many units a strike moves at this glow; 0: it is too cold. */
     public static int moves(Glow glow) { return glow == Glow.DARK ? 0 : glow == Glow.RED ? ForgeTuning.RED_MOVES : ForgeTuning.WHITE_MOVES; }
     /** How many cells far a unit runs when nothing beside it lacks metal. */

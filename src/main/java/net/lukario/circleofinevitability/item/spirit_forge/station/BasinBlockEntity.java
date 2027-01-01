@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * Step 3: water, if they like a Beyonder Characteristic, then the glowing blade, and the smith holds it straight by turning their head
+ * Step 3: water, if they like (and are a Paragon) a Beyonder Characteristic of the blade's Sequence, then the glowing blade, and the smith holds it straight by turning their head
  * (QuenchGame). The server reads the turn from the player itself.
  */
 public class BasinBlockEntity extends StationBlockEntity {
@@ -53,6 +53,7 @@ public class BasinBlockEntity extends StationBlockEntity {
         else if (ForgeHooks.isCharacteristic(held)) {
             if (!characteristic.isEmpty() || !piece.isEmpty()) hint(player, "basin_full");
             else if (ForgeHooks.temper(held) == null) hint(player, "no_temper");
+            else if (!ForgeHooks.isParagon(player)) hint(player, "temper_not_paragon");
             else drops(take(held, 1), player);
         } else if (!piece.isEmpty()) givePiece(player);
         else if (player.isShiftKeyDown() && !characteristic.isEmpty()) {
@@ -75,29 +76,33 @@ public class BasinBlockEntity extends StationBlockEntity {
         changed();
     }
 
-    private void drops(ItemStack one, @Nullable ServerPlayer player) {
+    private void drops(ItemStack one, ServerPlayer player) {
         characteristic = one;
         sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, .6f);
         ForgedWeapon.Temper temper = ForgeHooks.temper(one);
-        if (player != null && temper != null) hint(player, "characteristic", temper.pathway(), temper.sequence());
+        if (temper != null) hint(player, "characteristic", temper.pathway(), temper.sequence());
         changed();
     }
 
     private void lowers(ServerPlayer player, ItemStack held, Billet billet) {
+        ForgedWeapon.Temper temper = ForgeHooks.temper(characteristic);
         if (!piece.isEmpty()) hint(player, "basin_full");
         else if (billet.stage() == Billet.Stage.SMELTED) hint(player, "no_shape");
         else if (billet.stage() == Billet.Stage.QUENCHED) hint(player, "is_quenched");
         else if (water <= 0) hint(player, "needs_water");
         else if (billet.heatNow(time()) < ForgeTuning.ORANGE) hint(player, "too_cold");
+        else if (temper != null && !ForgeHooks.isParagon(player)) hint(player, "temper_not_paragon");
+        else if (temper != null && !ForgeHooks.mayTemper(player, temper.sequence(), billet.sequence())) hint(player, "temper_other_sequence", temper.sequence(), billet.sequence());
         else {
             piece = take(held, 1);
+            helpedBy(player);
             water--;
             game.start(player.getRandom().nextLong());
             lastX = lastY = 0;
             yaw = player.getYRot();
             pitch = player.getXRot();
             sound(SoundEvents.FIRE_EXTINGUISH, 1, .6f);
-            hint(player, "quench_begins");
+            hintHelped(player, "quench_begins");
             changed();
         }
     }
@@ -120,22 +125,24 @@ public class BasinBlockEntity extends StationBlockEntity {
         pitch = near.getXRot();
         lastX = game.x;
         lastY = game.y;
-        switch (game.tick(billet.sequence(), turnedX, turnedY, ForgeHooks.extraMistakes(near))) {
+        switch (game.tick(billet.sequence(), turnedX, turnedY, help())) {
             case DONE -> {
                 ForgedWeapon.Temper temper = ForgeHooks.temper(characteristic);
+                boolean lost = temper != null && !ForgeHooks.mayTemper(near, temper.sequence(), billet.sequence());      // their pathway changed meanwhile
+                if (lost) temper = null;
                 Billet made = billet.quenched(game.score(), temper == null ? "" : temper.pathway(), temper == null ? 9 : temper.sequence(), time());
                 if (temper != null) characteristic = ItemStack.EMPTY;
                 game.stop();
                 setBillet(made);
                 sound(SoundEvents.PLAYER_LEVELUP, .6f, 1);
-                hint(near, "quench_done", Math.round(made.quench() * 100));
+                hint(near, lost ? "temper_lost" : "quench_done", Math.round(made.quench() * 100));
             }
             case SPARED -> {
                 sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1, .7f);
                 hint(near, "spared");
                 changed();
             }
-            case CRACKED -> ruin(sl, near, "ruined.leaned");
+            case CRACKED -> goesWrong(sl, near, "ruined.leaned");
             case NONE -> {
                 if (time() % 4 == 0) particles(sl, ParticleTypes.CLOUD, 2, .2);
                 if (time() % 15 == 0) sound(SoundEvents.FIRE_EXTINGUISH, .35f, .7f + game.lean() * .8f);
@@ -144,18 +151,22 @@ public class BasinBlockEntity extends StationBlockEntity {
         }
     }
 
-    /** A Characteristic somebody tossed in: one of the stack, the rest stays where it lies. */
+    /** A Characteristic a Paragon tossed in: one of the stack, the rest stays where it lies. So does any that nobody near may use. */
     private void catches(ServerLevel sl) {
         AABB inside = new AABB(worldPosition).deflate(.1, 0, .1).expandTowards(0, .1, 0);
         for (ItemEntity thing : sl.getEntitiesOfClass(ItemEntity.class, inside, one -> one.isAlive() && ForgeHooks.isCharacteristic(one.getItem()))) {
             if (ForgeHooks.temper(thing.getItem()) == null) continue;
             if (smith() != null && thing.getOwner() != null && !thing.getOwner().getUUID().equals(smith())) continue;
+            if (!(thing.getOwner() instanceof ServerPlayer player) || !isNear(player)) continue;
+            if (!ForgeHooks.isParagon(player)) {
+                if (thing.tickCount % 40 < 5) hint(player, "temper_not_paragon");                  // now and then, for as long as it lies there
+                continue;
+            }
             ItemStack rest = thing.getItem().copy(), one = rest.split(1);
             if (rest.isEmpty()) thing.discard();
             else thing.setItem(rest);
-            ServerPlayer player = thing.getOwner() instanceof ServerPlayer owner && isNear(owner) ? owner : null;
             drops(one, player);
-            if (player != null) claim(player);                                         // it is theirs: nobody else takes it out
+            claim(player);                                                             // it is theirs: nobody else takes it out
             return;
         }
     }
@@ -169,6 +180,8 @@ public class BasinBlockEntity extends StationBlockEntity {
         sound(SoundEvents.FIRE_EXTINGUISH, 1, .5f);
         changed();
     }
+    /** As if it had been given up: only a flaw is left of it. */
+    @Override protected void fails(ServerLevel sl) { giveUp(sl); }
     @Override protected boolean isPlaying() { return game.running; }
     @Override protected boolean atWork() { return game.running; }
     @Override protected boolean isEmpty() { return piece.isEmpty() && characteristic.isEmpty(); }

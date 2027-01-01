@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
 import net.lukario.circleofinevitability.item.ModDataComponents;
@@ -19,6 +20,7 @@ import net.lukario.circleofinevitability.item.spirit_forge.station.Glow;
 import net.lukario.circleofinevitability.item.spirit_forge.station.HammerGame;
 import net.lukario.circleofinevitability.item.spirit_forge.station.Outline;
 import net.lukario.circleofinevitability.item.spirit_forge.station.QuenchGame;
+import net.lukario.circleofinevitability.item.spirit_forge.station.RuneGame;
 import net.lukario.circleofinevitability.item.spirit_forge.station.SmeltGame;
 import net.lukario.circleofinevitability.item.spirit_forge.station.StationBlock;
 import net.lukario.circleofinevitability.item.spirit_forge.station.StationBlockEntity;
@@ -119,6 +121,16 @@ public final class SpiritForgeStationGameTests {
         test("removed_clean", SpiritForgeStationGameTests::removedClean);
         test("broken_before_work", SpiritForgeStationGameTests::brokenBeforeWork);
         test("saved", SpiritForgeStationGameTests::saved);
+
+        test("paragon_help", SpiritForgeStationGameTests::paragonHelp);
+        test("paragon_burns", SpiritForgeStationGameTests::paragonBurns);
+        test("paragon_cold", SpiritForgeStationGameTests::paragonCold);
+        test("paragon_cracks", SpiritForgeStationGameTests::paragonCracks);
+        test("paragon_wrong_runes", SpiritForgeStationGameTests::paragonWrongRunes);
+        test("paragon_breaks", SpiritForgeStationGameTests::paragonBreaks);
+        test("stronger_ingot_lost", SpiritForgeStationGameTests::strongerIngotLost);
+        test("temper_rules", SpiritForgeStationGameTests::temperRules);
+        test("help_follows", SpiritForgeStationGameTests::helpFollows);
     }
 
     private SpiritForgeStationGameTests() {}
@@ -151,6 +163,14 @@ public final class SpiritForgeStationGameTests {
         ServerPlayer p = smith(h, name, station);
         SoulCore.setPathway(p, "Red Priest");
         SoulCore.setSequence(p, 9);
+        fill(p);
+        return p;
+    }
+    /** As smith, a Paragon of that Sequence with a full bar. */
+    private static ServerPlayer paragon(GameTestHelper h, String name, StationBlockEntity station, int sequence) {
+        ServerPlayer p = smith(h, name, station);
+        SoulCore.setPathway(p, Craftsman.PATHWAY);
+        SoulCore.setSequence(p, sequence);
         fill(p);
         return p;
     }
@@ -225,9 +245,9 @@ public final class SpiritForgeStationGameTests {
     private static Billet cold(GameTestHelper h, Billet billet) { return billet.heated(0, now(h), billet.halfLife()); }
 
     /** The first Characteristic that gives a temper, or that gives none. */
-    private static ItemStack characteristic(GameTestHelper h, boolean tempers) {
+    private static ItemStack characteristic(GameTestHelper h, boolean tempers, int sequence) {
         for (String pathway : SequenceCommands.PATHWAYS) {
-            ItemStack stack = BeyonderCharacteristicItem.of(pathway, 7);
+            ItemStack stack = BeyonderCharacteristicItem.of(pathway, sequence);
             if (Tempers.of(stack) != null == tempers) return stack;
         }
         check(h, false, "No Characteristic " + (tempers ? "gives a temper" : "without a temper"));
@@ -247,7 +267,7 @@ public final class SpiritForgeStationGameTests {
                 Outline.Detail one = Outline.of(sl, type.itemId(), sequence);
                 String which = type + " at Sequence " + sequence;
                 check(h, one != null && one.fromSequence() == (sequence > 6 ? 9 : sequence > 3 ? 6 : 3), which + " has the wrong drawing");
-                int par = Outline.par(one), allowed = HammerGame.allowed(par, sequence);
+                int par = Outline.par(one), allowed = HammerGame.allowed(par, sequence, 0);
                 check(h, par >= 5 && par <= 120 && allowed >= par, which + ": par " + par + ", allowed " + allowed);
                 int[] wanted = one.wanted(), cells = HammerGame.start(wanted, one.columns());
                 check(h, HammerGame.total(cells) == HammerGame.total(wanted) && HammerGame.score(cells, wanted, one.columns()) == 0, which + " starts with other metal");
@@ -312,14 +332,14 @@ public final class SpiritForgeStationGameTests {
         h.succeed();
     }
 
-    /** What a craftsman's extra mistake does: once it is saved, then it is ruined like anybody's. */
+    /** What a Paragon's extra mistake does, of which they have one at a moderate help: once it is saved, then it is ruined like anybody's. */
     private static void extraMistakes(GameTestHelper h) {
         SmeltGame smelt = new SmeltGame();
         smelt.start(0);
         List<SmeltGame.Event> fire = new ArrayList<>();
         for (int i = 0; i < 2000 && !fire.contains(SmeltGame.Event.BURNED); i++) {
             smelt.air = 1;
-            SmeltGame.Event event = smelt.tick(0, true, true, 1);
+            SmeltGame.Event event = smelt.tick(0, true, true, .5f);
             if (event != SmeltGame.Event.NONE) fire.add(event);
         }
         check(h, fire.equals(List.of(SmeltGame.Event.SPARED, SmeltGame.Event.BURNED)), "The fire: " + fire);
@@ -327,7 +347,7 @@ public final class SpiritForgeStationGameTests {
         quench.start(77);
         List<QuenchGame.Event> water = new ArrayList<>();
         for (int i = 0; i < 2000 && !water.contains(QuenchGame.Event.CRACKED) && quench.age < 2000; i++) {
-            QuenchGame.Event event = quench.tick(0, 20, 0, 1);
+            QuenchGame.Event event = quench.tick(0, 20, 0, .5f);
             if (event != QuenchGame.Event.NONE) water.add(event);
         }
         check(h, water.equals(List.of(QuenchGame.Event.SPARED, QuenchGame.Event.CRACKED)), "The water: " + water);
@@ -628,7 +648,7 @@ public final class SpiritForgeStationGameTests {
         AnvilBlockEntity anvil = anvil(h);
         ServerPlayer p = lays(h, "forge-clumsy", anvil, WeaponType.SWORD, raw(h, 9));
         int all = anvil.strikesLeft();
-        check(h, all == HammerGame.allowed(Outline.par(Outline.of(h.getLevel(), "spirit_sword", 9)), 9) && anvil.cell(0) == 0, "Strikes: " + all);
+        check(h, all == HammerGame.allowed(Outline.par(Outline.of(h.getLevel(), "spirit_sword", 9)), 9, 0) && anvil.cell(0) == 0, "Strikes: " + all);
         for (int i = 1; i < all; i++) {
             strike(anvil, p, 0);
             check(h, anvil.strikesLeft() == all - i && anvil.hasOutline(), "After " + i + " strikes " + anvil.strikesLeft() + " of " + all + " are left");
@@ -695,11 +715,14 @@ public final class SpiritForgeStationGameTests {
 
     private static void water(BasinBlockEntity basin, ServerPlayer p) { click(basin, p, new ItemStack(Items.WATER_BUCKET)); }
 
-    /** Quenches to the end, the blade held straight or not at all. */
+    /** Quenches to the end, the blade held straight or turned until it falls. */
     private static void holds(BasinBlockEntity basin, ServerPlayer p, boolean straight) {
         for (int i = 0; i < 1000 && basin.quenching(); i++) {
             ticks(basin, 1);
-            if (!straight) continue;
+            if (!straight) {
+                p.setYRot(p.getYRot() + 20);
+                continue;
+            }
             p.setYRot(p.getYRot() - basin.leanX(1) * .5f / ForgeTuning.TURN);
             p.setXRot(p.getXRot() - basin.leanY(1) * .5f / ForgeTuning.TURN);
         }
@@ -739,14 +762,14 @@ public final class SpiritForgeStationGameTests {
 
     private static void quenchTemper(GameTestHelper h) {
         BasinBlockEntity basin = basin(h);
-        ServerPlayer p = smith(h, "forge-temper", basin);
+        ServerPlayer p = paragon(h, "forge-temper", basin, 7);
         water(basin, p);
-        ItemStack stack = characteristic(h, true);
+        ItemStack stack = characteristic(h, true, 7);
         ForgedWeapon.Temper temper = Tempers.of(stack);
         stack.setCount(3);
         check(h, click(basin, p, stack).getCount() == 2 && basin.characteristic().getCount() == 1, "One of three goes in");
         check(h, click(basin, p, stack).getCount() == 2, "And no second one");
-        click(basin, p, blade(h, 9).stack());
+        click(basin, p, blade(h, 7).stack());
         holds(basin, p, true);
         Billet done = basin.work();
         check(h, done != null && done.temperPathway().equals(temper.pathway()) && done.temperSequence() == temper.sequence(), "The temper: " + done);
@@ -758,12 +781,13 @@ public final class SpiritForgeStationGameTests {
 
     private static void quenchCracks(GameTestHelper h) {
         BasinBlockEntity basin = basin(h);
-        ServerPlayer p = smith(h, "forge-limp", basin);
+        ServerPlayer p = paragon(h, "forge-limp", basin, 9);                         // too weak for it to be kept
         water(basin, p);
-        click(basin, p, characteristic(h, true));
-        click(basin, p, blade(h, 9).stack());
+        click(basin, p, characteristic(h, true, 8));
+        click(basin, p, blade(h, 8).stack());
+        check(h, basin.quenching() && !basin.characteristic().isEmpty(), "No quench with a Characteristic");
         holds(basin, p, false);
-        check(h, basin.work() == null && !basin.quenching() && basin.characteristic().isEmpty() && basin.smith() == null, "A blade nobody held: " + basin.work());
+        check(h, basin.work() == null && !basin.quenching() && basin.characteristic().isEmpty() && basin.smith() == null, "A blade that fell: " + basin.work());
         check(h, basin.water() == ForgeTuning.WATER_MOST - 1 && p.getInventory().isEmpty() && breaks(h, basin).isEmpty(), "Something was left of it");
         h.succeed();
     }
@@ -772,7 +796,7 @@ public final class SpiritForgeStationGameTests {
         BasinBlockEntity basin = basin(h);
         ServerPlayer p = smith(h, "forge-untemper", basin);
         water(basin, p);
-        ItemStack stack = characteristic(h, false);
+        ItemStack stack = characteristic(h, false, 7);
         check(h, click(basin, p, stack).getCount() == 1 && basin.characteristic().isEmpty(), "It was taken from the hand");
         ItemEntity tossed = toss(h, basin, p, stack.copy());
         ticks(basin, 10);
@@ -791,8 +815,8 @@ public final class SpiritForgeStationGameTests {
 
     private static void tossed(GameTestHelper h) {
         BasinBlockEntity basin = basin(h);
-        ServerPlayer p = smith(h, "forge-tosser", basin), other = smith(h, "forge-thief", basin);
-        ItemStack stack = characteristic(h, true);
+        ServerPlayer p = paragon(h, "forge-tosser", basin, 9), other = smith(h, "forge-thief", basin);
+        ItemStack stack = characteristic(h, true, 7);
         ItemEntity three = toss(h, basin, p, stack.copyWithCount(3));
         ticks(basin, 30);
         check(h, basin.characteristic().getCount() == 1 && three.isAlive() && three.getItem().getCount() == 2, "One of three: " + basin.characteristic() + " and " + three.getItem());
@@ -808,10 +832,10 @@ public final class SpiritForgeStationGameTests {
 
     private static void quenchGivenUp(GameTestHelper h) {
         BasinBlockEntity basin = basin(h);
-        ServerPlayer p = smith(h, "forge-quitter", basin);
+        ServerPlayer p = paragon(h, "forge-quitter", basin, 7);
         water(basin, p);
-        click(basin, p, characteristic(h, true));
-        click(basin, p, blade(h, 9).stack());
+        click(basin, p, characteristic(h, true, 7));
+        click(basin, p, blade(h, 7).stack());
         ticks(basin, 10);
         leaves(p);
         ticks(basin, 1);
@@ -1007,7 +1031,7 @@ public final class SpiritForgeStationGameTests {
 
     private static void broken(GameTestHelper h) {
         CrucibleBlockEntity crucible = crucible(h);
-        ServerPlayer p = beyonder(h, "forge-breaker", crucible);
+        ServerPlayer p = paragon(h, "forge-breaker", crucible, 9);
         load(crucible, p, 5);
         pumps(crucible, p, 60, () -> false);
         List<ItemStack> fell = breaks(h, crucible);
@@ -1020,7 +1044,7 @@ public final class SpiritForgeStationGameTests {
 
         BasinBlockEntity basin = basin(h);
         water(basin, p);
-        click(basin, p, characteristic(h, true));
+        click(basin, p, characteristic(h, true, 9));
         click(basin, p, blade(h, 9).stack());
         ticks(basin, 10);
         fell = breaks(h, basin);
@@ -1077,10 +1101,10 @@ public final class SpiritForgeStationGameTests {
     /** In creative, where one click breaks it. */
     private static void smithBreaksQuench(GameTestHelper h) {
         BasinBlockEntity basin = basin(h);
-        ServerPlayer p = smith(h, "forge-splasher", basin);
+        ServerPlayer p = paragon(h, "forge-splasher", basin, 9);
         water(basin, p);
-        click(basin, p, characteristic(h, true));
-        click(basin, p, blade(h, 9).stack());
+        click(basin, p, characteristic(h, true, 8));
+        click(basin, p, blade(h, 8).stack());
         ticks(basin, 10);
         check(h, basin.quenching(), "No quench to break off");
         p.setGameMode(GameType.CREATIVE);
@@ -1148,7 +1172,7 @@ public final class SpiritForgeStationGameTests {
         CrucibleBlockEntity now = crucible;
         pumps(crucible, p, 2000, () -> !now.hasMetal());
         Billet made = crucible.work();
-        float needed = SmeltGame.needed(9), best = needed / (needed + faults);
+        float needed = SmeltGame.needed(9, 0), best = needed / (needed + faults);
         check(h, made != null && made.smelt() > .3f && made.smelt() <= best + .005f, "With " + faults + " faults it became " + made);
         check(h, count(breaks(h, crucible)) == 1, "One billet");
         h.succeed();
@@ -1201,13 +1225,13 @@ public final class SpiritForgeStationGameTests {
         read.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
         CompoundTag twice = read.saveWithoutMetadata(registries);
         check(h, saved.equals(twice), "Saved " + saved + ", read " + twice);
-        check(h, java.util.Objects.equals(read.work(), station.work()) && java.util.Objects.equals(read.smith(), station.smith()) && read.heat() == station.heat(), "Another piece or smith");
+        check(h, java.util.Objects.equals(read.work(), station.work()) && java.util.Objects.equals(read.smith(), station.smith()) && read.heat() == station.heat() && read.help() == station.help(), "Another piece or smith");
         return read;
     }
 
     private static void saved(GameTestHelper h) {
         CrucibleBlockEntity crucible = crucible(h);
-        ServerPlayer p = beyonder(h, "forge-saver", crucible);
+        ServerPlayer p = paragon(h, "forge-saver", crucible, 9);
         load(crucible, p, 9);
         pumps(crucible, p, 150, () -> false);
         CrucibleBlockEntity fire = again(h, crucible, CrucibleBlockEntity::new);
@@ -1228,7 +1252,7 @@ public final class SpiritForgeStationGameTests {
 
         BasinBlockEntity basin = basin(h);
         water(basin, p);
-        click(basin, p, characteristic(h, true));
+        click(basin, p, characteristic(h, true, 9));
         click(basin, p, blade(h, 9).stack());
         ticks(basin, 12);
         BasinBlockEntity water = again(h, basin, BasinBlockEntity::new);
@@ -1247,6 +1271,262 @@ public final class SpiritForgeStationGameTests {
         plays(altar, p);
         check(h, ItemStack.matches(again(h, altar, AltarBlockEntity::new).finished(), altar.finished()) && !altar.finished().isEmpty(), "The finished weapon");
         breaks(h, altar);
+        h.succeed();
+    }
+
+    // ---- the Paragon
+
+    private static float help(int smith, int ingot) { return SmithHelp.help(SequenceGap.weighted(smith, ingot)); }
+
+    /** The table of help, and that it makes every number easier. */
+    private static void paragonHelp(GameTestHelper h) {
+        double[] heights = {13, 10, 9, 8, 7, 4, 3, 2, 1, 0};
+        for (int sequence = 0; sequence <= 9; sequence++) check(h, SequenceGap.height(sequence) == heights[sequence], "Sequence " + sequence + " stands at " + SequenceGap.height(sequence));
+        for (int smith = 0; smith <= 9; smith++) for (int ingot = 0; ingot <= 9; ingot++) {
+            String who = "Sequence " + smith + " on " + ingot + ": " + help(smith, ingot);
+            check(h, SequenceGap.weighted(smith, ingot) == -SequenceGap.weighted(ingot, smith), who + ", not the same both ways");
+            check(h, help(smith, ingot) >= SmithHelp.LEAST && help(smith, ingot) < 1, who);
+            if (ingot > 0) check(h, help(smith, ingot) >= help(smith, ingot - 1), who + ", more on a stronger ingot");
+            if (smith > 0) check(h, help(smith, ingot) <= help(smith - 1, ingot), who + ", less for a stronger smith");
+            check(h, smith != ingot || SmithHelp.level(help(smith, ingot)).equals("moderate"), who);
+        }
+        check(h, SmithHelp.level(help(7, 8)).equals("lot") && SmithHelp.level(help(7, 5)).equals("little") && SmithHelp.level(help(9, 0)).equals("barely") && SmithHelp.level(0).isEmpty(), "Its words");
+        check(h, help(4, 5) > help(5, 6) && help(5, 4) < help(6, 5) && help(0, 1) > help(1, 2) && help(1, 0) < help(2, 1), "The great gaps weigh no more");
+
+        SmeltGame smelt = new SmeltGame();
+        smelt.start(0);
+        smelt.age = 70;
+        float[] all = {0, .05f, .33f, .5f, .73f, .95f};
+        for (int i = 1; i < all.length; i++) for (int sequence = 0; sequence <= 9; sequence++) {
+            float less = all[i - 1], more = all[i];
+            String what = " at Sequence " + sequence + ", help " + more;
+            check(h, SmeltGame.bandHalf(sequence, more) > SmeltGame.bandHalf(sequence, less) && SmeltGame.needed(sequence, more) < SmeltGame.needed(sequence, less)
+                    && Math.abs(smelt.bandCentre(sequence, more) - ForgeTuning.BAND_CENTRE) < Math.abs(smelt.bandCentre(sequence, less) - ForgeTuning.BAND_CENTRE), "The fire" + what);
+            check(h, HammerGame.allowed(40, sequence, more) > HammerGame.allowed(40, sequence, less) && SmithHelp.cooling(more) < SmithHelp.cooling(less) && SmithHelp.cooling(more) > 0, "The anvil" + what);
+            check(h, SmithHelp.pull(more) < SmithHelp.pull(less) && SmithHelp.tips(more) < SmithHelp.tips(less), "The water" + what);
+            check(h, RuneGame.beat(sequence, more) >= RuneGame.beat(sequence, less) && RuneGame.score(2, more) > RuneGame.score(2, less) && SmithHelp.spirituality(more) < SmithHelp.spirituality(less), "The runes" + what);
+            check(h, SmithHelp.extraMistakes(more) >= SmithHelp.extraMistakes(less), "Mistakes" + what);
+        }
+        check(h, SmeltGame.bandHalf(9, 0) == ForgeTuning.BAND_WEAK && SmeltGame.needed(9, 0) == ForgeTuning.SMELT_WEAK && RuneGame.score(1, 0) == 1 - ForgeTuning.WRONG_COSTS
+                && SmithHelp.cooling(0) == 1 && SmithHelp.extraMistakes(0) == 0, "Without help something is changed");
+        check(h, SmithHelp.extraMistakes(help(7, 7)) == 1 && SmithHelp.extraMistakes(help(7, 8)) == 2 && SmithHelp.extraMistakes(help(7, 6)) == 0, "Extra mistakes");
+        h.succeed();
+    }
+
+    /** Pumps without a pause until the smelt is over. */
+    private static void overheats(GameTestHelper h, CrucibleBlockEntity crucible, ServerPlayer p) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        crucible.ahead += ForgeTuning.HANDS_REST;
+        crucible.use(p);
+        check(h, crucible.smelting(), "It does not smelt");
+        for (int i = 0; i < 2000 && crucible.smelting(); i++) {
+            crucible.use(p);
+            ticks(crucible, 1);
+        }
+        check(h, !crucible.smelting() && crucible.work() == null, "It did not burn");
+    }
+
+    private static void paragonBurns(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = paragon(h, "paragon-burns", crucible, 9);
+        load(crucible, p, 9);
+        overheats(h, crucible, p);
+        check(h, crucible.hasMetal() && crucible.hasIngot() && p.getUUID().equals(crucible.smith()) && crucible.burn() == 0, "Something was lost");
+        int least = Math.round(ForgeTuning.FAIL_FAULTS * SmeltGame.needed(9, 0));
+        ItemStack ingot = sneakClick(crucible, p);
+        int faults = spoiled(ingot);
+        check(h, SpiritMaterials.ingotSequence(ingot) == 9 && faults >= least, "The ingot came back with faults of " + faults);
+        click(crucible, p, ingot);
+        overheats(h, crucible, p);
+        ingot = sneakClick(crucible, p);
+        check(h, spoiled(ingot) >= faults + least && ingot.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().size() == 1, "The second time: " + spoiled(ingot) + " after " + faults);
+        faults = spoiled(ingot);
+        click(crucible, p, ingot);
+        pumps(crucible, p, 2000, () -> !crucible.hasMetal());
+        float needed = SmeltGame.needed(9, help(9, 9));
+        Billet made = crucible.work();
+        check(h, made != null && made.smelt() > 0 && made.smelt() <= needed / (needed + faults) + .005f, "With " + faults + " faults it became " + made);
+        check(h, count(breaks(h, crucible)) == 1, "One billet");
+        h.succeed();
+    }
+
+    private static void paragonCold(GameTestHelper h) {
+        AnvilBlockEntity anvil = anvil(h);
+        ServerPlayer p = paragon(h, "paragon-cold", anvil, 9);
+        Blueprints.learn(p, WeaponType.SWORD);
+        click(anvil, p, cold(h, raw(h, 9)).stack());
+        int middle = anvil.rows() / 2 * anvil.columns() + anvil.columns() / 2;
+        int[] before = cells(anvil, false);
+        for (int i = 1; i <= 6; i++) {
+            strike(anvil, p, middle);
+            check(h, anvil.work() != null && anvil.coldStrikes() == i && anvil.work().strikes() == 0 && HammerGame.error(cells(anvil, false), before) == 0, "Cold strike " + i + ": " + anvil.work());
+        }
+        Billet off = Billet.of(sneakClick(anvil, p));
+        click(anvil, p, off.heated(1, anvil.time(), ForgeTuning.HALF_LIFE_ANVIL).stack());
+        hammers(anvil, p, 100);
+        Billet done = anvil.work();
+        check(h, done != null && done.stage() == Billet.Stage.HAMMERED && TestKit.near(done.hammer(), 1 - 4 * ForgeTuning.COLD_COSTS, .001), "Four strikes too many: " + done);
+        check(h, count(breaks(h, anvil)) == 1, "One billet");
+        h.succeed();
+    }
+
+    private static void paragonCracks(GameTestHelper h) {
+        BasinBlockEntity basin = basin(h);
+        ServerPlayer p = paragon(h, "paragon-cracks", basin, 9);
+        water(basin, p);
+        ItemStack stack = characteristic(h, true, 9);
+        click(basin, p, stack.copy());
+        click(basin, p, blade(h, 9).stack());
+        holds(basin, p, false);
+        Billet fell = basin.work();
+        check(h, !basin.quenching() && fell != null && fell.stage() == Billet.Stage.HAMMERED && fell.quenchFlaw() == ForgeTuning.FLAW && fell.heat() == 0, "It fell and is " + fell);
+        check(h, ItemStack.matches(basin.characteristic(), stack) && p.getUUID().equals(basin.smith()), "The Characteristic was lost");
+        click(basin, p);
+        click(basin, p, fell.heated(1, basin.time(), ForgeTuning.HALF_LIFE_CARRIED).stack());
+        check(h, basin.quenching(), "Not again");
+        holds(basin, p, true);
+        Billet done = basin.work();
+        check(h, done != null && done.stage() == Billet.Stage.QUENCHED && done.quench() <= 1 - ForgeTuning.FLAW && done.temperSequence() == 9 && !done.temperPathway().isEmpty(), "With a flaw: " + done);
+        check(h, count(breaks(h, basin)) == 1, "One blade");
+        h.succeed();
+    }
+
+    private static void paragonWrongRunes(GameTestHelper h) {
+        AltarBlockEntity altar = altar(h);
+        ServerPlayer p = paragon(h, "paragon-runes", altar, 9);
+        begins(h, altar, p, 9);
+        int most = RuneGame.mostWrong(help(9, 9));
+        float health = p.getHealth();
+        check(h, most == ForgeTuning.WRONG_RUNES + 1, "Wrong runes: " + most);
+        for (int i = 1; i < most; i++) check(h, press(altar, p, false) && altar.wrong() == i && altar.awakening() && p.getHealth() == health, "Wrong rune " + i);
+        check(h, press(altar, p, false) && !altar.awakening() && altar.wrong() == most && altar.hilt().is(Items.BONE) && altar.work() != null, "The last one: " + altar.work());
+        check(h, p.isAlive() && p.getHealth() < health && p.getUUID().equals(altar.smith()), "It did not strike back");
+        click(altar, p);
+        check(h, altar.awakening() && press(altar, p, false) && !altar.awakening() && altar.wrong() == most + 1 && !altar.hilt().isEmpty(), "One more, and it strikes back again");
+        fill(p);
+        click(altar, p);
+        plays(altar, p);
+        ForgedWeapon made = SpiritWeapons.of(altar.finished());
+        check(h, made != null && made.quality() == Quality.SOUND, "Of a blade that was fine but for that: " + made);
+        check(h, count(breaks(h, altar)) == 1, "One weapon");
+        h.succeed();
+    }
+
+    /** By their own hands, which ruins it for everybody else: all comes back, but never as if nothing had been. */
+    private static void paragonBreaks(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = paragon(h, "paragon-breaks", crucible, 9);
+        load(crucible, p, 9);
+        pumps(crucible, p, 120, () -> false);
+        check(h, crucible.smelting(), "No smelt to break off");
+        ItemStack ingot = ingotOf(h, digs(h, crucible, p), 9);
+        check(h, gone(h, crucible) && spoiled(ingot) >= Math.round(ForgeTuning.FAIL_FAULTS * SmeltGame.needed(9, 0)), "The ingot is as it was: " + spoiled(ingot));
+
+        BasinBlockEntity basin = basin(h);
+        water(basin, p);
+        click(basin, p, characteristic(h, true, 9));
+        click(basin, p, blade(h, 9).stack());
+        ticks(basin, 10);
+        check(h, basin.quenching(), "No quench to break off");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        List<ItemStack> fell = digs(h, basin, p);
+        check(h, gone(h, basin) && count(fell) == 2 && count(fell, one -> isBillet(one) && Billet.of(one).quenchFlaw() == ForgeTuning.FLAW) == 1, "The basin: " + fell);
+        h.succeed();
+    }
+
+    /** A Paragon weaker than the ingot is helped, but what goes wrong is gone. */
+    private static void strongerIngotLost(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = paragon(h, "paragon-weak", crucible, 9);
+        load(crucible, p, 8);
+        check(h, crucible.help() == help(9, 8) && !Craftsman.protects(p, 8), "Help: " + crucible.help());
+        overheats(h, crucible, p);
+        check(h, !crucible.hasMetal() && !crucible.hasIngot() && crucible.smith() == null && crucible.help() == 0 && breaks(h, crucible).isEmpty(), "The metal");
+
+        AnvilBlockEntity anvil = anvil(h);
+        Blueprints.learn(p, WeaponType.SWORD);
+        click(anvil, p, cold(h, raw(h, 8)).stack());
+        for (int i = 0; i < ForgeTuning.COLD_STRIKES; i++) strike(anvil, p, 0);
+        check(h, anvil.work() == null && breaks(h, anvil).isEmpty(), "The billet: " + anvil.work());
+
+        AltarBlockEntity altar = altar(h);
+        fill(p);
+        begins(h, altar, p, 8);
+        for (int i = 0; i < ForgeTuning.WRONG_RUNES; i++) press(altar, p, false);
+        check(h, altar.work() == null && altar.hilt().isEmpty() && breaks(h, altar).isEmpty(), "The blade: " + altar.work());
+        check(h, p.getInventory().isEmpty(), "Something came into the hand");
+        h.succeed();
+    }
+
+    /** White hot by this basin's clock, however far that has run on. */
+    private static ItemStack hotBlade(GameTestHelper h, BasinBlockEntity basin, int sequence) {
+        return blade(h, sequence).heated(1, basin.time(), ForgeTuning.HALF_LIFE_CARRIED).stack();
+    }
+
+    /** Only a Paragon tempers, and only a blade of the Characteristic's own Sequence. Whatever is refused stays where it was. */
+    private static void temperRules(GameTestHelper h) {
+        BasinBlockEntity basin = basin(h);
+        ServerPlayer p = paragon(h, "temper-paragon", basin, 7), other = beyonder(h, "temper-priest", basin);
+        ItemStack stack = characteristic(h, true, 7);
+        water(basin, other);
+        check(h, click(basin, other, stack.copy()).getCount() == 1 && basin.characteristic().isEmpty(), "Taken from the hand of a Red Priest");
+        ItemEntity tossed = toss(h, basin, other, stack.copy());
+        ticks(basin, 10);
+        check(h, tossed.isAlive() && tossed.getItem().getCount() == 1 && basin.characteristic().isEmpty(), "Taken from the water");
+        tossed.discard();
+        other.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        click(basin, p, stack.copy());
+        int water = basin.water();
+        for (int sequence : new int[]{6, 8})
+            check(h, click(basin, p, hotBlade(h, basin, sequence)).getCount() == 1 && !basin.quenching() && basin.work() == null && basin.water() == water && !basin.characteristic().isEmpty(),
+                    "A blade of Sequence " + sequence);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        // another smith finds it in the basin
+        leaves(p);
+        ticks(basin, ForgeTuning.SMITH_LEAVES);
+        check(h, click(basin, other, hotBlade(h, basin, 7)).getCount() == 1 && !basin.quenching() && basin.water() == water && !basin.characteristic().isEmpty(), "Another one used it");
+        check(h, ItemStack.matches(sneakClick(basin, other), stack) && basin.characteristic().isEmpty(), "It cannot be taken out");
+        check(h, click(basin, other, hotBlade(h, basin, 7)).isEmpty() && basin.quenching(), "Without one anybody may quench");
+        holds(basin, other, true);
+        check(h, isBillet(click(basin, other)), "And it is done");
+
+        // no Paragon any more when it is done
+        stand(p, basin);
+        click(basin, p, stack.copy());
+        click(basin, p, hotBlade(h, basin, 7));
+        ticks(basin, 10);
+        check(h, basin.quenching(), "The right blade was refused");
+        SoulCore.setPathway(p, "Red Priest");
+        holds(basin, p, true);
+        Billet done = basin.work();
+        check(h, done != null && done.stage() == Billet.Stage.QUENCHED && done.temperPathway().isEmpty() && ItemStack.matches(basin.characteristic(), stack), "On another Pathway it became " + done);
+        h.succeed();
+    }
+
+    /** The help is that of whoever works there, as they are at that moment. */
+    private static void helpFollows(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = paragon(h, "paragon-grows", crucible, 7), other = smith(h, "paragon-not", crucible);
+        click(crucible, p, metal(7, 3));
+        check(h, crucible.help() == 0, "Help with nothing");
+        load(crucible, p, 7);
+        check(h, crucible.help() == help(7, 7), "As soon as the ingot lies there: " + crucible.help());
+        pumps(crucible, p, 40, () -> false);
+        for (int sequence : new int[]{5, 9, 6}) {
+            SoulCore.setSequence(p, sequence);
+            ticks(crucible, 1);
+            check(h, crucible.help() == help(sequence, 7) && crucible.bandHalf() == SmeltGame.bandHalf(7, help(sequence, 7)), "At Sequence " + sequence + ": " + crucible.help());
+        }
+        check(h, again(h, crucible, CrucibleBlockEntity::new).help() == help(6, 7), "Read again");
+        leaves(p);
+        ticks(crucible, ForgeTuning.SMITH_LEAVES - 1);
+        check(h, crucible.smith() != null && crucible.help() == help(6, 7), "Only away: " + crucible.help());
+        ticks(crucible, 1);
+        check(h, crucible.smith() == null && crucible.help() == 0, "Nobody works here: " + crucible.help());
+        click(crucible, other);
+        check(h, other.getUUID().equals(crucible.smith()) && crucible.help() == 0, "Another smith");
         h.succeed();
     }
 }

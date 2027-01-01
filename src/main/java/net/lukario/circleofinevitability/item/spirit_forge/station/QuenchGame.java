@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
+
 /**
  * The quench: steam pulls the blade to the side, it tips further by itself the more it leans, and the smith's turning head holds it
  * straight. x is left and right, y forward and back (only from Sequence 6 up). At 1 it cracks. Plain numbers, one tick at a time.
@@ -31,7 +33,7 @@ public final class QuenchGame {
 
     /**
      * Smooth, -1 to 1, as often to one side as to the other: three waves whose lengths never meet again. It begins with a
-     * firm pull to one side, so that a blade nobody holds always falls.
+     * firm pull to one side, so that a blade nobody holds always falls (not always in the hands of a Paragon, for whom it pulls less).
      */
     static float pull(long seed, int axis, int tick) {
         double side = (seed >> 3 & 1) == axis % 2 ? 1 : -1, slow = part(seed, axis), quick = part(seed, axis + 2), quickest = part(seed, axis + 4);
@@ -48,19 +50,19 @@ public final class QuenchGame {
         return Math.abs(turn) > ForgeTuning.MOST_TURN ? 0 : turn;
     }
 
-    /** @param yaw,pitch how far the smith's head turned since the last tick, in degrees */
-    public Event tick(int sequence, float yaw, float pitch, int extraMistakes) {
+    /** @param yaw,pitch how far the smith's head turned since the last tick, in degrees; help: of the smith's pathway (SmithHelp) */
+    public Event tick(int sequence, float yaw, float pitch, float help) {
         if (!running) return Event.NONE;
         float ease = Math.min(1, age / (float) ForgeTuning.QUENCH_EASE);
-        float pull = ForgeTuning.at(sequence, ForgeTuning.PULL_WEAK, ForgeTuning.PULL_STRONG) * ease;
-        float tips = ForgeTuning.at(sequence, ForgeTuning.TIPS_WEAK, ForgeTuning.TIPS_STRONG) * ease;
+        float pull = ForgeTuning.at(sequence, ForgeTuning.PULL_WEAK, ForgeTuning.PULL_STRONG) * SmithHelp.pull(help) * ease;
+        float tips = ForgeTuning.at(sequence, ForgeTuning.TIPS_WEAK, ForgeTuning.TIPS_STRONG) * SmithHelp.tips(help) * ease;
         x += pull * pull(seed, 0, age) + tips * x + turned(yaw) * ForgeTuning.TURN;
         if (sequence <= ForgeTuning.PITCH_FROM) y += pull * pull(seed, 1, age) + tips * y + turned(pitch) * ForgeTuning.TURN;
         age++;
         float lean = lean();
         sum += Math.min(1, lean);
         if (lean >= 1) {
-            if (spared >= extraMistakes) return Event.CRACKED;
+            if (spared >= SmithHelp.extraMistakes(help)) return Event.CRACKED;
             spared++;
             x = y = 0;
             return Event.SPARED;

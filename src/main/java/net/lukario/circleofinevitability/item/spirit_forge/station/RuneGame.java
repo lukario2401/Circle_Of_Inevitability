@@ -1,10 +1,13 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
+
 import java.util.function.IntUnaryOperator;
 
 /**
  * The awakening: the altar plays a row of runes, the smith repeats it, and it grows by one rune each round. Plain numbers, one tick at
- * a time. Mistakes are counted by whoever keeps the blade, for they stay on it.
+ * a time. Mistakes are counted by whoever keeps the blade, for they stay on it. 'help'
+ * is what the smith's pathway is worth (SmithHelp), 0 for none.
  */
 public final class RuneGame {
 
@@ -21,14 +24,19 @@ public final class RuneGame {
     private int next;
 
     public static int lastLength(int sequence) { return Math.round(ForgeTuning.at(sequence, ForgeTuning.LAST_ROW_WEAK, ForgeTuning.LAST_ROW_STRONG)); }
-    public static int beat(int sequence) { return Math.round(ForgeTuning.at(sequence, ForgeTuning.BEAT_WEAK, ForgeTuning.BEAT_STRONG)); }
+    public static int beat(int sequence, float help) { return Math.round(ForgeTuning.at(sequence, ForgeTuning.BEAT_WEAK, ForgeTuning.BEAT_STRONG) * SmithHelp.beat(help)); }
     /** Every rune of every round. */
     public static int runesInAll(int sequence) {
         int all = 0;
         for (int length = ForgeTuning.FIRST_ROW; length <= lastLength(sequence); length++) all += length;
         return all;
     }
-    public static float score(int wrong) { return Math.max(ForgeTuning.AWAKEN_LEAST, 1 - ForgeTuning.WRONG_COSTS * wrong); }
+    /** So many wrong runes, and the spirit strikes back. */
+    public static int mostWrong(float help) { return ForgeTuning.WRONG_RUNES + SmithHelp.extraMistakes(help); }
+    /** With as many wrong runes as make the spirit strike back it is the least there is. */
+    public static float score(int wrong, float help) {
+        return wrong >= mostWrong(help) ? ForgeTuning.AWAKEN_LEAST : Math.max(ForgeTuning.AWAKEN_LEAST, 1 - ForgeTuning.WRONG_COSTS * SmithHelp.wrongCosts(help) * wrong);
+    }
 
     /** @param random gives a number from 0 up to, not including, what it is asked */
     public void start(int sequence, IntUnaryOperator random) {
@@ -59,7 +67,7 @@ public final class RuneGame {
         lit = -1;
     }
 
-    public Event tick(int sequence) {
+    public Event tick(int sequence, float help) {
         if (!running) return Event.NONE;
         if (lit >= 0 && --litFor <= 0) lit = -1;
         wait++;
@@ -67,7 +75,7 @@ public final class RuneGame {
             if (wait >= ForgeTuning.IDLE) show();
             return Event.NONE;
         }
-        int beat = beat(sequence);
+        int beat = beat(sequence, help);
         if (wait < 0) return Event.NONE;
         if (next >= length) {
             if (wait >= beat) { showing = false; wait = 0; }

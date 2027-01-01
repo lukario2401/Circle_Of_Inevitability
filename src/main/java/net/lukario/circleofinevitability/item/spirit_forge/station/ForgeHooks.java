@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
 import net.lukario.circleofinevitability.item.spirit_forge.Hilt;
 import net.lukario.circleofinevitability.item.spirit_forge.IngotTier;
 import net.lukario.circleofinevitability.item.spirit_forge.Quality;
+import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
 import net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterials;
 import net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons;
 import net.lukario.circleofinevitability.item.spirit_forge.Tempers;
@@ -90,15 +91,21 @@ final class ForgeHooks {
         for (WeaponType type : WeaponType.values()) if (Blueprints.knows(player, type)) all.add(type.itemId());
         return all;
     }
-    static int extraMistakes(@Nullable Player player) { return player == null ? 0 : Craftsman.extraMistakes(player); }
-    /** The half life of heat in this smith's hands. */
-    static float halfLife(@Nullable Player player, float plain) { return player == null ? plain : plain / Math.max(.05f, Craftsman.coolingFactor(player)); }
+    /** What this smith's pathway is worth on an ingot of that Sequence, for SmithHelp. 0 for none. */
+    static float help(@Nullable Player player, int sequence) { return Craftsman.help(player, sequence); }
+    /** Whatever goes wrong, this smith loses nothing of that Sequence. */
+    static boolean protects(@Nullable Player player, int sequence) { return Craftsman.protects(player, sequence); }
+    /** Only they know how to quench with a Characteristic. */
+    static boolean isParagon(@Nullable Player player) { return Craftsman.isParagon(player); }
+    static boolean mayTemper(@Nullable Player player, int characteristic, int sequence) { return Craftsman.mayTemper(player, characteristic, sequence); }
+    /** The half life of heat in this smith's hands, for a piece of that Sequence. */
+    static float halfLife(@Nullable Player player, int sequence, float plain) { return plain / Math.max(.05f, SmithHelp.cooling(help(player, sequence))); }
 
     static boolean isBeyonder(ServerPlayer player) { return Beyonders.isBeyonder(player); }
     /** What each rune of an awakening takes. */
     static float runeCost(ServerPlayer player, int sequence) {
         float bar = Math.min(Beyonder.maxSpirituality(player), Beyonder.maxSpirituality(sequence));
-        return bar * ForgeTuning.SPIRITUALITY_SHARE / RuneGame.runesInAll(sequence);
+        return bar * ForgeTuning.SPIRITUALITY_SHARE * SmithHelp.spirituality(help(player, sequence)) / RuneGame.runesInAll(sequence);
     }
     static boolean pays(ServerPlayer player, float cost) {
         float has = SoulCore.getSpirituality(player);
@@ -122,7 +129,7 @@ final class ForgeHooks {
         float average = (billet.smelt() + billet.hammer() + billet.quench() + awakening) / 4;
         Quality made = average >= ForgeTuning.MASTERWORK ? Quality.MASTERWORK : average >= ForgeTuning.FINE ? Quality.FINE
                 : average >= ForgeTuning.SOUND ? Quality.SOUND : Quality.CRUDE;
-        return Craftsman.atLeast(player, made);
+        return Craftsman.atLeast(player, billet.sequence(), made);
     }
 
     /** The finished weapon, or an empty stack when its kind is no longer there. */

@@ -30,6 +30,10 @@ import org.jspecify.annotations.Nullable;
  *   SequenceGap.chance(.25, gap)        // YOUR chance (land, bind): base x scale, 0..1
  *   SequenceGap.label(gap)              // "3 Sequences above" / "level" / "2 Sequences below"
  *
+ * Where the two great gaps of the Pathways should count (between Sequence 5 and 4, and between 1 and 0), weigh the steps:
+ *   SequenceGap.weighted(7, 5)          // -2: two steps behind, as with of
+ *   SequenceGap.weighted(4, 5)          // +3: one step ahead, and it weighs BIG_STEP (the Spirit Forge, SmithHelp)
+ *
  * (Stub written by Chaos Mist round 2 part C; part A added the helpers built on scale.)
  */
 public final class SequenceGap {
@@ -42,6 +46,8 @@ public final class SequenceGap {
     public static double MIN_SCALE = .4;
     /** ...nor over this. */
     public static double MAX_SCALE = 2;
+    /** weighted: what the step from Sequence 5 to 4 and the one from 1 to 0 count for. Every other step is 1. */
+    public static double BIG_STEP = 3;
 
     private SequenceGap() {}
 
@@ -80,6 +86,14 @@ public final class SequenceGap {
     public static int of(@Nullable LivingEntity you, @Nullable LivingEntity them) {
         return sequenceOf(them) - sequenceOf(you);
     }
+
+    /** How high a Sequence stands when each step has its weight: 9 is 0, 5 is 4, 4 is 7, 1 is 10 and 0 is 13. Weaker than 9 is below 0. */
+    public static double height(int sequence) {
+        return 9 - sequence + (sequence <= 4 ? BIG_STEP - 1 : 0) + (sequence <= 0 ? BIG_STEP - 1 : 0);
+    }
+
+    /** How far apart two Sequences are in weighted steps: > 0 when yours is the stronger. */
+    public static double weighted(int yours, int theirs) { return height(yours) - height(theirs); }
 
     /** A strength multiplier for this gap: 1 even, up to MAX_SCALE ahead, down to MIN_SCALE behind. */
     public static double scale(int gap) {

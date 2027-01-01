@@ -33,10 +33,10 @@ public class CrucibleBlockEntity extends StationBlockEntity {
 
     /** All three 0 to 100. */
     public float temperature() { return game.temperature; }
-    public float bandCentre() { return game.bandCentre(Math.max(0, sequence())); }
-    public float bandHalf() { return SmeltGame.bandHalf(Math.max(0, sequence())); }
+    public float bandCentre() { return game.bandCentre(Math.max(0, sequence()), help()); }
+    public float bandHalf() { return SmeltGame.bandHalf(Math.max(0, sequence()), help()); }
     /** Both 0 to 1. */
-    public float progress() { return game.progress(Math.max(0, sequence())); }
+    public float progress() { return game.progress(Math.max(0, sequence()), help()); }
     public float burn() { return game.burn; }
     public int fuelTicks() { return fuel; }
     public boolean burning() { return lit && fuel > 0; }
@@ -147,7 +147,7 @@ public class CrucibleBlockEntity extends StationBlockEntity {
             lit = true;
             if (piece.isEmpty() && !game.running) {
                 game.start(player.getRandom().nextFloat() * 6.28f, ForgeHooks.spoiled(ingot));
-                hint(player, "smelt_begins");
+                hintHelped(player, "smelt_begins");
             }
             game.pump();
             pumpedAt = time();
@@ -169,7 +169,7 @@ public class CrucibleBlockEntity extends StationBlockEntity {
             if (near != null) hint(near, "needs_fuel");
         }
         int sequence = sequence();
-        switch (game.tick(Math.max(0, sequence), lit, near != null, ForgeHooks.extraMistakes(near))) {
+        switch (game.tick(Math.max(0, sequence), lit, near != null, help())) {
             case DONE -> {
                 float score = game.score();
                 game.stop();
@@ -187,7 +187,7 @@ public class CrucibleBlockEntity extends StationBlockEntity {
                 hint(near, "spared");
                 changed();
             }
-            case BURNED -> ruin(sl, near, "ruined.burned");
+            case BURNED -> goesWrong(sl, near, "ruined.burned");
             case NONE -> { if (time() % ForgeTuning.SMELT_SYNC == 0 && (lit || near != null || game.temperature > ForgeTuning.COLD + .5f)) glows(); }
         }
         if (game.running && game.burn > .3f && time() % 10 == 0) particles(sl, ParticleTypes.LARGE_SMOKE, 4, .2);
@@ -208,6 +208,15 @@ public class CrucibleBlockEntity extends StationBlockEntity {
 
     /** Nothing to do when the smith leaves: the fire burns down, and the score stands still until somebody goes on. */
     @Override protected void giveUp(ServerLevel sl) {}
+    /** The smelt begins anew with the next pump, and with all faults of this one and some more: nobody gains by letting it burn. */
+    @Override
+    protected void fails(ServerLevel sl) {
+        ForgeHooks.spoil(ingot, game.outside + Math.round(ForgeTuning.FAIL_FAULTS * SmeltGame.needed(Math.max(0, sequence()), 0)));
+        game.stop();
+        game.burn = game.air = 0;
+        game.temperature = ForgeTuning.SPARED_TEMPERATURE;
+        pumpedAt = time() + ForgeTuning.FAIL_PAUSE;
+    }
     @Override protected boolean isPlaying() { return false; }
     @Override protected boolean atWork() { return game.running; }
     @Override protected boolean isEmpty() { return piece.isEmpty() && metal.isEmpty() && ingot.isEmpty(); }

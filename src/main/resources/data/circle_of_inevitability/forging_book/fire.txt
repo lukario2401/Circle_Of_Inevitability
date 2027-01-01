@@ -34,8 +34,8 @@ Right click with an empty hand to pump the bellows. Coal, charcoal and blaze rod
 The band drifts all the time, so small corrections work best.
 ---
 # Too hot
-Every moment outside the band costs you score. Three seconds far above it burn the metal, and then metal and ingot are gone.
-Breaking the crucible while it melts ruins them too.
+Time outside the band costs score. Three seconds far above it burn metal and ingot, and so does breaking the crucible.
+A Paragon who is the ingot's equal keeps both, with a fault.
 ---
 # The glow
 Take the billet out with an empty hand. It shows its heat.

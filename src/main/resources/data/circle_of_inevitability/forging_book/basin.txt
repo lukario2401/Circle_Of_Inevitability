@@ -7,15 +7,15 @@ The straighter you hold it, the better your score. If it leans too far, or you b
 From Sequence 6 on it pulls forward and back too. Walk away and it keeps a flaw.
 ---
 # Tempers
-Put a Beyonder Characteristic into the water before the blade, or toss it in. The weapon takes a trait of that pathway, and a drawback.
-Only the six pathways named here give one.
+Only a Paragon can do this: put a Beyonder Characteristic into the water before the blade.
+The weapon takes a trait of that pathway, and a drawback. Six pathways give one.
 ---
 # The price
-The Characteristic is used up. If the blade breaks, it is gone too, and nothing brings it back.
-You can always quench without one.
+The Characteristic is used up. If the blade breaks it is gone too, unless the Paragon is as strong as the ingot.
+Anybody can quench without one.
 ---
 # How strong
-The weaker of the two decides how strong the trait is: the ingot or the Characteristic.
+The Characteristic must be of the same Sequence as the ingot. The stronger both are, the stronger the trait.
 A trait only works while the weapon is awake.
 ---
 # Red Priest

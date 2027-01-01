@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,7 +10,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -40,8 +40,11 @@ import java.util.UUID;
  *  - Whoever puts something in is its smith. Nobody else changes anything until the smith is gone for SMITH_LEAVES ticks.
  *  - Things are taken out of the hand first and given only into an empty hand, and their slot here is emptied in the same call.
  *  - A game that was running when the smith left, the chunk was unloaded or the block broke ends as given up (giveUp).
- *  - Only ruin() destroys something. The smith's own hands on the block while work runs in it (atWork) are a ruin too; whatever else removes
- *    the block destroys nothing, and what went wrong so far stays on the piece or the ingot.
+ *  - Only ruin() destroys something, and only goesWrong() asks for it: for a smith whose pathway lets nothing be lost (Craftsman.protects, at
+ *    that moment) the work fails instead, and its faults stay on the piece or the ingot (fails).
+ *  - The smith's own hands on the block while work runs in it (atWork) go wrong too; whatever else removes the block destroys nothing, and what
+ *    went wrong so far stays on the piece or the ingot.
+ *  - What the smith's pathway is worth (help) is asked anew each tick and before each click, so it is always that of whoever works here now.
  */
 public abstract class StationBlockEntity extends BlockEntity {
 
@@ -51,6 +54,8 @@ public abstract class StationBlockEntity extends BlockEntity {
     protected ItemStack piece = ItemStack.EMPTY;
     private @Nullable UUID smith;
     private String smithName = "";
+    /** What the smith's pathway is worth on what lies in here (SmithHelp), 0 for none. The client only hears of it. */
+    private float help;
     /** Ticks since the smith was last seen. */
     private int away;
     private long handsAt = -1000;
@@ -70,6 +75,8 @@ public abstract class StationBlockEntity extends BlockEntity {
 
     public @Nullable Billet work() { return Billet.of(piece); }
     public @Nullable UUID smith() { return smith; }
+    /** For SmithHelp: 0 without a smith of the right pathway, and while nothing of any Sequence lies here. */
+    public float help() { return help; }
     public Direction facing() { return getBlockState().hasProperty(StationBlock.FACING) ? getBlockState().getValue(StationBlock.FACING) : Direction.NORTH; }
     /** Of the piece or ingot in it, -1 when there is none. */
     public int sequence() { return work() instanceof Billet billet ? billet.sequence() : -1; }
@@ -115,6 +122,8 @@ public abstract class StationBlockEntity extends BlockEntity {
     protected abstract void tick(ServerLevel sl, @Nullable ServerPlayer near);
     /** A running game ends without an end. */
     protected abstract void giveUp(ServerLevel sl);
+    /** The work failed, but nothing is destroyed. What went wrong stays on the piece or the ingot, and no game runs any more. */
+    protected abstract void fails(ServerLevel sl);
     protected abstract boolean isPlaying();
     /** Is work running that can go wrong, smith or no smith? Both sides ask. Until it ends, nobody gets out of it by breaking the block. */
     protected abstract boolean atWork();
@@ -138,8 +147,10 @@ public abstract class StationBlockEntity extends BlockEntity {
             handsAt = time();
             return;
         }
+        helpedBy(player);
         clicked(player, player.getMainHandItem());
         claim(player);
+        helpedBy(player);                                                               // what lies here may be another thing now, or nothing
     }
 
     /** They work here from now on, as long as anything is in it. */
@@ -149,6 +160,14 @@ public abstract class StationBlockEntity extends BlockEntity {
         smith = now;
         smithName = now == null ? "" : player.getName().getString();
         away = 0;
+        changed();
+    }
+
+    /** Asks what this player's pathway is worth here now: before anything goes by it, and again when another ingot or piece was put in. */
+    protected void helpedBy(@Nullable ServerPlayer player) {
+        float now = ForgeHooks.help(player, sequence());
+        if (now == help) return;
+        help = now;
         changed();
     }
 
@@ -163,8 +182,10 @@ public abstract class StationBlockEntity extends BlockEntity {
             if (isPlaying()) giveUp(sl);
         }
         ServerPlayer player = smith != null && sl.getPlayerByUUID(smith) instanceof ServerPlayer one && isNear(one) ? one : null;
-        if (player != null) away = 0;
-        else if (smith != null) {
+        if (player != null) {
+            away = 0;
+            helpedBy(player);
+        } else if (smith != null) {
             if (isPlaying()) giveUp(sl);
             if (++away >= ForgeTuning.SMITH_LEAVES) {
                 smith = null;
@@ -172,6 +193,7 @@ public abstract class StationBlockEntity extends BlockEntity {
                 changed();
             }
         }
+        if (smith == null) helpedBy(null);
         tick(sl, player);
     }
 
@@ -181,7 +203,7 @@ public abstract class StationBlockEntity extends BlockEntity {
     public boolean refusesBreak(Player player) { return atWork() && smith != null && !smith.equals(player.getUUID()); }
 
     /** A left click begins: the smith hears what breaking it would do. */
-    public void warnsOfBreaking(ServerPlayer player) { if (atWork() && player.getUUID().equals(smith)) hint(player, "break_warning"); }
+    public void warnsOfBreaking(ServerPlayer player) { if (atWork() && player.getUUID().equals(smith)) hint(player, ForgeHooks.protects(player, sequence()) ? "break_warning.kept" : "break_warning"); }
 
     /** This player's hands remove the block in this very moment. */
     public void brokenBy(Player player) {
@@ -226,7 +248,7 @@ public abstract class StationBlockEntity extends BlockEntity {
         if (piece.isEmpty() || !canGive(player)) return;
         ItemStack out = piece;
         piece = ItemStack.EMPTY;
-        if (Billet.of(out) instanceof Billet billet) billet.coolingBy(ForgeHooks.halfLife(player, ForgeTuning.HALF_LIFE_CARRIED), time()).on(out);
+        if (Billet.of(out) instanceof Billet billet) billet.coolingBy(ForgeHooks.halfLife(player, billet.sequence(), ForgeTuning.HALF_LIFE_CARRIED), time()).on(out);
         give(player, out);
         changed();
     }
@@ -238,32 +260,48 @@ public abstract class StationBlockEntity extends BlockEntity {
 
     // ---- the end of it
 
+    /** The work went wrong. Whoever's pathway keeps it from that loses nothing but their trouble; for everybody else all is ruined. */
+    protected void goesWrong(ServerLevel sl, @Nullable ServerPlayer player, String why) {
+        if (player == null || !ForgeHooks.protects(player, sequence())) {
+            ruin(sl, player, why);
+            return;
+        }
+        fails(sl);
+        sound(SoundEvents.ANVIL_LAND, .7f, .6f);
+        particles(sl, ParticleTypes.SMOKE, 20, .25);
+        tell(player, Component.translatable(KEY + "kept." + why.substring(why.indexOf('.') + 1)).withStyle(ChatFormatting.GOLD));
+        changed();
+    }
+
+    /** Over the hotbar, and in the chat to read again. */
+    private static void tell(ServerPlayer player, Component text) {
+        player.sendOverlayMessage(text);
+        player.sendSystemMessage(text);
+    }
+
     /** All that lies in here is destroyed, and they are told why. */
-    protected void ruin(ServerLevel sl, @Nullable ServerPlayer player, String why) {
+    private void ruin(ServerLevel sl, @Nullable ServerPlayer player, String why) {
         piece = ItemStack.EMPTY;
         takeOthers();
         smith = null;
         smithName = "";
+        help = 0;
         sound(SoundEvents.ANVIL_LAND, 1, .5f);
         sound(SoundEvents.GENERIC_EXPLODE.value(), .8f, 1.4f);
         particles(sl, ParticleTypes.LAVA, 12, .2);
         particles(sl, ParticleTypes.LARGE_SMOKE, 25, .3);
-        if (player != null) {
-            MutableComponent text = Component.translatable(KEY + why).withStyle(ChatFormatting.RED);
-            player.sendOverlayMessage(text);
-            player.sendSystemMessage(text);
-        }
+        if (player != null) tell(player, Component.translatable(KEY + why).withStyle(ChatFormatting.RED));
         changed();
     }
 
-    /** The block is gone. By the hands of its smith while work ran in it: all is ruined. In any other way: what is in it falls out. */
+    /** The block is gone. By the hands of its smith while work ran in it: that went wrong. In any other way: what is in it falls out. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (!(level instanceof ServerLevel sl)) return;
         boolean byHand = smith != null && smith.equals(breaker) && brokenAt == sl.getGameTime();
         breaker = null;
-        if (byHand && atWork()) ruin(sl, sl.getPlayerByUUID(smith) instanceof ServerPlayer player ? player : null, "ruined.broken");
+        if (byHand && atWork()) goesWrong(sl, sl.getPlayerByUUID(smith) instanceof ServerPlayer player ? player : null, "ruined.broken");
         if (isPlaying()) giveUp(sl);
         List<ItemStack> others = takeOthers();
         ItemStack last = piece;
@@ -275,6 +313,17 @@ public abstract class StationBlockEntity extends BlockEntity {
     // ---- telling
 
     protected static void hint(ServerPlayer player, String key, Object... with) { player.sendOverlayMessage(Component.translatable(KEY + key, with)); }
+
+    /** A hint as some work begins: with it a Paragon hears, and sees, how much their pathway helps. */
+    protected void hintHelped(ServerPlayer player, String key, Object... with) {
+        Component text = Component.translatable(KEY + key, with);
+        String much = SmithHelp.level(help);
+        if (!much.isEmpty()) {
+            text = Component.translatable(KEY + (ForgeHooks.protects(player, sequence()) ? "helped.safe" : "helped"), text, Component.translatable(KEY + "help." + much));
+            if (level instanceof ServerLevel sl) particles(sl, ParticleTypes.ENCHANT, 4 + Math.round(16 * help), .3);
+        }
+        player.sendOverlayMessage(text);
+    }
 
     protected void sound(SoundEvent sound, float volume, float pitch) {
         if (level != null) level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
@@ -296,6 +345,7 @@ public abstract class StationBlockEntity extends BlockEntity {
         if (!piece.isEmpty()) out.store("Piece", ItemStack.CODEC, piece);
         if (smith != null) out.store("Smith", UUIDUtil.CODEC, smith);
         out.putString("SmithName", smithName);
+        out.putFloat("Help", help);
     }
 
     @Override
@@ -304,6 +354,7 @@ public abstract class StationBlockEntity extends BlockEntity {
         piece = in.read("Piece", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         smith = in.read("Smith", UUIDUtil.CODEC).orElse(null);
         smithName = in.getStringOr("SmithName", "");
+        help = in.getFloatOr("Help", 0);
         away = 0;
         fresh = true;
     }

@@ -131,7 +131,7 @@ public class AltarBlockEntity extends StationBlockEntity {
         else {
             game.start(billet.sequence(), player.getRandom()::nextInt);
             sound(SoundEvents.BEACON_ACTIVATE, .7f, 1.3f);
-            hint(player, "awaken_begins");
+            hintHelped(player, "awaken_begins");
             changed();
         }
     }
@@ -141,6 +141,7 @@ public class AltarBlockEntity extends StationBlockEntity {
     /** The client clicked a rune. It says which; the smith must really look at it, or nearly (their last turn may still be on its way). */
     public void clickedRune(ServerPlayer player, int rune) {
         if (!(level instanceof ServerLevel) || isRemoved() || !game.running || rune < 0 || rune >= RUNES || !player.getUUID().equals(smith())) return;
+        helpedBy(player);
         Vec3 from = toLocal(player.getEyePosition()), way = turn(player.getLookAngle());
         presses(player, meets(from, way, runeAt(rune), .12) >= 0 ? rune : aimed(player.getEyePosition(), player.getLookAngle()));
     }
@@ -175,9 +176,10 @@ public class AltarBlockEntity extends StationBlockEntity {
     }
 
     private void wrong(ServerLevel sl, ServerPlayer player, Billet next) {
-        int most = ForgeTuning.WRONG_RUNES + ForgeHooks.extraMistakes(player);
+        int most = RuneGame.mostWrong(help());
+        setBillet(next);                                                                       // it stays on the blade, if there is still one afterwards
         if (next.wrongRunes() >= most) {
-            ruin(sl, player, "ruined.backlash");
+            goesWrong(sl, player, "ruined.backlash");
             particles(sl, ParticleTypes.EXPLOSION, 2, .3);
             float hurts = Math.min(ForgeTuning.BACKLASH, player.getHealth() - 2);              // never the last heart
             if (hurts > 0) player.hurtServer(sl, sl.damageSources().magic(), hurts);
@@ -186,13 +188,12 @@ public class AltarBlockEntity extends StationBlockEntity {
             player.hurtMarked = true;
             return;
         }
-        setBillet(next);
         sound(SoundEvents.SCULK_SHRIEKER_SHRIEK, .4f, 1.6f);
         hint(player, "wrong_rune", most - next.wrongRunes());
     }
 
     private void finish(ServerLevel sl, ServerPlayer player, Billet billet) {
-        float score = RuneGame.score(billet.wrongRunes());
+        float score = RuneGame.score(billet.wrongRunes(), help());
         ItemStack weapon = ForgeHooks.finish(player, billet, score, hilt);
         game.stop();
         if (weapon.isEmpty()) {                                                                // a weapon this version does not know: nothing is lost
@@ -215,7 +216,7 @@ public class AltarBlockEntity extends StationBlockEntity {
         if (!game.running || billet == null) return;
         int lit = game.lit;
         boolean showing = game.showing;
-        if (game.tick(billet.sequence()) == RuneGame.Event.LIT) rings(sl, game.lit);
+        if (game.tick(billet.sequence(), help()) == RuneGame.Event.LIT) rings(sl, game.lit);
         if (lit == game.lit && showing == game.showing && litAt != time()) return;
         if (near != null && showing && !game.showing) hint(near, "repeat", game.length);
         changed();
@@ -228,6 +229,8 @@ public class AltarBlockEntity extends StationBlockEntity {
 
     /** The wrong runes stay on the blade; the row begins anew. */
     @Override protected void giveUp(ServerLevel sl) { stop(); }
+    /** The same: blade and hilt lie there, and each further wrong rune strikes back again. */
+    @Override protected void fails(ServerLevel sl) { stop(); }
     @Override protected boolean isPlaying() { return game.running; }
     @Override protected boolean atWork() { return game.running; }
     @Override protected boolean isEmpty() { return piece.isEmpty() && hilt.isEmpty() && finished.isEmpty(); }

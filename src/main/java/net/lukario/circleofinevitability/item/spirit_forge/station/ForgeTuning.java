@@ -2,7 +2,8 @@ package net.lukario.circleofinevitability.item.spirit_forge.station;
 
 /**
  * Every number of the four Spirit Forge stations. Ticks unless it says otherwise; 20 are a second. Where a number depends on the
- * Sequence there are two: at Sequence 9 (_WEAK) and at Sequence 0 (_STRONG), and a straight line between them. No Minecraft in here.
+ * Sequence there are two: at Sequence 9 (_WEAK) and at Sequence 0 (_STRONG), and a straight line between them. What a
+ * Paragon's help changes of them is in SmithHelp. No Minecraft in here.
  */
 public final class ForgeTuning {
 
@@ -28,6 +29,10 @@ public final class ForgeTuning {
     public static final float DRIFT_SLOW = 17 * 20, DRIFT_FAST = 10.3f * 20;
     public static final float SMELT_WEAK = 15 * 20, SMELT_STRONG = 28 * 20;
     public static final float BURNS_ABOVE = 4, BURN_TIME = 3 * 20, SPARED_TEMPERATURE = 40;
+    /** A smelt that failed without ruining anything leaves faults on the ingot: so much of the time it needs at no help, on top of its own. */
+    public static final float FAIL_FAULTS = .25f;
+    /** After that the bellows rest: the button may still be down, and it must not begin the next smelt unseen. */
+    public static final int FAIL_PAUSE = 16;
     /** A billet in the fire is as hot as the fire's temperature divided by this, and gets there by this share each tick. */
     public static final float REHEAT_AT = 62, REHEAT_FOLLOWS = .03f;
     /** From here on an empty hand takes a billet out of the fire instead of pumping. */
@@ -43,7 +48,9 @@ public final class ForgeTuning {
     public static final int WHITE_MOVES = 2, RED_MOVES = 1, WHITE_RUNS = 3, RED_RUNS = 1;
     public static final int BAR_THICK = 4;
     public static final float SLACK_WEAK = 1.6f, SLACK_STRONG = 1.2f;
+    /** So many strikes on cold metal crack a billet. That one and each further one, where they are forgiven, take COLD_COSTS off the score. */
     public static final int COLD_STRIKES = 3;
+    public static final float COLD_COSTS = .15f;
     /** After "good enough" the anvil cannot be broken for this long: the button may still be down. */
     public static final int NO_BREAK = 20;
 

@@ -212,6 +212,7 @@ What a Beyonder always has from a Sequence on (that Sequence and every stronger 
 | Law of Three: the third cast in a row, each within 20 s of the last, is free and your hits do half again as much for 3 s (`Hermit.costFor`, `afterCast`) | Hermit | 1 |
 | Embodiment: enemies within 24 blocks gain 2% Study a second; your Study fades half as fast (`Hermit.hermitPresence`) | Hermit | 0 |
 | Quick Study: an ability cast again within 20 s of the last time costs 10% less (`Paragon.costFor`) | Paragon | 9 |
+| Smith's Hands: every step at the Spirit Forge is easier (by your Sequence and the ingot's), nothing is lost on ingots of your Sequence or weaker, and only you can temper with a Characteristic, of the ingot's Sequence (`item/spirit_forge/Craftsman`, [SPIRIT_FORGE.md](SPIRIT_FORGE.md)) | Paragon | 9 |
 | Field Physique: two more hearts; falls, drowning, cacti and walls hurt a quarter less (in `Paragon`) | Paragon | 8 |
 | Appraiser's Eye: the name and health of the enemy you look at (24 blocks) by the hotbar, in its weakness's color once Appraised (in `Paragon`, `combat/HudCounter`) | Paragon | 7 |
 | Craftsman's Hands: the Workshop wheel's cooldowns 15% shorter, what it makes lasts 25% longer (`ParagonWorkshop`, `Paragon.lasting`) | Paragon | 6 |

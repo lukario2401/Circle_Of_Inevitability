@@ -11,8 +11,8 @@ Runes light up above the blade, each with its own tone. Then click them in the s
 In all it takes up to a quarter of your spirituality.
 ---
 # Mistakes
-Three wrong runes and the spirit strikes back. It hurts, and the blade shatters with its hilt.
-Wrong runes stay on the blade if you leave. Stronger ingots have longer rows.
+Three wrong runes and the spirit strikes back. It hurts, and the blade shatters, but not for a Paragon who is its equal.
+Wrong runes stay on the blade. Stronger ingots have longer rows.
 ---
 # Ritual Table
 For an ingot of Sequence 4 or stronger you need a Ritual Table for this step, no more than four blocks from the altar.

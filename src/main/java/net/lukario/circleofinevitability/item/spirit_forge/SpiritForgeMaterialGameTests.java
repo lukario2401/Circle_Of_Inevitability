@@ -362,25 +362,37 @@ public final class SpiritForgeMaterialGameTests {
         h.succeed();
     }
 
+    /** Who counts as one and for what. How much it helps: spirit_forge_station_paragon_help. */
     private static void craftsman(GameTestHelper h) {
         ServerPlayer player = player(h, "forge-craftsman", "Paragon");
+        for (int own = 9; own >= 0; own--) {
+            SoulCore.setSequence(player, own);
+            check(h, Craftsman.isParagon(player) && Craftsman.help(player, own) == SmithHelp.EVEN && Craftsman.help(player, -1) == 0, "Paragon " + own);
+            for (int ingot = 9; ingot >= 0; ingot--) {
+                check(h, Craftsman.protects(player, ingot) == (own <= ingot) && Craftsman.help(player, ingot) > 0, "Paragon " + own + " on " + ingot);
+                check(h, Craftsman.mayTemper(player, ingot, ingot) && !Craftsman.mayTemper(player, ingot, ingot + 1), "The Characteristic must be the ingot's equal");
+            }
+        }
         SoulCore.setSequence(player, 6);
-        check(h, Craftsman.helps(player) && Craftsman.extraMistakes(player) == 1, "Paragon 6");
-        near(h, Craftsman.coolingFactor(player), .7, "Slower cooling");
-        check(h, Craftsman.atLeast(player, Quality.CRUDE) == Quality.SOUND, "Never Crude");
+        near(h, Craftsman.help(player, 7), .725, "On a weaker ingot");
+        near(h, Craftsman.help(player, 5), .325, "On a stronger one");
+        for (int ingot : new int[]{9, 6, 5}) check(h, Craftsman.atLeast(player, ingot, Quality.CRUDE) == Quality.SOUND, "Never Crude on " + ingot);
+        check(h, Craftsman.atLeast(player, 4, Quality.CRUDE) == Quality.CRUDE, "Too strong an ingot");
+        SoulCore.setSequence(player, 5);
+        check(h, Craftsman.atLeast(player, 4, Quality.CRUDE) == Quality.CRUDE, "One step, but a great one");
         for (Quality quality : new Quality[]{Quality.SOUND, Quality.FINE, Quality.MASTERWORK})
-            check(h, Craftsman.atLeast(player, quality) == quality, quality + " stays");
+            check(h, Craftsman.atLeast(player, 9, quality) == quality, quality + " stays");
 
-        SoulCore.setSequence(player, 7);
-        noCraftsman(h, player, "Paragon 7");
         SoulCore.setPathway(player, "Hermit");
-        SoulCore.setSequence(player, 6);
-        noCraftsman(h, player, "Hermit 6");
+        noCraftsman(h, player, "Hermit");
+        SoulCore.setPathway(player, "none");
+        noCraftsman(h, player, "Nobody");
+        noCraftsman(h, null, "No player");
         h.succeed();
     }
 
     private static void noCraftsman(GameTestHelper h, ServerPlayer player, String who) {
-        check(h, !Craftsman.helps(player) && Craftsman.extraMistakes(player) == 0 && Craftsman.coolingFactor(player) == 1
-                && Craftsman.atLeast(player, Quality.CRUDE) == Quality.CRUDE, who + " is no craftsman");
+        check(h, !Craftsman.isParagon(player) && Craftsman.help(player, 9) == 0 && !Craftsman.protects(player, 9) && !Craftsman.mayTemper(player, 9, 9)
+                && Craftsman.atLeast(player, 9, Quality.CRUDE) == Quality.CRUDE, who + " is no craftsman");
     }
 }

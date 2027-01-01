@@ -354,17 +354,23 @@ the fuel is gone), a sneaking one at any time. A quenched blade is refused.
 
 **2. Anvil.** Lay a smelted billet on it. An empty hand steps through the weapons whose blueprint you know, until the first strike. Each press of the left button strikes the cell you look at once, 7 ticks apart at least.
 White and orange metal moves up to 2 units a strike, red 1. Each unit goes to the neighbour that lacks metal most; where none lacks any it runs on toward the nearest cell that does, up to
-3 cells (red: 1). Metal is never lost. It ends when the outline is matched, when no strikes are left, or with sneak + left click. Score: how much of the error of the first bar is gone.
+3 cells (red: 1). Metal is never lost. It ends when the outline is matched, when no strikes are left, or with sneak + left click. Score: how much of the error of the first bar is gone, less
+15% for the third strike on dark metal and for each one after it (only a Paragon's billet outlives those).
 Sneak with an empty hand to take it off for the fire: shape, strikes and cold strikes stay in the billet.
 
-**3. Basin.** A water bucket fills it for 3 quenches. A Characteristic goes in first, by right click or tossed in (one of the stack is taken); one whose Pathway has no temper is refused. Sneak with an
-empty hand to get it back. Then right click with the hammered blade, orange or hotter. Turn your head against the pull: one degree is 0.03 of lean, and 1 is the end. From Sequence 6 on it also
-pulls forward and back. Score: 1 less 1.4 times the average lean.
+**3. Basin.** A water bucket fills it for 3 quenches. **Only a Paragon** may put a Characteristic in first, by right click or tossed in (one of the stack is taken);
+one whose Pathway has no temper is refused. Its **Sequence must be the ingot's**: a blade of another one is not taken while it lies there, and nobody else can quench with it. Sneak with an empty hand to get
+it back. Without one anybody may quench.
+Then right click with the hammered blade, orange or hotter. Turn your head against the pull: one degree is 0.03 of lean, and 1 is the end. From Sequence 6 on it also
+pulls forward and back. Score: 1 less 1.4 times the average lean. Should the smith be no Paragon any more when the
+quench is done, the blade comes out without a temper and the Characteristic stays in the basin.
 
 **4. Altar.** Lay the quenched blade on it, then the hilt: leather, a bone or a blaze rod. The runes play a row, and you click them in the same order (left or right). It begins with 3 runes and grows by
 one each round. Only a Beyonder can do it. All runes together take a quarter of a bar: your own, or that of the ingot's Sequence if that is smaller. Each rune is paid once, however often the row is played
 again. Without enough spirituality the rune waits, and it is no mistake. Ingots of Sequence 4 and stronger need a Ritual Table within 4 blocks. Each wrong rune takes 0.3 off the score, which
 never falls below 0.1.
+
+A Paragon is helped in all four, see [The craftsman](#the-craftsman) in part 5. They are told how much as each step begins.
 
 Quality is the average of the four scores: below 50% Crude, from 50% Sound, from 75% Fine, from 92% Masterwork.
 
@@ -388,15 +394,16 @@ Sequence 9 to 7, 23 to 72 in those of 6 to 4, 33 to 98 in those of 3 to 0.
 
 ### What ruins it
 
-| Step | Ruined by | Gone |
-| --- | --- | --- |
-| Crucible | More than 4 over the band for 3 s in all (cooling takes it back twice as fast) | Metal and ingot |
-| Anvil | 3 strikes on dark metal, over the whole life of the billet | The billet |
-| Basin | A lean of 1 | Blade and Characteristic |
-| Altar | 3 wrong runes, over the whole life of the blade | Blade and hilt; 6 damage, but never the last heart |
+| Step | Goes wrong by | Gone | A Paragon as strong as the ingot or stronger loses nothing |
+| --- | --- | --- | --- |
+| Crucible | More than 4 over the band for 3 s in all (cooling takes it back twice as fast) | Metal and ingot | Progress gone. The ingot keeps its faults (`spirit_smelt_spoiled`) and gets a quarter of the needed time more |
+| Anvil | 3 strikes on dark metal, over the whole life of the billet | The billet | The billet is never lost. The third cold strike and each after it: 15% off the hammer score |
+| Basin | A lean of 1 | Blade and Characteristic | The blade comes out dark with a flaw (25% off for good), the Characteristic stays |
+| Altar | 3 wrong runes, over the whole life of the blade | Blade and hilt; 6 damage, but never the last heart | The damage all the same. Blade and hilt stay, with their wrong runes: each further one strikes back again, and the score is the least (0.1) |
 
-A craftsman has one extra mistake in each (`Craftsman.extraMistakes`), slower cooling and never makes Crude. One thing more ruins all that is in the block: its smith breaks it by hand while a smelt,
-a quench or an awakening runs. Nothing else destroys anything.
+The one who counts is the smith at the station in that moment, with the Sequence they have then. A Paragon weaker than the ingot loses everything like anybody else. One thing more goes wrong: the smith
+breaks the block by hand while a smelt, a quench or an awakening runs. Nothing else destroys anything. In the code every such end goes through `StationBlockEntity.goesWrong`: `ruin` for most, `fails` for
+the protected.
 
 ### Leaving, logging out, breaking the block
 
@@ -404,7 +411,7 @@ a quench or an awakening runs. Nothing else destroys anything.
 - Leaving, logging out, a server restart and the block being blown up all count as giving up. Crucible: the fire burns down and the score stands still. Anvil: nothing changes. Basin: the blade comes out dark with a
   flaw that takes 25% off its quench score for good; the Characteristic is kept. Altar: the wrong runes stay on the blade, and a new row begins next time.
 - **Breaking the block while work runs** (`atWork`: a smelt, a quench, an awakening; the anvil never, its strikes are in the billet):
-  - The smith, by hand: everything in it is ruined and only the block drops. The first left click warns. In creative that one click already breaks it. The altar cannot be broken by hand at all while its runes are lit.
+  - The smith, by hand: everything in it is ruined and only the block drops. A Paragon as strong as the ingot or stronger gets all of it back, with the faults of a failed try. The first left click warns. In creative that one click already breaks it. The altar cannot be broken by hand at all while its runes are lit.
   - Another player, while the station has a smith: refused, in creative too. Once it is free (see above) they can, and it counts as below.
   - Anything else (explosion, command, an ability): nothing is destroyed and no fault forgotten. Basin and altar as above. Crucible: metal and ingot drop and the progress is lost, but the ingot keeps
     the ticks it was outside the band (`spirit_smelt_spoiled`, with a line in its tooltip), and its next smelt starts with them. Without any such tick it stays clean.
@@ -432,8 +439,8 @@ One file, `data/<namespace>/circle_of_inevitability/forge_outline/<name>.json`, 
 
 ### Where things are
 
-- Every number: `ForgeTuning`. Two values with `_WEAK` and `_STRONG` are for Sequence 9 and 0, with a straight line between them.
-- The games without Minecraft in them: `SmeltGame`, `HammerGame`, `QuenchGame`, `RuneGame`. The block entities around them: `CrucibleBlockEntity` and so on, with hands, smith, saving and breaking in
+- Every number: `ForgeTuning`; what a Paragon's help makes of them: `SmithHelp`. Two values with `_WEAK` and `_STRONG` are for Sequence 9 and 0, with a straight line between them.
+- The games without Minecraft in them: `SmeltGame`, `HammerGame`, `QuenchGame`, `RuneGame` (each takes the smith's `help`, 0 for none). The block entities around them: `CrucibleBlockEntity` and so on, with hands, smith, saving and breaking in
   `StationBlockEntity`. What they ask of the rest of the mod: `ForgeHooks`. Strikes: `AnvilClicks` and `SAnvilStrikePacket`; clicks on the floating runes: `RuneClicks` and
   `SRunePacket`. Both take the click before the game does; `StationEvents` only keeps a working station from being broken.
 - The server decides everything. The client says only where a press of the button met the metal or which rune it was, and is believed when its player looks there, or nearly (`AIM_NEAR`). The turn of the
@@ -454,6 +461,7 @@ north. Return true from `drawsMelt()` or `drawsWater()` to take those over.
 
 `./gradlew runGameTestServer -PonlyTests='spirit_forge_station_*'`. They click the block entities directly and turn their clocks on with `StationBlockEntity.ahead`, so each is over within one tick.
 Breaking while work runs: `smith_breaks_smelt`, `smith_breaks_quench` (in creative), `other_breaks`, `removed_mid_smelt`, `removed_clean`, `broken_before_work`, and `broken` for all four stations.
+The Paragon: `paragon_*`, `stronger_ingot_lost`, `temper_rules`, `help_follows`.
 
 ## Materials, blueprints, books, tempers, resonance, the craftsman (part 5)
 
@@ -507,12 +515,51 @@ two texts (`temper.circle_of_inevitability.<pathway>.trait` and `.drawback`).
 | Twilight Giant | +25% damage; half a block more reach at any strength | 10% slower |
 | Moon | 2 health per hit, never more than it dealt | 0.3 food per hit, 0.2 every 4 s awake |
 
-- **Strength:** the weaker of ingot and Characteristic decides: 40% at Sequence 9, even steps up to 100% at Sequence 0. Drawbacks do not grow.
+- **Who and with what:** only a Paragon can quench with a Characteristic, and only an ingot of the same Sequence (part 4, the basin).
+- **Strength:** goes by that Sequence: 40% at Sequence 9, even steps up to 100% at Sequence 0. Drawbacks do not grow. (Weapons from before that rule may have two
+  different ones: then the weaker decides.)
 - **Resonance** (the temper is your own Pathway): hits cost 25% less, the trait is 25% stronger, the drawback is halved.
 - `Tempers.of(stack)` gives the temper of a Characteristic, or null when its Pathway has none (then do not use it up). `Tempers.describe(weapon, holder)`
   gives its tooltip lines. `Tempers.isAnswering()` is true while the Tyrant's lightning lands: that damage is no hit of the weapon.
 
 ### The craftsman
-`Craftsman`: a Paragon of Sequence 6 or stronger. Metal cools at 70% of the speed, one more mistake in each minigame, Crude becomes Sound. Server only.
+A Paragon, of any Sequence. `Craftsman` has the rules, `SmithHelp` the numbers, `SequenceGap.weighted` counts the steps. Server only; the station sends its `help` to the clients.
+
+- **Help in all four steps**, by their Sequence and the ingot's: the same Sequence is moderate, a weaker ingot a lot, a stronger one a little. The steps from 5 to 4 and from 1 to 0 weigh as much as three others.
+- **Nothing is ever lost** on an ingot of their own Sequence or a weaker one. What goes wrong costs score and is tried again (the table "What ruins it" in part 4).
+- **Only they can use a Characteristic** at the quench, and its Sequence must be the ingot's. How strong they are themselves does not matter for that.
+- Crude becomes Sound, unless the ingot is more than one weighted step stronger.
+- The help is asked anew each tick: a smith who advances in the middle of it feels it at once.
+
+Help in percent, by the smith's Sequence (rows) and the ingot's (columns). It is called "a lot" from 65%, "moderately" from 40%, "a little" from 17% and "barely" below:
+
+| Smith \ ingot | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **9** | 50% | 33% | 21% | 14% | 9% | 5% | 5% | 5% | 5% | 5% |
+| **8** | 73% | 50% | 33% | 21% | 14% | 5% | 5% | 5% | 5% | 5% |
+| **7** | 85% | 73% | 50% | 33% | 21% | 6% | 5% | 5% | 5% | 5% |
+| **6** | 92% | 85% | 73% | 50% | 33% | 9% | 6% | 5% | 5% | 5% |
+| **5** | 95% | 92% | 85% | 73% | 50% | 14% | 9% | 6% | 5% | 5% |
+| **4** | 99% | 99% | 97% | 95% | 92% | 50% | 33% | 21% | 14% | 5% |
+| **3** | 99%+ | 99% | 99% | 97% | 95% | 73% | 50% | 33% | 21% | 6% |
+| **2** | 99%+ | 99%+ | 99% | 99% | 97% | 85% | 73% | 50% | 33% | 9% |
+| **1** | 99%+ | 99%+ | 99%+ | 99% | 99% | 92% | 85% | 73% | 50% | 14% |
+| **0** | 99%+ | 99%+ | 99%+ | 99%+ | 99%+ | 99% | 97% | 95% | 92% | 50% |
+
+The formula, with `lead` the weighted steps the smith is ahead: `1 - 0.5 x 0.55^lead` when ahead, `0.5 x 0.65^-lead` otherwise, at least 5%.
+
+| Step | What it changes | At 100% | At 73% (one step ahead) | At 50% (the same) | At 21% (two behind) |
+| --- | --- | --- | --- | --- | --- |
+| Crucible | Width of the band | x1.70 | x1.51 | x1.35 | x1.15 |
+| | How far it drifts | x0.40 | x0.57 | x0.70 | x0.87 |
+| | Time inside it needs | x0.70 | x0.78 | x0.85 | x0.94 |
+| Anvil | Speed of cooling, in the hand too | x0.40 | x0.57 | x0.70 | x0.87 |
+| | Strikes | x1.50 | x1.36 | x1.25 | x1.11 |
+| Basin | Pull | x0.60 | x0.71 | x0.80 | x0.92 |
+| | How much faster it tips the further it leans | x0.90 | x0.93 | x0.95 | x0.98 |
+| Altar | Ticks a rune | x1.60 | x1.44 | x1.30 | x1.13 |
+| | What a wrong rune costs | x0.50 | x0.64 | x0.75 | x0.89 |
+| | Spirituality | x0.60 | x0.71 | x0.80 | x0.92 |
+| All | Mistakes forgiven (3 x help, rounded down) | 2 | 2 | 1 | 0 |
 
 Tests: `-PonlyTests=spirit_forge_material_*`

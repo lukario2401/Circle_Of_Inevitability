@@ -40,7 +40,7 @@ public final class Tempers {
 
     // ---- Numbers: first guesses, for testing
 
-    /** A trait's strength when ingot or Characteristic is of Sequence 9, and at Sequence 0. Even steps between. */
+    /** A trait's strength when ingot and Characteristic are of Sequence 9, and at Sequence 0. Even steps between. */
     public static float WEAKEST = .4f, STRONGEST = 1f;
     /** Resonance: the trait, the drawback and the cost of a hit are multiplied by these. */
     public static float RESONANCE_TRAIT = 1.25f, RESONANCE_DRAWBACK = .5f, RESONANCE_COST = .75f;
@@ -97,7 +97,7 @@ public final class Tempers {
     // Strength and resonance
     // =========================
 
-    /** How strong its trait is, before resonance: by the weaker of ingot and Characteristic. 0 without a temper. */
+    /** How strong its trait is, before resonance. Ingot and Characteristic are of one Sequence (Craftsman.mayTemper); of an older weapon the weaker decides. 0 without a temper. */
     public static float strength(ForgedWeapon weapon) {
         if (line(weapon) == null) return 0f;
         int weaker = Math.clamp(Math.max(weapon.sequence(), weapon.temper().get().sequence()), 0, 9);

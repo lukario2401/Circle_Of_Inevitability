@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -61,7 +62,7 @@ public class AnvilBlockEntity extends StationBlockEntity {
     }
     public int wanted(int i) { return hasOutline() && i >= 0 && i < wanted.length ? wanted[i] : 0; }
     public int strikesLeft() {
-        return drawing() instanceof Outline.Detail one ? Math.max(0, HammerGame.allowed(Outline.par(one), work().sequence()) - work().strikes()) : 0;
+        return drawing() instanceof Outline.Detail one ? Math.max(0, HammerGame.allowed(Outline.par(one), work().sequence(), help()) - work().strikes()) : 0;
     }
     public int coldStrikes() { return work() instanceof Billet billet ? billet.coldStrikes() : 0; }
     public boolean started() { return work() instanceof Billet billet && billet.strikes() > 0; }
@@ -115,12 +116,15 @@ public class AnvilBlockEntity extends StationBlockEntity {
 
     private void lays(ServerPlayer player, ItemStack held) {
         piece = take(held, 1);
-        Billet billet = work().coolingBy(ForgeHooks.halfLife(player, ForgeTuning.HALF_LIFE_ANVIL), time());
+        helpedBy(player);                                                              // the strikes go by it
+        Billet billet = work().coolingBy(ForgeHooks.halfLife(player, sequence(), ForgeTuning.HALF_LIFE_ANVIL), time());
         setBillet(billet);
         sound(SoundEvents.ANVIL_LAND, .6f, 1.2f);
-        if (billet.strikes() > 0) hint(player, "strike", strikesLeft());
-        else if (!choices(player, billet).contains(billet.type())) nextWeapon(player, billet);
-        else tellsWeapon(player);
+        if (billet.strikes() > 0) hintHelped(player, "strike", strikesLeft());
+        else {
+            if (!choices(player, billet).contains(billet.type())) nextWeapon(player, billet);
+            if (!weapon().isEmpty()) hintHelped(player, "weapon_laid", weaponName(), strikesLeft());
+        }
     }
 
     /** What they know how to forge and somebody has drawn. */
@@ -142,7 +146,8 @@ public class AnvilBlockEntity extends StationBlockEntity {
         tellsWeapon(player);
     }
 
-    private void tellsWeapon(ServerPlayer player) { hint(player, "weapon", Component.translatable("item.circle_of_inevitability." + weapon()), strikesLeft()); }
+    private void tellsWeapon(ServerPlayer player) { hint(player, "weapon", weaponName(), strikesLeft()); }
+    private Component weaponName() { return Component.translatable("item.circle_of_inevitability." + weapon()); }
 
     // ---- striking
 
@@ -166,6 +171,7 @@ public class AnvilBlockEntity extends StationBlockEntity {
         if (!(level instanceof ServerLevel sl) || isRemoved() || !mayWork(player)) return;
         Billet billet = work();
         if (billet == null || time() - struckAt < ForgeTuning.STRIKE_REST || time() - finishedAt < ForgeTuning.NO_BREAK) return;
+        helpedBy(player);
         if (billet.stage() != Billet.Stage.SMELTED) {
             hint(player, "take_off_done");
             return;
@@ -206,22 +212,24 @@ public class AnvilBlockEntity extends StationBlockEntity {
     }
 
     private void strikeCold(ServerLevel sl, ServerPlayer player, Billet next) {
-        int most = ForgeTuning.COLD_STRIKES + ForgeHooks.extraMistakes(player);
-        if (next.coldStrikes() >= most) {
+        int most = ForgeTuning.COLD_STRIKES + SmithHelp.extraMistakes(help());
+        boolean kept = ForgeHooks.protects(player, next.sequence());
+        if (next.coldStrikes() >= most && !kept) {
             finishedAt = time();                                                       // the button may still be down: it must not break the anvil
-            ruin(sl, player, "ruined.cold");
+            goesWrong(sl, player, "ruined.cold");
             return;
         }
         setBillet(next);
         sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1, .5f);
-        hint(player, "strike_cold", most - next.coldStrikes());
+        if (kept) hint(player, "strike_cold_kept", Math.round(ForgeTuning.COLD_COSTS * 100));
+        else hint(player, "strike_cold", most - next.coldStrikes());
     }
 
     /** It matches, no strikes are left, or the smith says it is good enough. */
     private void finish(ServerPlayer player, Billet billet) {
         int[] cells = new int[wanted.length];
         for (int i = 0; i < cells.length; i++) cells[i] = cell(i);
-        float score = HammerGame.score(cells, wanted, columns());
+        float score = ForgeTuning.clamp(HammerGame.score(cells, wanted, columns()) - HammerGame.coldCosts(billet.coldStrikes()));
         finishedAt = time();
         setBillet(billet.hammered(score));
         sound(SoundEvents.SMITHING_TABLE_USE, 1, 1);
@@ -232,6 +240,8 @@ public class AnvilBlockEntity extends StationBlockEntity {
 
     @Override protected void tick(ServerLevel sl, @Nullable ServerPlayer near) {}
     @Override protected void giveUp(ServerLevel sl) {}
+    /** Nothing to do: a cold strike too many costs score, and the billet is whole. */
+    @Override protected void fails(ServerLevel sl) {}
     @Override protected boolean isPlaying() { return false; }
     /** Nothing runs here by itself: every strike is in the billet at once, and it goes wherever the billet goes. */
     @Override protected boolean atWork() { return false; }

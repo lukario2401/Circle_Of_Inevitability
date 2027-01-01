@@ -25,6 +25,8 @@ public final class AnvilShape {
     private static final float RAIL_BACK = 3.5f / 16, RAIL_FRONT = 1.7f / 16, RAIL_TOP = FACE + .020f, RAIL_LOW = FACE - .034f;
     private static final float PIPS_LEFT = 15 / 16f - .03f, PIPS_WIDE = .655f, NOTCHES_RIGHT = 1 / 16f + .025f, NOTCH = .046f;
     private static final int PIPS_IN_ROW = 25, PIP_ROWS = 3, LAST_STRIKES = 5;
+    /** So many notches have room beside a full row of pips, with its gaps. Further cold strikes do not show: then all notches are full. */
+    private static final int NOTCHES_FIT = Math.round((PIPS_LEFT - PIPS_WIDE - (PIPS_IN_ROW / 5 - 1) * PIPS_WIDE / PIPS_IN_ROW * .35f - NOTCHES_RIGHT) / NOTCH);
 
     // ---- how long the squash, the ring and the light of a strike last, in ticks
 
@@ -289,7 +291,7 @@ public final class AnvilShape {
             float x = PIPS_LEFT - k * step - k / 5 * step * .35f, from = .07f + (.86f - high * rows) / 2 + row * high;
             slope(pen, m, ForgePen.DOT, colour, pulse, x, x - pip, from, from + high * .96f, .0015f, true);
         }
-        int most = Math.max(ForgeTuning.COLD_STRIKES, in.coldStrikes);
+        int most = Math.min(NOTCHES_FIT, Math.max(ForgeTuning.COLD_STRIKES, in.coldStrikes));
         for (int i = 0; i < most; i++) {
             float x = NOTCHES_RIGHT + (most - i) * NOTCH;
             boolean struck = i < in.coldStrikes;

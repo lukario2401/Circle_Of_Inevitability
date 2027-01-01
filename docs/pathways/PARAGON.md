@@ -137,6 +137,7 @@ These do not get their own key or entry. The same ability is stronger from the S
 | Passive | From Sequence |
 |---|---|
 | Quick Study (Recall): an ability you cast again within 20 seconds of the last time costs 10% less | Savant (9) |
+| Smith's Hands: at the Spirit Forge every step is easier, the more so the weaker the ingot is next to you; on ingots of your own Sequence or weaker nothing is ever lost; and only you can quench a blade with a Beyonder Characteristic, one of the ingot's Sequence (see [SPIRIT_FORGE.md](../SPIRIT_FORGE.md), "The craftsman") | Savant (9) |
 | Field Physique: two extra hearts, and 25% less damage from the environment (falling, drowning, cactus, suffocation) | Archaeologist (8) |
 | Appraiser's Eye: you always see the health of the enemy you look at, and Beyonder items you hold show their full powers and drawbacks | Appraiser (7) |
 | Craftsman's Hands: Workshop (key 4) abilities have 15% shorter cooldowns and 25% longer durations | Artisan (6) |

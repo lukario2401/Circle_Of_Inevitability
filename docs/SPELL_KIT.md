@@ -3027,6 +3027,7 @@ SequenceGap.resists(random, .2, gap)      // roll it
 SequenceGap.chance(.25, gap)              // YOUR chance (land, bind): base x scale, 0..1
 SequenceGap.level(entity, 5, 300)         // for 300 ticks it counts as no stronger than Sequence 5
 SequenceGap.lower(entity, 2, 300)         // ... as two Sequences weaker than it is (never adds up with itself)
+SequenceGap.weighted(4, 5)                // +3: steps ahead, the great ones (5 to 4, 1 to 0) counting BIG_STEP (3)
 SequenceGap.label(gap)                    // "3 Sequences above" / "level" / "2 Sequences below"
 ```
 
