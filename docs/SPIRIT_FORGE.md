@@ -4,7 +4,102 @@ Smith a weapon by hand, awaken it, and let it drain your spirituality to hit muc
 
 ## The weapons and their spirituality (part 1)
 
-To come.
+### For players
+
+A spirit weapon sleeps until you wake it: **sneak + right click**, and the same again puts it to sleep.
+
+- **Asleep** it hits like a plain weapon of its metal and costs nothing.
+- **Awake** every hit adds spirit damage. It drains your spirituality all the time, wherever in your inventory it is, and each hit that lands costs more.
+  Misses are free. Your spirituality comes back half as fast meanwhile. A weak, half charged swing adds less and costs less.
+- With nothing left to drain it falls asleep by itself. So it does when you throw it away, put it in a chest or die.
+- With a weapon of your own Sequence a full bar lasts about 100 seconds awake, or about 40 seconds of constant hitting. A stronger one eats it faster.
+- It never breaks.
+
+| Weapon | Good at | Bad at |
+|---|---|---|
+| Dagger | Walks 10% faster, 1.5x damage from behind | Short, weak in each hit |
+| Sword | A full swing hits those within a block of the target for half. Right click: for 0.75 s the next hit on you does half (then 2 s wait) | Nothing stands out |
+| Rapier | The target counts as having 30% less armor | One target only |
+| Katana | Draw cut: 1.75x after 2 s without attacking | Something in the off hand: 70% damage, no draw cut |
+| Scythe | Hits every enemy in the half circle before you in full, for the cost of one hit | Slow, walks 5% slower |
+| Spear | The longest reach. Hold right click: the vanilla spear's charge, with the full spirit damage | Nothing closer than 2 blocks can be hit |
+
+Operators: `/spiritforge give <type> <sequence> [quality] ["temper Pathway"]` and `/spiritforge numbers` (how long your bar lasts).
+
+### Numbers
+
+`WeaponType`, one line per weapon (damage is a share of the sword's, asleep and awake; the cost of a hit goes by 1.6 / hits per second):
+
+| Weapon | Damage | Hits/s | Reach | Cost of a hit |
+|---|---|---|---|---|
+| Dagger | 60% | 2.8 | 2 | 57% |
+| Sword | 100% | 1.6 | 3 | 100% |
+| Rapier | 75% | 2.2 | 3.5 | 73% |
+| Katana | 110% | 1.4 | 3 | 114% |
+| Scythe | 125% | 0.9 | 3.5 | 178% |
+| Spear | 85% | 1.1 | 2 to 4.5 | 145% |
+
+`IngotTier`, one line per Sequence, for a sword of quality Sound. The last two columns come from `SpiritWeapons.secondsIdle` and `secondsFighting`: a full
+bar of the same Sequence, recovery halved.
+
+| Sequence | Metal | Asleep | Spirit | Drain/s | A hit | Awake, s | Fighting, s |
+|---|---|---|---|---|---|---|---|
+| 9 | iron | 6 | +4 | 4 | 3 | 109 | 39.7 |
+| 8 | iron | 6 | +6 | 12 | 8 | 106 | 39.3 |
+| 7 | iron | 6 | +9 | 36 | 20 | 102 | 38.4 |
+| 6 | diamond | 7 | +13 | 135 | 64 | 100 | 38.5 |
+| 5 | diamond | 7 | +18 | 415 | 155 | 99 | 38.3 |
+| 4 | diamond | 7 | +25 | 970 | 325 | 101 | 38.5 |
+| 3 | netherite | 8 | +33 | 2,100 | 600 | 99 | 38.2 |
+| 2 | netherite | 8 | +43 | 3,400 | 785 | 100 | 38.4 |
+| 1 | netherite | 8 | +55 | 5,200 | 860 | 96 | 37.8 |
+| 0 | netherite | 8 | +70 | 17,700 | 1,000 | 97 | 38.0 |
+
+Quality multiplies the spirit damage only: Crude 0.75, Sound 1, Fine 1.15, Masterwork 1.3. Parry, sweep, draw cut and the like are constants at the top of
+`SpiritWeaponHits`. After a change run `-PonlyTests=spirit_forge_weapon_*`: `numbers` fails when a Sequence leaves 90 to 115 or 35 to 43 seconds.
+
+### Add a weapon or a tier
+
+- **A weapon**: a line in `WeaponType`; its name and the two tooltip lines in `en_us.json` (`item...spirit_<id>`, `tooltip...spirit_weapon.<id>.good` and `.bad`);
+  its id in `data/minecraft/tags/item/enchantable/`. An advantage that changes its damage is a case in `SpiritWeaponHits.advantage`. Then the other parts: outline,
+  chain, move, model, blueprint.
+- **A tier**: a line in `IngotTier`.
+
+Damage, speed and reach are written on the stack when it is made: weapons that exist already keep the old ones. Spirit damage, drain and cost change at once.
+
+### For other code
+
+```java
+ItemStack sword = SpiritWeapons.make(WeaponType.SWORD, 5, Quality.FINE, new ForgedWeapon.Temper("Red Priest", 5), Hilt.BONE, "Klein");
+ForgedWeapon weapon = SpiritWeapons.of(stack);              // null: no forged weapon. Server and client
+ItemStack held = SpiritWeapons.held(player);                // the one in the main hand, or an empty stack
+SpiritWeapons.set(stack, weapon.withName("Dawn"));          // every change of the component goes through set
+SpiritWeapons.wake(player, stack);                          // with sound and message; false: no spirituality. sleep(player, stack, ranOut)
+SpiritWeapons.setAwake(stack, true);                        // just that, no questions
+SpiritWeapons.strike(player, target, stack, 1.5f);          // a hit of a move: 1.5 full hits, with spirit damage, temper and cost
+SpiritWeapons.nextFromBehind(player, 40);                   // the next dagger hit within 2 s counts as from behind
+```
+
+**What counts as a hit.** The attack of the main hand, the spear's charge and `strike`. Not `Spells.strike`, not harm that is passed on (`combat/PassedOn`), not any other
+harm done in the player's name. It is paid for when it got through, and then the hooks run, inside the damage event (the target's health drops right after).
+Everything one swing hits costs one hit: several strikes in the same tick are paid for once, in later ticks each pays. A strike made from inside a strike (by
+a temper's `onHit`) does nothing.
+
+| Hook | When |
+|---|---|
+| `AttackChains.onSwing` | Once for each swing of the main hand, misses included, before the hit |
+| `AttackChains.damageFactor`, `onHit` | The aimed target of a swing; `onHit` from 80% charge. Asleep and awake. Not for strikes or the spear's charge |
+| `Tempers.damageFactor`, `onHit` | Every target of every hit made awake, the swept ones too |
+| `Tempers.onTick`, `onEnd` | Each tick an awake weapon is in the main hand; once when that stops (asleep, put away, thrown, dead, logged out) |
+| `Tempers.reachBonus`, `costFactor` | Blocks on top of the reach while awake in the main hand; what a hit costs |
+
+`SpiritWeapons.chainsLeadSwings`: when `AttackChains` starts the swings, lets the blows land later and picks who else is hit by itself, it sets this to true once. Then this
+part neither calls `onSwing` nor sweeps, and the katana's draw cut goes by the swing before the one that is landing.
+
+Weapons faster than 2 hits a second would lose hits to the half second of invulnerability after a hit; a full swing of theirs (and every strike) clears it.
+
+Files: `SpiritWeapons` (the way in), `SpiritWeaponHits` (hits), `SpiritWeaponEvents` (drain, temper, leaving the holder), `SpiritHooks` (every call to the chains and
+tempers; tests listen there), `SpiritWeaponItem`, `SpiritForgeCommand`.
 
 ## Models and looks (part 2)
 
