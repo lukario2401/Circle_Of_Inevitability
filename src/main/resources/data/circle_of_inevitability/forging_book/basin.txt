@@ -1,14 +1,14 @@
 # The Basin
-The third step is the quench. Lower the glowing blade into the basin.
-Steam rises, and the blade twists and pulls. Move the mouse against the pull to hold it straight.
+The third step is the quench. Fill the basin with a bucket of water, then lower the blade in, white or orange hot.
+It twists and pulls. Turn your head against the pull to hold it straight.
 ---
 # Leaning
-The straighter you hold it, the better your score.
-If the blade leans too far it cracks, and everything in it is lost. Stronger ingots pull harder.
+The straighter you hold it, the better your score. If it leans too far it cracks, and all in the basin is lost.
+From Sequence 6 on it pulls forward and back too. Walk away and it keeps a flaw.
 ---
 # Tempers
-You can drop a Beyonder Characteristic into the basin at the quench. The weapon then takes a trait of that pathway.
-Every trait has a drawback.
+Put a Beyonder Characteristic into the water before the blade, or toss it in. The weapon takes a trait of that pathway, and a drawback.
+Only the six pathways named here give one.
 ---
 # The price
 The Characteristic is used up. If the blade breaks, it is gone too, and nothing brings it back.

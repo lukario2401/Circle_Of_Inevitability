@@ -110,7 +110,7 @@ public final class ModCreativeTabs {
             () -> new ItemStack(net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.ITEMS
                     .get(net.lukario.circleofinevitability.item.spirit_forge.WeaponType.SWORD).get()),
             out -> {
-                out.addAll(net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.samples());
+                out.addAll(net.lukario.circleofinevitability.item.spirit_forge.station.ForgeStations.samples());
                 out.addAll(net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterials.samples());
                 out.addAll(net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.samples());
             });

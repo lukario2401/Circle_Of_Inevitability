@@ -154,7 +154,120 @@ makes its swing rule from the same table.
 
 ## The stations and their minigames (part 4)
 
-To come.
+Four blocks, used in this order. Everything is played in the world: no screens, short hints over the hotbar. Code: `item/spirit_forge/station/` and
+`client/spirit_forge/station/`.
+
+| Block | Recipe (rows of the crafting table) |
+| --- | --- |
+| Spirit Crucible (`spirit_crucible`) | bricks, cauldron, bricks / bricks, blast furnace, bricks / bricks, bricks, bricks |
+| Spirit Anvil (`spirit_anvil`) | 3 amethyst shards / an anvil in the middle / iron block, empty, iron block |
+| Quenching Basin (`spirit_basin`) | copper, empty, copper / copper, amethyst shard, copper / copper, cauldron, copper |
+| Awakening Altar (`spirit_altar`) | gold, amethyst block, gold / chiseled deepslate, book, chiseled deepslate / 3 chiseled deepslate |
+
+Between the steps the piece is one item, the **billet** (`spirit_billet`). All it has been through is in its component (`Billet`), so it can be carried, stored and finished
+elsewhere. It loses half its heat every 30 s in a hand or a chest, every 22 s on the anvil. Glow: white from 80%, orange from 55%, red from 30%, dark below.
+
+### How each step is played
+
+**1. Crucible.** Right click it with the metal of the ingot's Sequence (3 iron ingots for 9 to 7, 2 diamonds for 6 to 4, 1 netherite ingot for 3 to 0), one spirit ingot and fuel, in any order. Coal
+and charcoal burn 30 s, a blaze rod 60 s, a block of coal 270 s; 300 s fit in. An empty hand pumps the bellows; the first pump starts the smelt. Keep the heat inside the drifting band
+for the needed time. Score: time inside, divided by all the time since it was first inside. An empty hand takes the finished billet.
+Before the smelt begins, sneaking with an empty hand takes ingot and metal back. To **reheat** a billet put it in again and pump: it cannot burn. An empty hand takes it out at 95% heat (or when
+the fuel is gone), a sneaking one at any time. A quenched blade is refused.
+
+**2. Anvil.** Lay a smelted billet on it. An empty hand steps through the weapons whose blueprint you know, until the first strike. Left click strikes the cell you look at, 7 ticks apart at most.
+White and orange metal moves up to 2 units a strike, red 1. Each unit goes to the neighbour that lacks metal most; where none lacks any it runs on toward the nearest cell that does, up to
+3 cells (red: 1). Metal is never lost. It ends when the outline is matched, when no strikes are left, or with sneak + left click. Score: how much of the error of the first bar is gone.
+Sneak with an empty hand to take it off for the fire: shape, strikes and cold strikes stay in the billet.
+
+**3. Basin.** A water bucket fills it for 3 quenches. A Characteristic goes in first, by right click or tossed in (one of the stack is taken); one whose Pathway has no temper is refused. Sneak with an
+empty hand to get it back. Then right click with the hammered blade, orange or hotter. Turn your head against the pull: one degree is 0.03 of lean, and 1 is the end. From Sequence 6 on it also
+pulls forward and back. Score: 1 less 1.4 times the average lean.
+
+**4. Altar.** Lay the quenched blade on it, then the hilt: leather, a bone or a blaze rod. The runes play a row, and you click them in the same order (left or right). It begins with 3 runes and grows by
+one each round. Only a Beyonder can do it. All runes together take a quarter of a bar: your own, or that of the ingot's Sequence if that is smaller. Each rune is paid once, however often the row is played
+again. Without enough spirituality the rune waits, and it is no mistake. Ingots of Sequence 4 and stronger need a Ritual Table within 4 blocks. Each wrong rune takes 0.3 off the score, which
+never falls below 0.1.
+
+Quality is the average of the four scores: below 50% Crude, from 50% Sound, from 75% Fine, from 92% Masterwork.
+
+### Numbers by Sequence
+
+| Sequence | Heat band | Its drift | Time inside | Strikes, times par | Quench | Pull a tick | Pulls both ways | Longest row (runes in all) | Ticks a rune | Ritual Table |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | ±12.0 | 6.0 | 15.0 s | 1.60 | 8.0 s | 0.020 | no | 5 (12) | 10 | no |
+| 8 | ±11.3 | 6.9 | 16.4 s | 1.56 | 8.7 s | 0.021 | no | 5 (12) | 10 | no |
+| 7 | ±10.7 | 7.8 | 17.9 s | 1.51 | 9.3 s | 0.023 | no | 6 (18) | 9 | no |
+| 6 | ±10.0 | 8.7 | 19.3 s | 1.47 | 10.0 s | 0.024 | yes | 6 (18) | 9 | no |
+| 5 | ±9.3 | 9.6 | 20.8 s | 1.42 | 10.7 s | 0.025 | yes | 7 (25) | 8 | no |
+| 4 | ±8.7 | 10.4 | 22.2 s | 1.38 | 11.3 s | 0.027 | yes | 7 (25) | 8 | yes |
+| 3 | ±8.0 | 11.3 | 23.7 s | 1.33 | 12.0 s | 0.028 | yes | 8 (33) | 7 | yes |
+| 2 | ±7.3 | 12.2 | 25.1 s | 1.29 | 12.7 s | 0.029 | yes | 8 (33) | 7 | yes |
+| 1 | ±6.7 | 13.1 | 26.6 s | 1.24 | 13.3 s | 0.031 | yes | 9 (42) | 6 | yes |
+| 0 | ±6.0 | 14.0 | 28.0 s | 1.20 | 14.0 s | 0.032 | yes | 9 (42) | 6 | yes |
+
+Heat in the crucible runs from 0 to 100; the middle of the band is 62. Par is what a computed good smith needs at white heat (`HammerGame.par`): 14 (dagger) to 37 (scythe) in the rough outlines of
+Sequence 9 to 7, 23 to 72 in those of 6 to 4, 33 to 98 in those of 3 to 0.
+
+### What ruins it
+
+| Step | Ruined by | Gone |
+| --- | --- | --- |
+| Crucible | More than 4 over the band for 3 s in all (cooling takes it back twice as fast) | Metal and ingot |
+| Anvil | 3 strikes on dark metal, over the whole life of the billet | The billet |
+| Basin | A lean of 1 | Blade and Characteristic |
+| Altar | 3 wrong runes, over the whole life of the blade | Blade and hilt; 6 damage, but never the last heart |
+
+A craftsman has one extra mistake in each (`Craftsman.extraMistakes`), slower cooling and never makes Crude. Nothing else destroys anything.
+
+### Leaving, logging out, breaking the block
+
+- Whoever works at a station is its smith. Nobody else can change, take or add anything until the smith has been more than 8 blocks away, dead or offline for 10 s. Then the next one may go on with what lies in it.
+- Leaving, logging out, a server restart and breaking the block all count as giving up. Crucible: the fire burns down and the score stands still. Anvil: nothing changes. Basin: the blade comes out dark with a
+  flaw that takes 25% off its quench score for good; the Characteristic is kept. Altar: the wrong runes stay on the blade, and a new row begins next time.
+- A broken station drops what was in it. Water and fuel are lost.
+- Things go only into an empty hand. With a full one they stay where they are.
+
+### A new weapon's outline
+
+One file, `data/<namespace>/circle_of_inevitability/forge_outline/<name>.json`, sent to the players' games:
+
+```json
+{
+  "weapon": "spirit_dagger",
+  "levels": [
+    { "from_sequence": 9, "rows": ["...1......", "..222221..", "1223333321", "..222221..", "...1......"] },
+    { "from_sequence": 6, "rows": ["..."] }
+  ]
+}
+```
+
+- `weapon` is the item id without the mod's name. A digit is the thickness wanted there, a dot is none. Rows are equally long, at most 16 columns and 10 rows; the tip is on the right.
+- A billet gets the level with the smallest `from_sequence` that is not below its own Sequence: 9, 6 and 3 give a rough, a middle and a fine drawing.
+- The bar at the start, par and the number of strikes follow from the drawing. The finest one is also the blade that basin and altar show.
+- The test `spirit_forge_station_outlines` checks that every `WeaponType` has all three levels and can be matched within its par. It needs a restart of the world, not only `/reload`.
+
+### Where things are
+
+- Every number: `ForgeTuning`. Two values with `_WEAK` and `_STRONG` are for Sequence 9 and 0, with a straight line between them.
+- The games without Minecraft in them: `SmeltGame`, `HammerGame`, `QuenchGame`, `RuneGame`. The block entities around them: `CrucibleBlockEntity` and so on, with hands, smith, saving and breaking in
+  `StationBlockEntity`. What they ask of the rest of the mod: `ForgeHooks`. Left clicks: `StationEvents`; clicks on the floating runes: `RuneClicks` and `SRunePacket`.
+- The server decides everything: it works out the struck cell, the rune and the turn of the head from its own player.
+
+### Hooks for models
+
+The renderers draw the game itself: gauge, metal, outline, blade, water, runes. Moving parts (bellows, hammer, tongs, crystals) are added with one line in client setup:
+
+```java
+StationParts.set("spirit_anvil", (view, pose, collector) -> { ... });
+```
+
+`StationPart.submit` gets a `StationView` (heat, pump, melt, hammer, water, lean, light of the runes, colour of the vein; all of it glides from frame to frame) and a pose in the station's own space: 0 to 1, front to the
+north. Return true from `drawsMelt()` or `drawsWater()` to take those over.
+
+### Tests
+
+`./gradlew runGameTestServer -PonlyTests='spirit_forge_station_*'`. They click the block entities directly and turn their clocks on with `StationBlockEntity.ahead`, so each is over within one tick.
 
 ## Materials, blueprints, books, tempers, resonance, the craftsman (part 5)
 

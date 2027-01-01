@@ -180,6 +180,10 @@ public class CircleOfInevitability
         RitualGameTests.FUNCTIONS.register(modEventBus);
         RitualTableBlock.BLOCKS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit.SpiritBoost.BLOCKS.register(modEventBus);
+        // ---- Spirit Forge, part 4: the stations' blocks, block entities, and the outlines on the anvil (sent to the clients)
+        net.lukario.circleofinevitability.item.spirit_forge.station.ForgeStations.register(modEventBus);
+        DataPackRegistryEvent.NewRegistry.BUS.addListener(event ->
+                event.dataPackRegistry(net.lukario.circleofinevitability.item.spirit_forge.station.Outline.REGISTRY, net.lukario.circleofinevitability.item.spirit_forge.station.Outline.CODEC, net.lukario.circleofinevitability.item.spirit_forge.station.Outline.CODEC));
         DataPackRegistryEvent.NewRegistry.BUS.addListener(event -> {
             event.dataPackRegistry(RitualDeity.REGISTRY, RitualDeity.CODEC);
             event.dataPackRegistry(SequencePotion.REGISTRY, SequencePotion.CODEC);
@@ -289,7 +293,6 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleAcrossGameTests.FUNCTIONS.register(modEventBus);
 
         // ---- The Spirit Forge: its stations, and one line for each part's tests
-        net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeWeaponGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeLookGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMoveGameTests.FUNCTIONS.register(modEventBus);

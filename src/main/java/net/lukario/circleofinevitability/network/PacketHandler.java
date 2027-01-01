@@ -434,6 +434,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CForgedSwingPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CForgedSwingPacket::encode).decoder(CForgedSwingPacket::new)
                 .consumerMainThread(CForgedSwingPacket::handle).add();
+        // ---- Spirit Forge, part 4. Client -> Server: a click on a rune above the awakening altar
+        INSTANCE.messageBuilder(SRunePacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SRunePacket::encode).decoder(SRunePacket::new)
+                .consumerMainThread(SRunePacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

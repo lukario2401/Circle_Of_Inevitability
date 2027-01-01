@@ -1,21 +1,21 @@
 # The Waking
-The last step gives the blade its spirit. It tests your memory.
-Bring the quenched blade and something to wrap the hilt.
+The last step gives the blade its spirit. It tests your memory, and only a Beyonder can do it.
+Lay the quenched blade on the altar and bring something to wrap the hilt.
 ---
 # The hilt
 Wrap the hilt with leather, bone or a blaze rod.
 It only changes how the weapon looks, so take the one you like.
 ---
 # The runes
-Runes light up along the blade, each with its own tone. Watch and listen.
-Then repeat them in the same order to pour your spirituality in.
+Runes light up above the blade, each with its own tone. Then click them in the same order. Each round the row grows by one rune.
+In all it takes up to a quarter of your spirituality.
 ---
 # Mistakes
-Three wrong runes and the spirit strikes back. The blade shatters, and nothing of it is left.
-Stronger ingots have longer rows of runes.
+Three wrong runes and the spirit strikes back. It hurts, and the blade shatters with its hilt.
+Wrong runes stay on the blade if you leave. Stronger ingots have longer rows.
 ---
 # Ritual Table
-For an ingot of Sequence 4 or stronger you need a Ritual Table for this step.
+For an ingot of Sequence 4 or stronger you need a Ritual Table for this step, no more than four blocks from the altar.
 Weaker ingots do without.
 ---
 # Quality

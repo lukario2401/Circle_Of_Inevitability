@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    " N ",
+    "I I"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "N": "minecraft:anvil",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "circle_of_inevitability:spirit_anvil"
+  }
+}

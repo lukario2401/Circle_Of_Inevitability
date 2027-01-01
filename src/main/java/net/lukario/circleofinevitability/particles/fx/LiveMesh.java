@@ -42,6 +42,9 @@ public final class LiveMesh {
     private int[] colours = new int[1024], lights = new int[1024];
     private int corners;
     private int light = 0xF000F0;
+    /** Toward the game's first light: a corner whose normal is this is as bright as it is coloured. */
+    private static final float LIT_X = .1617f, LIT_Y = .8085f, LIT_Z = -.5659f;
+    private float even;
 
     /** The current place: three rows of a 3 x 4 matrix, and the ones pushed under it. */
     private float[] place = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
@@ -61,6 +64,7 @@ public final class LiveMesh {
         corners = 0;
         depth = 0;
         light = 0xF000F0;
+        even = 0;
         Arrays.fill(place, 0);
         place[0] = place[5] = place[10] = 1;
     }
@@ -72,6 +76,15 @@ public final class LiveMesh {
     /** The light the faces added from now on are drawn with (packed as the game does; full bright until you say). */
     public LiveMesh light(int packed) {
         light = packed;
+        return this;
+    }
+
+    /**
+     * For solid faces that glow by themselves: 0 (until you say) the game shades them by the way they look, 1 they are as bright as
+     * they are coloured from every side, which light(full bright) alone does not do. In between for what is only warm.
+     */
+    public LiveMesh even(float k) {
+        even = clamp(k);
         return this;
     }
 
@@ -326,6 +339,17 @@ public final class LiveMesh {
             at = Arrays.copyOf(at, at.length * 2);
             colours = Arrays.copyOf(colours, colours.length * 2);
             lights = Arrays.copyOf(lights, lights.length * 2);
+        }
+        if (even > 0) {
+            nx = lerp(even, nx, LIT_X);
+            ny = lerp(even, ny, LIT_Y);
+            nz = lerp(even, nz, LIT_Z);
+            float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            if (length > 1.0E-4f) {
+                nx /= length;
+                ny /= length;
+                nz /= length;
+            }
         }
         int o = corners * FLOATS;
         at[o] = x;

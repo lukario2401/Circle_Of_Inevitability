@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.spirit_forge;
 
+import net.lukario.circleofinevitability.item.spirit_forge.station.ForgeTuning;
+
 /**
  * How well a weapon was made: changes only the spirit bonus of its hits. Spirit Forge, part 4 owns the scoring (of).
  */
@@ -13,13 +15,13 @@ public enum Quality {
     /** What the spirit damage of each hit is multiplied by. */
     public float spirit() { return spirit; }
 
-    /** From the scores of the four steps, 0 to 100 each: their average. STUB thresholds, part 4 settles them. */
+    /** From the scores of the four steps, 0 to 100 each: their average. The lines between them are in ForgeTuning. */
     public static Quality of(int... scores) {
         if (scores.length == 0) return SOUND;
         int sum = 0;
         for (int score : scores) sum += score;
         int average = sum / scores.length;
-        return average >= 90 ? MASTERWORK : average >= 75 ? FINE : average >= 45 ? SOUND : CRUDE;
+        return average >= Math.round(ForgeTuning.MASTERWORK * 100) ? MASTERWORK : average >= Math.round(ForgeTuning.FINE * 100) ? FINE : average >= Math.round(ForgeTuning.SOUND * 100) ? SOUND : CRUDE;
     }
     public static Quality byId(String id) {
         for (Quality quality : values()) if (quality.id.equals(id)) return quality;

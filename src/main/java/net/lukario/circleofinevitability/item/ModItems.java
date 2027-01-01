@@ -266,7 +266,7 @@ public final class ModItems {
     // The Spirit Forge (item/spirit_forge): spirit_dagger .. spirit_spear, the stations, shards and ingots
     static {
         net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.register(ITEMS, ModItems::properties);
-        net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.registerItems(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.spirit_forge.station.ForgeStations.registerItems(ITEMS, ModItems::properties);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterials.registerItems(ITEMS, ModItems::properties);
         net.lukario.circleofinevitability.item.spirit_forge.Blueprints.register(ITEMS, ModItems::properties);
         net.lukario.circleofinevitability.item.spirit_forge.ForgingBooks.register(ITEMS, ModItems::properties);

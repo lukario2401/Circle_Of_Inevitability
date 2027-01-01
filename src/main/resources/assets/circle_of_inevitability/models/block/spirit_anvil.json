@@ -1,0 +1,71 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/anvil",
+    "iron": "minecraft:block/anvil",
+    "face": "minecraft:block/iron_block",
+    "vein": "minecraft:block/amethyst_block"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 3],
+      "to": [14, 4, 13],
+      "faces": {
+        "down": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [4, 4, 4.5],
+      "to": [12, 9, 11.5],
+      "faces": {
+        "down": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [1, 9, 3],
+      "to": [15, 13.5, 13],
+      "faces": {
+        "down": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [1, 13.5, 3],
+      "to": [15, 14, 13],
+      "faces": {
+        "down": {"texture": "#face"},
+        "up": {"texture": "#face"},
+        "north": {"texture": "#face"},
+        "south": {"texture": "#face"},
+        "east": {"texture": "#face"},
+        "west": {"texture": "#face"}
+      }
+    },
+    {
+      "from": [5, 10, 2.75],
+      "to": [11, 12.5, 3],
+      "faces": {
+        "down": {"texture": "#vein"},
+        "up": {"texture": "#vein"},
+        "north": {"texture": "#vein"},
+        "south": {"texture": "#vein"},
+        "east": {"texture": "#vein"},
+        "west": {"texture": "#vein"}
+      }
+    }
+  ]
+}

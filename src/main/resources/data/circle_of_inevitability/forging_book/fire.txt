@@ -20,25 +20,25 @@ Craft shards of one Sequence together with their metal to make a spirit ingot.
 Weak ingots take more shards than strong ones. The ingot decides how strong the weapon will be.
 ---
 # Metal
-The metal depends on the Sequence.
-Sequence 9 to 7: iron
-Sequence 6 to 4: diamond
-Sequence 3 to 0: netherite
+The metal depends on the Sequence, and so does how much you need.
+Sequence 9 to 7: 3 iron ingots
+Sequence 6 to 4: 2 diamonds
+Sequence 3 to 0: 1 netherite ingot
 ---
 # The crucible
-Put the metal and the spirit ingot into the crucible. Now you have to melt them together.
+Right click the crucible with the metal, the spirit ingot and some fuel. Now you have to melt them together.
 Keep the heat inside its band until the melt is done.
 ---
 # Bellows and fuel
-Pump the bellows to raise the heat. Add fuel before the fire gets weak.
-The heat drifts all the time, so small corrections work best.
+Right click with an empty hand to pump the bellows. Coal, charcoal and blaze rods are fuel.
+The band drifts all the time, so small corrections work best.
 ---
 # Too hot
-A moment above the band costs you score. Too long above it burns the metal, and then metal and ingot are gone.
+Every moment outside the band costs you score. Three seconds far above it burn the metal, and then metal and ingot are gone.
 When in doubt, let it cool a little.
 ---
 # The glow
-Hot metal shows its heat.
+Take the billet out with an empty hand. It shows its heat.
 White: hottest
 Orange: good to work
 Red: reheat it soon

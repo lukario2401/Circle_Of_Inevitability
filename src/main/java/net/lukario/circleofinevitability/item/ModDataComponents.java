@@ -41,6 +41,14 @@ public final class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.BOOL)
                     .build());
 
+    // ---- Spirit Forge, part 4
+    /** A spirit weapon in the making: its heat, its shape and its scores (item/spirit_forge/station/Billet). */
+    public static final RegistryObject<DataComponentType<net.lukario.circleofinevitability.item.spirit_forge.station.Billet>> SPIRIT_BILLET =
+            DATA_COMPONENTS.register("spirit_billet", () -> DataComponentType.<net.lukario.circleofinevitability.item.spirit_forge.station.Billet>builder()
+                    .persistent(net.lukario.circleofinevitability.item.spirit_forge.station.Billet.CODEC)
+                    .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.station.Billet.STREAM_CODEC)
+                    .build());
+
     /** Which rumor a paper carries (structure/Rumor); without it, any. */
     public static final RegistryObject<DataComponentType<net.minecraft.resources.Identifier>> RUMOR =
             DATA_COMPONENTS.register("rumor", () -> DataComponentType.<net.minecraft.resources.Identifier>builder()
