@@ -60,6 +60,9 @@ public final class SpiritWeapons {
      */
     public static boolean chainsLeadSwings = false;
 
+    /** chainsLeadSwings, for this player (AttackChains.letThrough: a test whose attacks land at once). */
+    static boolean chainsLead(Player player) { return chainsLeadSwings && !AttackChains.letsThrough(player); }
+
     /** How well they take enchantments at the table: as iron does. */
     private static final int ENCHANTABILITY = 14;
     /** What a player's own hand does and reaches without any weapon: what the item's modifiers are added to. */

@@ -136,14 +136,14 @@ public final class SpiritWeaponHits {
         pace.attacked = Long.MIN_VALUE;
         if (known) return;                                                // the swing of a hit: it was told when it hit
         pace.begins(now);
-        if (!SpiritWeapons.chainsLeadSwings) SpiritHooks.swing(player, stack, SpiritWeapons.of(stack));
+        if (!SpiritWeapons.chainsLead(player)) SpiritHooks.swing(player, stack, SpiritWeapons.of(stack));
     }
 
     /** An attack: its swing begins now, unless it began a little earlier (a chain lets the blow land later). Ticks since the swing before it. */
     private static long attacks(ServerPlayer player, ItemStack stack) {
         Pace pace = PACES.computeIfAbsent(player.getUUID(), id -> new Pace());
         long now = player.level().getGameTime();
-        if (SpiritWeapons.chainsLeadSwings && !pace.spent && Pace.between(pace.last, now) <= 15) {
+        if (SpiritWeapons.chainsLead(player) && !pace.spent && Pace.between(pace.last, now) <= 15) {
             pace.spent = true;
             return Pace.between(pace.before, pace.last);
         }
@@ -151,7 +151,7 @@ public final class SpiritWeaponHits {
         pace.begins(now);
         pace.spent = true;
         pace.attacked = now;
-        if (!SpiritWeapons.chainsLeadSwings) SpiritHooks.swing(player, stack, SpiritWeapons.of(stack));
+        if (!SpiritWeapons.chainsLead(player)) SpiritHooks.swing(player, stack, SpiritWeapons.of(stack));
         return rested;
     }
 
@@ -310,7 +310,7 @@ public final class SpiritWeaponHits {
         }
         if (blow.kind == Kind.SWING && blow.strength >= CHAIN_CHARGE) SpiritHooks.hit(player, victim, blow.stack, blow.weapon);
         if (blow.spirit) SpiritHooks.temperHit(player, victim, blow.stack, blow.weapon, event.getAmount());
-        if (blow.kind == Kind.SWING && !SpiritWeapons.chainsLeadSwings) sweep(blow, victim);
+        if (blow.kind == Kind.SWING && !SpiritWeapons.chainsLead(player)) sweep(blow, victim);
     }
 
     // =========================

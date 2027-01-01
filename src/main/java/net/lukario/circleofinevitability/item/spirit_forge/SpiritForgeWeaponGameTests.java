@@ -80,6 +80,7 @@ public final class SpiritForgeWeaponGameTests {
     private static ServerPlayer player(GameTestHelper h, int sequence) {
         TestKit.room(h);
         ServerPlayer p = TestKit.player(h).namePrefix("smith-").spawn();
+        AttackChains.letThrough(p);             // the blow itself, without waiting for a swing
         SoulCore.setSequence(p, sequence);
         p.setYRot(0);
         p.setYHeadRot(0);

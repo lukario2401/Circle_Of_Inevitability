@@ -101,6 +101,7 @@ public final class AttackChains {
                 new Step("spirit_spear_2",  19, 4,   0, 1, 0),
                 new Step("spirit_spear_3",  19, 4,   0, 1, 0),
                 new Step("spirit_spear_4",  23, 5, 150, 1, .5f)));
+        SpiritWeapons.chainsLeadSwings = true;
         AirSwings.on(player -> begin(player, null));        // (this class is loaded at start, by its event listeners)
     }
 
@@ -147,7 +148,13 @@ public final class AttackChains {
 
     private static final Map<UUID, State> STATES = PlayerMap.concurrent(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH, PlayerMap.Clear.DIMENSION);
 
+    private static final java.util.Set<UUID> LET_THROUGH = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private AttackChains() {}
+
+    /** For tests: this player's attacks land at once, with no chain and no swing. */
+    static void letThrough(Player player) { LET_THROUGH.add(player.getUUID()); }
+    static boolean letsThrough(Player player) { return !LET_THROUGH.isEmpty() && LET_THROUGH.contains(player.getUUID()); }
 
     // =========================
     // The click
@@ -156,7 +163,8 @@ public final class AttackChains {
     /** The click's own attack never happens: the blow lands later (land), through player.attack again. */
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static boolean onAttackChainsClick(AttackEntityEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || landing(player) || !SpiritWeapons.isForged(player.getMainHandItem())) return false;
+        if (!(event.getEntity() instanceof ServerPlayer player) || landing(player) || letsThrough(player)
+                || player.isUsingItem() || !SpiritWeapons.isForged(player.getMainHandItem())) return false;      // (a charging spear strikes by itself)
         begin(player, event.getTarget());
         return true;
     }
@@ -175,7 +183,7 @@ public final class AttackChains {
     }
 
     private static void begin(ServerPlayer player, @Nullable Entity clicked) {
-        if (!player.isAlive() || player.isSpectator() || !SpiritWeapons.isForged(player.getMainHandItem()) || landing(player)) return;
+        if (!player.isAlive() || player.isSpectator() || player.isUsingItem() || !SpiritWeapons.isForged(player.getMainHandItem()) || landing(player) || letsThrough(player)) return;
         long now = player.level().getGameTime();
         State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
         Swing before = state.last;
