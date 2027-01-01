@@ -311,7 +311,7 @@ def bone_grip(part, line, s0, s1, hx, hz, n, spur=.55, back=1):
     for i in range(0, n, 2):                                                     # what shows between them
         a, b = s0 + i * step, min(s1, s0 + (i + 2) * step)
         at, lean = mid((a + b) / 2)
-        band(part, at, lean, (hx * .86, hz * .84), -(b - a) / 2 - .05, (b - a) / 2 + .05, dark)
+        band(part, at, lean, (hx * .95, hz * .84), -(b - a) / 2 - .05, (b - a) / 2 + .05, dark)
     for i in range(n):
         s = s0 + (i + .5) * step
         at, lean = mid(s)
@@ -782,7 +782,7 @@ def leather_spiral(part, line, s0, s1, r, turns, tail=True, dark=0.0, tilt=(-13,
     n = max(1, round((s1 - s0) / 3))
     for i in range(n):                                                            # dark leather beneath
         a, b = s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n
-        band(part, line.at((a + b) / 2), line.lean((a + b) / 2), (r * 1.04, r * 1.03 - .025 * (i % 2)), (a - b) / 2 - .03, (b - a) / 2 + .03, LEATHER.but(tone=.24), skip=('up', 'down'))
+        band(part, line.at((a + b) / 2), line.lean((a + b) / 2), (r * 1.08, r * 1.07 - .015 * (i % 2)), (a - b) / 2 - .03, (b - a) / 2 + .03, LEATHER.but(tone=.24), skip=('up', 'down'))
     for i in range(turns):
         s = s0 + .25 + step * (i + .5)
         at, l = line.at(s), line.lean(s)
