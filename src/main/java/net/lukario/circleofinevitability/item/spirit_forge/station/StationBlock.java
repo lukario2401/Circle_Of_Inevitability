@@ -24,18 +24,33 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /** One of the four stations of the Spirit Forge. All it knows is in its block entity (StationBlockEntity). Its front looks at whoever put it down. */
 public abstract class StationBlock extends BaseEntityBlock {
 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    private final VoxelShape shape;
+    /** For each way the front may look. */
+    private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
-    protected StationBlock(VoxelShape shape, Properties properties) {
+    /** boxes: {x0, y0, z0, x1, y1, z1} in pixels, the front at north (z 0). */
+    protected StationBlock(Properties properties, double[]... boxes) {
         super(properties);
-        this.shape = shape;
+        for (Direction front : Direction.values()) {
+            VoxelShape all = Shapes.empty();
+            for (double[] b : boxes) all = Shapes.or(all, switch (front) {
+                case SOUTH -> Block.box(16 - b[3], b[1], 16 - b[5], 16 - b[0], b[4], 16 - b[2]);
+                case EAST -> Block.box(16 - b[5], b[1], b[0], 16 - b[2], b[4], b[3]);
+                case WEST -> Block.box(b[2], b[1], 16 - b[3], b[5], b[4], 16 - b[0]);
+                default -> Block.box(b[0], b[1], b[2], b[3], b[4], b[5]);
+            });
+            shapes.put(front, all);
+        }
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -55,7 +70,7 @@ public abstract class StationBlock extends BaseEntityBlock {
     protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape; }
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shapes.get(state.getValue(FACING)); }
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

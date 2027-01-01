@@ -22,6 +22,8 @@ final class AnvilRenderer extends StationRenderer<AnvilBlockEntity, AnvilRendere
         /** The cells are read again only when the billet is another one (the block entity looks up its drawing for each that is asked). */
         private @Nullable Billet read;
         private String drawing = "";
+        /** The grid there was last. */
+        private int columns, rows;
     }
 
     AnvilRenderer(BlockEntityRendererProvider.Context context) { super(context, "spirit_anvil"); }
@@ -49,6 +51,15 @@ final class AnvilRenderer extends StationRenderer<AnvilBlockEntity, AnvilRendere
 
         view.heat = in.heat;
         view.hammer = in.struckAge < FALLS ? in.struckAge / FALLS : Math.max(0, 1 - (in.struckAge - FALLS) / RISES);
+        if (in.columns > 0) {                                                            // with the last blow the grid goes, but that blow too falls on its cell
+            kept.columns = in.columns;
+            kept.rows = in.rows;
+        }
+        if (in.struckCell >= 0 && in.struckCell < kept.columns * kept.rows) {
+            view.hammerX = (AnvilShape.X0 + (in.struckCell % kept.columns + .5f) * (AnvilShape.X1 - AnvilShape.X0) / kept.columns - .5f) * 16;
+            view.hammerZ = (AnvilShape.Z0 + (in.struckCell / kept.columns + .5f) * (AnvilShape.Z1 - AnvilShape.Z0) / kept.rows - .5f) * 16;
+            if (in.struckCell < in.cells.length) view.hammerUp = in.cells[in.struckCell] * AnvilShape.UNIT * 16;
+        }
         return in.billet;
     }
 

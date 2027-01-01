@@ -12,7 +12,9 @@ public final class SpiritAnvilBlock extends StationBlock {
 
     private static final MapCodec<SpiritAnvilBlock> CODEC = simpleCodec(SpiritAnvilBlock::new);
 
-    public SpiritAnvilBlock(Properties properties) { super(Block.box(1, 0, 3, 15, 14, 13), properties); }
+    public SpiritAnvilBlock(Properties properties) {
+        super(properties, new double[]{1.2, 0, 1.2, 14.8, 5.8, 14.8}, new double[]{4, 5.8, 4, 12, 10.7, 10.2}, new double[]{.6, 10.7, 1.4, 15.4, 14, 12.6});
+    }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }

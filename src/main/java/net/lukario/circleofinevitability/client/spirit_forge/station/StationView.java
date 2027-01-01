@@ -29,15 +29,25 @@ public final class StationView {
     // ---- anvil
     /** 0 the hammer rests, 1 it is on the metal. */
     public float hammer;
+    /** The cell it strikes, or struck last: its middle in pixels from the middle of the block (+x the smith's left, -z toward the smith), and how high the metal stands on it. */
+    public float hammerX, hammerZ, hammerUp;
 
     // ---- basin
     /** 0..3, in between while it rises or falls. */
     public float water;
     public boolean quenching;
-    /** How far the blade is turned to the smith's right and toward them, in degrees. */
+    /** How far the blade is turned to the smith's right and toward them, in degrees, its trembling included. */
     public float leanX, leanY;
+    /** A blade stands in it, in the quench or after it, and where its upper end is: in pixels from the middle of the block's floor. While there is none the spot is the last one. */
+    public boolean held;
+    public float gripX, gripY, gripZ;
+    /** A Characteristic that gives a temper is in it, and its Pathway ("" when not). */
+    public boolean charged;
+    public String temper = "";
 
     // ---- altar
     /** The runes are there (0..1), the light that is in the blade (0..1), and how strongly a rune flares right now (0..1). */
     public float awake, done, flare;
+    /** The finished weapon floats over it. */
+    public boolean finished;
 }

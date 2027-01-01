@@ -2,6 +2,8 @@ package net.lukario.circleofinevitability.client.spirit_forge.station;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
+import net.lukario.circleofinevitability.item.spirit_forge.Tempers;
 import net.lukario.circleofinevitability.item.spirit_forge.station.BasinBlockEntity;
 import net.lukario.circleofinevitability.item.spirit_forge.station.Billet;
 import net.lukario.circleofinevitability.item.spirit_forge.station.ForgeTuning;
@@ -62,8 +64,18 @@ final class BasinRenderer extends StationRenderer<BasinBlockEntity, BasinRendere
         view.heat = in.heat;
         view.water = in.water;
         view.quenching = in.quenching;
-        view.leanX = in.leanX * BasinShape.LEAN;
-        view.leanY = in.leanY * BasinShape.LEAN;
+        BasinShape.Hold hold = in.billet ? BasinShape.hold(in) : null;
+        view.held = hold != null;
+        view.leanX = hold == null ? 0 : hold.leanX();
+        view.leanY = hold == null ? 0 : hold.leanY();
+        if (hold != null) {
+            view.gripX = hold.gripX() * 16;
+            view.gripY = hold.gripY() * 16;
+            view.gripZ = hold.gripZ() * 16;
+        }
+        ForgedWeapon.Temper temper = Tempers.of(basin.characteristic());
+        view.charged = temper != null;
+        view.temper = temper == null ? "" : temper.pathway();
         return in.billet || in.water > .02f || !state.item.isEmpty();
     }
 

@@ -182,8 +182,28 @@ colours of its Sequence, those of its temper, and now and then a glint on a mast
 
 ### Stations
 
-What stands still is the block model (`blockstates/spirit_<station>.json`, `facing` is where its front looks). What moves (bellows, coals, flames, hammer, cradles, ring, crystals) are `StationPart`
-classes in `client/spirit_forge/station`, registered with `StationParts.set("spirit_<station>", part)`; ours are in `ForgeStationParts`. What a part is told and where it draws is in part 4, "Hooks for models".
+What stands still is the block model (`models/block/spirit_forge/spirit_<station>.json`; `facing` in the blockstate is where its front looks). What moves or shines is in
+`gear/spirit_forge/spirit_<station>.mesh.json` and drawn by `client/spirit_forge/station/ForgeStationParts`: one class for each station, its numbers at its top, registered with
+`StationParts.set` in `ForgeStationParts.register()` (client setup). A missing mesh or part is only not drawn; if one of these classes fails, its parts are switched off and the minigame goes on.
+
+| Station | Part | What moves it (`StationView`) |
+|---|---|---|
+| `spirit_crucible` | `bellows_top`, `handle`, `bellows_bag` | `pump`: the upper board closes by 24 degrees, the handle turns back by half, the bag gets flat with them |
+| | `coals` | `heat` in `ForgePen`'s colours, the same as the metal's. Cold they are ash; while it burns they never go dark |
+| | `flames`, `flames_top` | `burning`: a little hotter than the coals, flickering; the second goes round the pot |
+| | `melt` | not drawn: the minigame has its own |
+| `spirit_anvil` | `hammer` | `hammer`, `hammerX`, `hammerZ`, `hammerUp`: from its fork in an arc onto the struck cell and back |
+| `spirit_basin` | `cradle` (the tongs) | `held`, `gripX/Y/Z`, `leanX/Y` (from `BasinShape.hold`): hold the blade's upper end from the quench until it is taken out |
+| | `chain`, `winch` | hang between pulley and tongs, and turn with the length of the chain |
+| | `sigils` | `charged`, `temper`: shine in the temper's colour while a Characteristic is in the water (a new temper: a line in `Basin.TEMPERS`, else the vein's colour) |
+| | `water` | not drawn: the minigame has its own |
+| `spirit_altar` | `rune_0` .. `rune_7` | `done`: lit from the smith's left, the newest flares with `flare`; all eight over the finished weapon |
+| | `crystal_left`, `crystal_right` | bob and turn; violet while nothing lies there, else `vein`, brighter with `awake` and `flare` |
+| | `ring` | `finished`: fades in over the weapon and turns |
+| | `cradle` | stands still |
+
+`ForgeStationParts` also adds the few embers and threads of smoke (crucible while it burns, candles of the altar). What a part is told and where it draws is in part 4, "Hooks for models". A picture of
+all of it: `spirit-forge/previews/stations_moving.png` in the project's files.
 
 ### Adding more
 
@@ -421,13 +441,13 @@ One file, `data/<namespace>/circle_of_inevitability/forge_outline/<name>.json`, 
 
 ### Hooks for models
 
-The renderers draw the game itself: gauge, metal, outline, blade, water, runes. Moving parts (bellows, hammer, tongs, crystals) are added with one line in client setup:
+The renderers draw the game itself: gauge, metal, outline, blade, water, runes. Moving parts (bellows, hammer, tongs, crystals; ours are in `ForgeStationParts`) are added with one line in client setup:
 
 ```java
 StationParts.set("spirit_anvil", (view, pose, collector) -> { ... });
 ```
 
-`StationPart.submit` gets a `StationView` (heat, pump, melt, hammer, water, lean, light of the runes, colour of the vein; all of it glides from frame to frame) and a pose in the station's own space: 0 to 1, front to the
+`StationPart.submit` gets a `StationView` (heat, pump, melt, hammer and its cell, water, lean and where the blade is held, Characteristic, light of the runes, finished, colour of the vein; all of it glides from frame to frame) and a pose in the station's own space: 0 to 1, front to the
 north. Return true from `drawsMelt()` or `drawsWater()` to take those over.
 
 ### Tests

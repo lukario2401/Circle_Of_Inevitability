@@ -59,6 +59,29 @@ public final class BasinShape {
         return LiveMesh.lerp(LiveMesh.clamp(water / 3), EMPTY, FULL);
     }
 
+    /**
+     * How the blade hangs: turned this far (degrees: toward the smith first, then to their right), its foot at this height, its upper end this far from the foot, its cells this
+     * wide, and all of it still lifted this much (blocks). The tongs of the crane go by it too (ForgeStationParts).
+     */
+    public record Hold(float leanX, float leanY, float foot, float over, float cell, float lifted) {
+        /** Where its upper end is: blocks from the middle of the block's floor. */
+        public float gripX() { return -over * sin(leanX) * cos(leanY); }
+        public float gripY() { return foot + lifted + over * cos(leanX) * cos(leanY); }
+        public float gripZ() { return -over * sin(leanY); }
+
+        private static float sin(float degrees) { return (float) Math.sin(Math.toRadians(degrees)); }
+        private static float cos(float degrees) { return (float) Math.cos(Math.toRadians(degrees)); }
+    }
+
+    public static Hold hold(In in) {
+        float sunk = in.quenching ? LiveMesh.smooth(0, SINKS, in.progress) : 1, near = (float) Math.hypot(in.leanX, in.leanY);
+        float shake = in.quenching ? LiveMesh.smooth(TREMBLES_FROM, 1, near) * TREMBLE + .12f : 0;
+        float leanX = in.leanX * LEAN + LiveMesh.sin(in.time * 2.7f) * shake, leanY = in.leanY * LEAN + LiveMesh.sin(in.time * 3.5f + 2) * shake * .7f;
+        Blade blade = in.blade == null ? Blade.PLAIN : in.blade;
+        float cell = blade.fit(BLADE_LONG, BLADE_WIDE, CELL_MOST), length = blade.columns * cell;
+        return new Hold(leanX, leanY, in.water > .02f ? surface(in.water) : FLOOR + length * UNDER, length * (1 - UNDER), cell, ABOVE * (1 - sunk));
+    }
+
     public static void draw(ForgePen pen, In in) {
         float y = surface(in.water);
         float hot = !in.billet ? 0 : in.quenching ? in.heatBefore * (1 - LiveMesh.smooth(0, .95f, in.progress)) : in.heat;
@@ -66,14 +89,13 @@ public final class BasinShape {
         if (!in.billet) return;
 
         float sunk = in.quenching ? LiveMesh.smooth(0, SINKS, in.progress) : 1, near = (float) Math.hypot(in.leanX, in.leanY);
-        float shake = in.quenching ? LiveMesh.smooth(TREMBLES_FROM, 1, near) * TREMBLE + .12f : 0;
-        float leanX = in.leanX * LEAN + LiveMesh.sin(in.time * 2.7f) * shake, leanY = in.leanY * LEAN + LiveMesh.sin(in.time * 3.5f + 2) * shake * .7f;
         Blade blade = in.blade == null ? Blade.PLAIN : in.blade;
-        float cell = blade.fit(BLADE_LONG, BLADE_WIDE, CELL_MOST), length = blade.columns * cell, over = length * (1 - UNDER), foot = in.water > .02f ? y : FLOOR + length * UNDER;
+        Hold hold = hold(in);
+        float cell = hold.cell, over = hold.over, foot = hold.foot;
 
         if (in.quenching) guides(pen, in, foot, over, near);
 
-        pen.push().move(.5f, foot + ABOVE * (1 - sunk), .5f).turnZ(leanX).turnX(-leanY);
+        pen.push().move(.5f, foot + hold.lifted, .5f).turnZ(hold.leanX).turnX(-hold.leanY);
         // the tip down, its flat side to the smith
         pen.push().move(0, over, 0).turnZ(-90).turnX(90);
         float cool = in.quenching ? LiveMesh.clamp(in.progress * 1.05f) : 1;
