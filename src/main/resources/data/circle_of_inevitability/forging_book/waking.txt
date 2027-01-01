@@ -10,6 +10,9 @@ It only changes how the weapon looks, so take the one you like.
 Runes light up above the blade, each with its own tone. Then click them in the same order. Each round the row grows by one rune.
 In all it takes up to a quarter of your spirituality.
 ---
+# Beneath you
+The further your Sequence stands above the ingot, the fewer runes answer. For Sequence 0, any weaker blade lights only one.
+---
 # Mistakes
 Three wrong runes and the spirit strikes back. It hurts, and the blade shatters, but not for a Paragon who is its equal.
 Wrong runes stay on the blade. Stronger ingots have longer rows.

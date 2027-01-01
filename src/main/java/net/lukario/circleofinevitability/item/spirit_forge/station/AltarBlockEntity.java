@@ -28,6 +28,8 @@ public class AltarBlockEntity extends StationBlockEntity {
     private ItemStack hilt = ItemStack.EMPTY, finished = ItemStack.EMPTY;
     private final RuneGame game = new RuneGame();
     private long litAt;
+    /** The client's copy of the game's longest row; the row itself never reaches it. */
+    private int longest;
 
     public AltarBlockEntity(BlockPos pos, BlockState state) { super(ForgeStations.ALTAR_ENTITY.get(), pos, state); }
 
@@ -43,6 +45,8 @@ public class AltarBlockEntity extends StationBlockEntity {
     public long litAt() { return litAt; }
     public int runesDone() { return game.done; }
     public int rowLength() { return game.length; }
+    /** The longest row of this awakening, 0 while there is none. */
+    public int longestRow() { return game.running && game.longest() == 0 ? longest : game.longest(); }
     public int wrong() { return work() instanceof Billet billet ? billet.wrongRunes() : 0; }
 
     /** The rune that is right now, -1 while the smith may not press. Server only; for tests only. */
@@ -129,9 +133,9 @@ public class AltarBlockEntity extends StationBlockEntity {
         if (!ForgeHooks.isBeyonder(player)) hint(player, "no_beyonder");
         else if (!ForgeHooks.mayAwaken(player, worldPosition, billet.sequence())) hint(player, "needs_table");
         else {
-            game.start(billet.sequence(), player.getRandom()::nextInt);
+            game.start(billet.sequence(), ForgeHooks.sequenceOf(player), player.getRandom()::nextInt);
             sound(SoundEvents.BEACON_ACTIVATE, .7f, 1.3f);
-            hintHelped(player, "awaken_begins");
+            hintHelped(player, game.longest() < RuneGame.lastLength(billet.sequence(), billet.sequence()) ? "awaken_begins.few" : "awaken_begins");
             changed();
         }
     }
@@ -149,7 +153,7 @@ public class AltarBlockEntity extends StationBlockEntity {
     private void presses(ServerPlayer player, int rune) {
         Billet billet = work();
         if (!(level instanceof ServerLevel sl) || billet == null || rune < 0 || !game.listens()) return;
-        if (game.costs(rune) && !ForgeHooks.pays(player, ForgeHooks.runeCost(player, billet.sequence()))) {
+        if (game.costs(rune) && !ForgeHooks.pays(player, ForgeHooks.runeCost(player, billet.sequence(), RuneGame.runesInAll(game.longest())))) {
             hint(player, "low_spirituality");
             sound(SoundEvents.FIRE_EXTINGUISH, .5f, 1.5f);
             return;
@@ -218,7 +222,10 @@ public class AltarBlockEntity extends StationBlockEntity {
         boolean showing = game.showing;
         if (game.tick(billet.sequence(), help()) == RuneGame.Event.LIT) rings(sl, game.lit);
         if (lit == game.lit && showing == game.showing && litAt != time()) return;
-        if (near != null && showing && !game.showing) hint(near, "repeat", game.length);
+        if (near != null && showing && !game.showing) {
+            if (game.length == 1) hint(near, "repeat.one");
+            else hint(near, "repeat", game.length);
+        }
         changed();
     }
 
@@ -257,6 +264,7 @@ public class AltarBlockEntity extends StationBlockEntity {
         out.putLong("LitAt", litAt);
         out.putInt("Done", game.done);
         out.putInt("Length", game.length);
+        out.putInt("Longest", longestRow());
     }
 
     @Override
@@ -270,5 +278,6 @@ public class AltarBlockEntity extends StationBlockEntity {
         litAt = in.getLongOr("LitAt", 0);
         game.done = in.getIntOr("Done", 0);
         game.length = in.getIntOr("Length", 0);
+        longest = in.getIntOr("Longest", 0);
     }
 }

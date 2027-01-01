@@ -406,7 +406,8 @@ pulls forward and back. Score: 1 less 1.4 times the average lean. Should the smi
 quench is done, the blade comes out without a temper and the Characteristic stays in the basin.
 
 **4. Altar.** Lay the quenched blade on it, then the hilt: leather, a bone or a blaze rod. The runes play a row, and you click them in the same order (left or right). It begins with 3 runes and grows by
-one each round. Only a Beyonder can do it. All runes together take a quarter of a bar: your own, or that of the ingot's Sequence if that is smaller. Each rune is paid once, however often the row is played
+one each round, up to the longest row of the ingot (table below). **A smith above the ingot is shown fewer**, of any Pathway: each weighted step above it takes one rune off
+the longest row, never below one, and for Sequence 0 above a weaker ingot there is only ever one (`RuneGame.lastLength`). The first round is never longer than the longest. Only a Beyonder can do it. All runes together, however few, take a quarter of a bar: your own, or that of the ingot's Sequence if that is smaller. Each rune is paid once, however often the row is played
 again. Without enough spirituality the rune waits, and it is no mistake. Ingots of Sequence 4 and stronger need a Ritual Table within 4 blocks. Each wrong rune takes 0.3 off the score, which
 never falls below 0.1.
 
@@ -576,30 +577,32 @@ Help in percent, by the smith's Sequence (rows) and the ingot's (columns). It is
 | Smith \ ingot | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **9** | 50% | 33% | 21% | 14% | 9% | 5% | 5% | 5% | 5% | 5% |
-| **8** | 73% | 50% | 33% | 21% | 14% | 5% | 5% | 5% | 5% | 5% |
-| **7** | 85% | 73% | 50% | 33% | 21% | 6% | 5% | 5% | 5% | 5% |
-| **6** | 92% | 85% | 73% | 50% | 33% | 9% | 6% | 5% | 5% | 5% |
-| **5** | 95% | 92% | 85% | 73% | 50% | 14% | 9% | 6% | 5% | 5% |
-| **4** | 99% | 99% | 97% | 95% | 92% | 50% | 33% | 21% | 14% | 5% |
-| **3** | 99%+ | 99% | 99% | 97% | 95% | 73% | 50% | 33% | 21% | 6% |
-| **2** | 99%+ | 99%+ | 99% | 99% | 97% | 85% | 73% | 50% | 33% | 9% |
-| **1** | 99%+ | 99%+ | 99%+ | 99% | 99% | 92% | 85% | 73% | 50% | 14% |
-| **0** | 99%+ | 99%+ | 99%+ | 99%+ | 99%+ | 99% | 97% | 95% | 92% | 50% |
+| **8** | 100% | 50% | 33% | 21% | 14% | 5% | 5% | 5% | 5% | 5% |
+| **7** | 150% | 100% | 50% | 33% | 21% | 6% | 5% | 5% | 5% | 5% |
+| **6** | 200% | 150% | 100% | 50% | 33% | 9% | 6% | 5% | 5% | 5% |
+| **5** | 250% | 200% | 150% | 100% | 50% | 14% | 9% | 6% | 5% | 5% |
+| **4** | 400% | 350% | 300% | 250% | 200% | 50% | 33% | 21% | 14% | 5% |
+| **3** | 400% | 400% | 350% | 300% | 250% | 100% | 50% | 33% | 21% | 6% |
+| **2** | 400% | 400% | 400% | 350% | 300% | 150% | 100% | 50% | 33% | 9% |
+| **1** | 400% | 400% | 400% | 400% | 350% | 200% | 150% | 100% | 50% | 14% |
+| **0** | 400% | 400% | 400% | 400% | 400% | 350% | 300% | 250% | 200% | 50% |
 
-The formula, with `lead` the weighted steps the smith is ahead: `1 - 0.5 x 0.55^lead` when ahead, `0.5 x 0.65^-lead` otherwise, at least 5%.
+The formula, with `lead` the weighted steps the smith is ahead: `0.5 + 0.5 x lead` when ahead, at most 400%, and `0.5 x 0.65^-lead` otherwise, at least 5%.
 
-| Step | What it changes | At 100% | At 73% (one step ahead) | At 50% (the same) | At 21% (two behind) |
-| --- | --- | --- | --- | --- | --- |
-| Crucible | Width of the band | x1.70 | x1.51 | x1.35 | x1.15 |
-| | How far it drifts | x0.40 | x0.57 | x0.70 | x0.87 |
-| | Time inside it needs | x0.70 | x0.78 | x0.85 | x0.94 |
-| Anvil | Speed of cooling, in the hand too | x0.40 | x0.57 | x0.70 | x0.87 |
-| | Strikes | x1.50 | x1.36 | x1.25 | x1.11 |
-| Basin | Pull | x0.60 | x0.71 | x0.80 | x0.92 |
-| | How much faster it tips the further it leans | x0.90 | x0.93 | x0.95 | x0.98 |
-| Altar | Ticks a rune | x1.60 | x1.44 | x1.30 | x1.13 |
-| | What a wrong rune costs | x0.50 | x0.64 | x0.75 | x0.89 |
-| | Spirituality | x0.60 | x0.71 | x0.80 | x0.92 |
-| All | Mistakes forgiven (3 x help, rounded down) | 2 | 2 | 1 | 0 |
+| Step | What it changes | At 400% | At 200% | At 100% (one step ahead) | At 50% (the same) | At 21% (two behind) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Crucible | Width of the band | x3.80 | x2.40 | x1.70 | x1.35 | x1.15 |
+| | How far it drifts | x0.23 | x0.37 | x0.54 | x0.70 | x0.85 |
+| | Time inside it needs | x0.41 | x0.59 | x0.74 | x0.85 | x0.93 |
+| Anvil | Speed of cooling, in the hand too | x0.23 | x0.37 | x0.54 | x0.70 | x0.85 |
+| | Strikes | x3.00 | x2.00 | x1.50 | x1.25 | x1.11 |
+| Basin | Pull | x0.33 | x0.50 | x0.67 | x0.80 | x0.90 |
+| | How much faster it tips the further it leans | x0.70 | x0.83 | x0.90 | x0.95 | x0.98 |
+| Altar | Ticks a rune | x3.40 | x2.20 | x1.60 | x1.30 | x1.13 |
+| | What a wrong rune costs | x0.27 | x0.43 | x0.60 | x0.75 | x0.88 |
+| | Spirituality | x0.33 | x0.50 | x0.67 | x0.80 | x0.90 |
+| All | Mistakes forgiven (3 x help, rounded down) | 12 | 6 | 3 | 1 | 0 |
+
+At the highest help the heat band covers nearly the whole gauge, and the metal can hardly burn.
 
 Tests: `-PonlyTests=spirit_forge_material_*`

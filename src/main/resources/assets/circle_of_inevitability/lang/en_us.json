@@ -3523,6 +3523,8 @@
   "message.circle_of_inevitability.spirit_forge.no_beyonder": "Only a Beyonder can awaken a blade",
   "message.circle_of_inevitability.spirit_forge.needs_table": "From Sequence 4 on this takes a Ritual Table nearby",
   "message.circle_of_inevitability.spirit_forge.awaken_begins": "Watch the runes, then repeat them",
+  "message.circle_of_inevitability.spirit_forge.awaken_begins.few": "This blade is beneath you, fewer runes answer",
+  "message.circle_of_inevitability.spirit_forge.repeat.one": "Repeat the rune",
   "message.circle_of_inevitability.spirit_forge.awaken_stopped": "The runes go dark",
   "message.circle_of_inevitability.spirit_forge.repeat": "Repeat the %s runes",
   "message.circle_of_inevitability.spirit_forge.round_done": "Right. Now %s runes",

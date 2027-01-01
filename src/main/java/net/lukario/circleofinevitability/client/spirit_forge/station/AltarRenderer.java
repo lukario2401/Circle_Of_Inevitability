@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.lukario.circleofinevitability.item.spirit_forge.station.AltarBlockEntity;
 import net.lukario.circleofinevitability.item.spirit_forge.station.Billet;
-import net.lukario.circleofinevitability.item.spirit_forge.station.ForgeTuning;
 import net.lukario.circleofinevitability.item.spirit_forge.station.RuneGame;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -80,7 +79,7 @@ final class AltarRenderer extends StationRenderer<AltarBlockEntity, AltarRendere
         in.done = altar.runesDone();
         in.row = altar.awakening() ? altar.rowLength() : 0;
         in.wrong = altar.wrong();
-        in.light = kept.light.to(altar.awakening() ? share(view.sequence, in.row, in.done) : 0, kept.ticks, 4);
+        in.light = kept.light.to(altar.awakening() ? share(altar.longestRow(), in.row, in.done) : 0, kept.ticks, 4);
         LocalPlayer player = altar.awakening() && !in.showing ? smith(altar) : null;
         in.aimed = player == null ? -1 : altar.aimed(player.getEyePosition(partial), player.getViewVector(partial));
         item(state.item, altar.hilt(), level);
@@ -97,9 +96,9 @@ final class AltarRenderer extends StationRenderer<AltarBlockEntity, AltarRendere
     }
 
     /** How much of all the runes of all rounds is done: that light stays in the blade when the next, longer row begins. */
-    private static float share(int sequence, int row, int done) {
-        int before = 0, all = RuneGame.runesInAll(Math.max(0, sequence));
-        for (int length = ForgeTuning.FIRST_ROW; length < row; length++) before += length;
+    private static float share(int longest, int row, int done) {
+        int before = 0, all = RuneGame.runesInAll(longest);
+        for (int length = RuneGame.firstLength(longest); length < row; length++) before += length;
         return all <= 0 ? 0 : Math.min(1, (before + done) / (float) all);
     }
 

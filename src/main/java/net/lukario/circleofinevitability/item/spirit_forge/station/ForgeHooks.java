@@ -101,11 +101,12 @@ final class ForgeHooks {
     /** The half life of heat in this smith's hands, for a piece of that Sequence. */
     static float halfLife(@Nullable Player player, int sequence, float plain) { return plain / Math.max(.05f, SmithHelp.cooling(help(player, sequence))); }
 
+    static int sequenceOf(ServerPlayer player) { return SoulCore.getSequence(player); }
     static boolean isBeyonder(ServerPlayer player) { return Beyonders.isBeyonder(player); }
     /** What each rune of an awakening takes. */
-    static float runeCost(ServerPlayer player, int sequence) {
+    static float runeCost(ServerPlayer player, int sequence, int runes) {
         float bar = Math.min(Beyonder.maxSpirituality(player), Beyonder.maxSpirituality(sequence));
-        return bar * ForgeTuning.SPIRITUALITY_SHARE * SmithHelp.spirituality(help(player, sequence)) / RuneGame.runesInAll(sequence);
+        return bar * ForgeTuning.SPIRITUALITY_SHARE * SmithHelp.spirituality(help(player, sequence)) / runes;
     }
     static boolean pays(ServerPlayer player, float cost) {
         float has = SoulCore.getSpirituality(player);

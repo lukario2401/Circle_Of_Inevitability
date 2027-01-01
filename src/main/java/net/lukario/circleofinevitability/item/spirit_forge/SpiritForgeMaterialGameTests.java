@@ -374,7 +374,7 @@ public final class SpiritForgeMaterialGameTests {
             }
         }
         SoulCore.setSequence(player, 6);
-        near(h, Craftsman.help(player, 7), .725, "On a weaker ingot");
+        near(h, Craftsman.help(player, 7), 1, "On a weaker ingot");
         near(h, Craftsman.help(player, 5), .325, "On a stronger one");
         for (int ingot : new int[]{9, 6, 5}) check(h, Craftsman.atLeast(player, ingot, Quality.CRUDE) == Quality.SOUND, "Never Crude on " + ingot);
         check(h, Craftsman.atLeast(player, 4, Quality.CRUDE) == Quality.CRUDE, "Too strong an ingot");

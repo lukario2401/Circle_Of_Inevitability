@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
 
 import java.util.function.IntUnaryOperator;
@@ -7,7 +8,7 @@ import java.util.function.IntUnaryOperator;
 /**
  * The awakening: the altar plays a row of runes, the smith repeats it, and it grows by one rune each round. Plain numbers, one tick at
  * a time. Mistakes are counted by whoever keeps the blade, for they stay on it. 'help'
- * is what the smith's pathway is worth (SmithHelp), 0 for none.
+ * is what the smith's pathway is worth (SmithHelp), 0 for none. Whoever stands above the ingot is shown fewer runes, of any pathway.
  */
 public final class RuneGame {
 
@@ -23,14 +24,27 @@ public final class RuneGame {
     private int litFor;
     private int next;
 
-    public static int lastLength(int sequence) { return Math.round(ForgeTuning.at(sequence, ForgeTuning.LAST_ROW_WEAK, ForgeTuning.LAST_ROW_STRONG)); }
+    /**
+     * The longest row a smith of that Sequence is shown over an ingot of this one. Every weighted step the smith stands above the ingot
+     * takes a rune off it; for Sequence 0 above a weaker ingot there is only ever one.
+     */
+    public static int lastLength(int sequence, int smith) {
+        int full = Math.round(ForgeTuning.at(sequence, ForgeTuning.LAST_ROW_WEAK, ForgeTuning.LAST_ROW_STRONG));
+        double lead = SequenceGap.weighted(smith, sequence);
+        if (lead <= 0) return full;
+        return smith <= 0 ? 1 : Math.max(1, full - (int) Math.round(lead));
+    }
+    /** The row the first round has, when the longest one is that long. */
+    public static int firstLength(int longest) { return Math.min(ForgeTuning.FIRST_ROW, longest); }
     public static int beat(int sequence, float help) { return Math.round(ForgeTuning.at(sequence, ForgeTuning.BEAT_WEAK, ForgeTuning.BEAT_STRONG) * SmithHelp.beat(help)); }
     /** Every rune of every round. */
-    public static int runesInAll(int sequence) {
+    public static int runesInAll(int longest) {
         int all = 0;
-        for (int length = ForgeTuning.FIRST_ROW; length <= lastLength(sequence); length++) all += length;
+        for (int length = firstLength(longest); length <= longest; length++) all += length;
         return all;
     }
+    /** The longest row of the game that runs, 0 while none does. */
+    public int longest() { return row.length; }
     /** So many wrong runes, and the spirit strikes back. */
     public static int mostWrong(float help) { return ForgeTuning.WRONG_RUNES + SmithHelp.extraMistakes(help); }
     /** With as many wrong runes as make the spirit strike back it is the least there is. */
@@ -39,15 +53,15 @@ public final class RuneGame {
     }
 
     /** @param random gives a number from 0 up to, not including, what it is asked */
-    public void start(int sequence, IntUnaryOperator random) {
+    public void start(int sequence, int smith, IntUnaryOperator random) {
         running = true;
-        row = new int[lastLength(sequence)];
+        row = new int[lastLength(sequence, smith)];
         for (int i = 0; i < row.length; i++) {
             row[i] = random.applyAsInt(ForgeTuning.RUNES);
             // never three of the same one after the other: nobody could count them
             if (i > 1 && row[i] == row[i - 1] && row[i] == row[i - 2]) row[i] = (row[i] + 1 + random.applyAsInt(ForgeTuning.RUNES - 1)) % ForgeTuning.RUNES;
         }
-        length = Math.min(ForgeTuning.FIRST_ROW, row.length);
+        length = firstLength(row.length);
         paid = 0;
         show();
     }

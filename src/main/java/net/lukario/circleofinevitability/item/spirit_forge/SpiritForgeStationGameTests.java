@@ -122,6 +122,7 @@ public final class SpiritForgeStationGameTests {
         test("broken_before_work", SpiritForgeStationGameTests::brokenBeforeWork);
         test("saved", SpiritForgeStationGameTests::saved);
 
+        test("fewer_runes", SpiritForgeStationGameTests::fewerRunes);
         test("paragon_help", SpiritForgeStationGameTests::paragonHelp);
         test("paragon_burns", SpiritForgeStationGameTests::paragonBurns);
         test("paragon_cold", SpiritForgeStationGameTests::paragonCold);
@@ -905,6 +906,31 @@ public final class SpiritForgeStationGameTests {
         click(altar, p, new ItemStack(Items.BONE));
     }
 
+    /** Above the ingot fewer runes answer, whatever the pathway, and a shorter awakening still costs a quarter of a bar. */
+    private static void fewerRunes(GameTestHelper h) {
+        check(h, RuneGame.lastLength(9, 9) == 5 && RuneGame.lastLength(9, 8) == 4 && RuneGame.lastLength(9, 7) == 3 && RuneGame.lastLength(9, 5) == 1
+                && RuneGame.lastLength(5, 4) == 4 && RuneGame.lastLength(5, 6) == 7, "Rows by the gap");
+        for (int ingot = 1; ingot <= 9; ingot++) check(h, RuneGame.lastLength(ingot, 0) == 1, "Sequence 0 on " + ingot);
+        check(h, RuneGame.lastLength(0, 0) == 9 && RuneGame.runesInAll(1) == 1 && RuneGame.runesInAll(2) == 2 && RuneGame.runesInAll(4) == 7, "Runes in all");
+
+        AltarBlockEntity altar = altar(h);
+        ServerPlayer p = beyonder(h, "forge-lofty", altar);
+        for (int smith : new int[]{0, 7}) {
+            SoulCore.setSequence(p, smith);
+            fill(p);
+            float bar = Beyonder.maxSpirituality(9), before = SoulCore.getSpirituality(p);
+            begins(h, altar, p, 9);
+            check(h, altar.awakening() && altar.longestRow() == (smith == 0 ? 1 : 3) && altar.rowLength() == altar.longestRow(), "Sequence " + smith + " is shown " + altar.rowLength());
+            if (smith == 0) check(h, press(altar, p, true) && !altar.awakening(), "One rune was not enough");
+            else plays(altar, p);
+            float spent = before - SoulCore.getSpirituality(p);
+            check(h, !altar.finished().isEmpty() && TestKit.near(spent, bar * ForgeTuning.SPIRITUALITY_SHARE, bar * .01), "It cost " + spent + " of " + bar);
+            click(altar, p);
+            p.getInventory().clearContent();
+        }
+        h.succeed();
+    }
+
     private static void wrongRunes(GameTestHelper h) {
         AltarBlockEntity altar = altar(h);
         for (float health : new float[]{20, 3, 1}) {
@@ -1285,18 +1311,18 @@ public final class SpiritForgeStationGameTests {
         for (int smith = 0; smith <= 9; smith++) for (int ingot = 0; ingot <= 9; ingot++) {
             String who = "Sequence " + smith + " on " + ingot + ": " + help(smith, ingot);
             check(h, SequenceGap.weighted(smith, ingot) == -SequenceGap.weighted(ingot, smith), who + ", not the same both ways");
-            check(h, help(smith, ingot) >= SmithHelp.LEAST && help(smith, ingot) < 1, who);
+            check(h, help(smith, ingot) >= SmithHelp.LEAST && help(smith, ingot) <= SmithHelp.MOST, who);
             if (ingot > 0) check(h, help(smith, ingot) >= help(smith, ingot - 1), who + ", more on a stronger ingot");
             if (smith > 0) check(h, help(smith, ingot) <= help(smith - 1, ingot), who + ", less for a stronger smith");
             check(h, smith != ingot || SmithHelp.level(help(smith, ingot)).equals("moderate"), who);
         }
-        check(h, SmithHelp.level(help(7, 8)).equals("lot") && SmithHelp.level(help(7, 5)).equals("little") && SmithHelp.level(help(9, 0)).equals("barely") && SmithHelp.level(0).isEmpty(), "Its words");
+        check(h, help(7, 7) == .5f && help(7, 8) == 1 && help(7, 9) == 1.5f && help(0, 9) == 4 && help(0, 4) == 3.5f && SmithHelp.level(help(7, 8)).equals("lot") && SmithHelp.level(help(7, 5)).equals("little") && SmithHelp.level(help(9, 0)).equals("barely") && SmithHelp.level(0).isEmpty(), "Its words");
         check(h, help(4, 5) > help(5, 6) && help(5, 4) < help(6, 5) && help(0, 1) > help(1, 2) && help(1, 0) < help(2, 1), "The great gaps weigh no more");
 
         SmeltGame smelt = new SmeltGame();
         smelt.start(0);
         smelt.age = 70;
-        float[] all = {0, .05f, .33f, .5f, .73f, .95f};
+        float[] all = {0, .05f, .33f, .5f, 1, 2, 4};
         for (int i = 1; i < all.length; i++) for (int sequence = 0; sequence <= 9; sequence++) {
             float less = all[i - 1], more = all[i];
             String what = " at Sequence " + sequence + ", help " + more;
@@ -1309,7 +1335,7 @@ public final class SpiritForgeStationGameTests {
         }
         check(h, SmeltGame.bandHalf(9, 0) == ForgeTuning.BAND_WEAK && SmeltGame.needed(9, 0) == ForgeTuning.SMELT_WEAK && RuneGame.score(1, 0) == 1 - ForgeTuning.WRONG_COSTS
                 && SmithHelp.cooling(0) == 1 && SmithHelp.extraMistakes(0) == 0, "Without help something is changed");
-        check(h, SmithHelp.extraMistakes(help(7, 7)) == 1 && SmithHelp.extraMistakes(help(7, 8)) == 2 && SmithHelp.extraMistakes(help(7, 6)) == 0, "Extra mistakes");
+        check(h, SmithHelp.extraMistakes(help(7, 7)) == 1 && SmithHelp.extraMistakes(help(7, 8)) == 3 && SmithHelp.extraMistakes(help(0, 9)) == 12 && SmithHelp.extraMistakes(help(7, 6)) == 0, "Extra mistakes");
         h.succeed();
     }
 
