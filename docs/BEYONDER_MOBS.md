@@ -44,6 +44,9 @@ When it dies, the characteristic of its Pathway and Sequence drops where it fell
 
 Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tier VI sealed artifact: Red Priest's Red Priest, Black Emperor's Black Emperor, Darkness's Unlit Road, Eternal Aeon's Unbroken Circle) also drops it, where the characteristic fell: always at Sequence 0, 25% of the time at Sequence 1, never weaker. Only bosses reach those Sequences. `UNIQUENESSES`, `UNIQUENESS_DROP_CHANCE` in `BeyonderMobRules`.
 
+Something more can fall with it: `BeyonderMobs.addDrop((sl, pathway, sequence, at, killer, body) -> ...)`, once, from the part's setup. Spirit shards
+use it ([SPIRIT_FORGE.md](SPIRIT_FORGE.md)).
+
 ## What can be taken from it
 
 | Ability | From a player with a Pathway | From a Beyonder mob | From any other mob |
