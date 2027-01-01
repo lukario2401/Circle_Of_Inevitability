@@ -312,6 +312,13 @@ public final class BeyonderMobs {
         item.setPickUpDelay(10);
         sl.addFreshEntity(item);
         dropUniqueness(sl, pathway, sequence, at, killer);
+        for (Drop drop : DROPS) {
+            try {
+                drop.drop(sl, pathway, sequence, at, killer, body);
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("A Beyonder mob drop failed for {}", body.getType(), e);
+            }
+        }
     }
 
     /**
@@ -408,6 +415,25 @@ public final class BeyonderMobs {
     /** Adds a DeathRule (see there). */
     public static void addDeathRule(DeathRule rule) {
         DEATH_RULES.add(rule);
+    }
+
+    /**
+     * Something more that falls with a characteristic (spirit shards: item/spirit_forge/SpiritShardDrops). Called once
+     * for each death that dropped one, where it fell ('at'); so never for a death that was TAKEN. 'killer' may be null.
+     * The body is no Beyonder any more by then: use 'pathway' and 'sequence'. To add one (once, from the part's setup):
+     *
+     *   BeyonderMobs.addDrop((sl, pathway, sequence, at, killer, body) -> { ... spawn an ItemEntity at 'at' ... });
+     */
+    @FunctionalInterface
+    public interface Drop {
+        void drop(ServerLevel sl, String pathway, int sequence, Vec3 at, Entity killer, LivingEntity body);
+    }
+
+    private static final java.util.List<Drop> DROPS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Adds a Drop (see there). */
+    public static void addDrop(Drop drop) {
+        DROPS.add(drop);
     }
 
     private static Death ruleFor(ServerLevel sl, LivingEntity body, Entity killer) {

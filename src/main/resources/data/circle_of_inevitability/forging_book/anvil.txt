@@ -1,0 +1,42 @@
+# The Anvil
+The second step is hammering. It tests your planning and your aim.
+Lay the glowing billet on the anvil and take your time to look before you strike.
+---
+# The outline
+A ghost outline of your weapon hangs over the billet. That is the shape you need.
+Compare the two and find the spots that are too thick.
+---
+# Striking
+Strike a thick spot to flatten it. The metal does not vanish: it moves into the spots beside it.
+So every strike changes more than one spot.
+---
+# Plan ahead
+Look for a thick spot that lies beside a thin one. One strike then mends both.
+Striking a spot that already fits only spoils it.
+---
+# Strikes left
+You have a limited number of strikes. Match the outline before they run out.
+The closer the match, the better your score for this step.
+---
+# It cools
+The metal cools while you work. Watch its glow, not only its shape.
+White and orange are good. Red means it is time to reheat.
+---
+# Reheating
+When the billet turns red, heat it again. Then lay it back on the anvil and go on.
+It is better to reheat early than to risk one more strike.
+---
+# Cold metal
+Never strike dark metal. Three strikes on cold metal crack it.
+A cracked billet is lost, and the metal and the spirit ingot with it.
+---
+# Hard ingots
+A stronger ingot has a more detailed outline, so there is more to get right.
+Learn a weapon with a weak ingot first.
+---
+# The craftsman
+A Paragon of Sequence 6 or stronger has steadier hands. The metal cools more slowly, each step forgives one more mistake, and the work is never Crude.
+---
+# What comes next
+When the shape is right, the blade goes into the water while it still glows.
+The Basin tells you how. Pirates are said to keep a copy.

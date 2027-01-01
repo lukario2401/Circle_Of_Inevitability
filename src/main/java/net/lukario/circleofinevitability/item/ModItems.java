@@ -268,6 +268,8 @@ public final class ModItems {
         net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.register(ITEMS, ModItems::properties);
         net.lukario.circleofinevitability.item.spirit_forge.ForgeStations.registerItems(ITEMS, ModItems::properties);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterials.registerItems(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.spirit_forge.Blueprints.register(ITEMS, ModItems::properties);
+        net.lukario.circleofinevitability.item.spirit_forge.ForgingBooks.register(ITEMS, ModItems::properties);
     }
 
     private ModItems() {}

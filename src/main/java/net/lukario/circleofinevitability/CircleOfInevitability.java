@@ -295,6 +295,8 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMoveGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeStationGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMaterialGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterialsGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.ForgingKnowledgeGameTests.FUNCTIONS.register(modEventBus);
 
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -308,6 +310,7 @@ public class CircleOfInevitability
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.door.DoorHidden::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.item.spirit_forge.SpiritShardDrops::init);
 
     }
 

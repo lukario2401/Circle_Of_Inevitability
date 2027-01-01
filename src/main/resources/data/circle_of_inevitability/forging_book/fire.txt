@@ -1,0 +1,50 @@
+# The Fire
+The first of four books on forging spirit weapons.
+Four steps make a weapon: smelt, hammer, quench and awaken. Bad work can destroy everything you put in.
+---
+# Blueprints
+First learn the weapon. Hold its blueprint and right click: you know it for good, even after death.
+Without that you cannot forge it.
+---
+# Where to look
+Dagger and sword: ritual sites and gathering houses.
+Rapier and katana: pirate ships.
+Scythe and spear: the Catacombs of Trier.
+---
+# Shards
+Beyonder mobs sometimes drop a spirit shard of their own Sequence.
+At Sequence 9 about one kill in five gives one. At Sequence 0 about one in fifty.
+---
+# Ingots
+Craft shards of one Sequence together with their metal to make a spirit ingot.
+Weak ingots take more shards than strong ones. The ingot decides how strong the weapon will be.
+---
+# Metal
+The metal depends on the Sequence.
+Sequence 9 to 7: iron
+Sequence 6 to 4: diamond
+Sequence 3 to 0: netherite
+---
+# The crucible
+Put the metal and the spirit ingot into the crucible. Now you have to melt them together.
+Keep the heat inside its band until the melt is done.
+---
+# Bellows and fuel
+Pump the bellows to raise the heat. Add fuel before the fire gets weak.
+The heat drifts all the time, so small corrections work best.
+---
+# Too hot
+A moment above the band costs you score. Too long above it burns the metal, and then metal and ingot are gone.
+When in doubt, let it cool a little.
+---
+# The glow
+Hot metal shows its heat.
+White: hottest
+Orange: good to work
+Red: reheat it soon
+Dark: cold, do not strike
+---
+# Hard ingots
+The stronger the ingot, the narrower the heat band.
+Practise with Sequence 9 before you risk netherite.
+Next, read The Anvil.

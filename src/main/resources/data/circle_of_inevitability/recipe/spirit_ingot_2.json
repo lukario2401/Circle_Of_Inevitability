@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "circle_of_inevitability:spirit_shard_2",
+    "circle_of_inevitability:spirit_shard_2",
+    "minecraft:netherite_ingot"
+  ],
+  "result": {
+    "id": "circle_of_inevitability:spirit_ingot_2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": {
+    "translate": "rumor.circle_of_inevitability.forge_ships"
+  },
+  "text": {
+    "translate": "rumor.circle_of_inevitability.forge_ships.text"
+  },
+  "structures": [
+    "circle_of_inevitability:pirate_ship",
+    "circle_of_inevitability:pirate_ship_beached"
+  ]
+}

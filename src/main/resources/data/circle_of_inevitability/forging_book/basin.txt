@@ -1,0 +1,46 @@
+# The Basin
+The third step is the quench. Lower the glowing blade into the basin.
+Steam rises, and the blade twists and pulls. Move the mouse against the pull to hold it straight.
+---
+# Leaning
+The straighter you hold it, the better your score.
+If the blade leans too far it cracks, and everything in it is lost. Stronger ingots pull harder.
+---
+# Tempers
+You can drop a Beyonder Characteristic into the basin at the quench. The weapon then takes a trait of that pathway.
+Every trait has a drawback.
+---
+# The price
+The Characteristic is used up. If the blade breaks, it is gone too, and nothing brings it back.
+You can always quench without one.
+---
+# How strong
+The weaker of the two decides how strong the trait is: the ingot or the Characteristic.
+A trait only works while the weapon is awake.
+---
+# Red Priest
+Trait: your hits set the target on fire.
+Drawback: the hot grip burns you when your spirituality is low.
+---
+# Sun
+Trait: extra damage to undead and spirits.
+Drawback: you glow, so you cannot hide.
+---
+# Darkness
+Trait: extra damage in the dark.
+Drawback: the weapon is weaker in daylight.
+---
+# Tyrant
+Trait: every fifth hit calls lightning.
+Drawback: in the rain it can strike you too.
+---
+# Twilight Giant
+Trait: more damage and half a block more reach.
+Drawback: you move slower.
+---
+# Moon
+Trait: each hit heals you a little.
+Drawback: it makes you hungry.
+---
+# Resonance
+A temper of your own pathway suits you best. Each hit costs a quarter less, the trait is a quarter stronger and the drawback is halved.
