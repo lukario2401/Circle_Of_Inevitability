@@ -24,12 +24,34 @@ public final class ModDataComponents {
                     .networkSynchronized(BeyonderCharacteristic.STREAM_CODEC)
                     .build());
 
+    // ---- Spirit Forge, part 1
+    /** What a forged spirit weapon is (item/spirit_forge/ForgedWeapon). */
+    public static final RegistryObject<DataComponentType<net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon>> FORGED_WEAPON =
+            DATA_COMPONENTS.register("forged_weapon", () -> DataComponentType.<net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon>builder()
+                    .persistent(net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon.CODEC)
+                    .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon.STREAM_CODEC)
+                    .build());
+    // ---- Spirit Forge, part 4 (the billet)
+    // ---- Spirit Forge, part 5 (which weapon a blueprint is of)
+
     /** There (true) while a warden's candle burns (structure/CandleItem). */
     public static final RegistryObject<DataComponentType<Boolean>> CANDLE_LIT =
             DATA_COMPONENTS.register("candle_lit", () -> DataComponentType.<Boolean>builder()
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL)
                     .build());
+
+    // ---- Spirit Forge, part 4
+    /** A spirit weapon in the making: its heat, its shape and its scores (item/spirit_forge/station/Billet). */
+    public static final RegistryObject<DataComponentType<net.lukario.circleofinevitability.item.spirit_forge.station.Billet>> SPIRIT_BILLET =
+            DATA_COMPONENTS.register("spirit_billet", () -> DataComponentType.<net.lukario.circleofinevitability.item.spirit_forge.station.Billet>builder()
+                    .persistent(net.lukario.circleofinevitability.item.spirit_forge.station.Billet.CODEC)
+                    .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.station.Billet.STREAM_CODEC)
+                    .build());
+    /** On a spirit ingot out of an unfinished smelt: the ticks outside the heat band that the next one begins with (station/ForgeHooks.spoil). */
+    public static final RegistryObject<DataComponentType<Integer>> SPIRIT_SMELT_SPOILED =
+            DATA_COMPONENTS.register("spirit_smelt_spoiled", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
     /** Which rumor a paper carries (structure/Rumor); without it, any. */
     public static final RegistryObject<DataComponentType<net.minecraft.resources.Identifier>> RUMOR =

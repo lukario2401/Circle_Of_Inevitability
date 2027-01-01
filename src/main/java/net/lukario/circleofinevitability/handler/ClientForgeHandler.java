@@ -67,7 +67,12 @@ public class ClientForgeHandler {
         if (CameraChordInput.click(net.lukario.circleofinevitability.client.MobFriendsKeybindClient.FRIENDS_KEY) && gameplay && !detached) {
             PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SMobFriendsPacket());
         }
-        if (CameraChordInput.click(MonocleKeybindClient.GAZE_KEY) && gameplay && !detached) {
+        KeyMapping move = net.lukario.circleofinevitability.client.spirit_forge.SignatureMoveKeyClient.MOVE_KEY;
+        boolean moveClicked = CameraChordInput.click(move), moveDown = CameraChordInput.down(move);
+        discardClicks(move);
+        if (net.lukario.circleofinevitability.client.spirit_forge.SignatureMoveKeyClient.poll(minecraft.player, gameplay && !detached, moveClicked, moveDown))
+            discardClicks(MonocleKeybindClient.GAZE_KEY);                                                          // B was the forged weapon's move
+        else if (CameraChordInput.click(MonocleKeybindClient.GAZE_KEY) && gameplay && !detached) {
             PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SMonocleGazePacket());
         }
         if (CameraChordInput.click(net.lukario.circleofinevitability.client.accessory.AccessoryKeybindClient.ACCESSORY_KEY) && gameplay && !detached) {

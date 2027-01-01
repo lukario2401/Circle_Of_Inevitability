@@ -162,6 +162,39 @@
           "weight": 4
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:spirit_blueprint_dagger",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:spirit_blueprint_sword",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 34
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:forging_book_anvil",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 9
+        }
+      ]
     }
   ],
   "random_sequence": "circle_of_inevitability:chests/gathering_house"

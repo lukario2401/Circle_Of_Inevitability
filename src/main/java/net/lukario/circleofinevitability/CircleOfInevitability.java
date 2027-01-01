@@ -180,6 +180,10 @@ public class CircleOfInevitability
         RitualGameTests.FUNCTIONS.register(modEventBus);
         RitualTableBlock.BLOCKS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit.SpiritBoost.BLOCKS.register(modEventBus);
+        // ---- Spirit Forge, part 4: the stations' blocks, block entities, and the outlines on the anvil (sent to the clients)
+        net.lukario.circleofinevitability.item.spirit_forge.station.ForgeStations.register(modEventBus);
+        DataPackRegistryEvent.NewRegistry.BUS.addListener(event ->
+                event.dataPackRegistry(net.lukario.circleofinevitability.item.spirit_forge.station.Outline.REGISTRY, net.lukario.circleofinevitability.item.spirit_forge.station.Outline.CODEC, net.lukario.circleofinevitability.item.spirit_forge.station.Outline.CODEC));
         DataPackRegistryEvent.NewRegistry.BUS.addListener(event -> {
             event.dataPackRegistry(RitualDeity.REGISTRY, RitualDeity.CODEC);
             event.dataPackRegistry(SequencePotion.REGISTRY, SequencePotion.CODEC);
@@ -288,6 +292,16 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleFxGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleAcrossGameTests.FUNCTIONS.register(modEventBus);
 
+        // ---- The Spirit Forge: its stations, and one line for each part's tests
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeWeaponGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeLookGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMoveGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeChainGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeStationGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMaterialGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterialsGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.ForgingKnowledgeGameTests.FUNCTIONS.register(modEventBus);
+
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -300,6 +314,7 @@ public class CircleOfInevitability
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.door.DoorHidden::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.item.spirit_forge.SpiritShardDrops::init);
 
     }
 

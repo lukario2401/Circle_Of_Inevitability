@@ -1,0 +1,50 @@
+# The Waking
+The last step gives the blade its spirit. It tests your memory, and only a Beyonder can do it.
+Lay the quenched blade on the altar and bring something to wrap the hilt.
+---
+# The hilt
+Wrap the hilt with leather, bone or a blaze rod.
+It only changes how the weapon looks, so take the one you like.
+---
+# The runes
+Runes light up above the blade, each with its own tone. Then click them in the same order. Each round the row grows by one rune.
+In all it takes up to a quarter of your spirituality.
+---
+# Mistakes
+Three wrong runes and the spirit strikes back. It hurts, and the blade shatters with its hilt.
+Wrong runes stay on the blade if you leave. Stronger ingots have longer rows.
+---
+# Ritual Table
+For an ingot of Sequence 4 or stronger you need a Ritual Table for this step, no more than four blocks from the altar.
+Weaker ingots do without.
+---
+# Quality
+All four scores together give the quality. It changes the spirit damage.
+Crude: 75%
+Sound: 100%
+Fine: 115%
+Masterwork: 130%
+---
+# Masterwork
+A Masterwork gets a name of its own and carries your mark as its maker.
+No step may go badly for that, so practise.
+---
+# Wake and sleep
+Hold the weapon and sneak + right click to wake it. Do the same to put it back to sleep.
+Asleep it hits like plain metal and costs you nothing.
+---
+# Awake
+An awake weapon adds spirit damage to each hit.
+It drains your spirituality all the time, and each hit that lands costs more. A miss is free.
+---
+# Recovery
+While the weapon is awake your spirituality recovers half as fast.
+When it runs out, the weapon falls asleep by itself. Put it to sleep between fights.
+---
+# Your Sequence
+A full bar lasts longest with an ingot of your own Sequence or a weaker one.
+A much stronger weapon can empty you in moments.
+---
+# Signature moves
+With an ingot of Sequence 5 or stronger the weapon has a move of its own. Press B while it is awake.
+It costs a tenth of a full bar and needs 8 seconds to rest.

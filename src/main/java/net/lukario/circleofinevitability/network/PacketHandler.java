@@ -429,6 +429,27 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CRevolverShotPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CRevolverShotPacket::encode).decoder(CRevolverShotPacket::new)
                 .consumerMainThread(CRevolverShotPacket::handle).add();
+        // ---- Spirit Forge, part 3
+        // Server -> Client: a player began this step of a forged weapon's chain (item/spirit_forge/AttackChains, client/animation/SwingPlayer)
+        INSTANCE.messageBuilder(CForgedSwingPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CForgedSwingPacket::encode).decoder(CForgedSwingPacket::new)
+                .consumerMainThread(CForgedSwingPacket::handle).add();
+        // Client -> Server: the signature move key with a forged weapon in hand (item/spirit_forge/SignatureMoves)
+        INSTANCE.messageBuilder(SForgedMovePacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SForgedMovePacket::encode).decoder(SForgedMovePacket::new)
+                .consumerMainThread(SForgedMovePacket::handle).add();
+        // Server -> Client: a signature move began, its lance is back, or it was broken off (client/animation/SwingPlayer)
+        INSTANCE.messageBuilder(CForgedMovePacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CForgedMovePacket::encode).decoder(CForgedMovePacket::new)
+                .consumerMainThread(CForgedMovePacket::handle).add();
+        // ---- Spirit Forge, part 4. Client -> Server: a click on a rune above the awakening altar
+        INSTANCE.messageBuilder(SRunePacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SRunePacket::encode).decoder(SRunePacket::new)
+                .consumerMainThread(SRunePacket::handle).add();
+        // Client -> Server: one strike at the billet on the spirit anvil
+        INSTANCE.messageBuilder(SAnvilStrikePacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SAnvilStrikePacket::encode).decoder(SAnvilStrikePacket::new)
+                .consumerMainThread(SAnvilStrikePacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

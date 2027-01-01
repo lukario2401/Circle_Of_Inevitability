@@ -5,6 +5,9 @@
     "circle_of_inevitability:gathering/informant/rumor_mansion",
     "circle_of_inevitability:gathering/informant/rumor_ritual_site",
     "circle_of_inevitability:gathering/informant/rumor_pirate_ship",
-    "circle_of_inevitability:gathering/informant/warden_candle"
+    "circle_of_inevitability:gathering/informant/warden_candle",
+    "circle_of_inevitability:gathering/informant/rumor_forge_sites",
+    "circle_of_inevitability:gathering/informant/rumor_forge_ships",
+    "circle_of_inevitability:gathering/informant/rumor_forge_catacombs"
   ]
 }

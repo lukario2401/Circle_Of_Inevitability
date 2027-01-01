@@ -12,7 +12,10 @@ import java.util.Locale;
 /** Validated immutable edits and the on-disk format, independent of the game runtime. */
 public final class SwingAnimationEdits {
     public static final List<String> FIELDS = List.of("at", "item_x", "item_y", "item_z", "item_pitch", "item_yaw",
-            "item_roll", "item_scale", "arm_pitch", "arm_yaw", "arm_roll", "body_yaw", "weight");
+            "item_roll", "item_scale", "arm_pitch", "arm_yaw", "arm_roll", "body_yaw",
+            "hold_pitch", "hold_yaw", "hold_roll", "off_pitch", "off_yaw", "off_roll", "weight");
+    /** Added later: edits saved before they existed have none of them, which means 0. */
+    private static final List<String> OPTIONAL = List.of("hold_pitch", "hold_yaw", "hold_roll", "off_pitch", "off_yaw", "off_roll");
 
     private SwingAnimationEdits() {}
 
@@ -72,6 +75,12 @@ public final class SwingAnimationEdits {
             case "arm_yaw" -> p.arm(p.armPitch, value, p.armRoll);
             case "arm_roll" -> p.arm(p.armPitch, p.armYaw, value);
             case "body_yaw" -> p.body(value);
+            case "hold_pitch" -> p.hold(value, p.holdYaw, p.holdRoll);
+            case "hold_yaw" -> p.hold(p.holdPitch, value, p.holdRoll);
+            case "hold_roll" -> p.hold(p.holdPitch, p.holdYaw, value);
+            case "off_pitch" -> p.off(value, p.offYaw, p.offRoll);
+            case "off_yaw" -> p.off(p.offPitch, value, p.offRoll);
+            case "off_roll" -> p.off(p.offPitch, p.offYaw, value);
             case "weight" -> p.withWeight(value);
             default -> throw new IllegalArgumentException("Unknown pose field: " + field);
         };
@@ -111,7 +120,8 @@ public final class SwingAnimationEdits {
             item.addProperty("easing", key.easing().name());
             Pose p = key.pose();
             float[] values = {p.itemX, p.itemY, p.itemZ, p.itemPitch, p.itemYaw, p.itemRoll, p.itemScale,
-                    p.armPitch, p.armYaw, p.armRoll, p.bodyYaw, p.weight};
+                    p.armPitch, p.armYaw, p.armRoll, p.bodyYaw,
+                    p.holdPitch, p.holdYaw, p.holdRoll, p.offPitch, p.offYaw, p.offRoll, p.weight};
             for (int i = 1; i < FIELDS.size(); i++) item.addProperty(FIELDS.get(i), values[i - 1]);
             keys.add(item);
         }
@@ -131,7 +141,8 @@ public final class SwingAnimationEdits {
         for (var element : json.getAsJsonArray("keys")) {
             JsonObject key = element.getAsJsonObject();
             Pose pose = Pose.REST;
-            for (String field : FIELDS.subList(1, FIELDS.size())) pose = pose(pose, field, number(key, field));
+            for (String field : FIELDS.subList(1, FIELDS.size())) 
+                if (key.has(field) || !OPTIONAL.contains(field)) pose = pose(pose, field, number(key, field));
             keys.add(new SwingAnimation.Keyframe(number(key, "at"), Easing.valueOf(key.get("easing").getAsString().toUpperCase(Locale.ROOT)), pose));
         }
         return copy(source, id, (int) ticks, keys);
@@ -154,7 +165,9 @@ public final class SwingAnimationEdits {
             else out.append("Pose.REST.item(").append(p.itemX).append("f, ").append(p.itemY).append("f, ").append(p.itemZ)
                     .append("f).itemRot(").append(p.itemPitch).append("f, ").append(p.itemYaw).append("f, ").append(p.itemRoll)
                     .append("f).scale(").append(p.itemScale).append("f).arm(").append(p.armPitch).append("f, ").append(p.armYaw)
-                    .append("f, ").append(p.armRoll).append("f).body(").append(p.bodyYaw).append("f).withWeight(").append(p.weight).append("f)");
+                    .append("f, ").append(p.armRoll).append("f).body(").append(p.bodyYaw)
+                    .append("f).hold(").append(p.holdPitch).append("f, ").append(p.holdYaw).append("f, ").append(p.holdRoll)
+                    .append("f).off(").append(p.offPitch).append("f, ").append(p.offYaw).append("f, ").append(p.offRoll).append("f).withWeight(").append(p.weight).append("f)");
             out.append(")");
         }
         if (animation.mirror()) out.append("\n    .mirrored(\"").append(animation.id()).append("\")");

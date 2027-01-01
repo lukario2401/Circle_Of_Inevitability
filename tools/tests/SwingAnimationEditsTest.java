@@ -23,6 +23,15 @@ public final class SwingAnimationEditsTest {
         throw new AssertionError("Invalid edit was accepted");
     }
 
+    private static void rejectedAny(Runnable action) {
+        try {
+            action.run();
+        } catch (RuntimeException expected) {
+            return;
+        }
+        throw new AssertionError("Invalid data was accepted");
+    }
+
     private static void same(SwingAnimation a, SwingAnimation b) {
         if (!a.id().equals(b.id()) || !SwingAnimationEdits.encode(a).equals(SwingAnimationEdits.encode(b)))
             throw new AssertionError("Animation data did not survive round trip");
@@ -31,6 +40,12 @@ public final class SwingAnimationEditsTest {
             close(x.itemYaw, y.itemYaw);
             close(x.itemX, y.itemX);
             close(x.armRoll, y.armRoll);
+            close(x.holdPitch, y.holdPitch);
+            close(x.holdYaw, y.holdYaw);
+            close(x.holdRoll, y.holdRoll);
+            close(x.offPitch, y.offPitch);
+            close(x.offYaw, y.offYaw);
+            close(x.offRoll, y.offRoll);
             close(x.weight, y.weight);
         }
     }
@@ -39,7 +54,8 @@ public final class SwingAnimationEditsTest {
         SwingAnimation original = SwingAnimation.of("test_cut", 14)
                 .key(0, Easing.LINEAR, Pose.REST)
                 .key(.3f, Easing.IN_OUT, Pose.REST.item(.1f, .2f, -.1f).itemRot(-110, -70, 20).arm(-40, 60, 5).body(20))
-                .key(.5f, Easing.OUT_EXPO, Pose.REST.item(-.3f, .1f, -.2f).itemRot(-110, 80, 30).arm(-45, -60, 10).body(-20))
+                .key(.5f, Easing.OUT_EXPO, Pose.REST.item(-.3f, .1f, -.2f).itemRot(-110, 80, 30).arm(-45, -60, 10).body(-20)
+                        .hold(60, 5, -15).off(-50, 20, 8))
                 .key(1, Easing.IN_OUT, Pose.REST);
         SwingAnimation edited = SwingAnimationEdits.key(original, 2, "item_yaw", 95);
         close(original.keyframes().get(2).pose().itemYaw, 80); // definitions remain immutable
@@ -49,6 +65,25 @@ public final class SwingAnimationEditsTest {
             SwingAnimation oneField = SwingAnimationEdits.key(original, 1, field, value);
             close(SwingAnimationEdits.encode(oneField).getAsJsonArray("keys").get(1).getAsJsonObject().get(field).getAsFloat(), value);
         }
+        // the held item's turn and the other arm: blended like the rest, mirrored with the swing, 0 in files saved before they existed
+        close(original.sample(.5f).holdPitch, 60);
+        close(original.mirrored("m").sample(.5f).holdPitch, 60);
+        close(original.mirrored("m").sample(.5f).holdYaw, -5);
+        close(original.mirrored("m").sample(.5f).holdRoll, 15);
+        close(original.mirrored("m").sample(.5f).offPitch, -50);
+        close(original.mirrored("m").sample(.5f).offYaw, -20);
+        close(original.mirrored("m").sample(.5f).offRoll, -8);
+        close(original.sample(1).offPitch, 0);
+        close(Pose.REST.hold(10, 0, 0).weight, 1);
+        close(Pose.REST.off(10, 0, 0).weight, 1);
+        var old = SwingAnimationEdits.encode(original);
+        for (String field : new String[]{"hold_pitch", "hold_yaw", "hold_roll", "off_pitch", "off_yaw", "off_roll"})
+            old.getAsJsonArray("keys").get(2).getAsJsonObject().remove(field);
+        close(SwingAnimationEdits.decode("test_cut", old).keyframes().get(2).pose().holdPitch, 0);
+        close(SwingAnimationEdits.decode("test_cut", old).keyframes().get(2).pose().armPitch, -45);
+        var incomplete = SwingAnimationEdits.encode(original);
+        incomplete.getAsJsonArray("keys").get(2).getAsJsonObject().remove("arm_pitch");
+        rejectedAny(() -> SwingAnimationEdits.decode("test_cut", incomplete));
         close(SwingAnimationEdits.key(original, 0, "item_x", .2f).keyframes().get(0).pose().weight, 1);
         SwingAnimation reordered = SwingAnimationEdits.key(original, 1, "at", .7f);
         close(reordered.keyframes().get(1).at(), .5f);

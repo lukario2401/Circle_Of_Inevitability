@@ -65,17 +65,39 @@ def model(m):
     else:
         quads = look.quads(name)
     tint = rgba(m['color'])
-    tint[3] *= m['alpha'] * p['alpha']
+    shown = m['alpha'] * p['alpha']
+    tint[3] *= shown
     if tint[3] >= .02:
         for corners, uv, texture, _ in quads:
             yield (at[:3, :3] @ corners.T).T + at[:3, 3], uv, look.texture(texture), tint, m['lit'], False
+    aura = rgba(m.get('aura', 0))
+    if aura[3] * shown > .004:                                                                     # ModelFxRenderer.drawAuras: each face grown and pushed out, light on light
+        white, layers = np.ones((1, 1, 4), np.float32), m['aura_layers']
+        for layer in range(1, layers + 1):
+            strong = aura[3] * shown * (1 - (layer - 1) / layers) * .9 / layers
+            grow = m['aura_size'] * layer / layers
+            for corners, *_ in quads:
+                c = (at[:3, :3] @ corners.T).T + at[:3, 3]
+                a, b = c[1] - c[0], c[2] - c[0]
+                la, lb = np.linalg.norm(a), np.linalg.norm(b)
+                if la < 1e-6 or lb < 1e-6:
+                    continue
+                a, b = a / la * grow, b / lb * grow
+                out = np.cross(b, a)
+                out = out / max(1e-9, np.linalg.norm(out)) * grow
+                yield np.array([c[0] - a - b, c[1] + a - b, c[2] - a + b]) + out, np.array([0, 0, 1, 1.]), white, np.array([*aura[:3], strong], np.float32), True, True
 
 
 def slash(s, eye):
+    """SlashParticle.render in pieces: its colours along the way, its streaks beside it (their chance is another), from one end or from the middle."""
     t, life = s['t'], s['life']
     sweep = min(s['sweep'], life * .5)
-    head, tail = min(1, max(0, t / sweep)), min(1, max(0, (t - (life - sweep)) / sweep))
-    x = min(1, max(0, (t / life - .45) / .55))
+    clamp = lambda v: min(1., max(0., v))
+    if s['center']:
+        head, tail = .5 + .5 * clamp(t / sweep), .5 - .5 * clamp(t / sweep)
+    else:
+        head, tail = clamp(t / sweep), clamp((t - (life - sweep)) / sweep)
+    x = clamp((t / life - .45) / .55)
     fade = 1 - x * x * (3 - 2 * x)
     if head - tail < .002 or fade < .01:
         return
@@ -96,28 +118,46 @@ def slash(s, eye):
             return (q / .85) ** 1.3 if q < .85 else 1 - (q - .85) / .15
         return min(1, min(q, 1 - q) / .06)
 
+    tails, middles, heads, core = (rgba(s[k]) for k in ('tail', 'color', 'head', 'core'))
+
+    def color_at(q):
+        k = clamp((q - .25) / .25) if q < .5 else clamp((q - .6) / .3)
+        return tails * (1 - k) + middles * k if q < .5 else middles * (1 - k) + heads * k
+
     n = 10 if s['line'] else max(8, min(60, int(abs(s['arc']) / 8)))
-    for color, k in ((s['color'], 1), (s['core'], .3)):
-        tint = rgba(color)
-        if tint[3] <= 0:
-            continue
-        tint[3] *= fade
-        for i in range(n):
-            a, b = max(tail, i / n), min(head, (i + 1) / n)
-            if b - a < 1e-4:
+    dice = np.random.RandomState(5)
+    for layer in range(s['layers']):
+        offset, start, long, wide, strong = 0, 0, 1, 1, 1
+        if layer:
+            offset = (-1 if layer % 2 else 1) * ((layer + 1) // 2) * s['spread'] * (.75 + dice.rand() * .5)
+            long = .55 + dice.rand() * .35
+            start = dice.rand() * (1 - long)
+            wide, strong = .4 + dice.rand() * .35, .5 + dice.rand() * .4
+        for fixed, k in ((None, 1), (core, .3)):
+            if fixed is not None and fixed[3] <= 0:
                 continue
-            p, q = path(a), path(b)
-            middle = (p + q) / 2
-            across = np.cross(q - p, middle - eye)
-            if s['flat']:
-                across = across_line if s['line'] else middle - at
-            size = np.linalg.norm(across)
-            across = across_line if size < 1e-9 else across / size
-            w = max(.012, s['width'] * k * thick((a + b) / 2)) / 2
-            p0, p1, p2 = p + across * w, q + across * w, p - across * w
-            if np.cross(p2 - p0, p1 - p0) @ (middle - eye) > 0:                                    # seen from both sides
-                p0, p1, p2 = q + across * w, p + across * w, q - across * w
-            yield np.array([p0, p1, p2]), np.array([.02 + a * .96, .03, .02 + b * .96, .97]), particle(s['tex']), tint, True, s['add']
+            for i in range(n):
+                a, b = max(tail, start, i / n), min(head, start + long, (i + 1) / n)
+                if b - a < 1e-4:
+                    continue
+                tint = (color_at((a + b) / 2) if fixed is None else fixed).copy()
+                tint[3] *= fade * strong
+                if tint[3] < .004:
+                    continue
+                p, q = path(a), path(b)
+                middle = (p + q) / 2
+                across = np.cross(q - p, middle - eye)
+                plane = across_line if s['line'] else middle - at
+                if s['flat']:
+                    across = plane
+                size = np.linalg.norm(across)
+                across = across_line if size < 1e-9 else across / size * (-1 if across @ plane < 0 else 1)
+                p, q = p + across * offset, q + across * offset
+                w = max(.006, s['width'] * wide * k * thick(((a + b) / 2 - start) / long)) / 2
+                p0, p1, p2 = p + across * w, q + across * w, p - across * w
+                if np.cross(p2 - p0, p1 - p0) @ (middle - eye) > 0:                                    # seen from both sides
+                    p0, p1, p2 = q + across * w, p + across * w, q - across * w
+                yield np.array([p0, p1, p2]), np.array([.02 + a * .96, .03, .02 + b * .96, .97]), particle(s['tex']), tint, True, s['add']
 
 
 def bit(b, right, up):
@@ -141,8 +181,9 @@ class Someone(Body):
             yield f[0], f[1], f[2], color, f[4], False
 
 
-def scene(shot, eye, target, size=(480, 360), fov=55, first=False, night=False):
-    """One picture of what there was to see. first: through the bearer's own eyes (what only they see, not what they do not, the screen's pictures)."""
+def scene(shot, eye, target, size=(480, 360), fov=55, first=False, night=False, player=None):
+    """One picture of what there was to see. first: through the bearer's own eyes (what only they see, not what they do not, the screen's pictures).
+    player: faces to draw in place of the plain player (one in the middle of a swing: tools/model_gen/spirit_forge_moves/scenes.py)."""
     w, h = size
     eye, target = np.array(eye, float), np.array(target, float)
     f = (target - eye) / np.linalg.norm(target - eye)
@@ -171,7 +212,7 @@ def scene(shot, eye, target, size=(480, 360), fov=55, first=False, night=False):
             faces.append((-np.linalg.norm((c[1] + c[2]) / 2 - eye), face, dark))
     for b in shot['bodies']:
         if not (b['player'] and first):
-            push(Someone(b).faces(), True)
+            push(player if b['player'] and player is not None else Someone(b).faces(), True)
     for m in shot['models']:
         if not (m['wearer'] == 2 and not first or m['wearer'] == 1 and first and m['on'] == shot['me']):
             push(model(m), not m['glow'])

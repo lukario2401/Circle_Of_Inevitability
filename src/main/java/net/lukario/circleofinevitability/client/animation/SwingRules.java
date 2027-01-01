@@ -1,13 +1,19 @@
 package net.lukario.circleofinevitability.client.animation;
 
 import net.lukario.circleofinevitability.client.ClientPathwayData;
+import net.lukario.circleofinevitability.item.spirit_forge.AttackChains;
+import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
+import net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons;
+import net.lukario.circleofinevitability.item.spirit_forge.WeaponType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Every swing rule, checked in order (the first that matches decides). To give another class or weapon its own
@@ -39,9 +45,19 @@ public final class SwingRules {
             DukeOfEntropySwordSwings.OBLIQUE_RISE, DukeOfEntropySwordSwings.SOVEREIGN_FALL, DukeOfEntropySwordSwings.NEEDLE_DECREE,
             DukeOfEntropySwordSwings.LOW_REPRISAL, DukeOfEntropySwordSwings.ASCENDANT_REAP, DukeOfEntropySwordSwings.ABOLITION_FINISH);
 
+    /** The Spirit Forge's weapons: each its own chain, for every Pathway. The steps, and when they start over, are the server's (AttackChains). */
+    private static final Map<WeaponType, SwingRule> FORGED = new EnumMap<>(WeaponType.class);
+
     private static final List<SwingRule> RULES = new ArrayList<>();
 
     static {
+        for (WeaponType type : WeaponType.values()) {        // before the Pathways' own: a forged weapon always swings its own way
+            FORGED.put(type, SwingRule.of((player, held) -> {
+                ForgedWeapon weapon = SpiritWeapons.of(held);
+                return weapon != null && weapon.is(type);
+            }, AttackChains.RESET, AttackChains.CHAINS.get(type).stream().map(AttackChains.Step::swing).toArray(String[]::new)));
+            register(FORGED.get(type));
+        }
         register(WORM_OF_TIME_SWORD);
         register(PRINCE_OF_ABOLITION_SWORD);
     }
@@ -51,6 +67,11 @@ public final class SwingRules {
     /** Adds a rule after the existing ones. Null is ignored. */
     public static void register(SwingRule rule) {
         if (rule != null) RULES.add(rule);
+    }
+
+    /** The rule of this forged weapon. */
+    static SwingRule forged(WeaponType type) {
+        return FORGED.get(type);
     }
 
     /** The first rule that matches this player and main-hand stack, or null (null = vanilla swing). Never throws. */

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "circle_of_inevitability:spirit_shard_6",
+    "circle_of_inevitability:spirit_shard_6",
+    "circle_of_inevitability:spirit_shard_6",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "circle_of_inevitability:spirit_ingot_6"
+  }
+}

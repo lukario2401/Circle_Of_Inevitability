@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    "CAC",
+    "CKC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:amethyst_shard",
+    "K": "minecraft:cauldron"
+  },
+  "result": {
+    "id": "circle_of_inevitability:spirit_basin"
+  }
+}

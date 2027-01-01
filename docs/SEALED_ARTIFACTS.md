@@ -141,7 +141,7 @@ grow with time worn; so does the price.
 
 | Time worn | Power |
 | --- | --- |
-| From the start: **Spirit Vision** | Night Vision; living things within 20 blocks glow; whatever you look at (up to 40 blocks, through walls) is read on the action bar: health, whether it is hunting you or is a friend, its Pathway and Sequence, and whether its strings are held. **Gaze** (key, default **B**) reads a target within 24 blocks in full in chat, including its abilities, and makes it glow for 30 s. 3 s cooldown. |
+| From the start: **Spirit Vision** | Night Vision; living things within 20 blocks glow; whatever you look at (up to 40 blocks, through walls) is read on the action bar: health, whether it is hunting you or is a friend, its Pathway and Sequence, and whether its strings are held. **Gaze** (key, default **B**; with a forged spirit weapon in hand B is that weapon's move) reads a target within 24 blocks in full in chat, including its abilities, and makes it glow for 30 s. 3 s cooldown. |
 | 2.5 minutes: **Mystery Prying** | Ores within 7 blocks shimmer purple, for the wearer only. **Foresight**: a hit of a third of your max health or more is seen coming and never lands, once a minute. |
 | 5 minutes: **Spirit Body Threads** | Gaze on a mob (not a friend, at most 100 max health) pulls its threads: it becomes your marionette for 60 s (status/Marionette, up to its usual cap). 30 s cooldown. Sneak + Gaze still reads instead. A marionette control bar now hangs above *your* head. |
 

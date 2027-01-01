@@ -139,7 +139,9 @@ public final class HourglassCertainDeath {
     public static void onHourglassCertainDeathTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
         if (CLOCKS.isEmpty() && !LastHourglass.awake(player)) return;
-        tick(player, sl, player.swinging && player.swingTime == 0 && player.swingingArm != InteractionHand.OFF_HAND);
+        // a forged weapon's blow lands later than its click: that blow is the strike, the click is not one more
+        tick(player, sl, player.swinging && player.swingTime == 0 && player.swingingArm != InteractionHand.OFF_HAND
+                && !net.lukario.circleofinevitability.item.spirit_forge.AttackChains.pending(player));
     }
 
     /** They strike at someone while it is ready: remembered until their next tick, so that a blow which goes wide still lands. */

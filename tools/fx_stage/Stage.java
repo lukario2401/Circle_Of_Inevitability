@@ -76,6 +76,11 @@ public class Stage {
                 models.removeIf(x -> m.followsEntity() ? x.fx.followId() == m.followId() && (m.tagName().isEmpty() || m.tagName().equals(x.fx.tagName())) : !x.fx.followsEntity() && m.tagName().equals(x.fx.tagName()));
                 return;
             }
+            if (m.isMove()) {                                                                     // (the client glides there during the next tick)
+                for (Model x : models)
+                    if (!x.fx.followsEntity() && m.tagName().equals(x.fx.tagName())) { x.at = at; x.fx = x.fx.rotation(m.yaw(), m.pitch(), m.roll()); }
+                return;
+            }
             if (m.keys().size() > 64) throw new IllegalStateException(m.model() + " has " + m.keys().size() + " keys (64 is the most)");
             mostKeys = Math.max(mostKeys, m.keys().size());
             Model x = new Model();
@@ -156,6 +161,7 @@ public class Stage {
                     fx.model(), at(place), fx.yaw(), fx.pitch(), fx.roll(), fx.scaleX(), fx.scaleY(), fx.scaleZ(), fx.pivotX(), fx.pivotY(), fx.pivotZ(), fx.tintColor(), fx.isUnshaded(), fx.glows(), fx.frameCount(), fx.isSmooth())
                     + write("'turn':%.2f,'turns':%b,'head':%b,'nod':%.2f,'wearer':%d,'on':%d,'spin':%.2f,'alpha':%.3f,", turn, fx.turnsWithEntity(), fx.turnsWithHead(), fx.turnsWithHead() && on != null ? on.getXRot() : 0f,
                     fx.isFirstPersonOnly() ? 2 : fx.isUnseenByWearer() ? 1 : 0, fx.followId(), fx.spinDegrees() * age, fx.fadeAt(age))
+                    + write("'aura':%d,'aura_size':%.3f,'aura_layers':%d,", fx.auraColor(), fx.auraBlocks(), fx.auraLayerCount())
                     + write("'pose':{'forward':%.4f,'up':%.4f,'right':%.4f,'yaw':%.2f,'pitch':%.2f,'roll':%.2f,'spin':%.2f,'scale':%.4f,'alpha':%.3f},'frame':%.3f}",
                     p.forward(), p.up(), p.right(), p.yaw(), p.pitch(), p.roll(), p.spin(), p.scale(), p.alpha(), p.frame()));
         }
@@ -164,9 +170,9 @@ public class Stage {
             if (age < 0) continue;
             SlashFx fx = x.fx;
             Vec3[] axes = fx.axes();
-            s.add(write("{'at':%s,'f':%s,'r':%s,'u':%s,'line':%b,'radius':%.4f,'end':%.4f,'arc':%.2f,'width':%.4f,'taper':'%s','life':%d,'sweep':%d,'t':%.1f,'color':%d,'core':%d,'add':%b,'flat':%b,'spin':%.2f,'own':%b,'tex':'%s'}",
+            s.add(write("{'at':%s,'f':%s,'r':%s,'u':%s,'line':%b,'radius':%.4f,'end':%.4f,'arc':%.2f,'width':%.4f,'taper':'%s','life':%d,'sweep':%d,'t':%.1f,'color':%d,'core':%d,'add':%b,'flat':%b,'spin':%.2f,'own':%b,'tex':'%s','tail':%d,'head':%d,'center':%b,'layers':%d,'spread':%.3f}",
                     at(x.at), at(axes[0]), at(axes[1]), at(axes[2]), fx.shape() == SlashFx.Shape.LINE, fx.radiusBlocks(), fx.endRadiusBlocks(), fx.arcDegrees(), fx.widthBlocks(), fx.taperStyle(), fx.lifetimeTicks(), fx.sweepTicks(),
-                    age, fx.glowColor(), fx.coreColor(), fx.isAdditive(), fx.isFlat(), fx.spinDegrees(), x.own, fx.texture()));
+                    age, fx.glowColor(), fx.coreColor(), fx.isAdditive(), fx.isFlat(), fx.spinDegrees(), x.own, fx.texture(), fx.tailGlowColor(), fx.headGlowColor(), fx.growsFromCenter(), fx.layerCount(), fx.spreadBlocks()));
         }
         for (Bit x : bits) {
             float part = (now - x.born) / (float) x.life;

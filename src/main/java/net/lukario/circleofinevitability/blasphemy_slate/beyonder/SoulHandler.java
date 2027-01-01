@@ -30,7 +30,8 @@ public class SoulHandler {
 
         if (net.lukario.circleofinevitability.combat.Spells.regains(player)) SoulCore.setSpirituality(player, SoulCore.getSpirituality(player) + Beyonder.spiritualityRegenPerTick(player)
                 * Fate.tier(player).regen * (Fate.applies(player) ? 1.05f : 1f)
-                * SpiritBoost.multiplier(player));
+                * SpiritBoost.multiplier(player)
+                * net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons.recoveryFactor(player));      // half while a spirit weapon is awake
 
         CSyncSoulStatsPacket snapshot = new CSyncSoulStatsPacket(
                 SoulCore.getSpirituality(player), Beyonder.maxSpirituality(player), SoulCore.getCorruption(player));

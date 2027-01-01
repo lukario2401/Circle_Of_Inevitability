@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GAG",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "A": "minecraft:amethyst_block",
+    "B": "minecraft:book",
+    "D": "minecraft:chiseled_deepslate"
+  },
+  "result": {
+    "id": "circle_of_inevitability:spirit_altar"
+  }
+}

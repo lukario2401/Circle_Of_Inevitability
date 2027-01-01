@@ -268,6 +268,39 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:spirit_blueprint_scythe",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:spirit_blueprint_spear",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 18
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "circle_of_inevitability:forging_book_waking",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 9
+        }
+      ]
     }
   ],
   "random_sequence": "circle_of_inevitability:chests/catacombs_lower"

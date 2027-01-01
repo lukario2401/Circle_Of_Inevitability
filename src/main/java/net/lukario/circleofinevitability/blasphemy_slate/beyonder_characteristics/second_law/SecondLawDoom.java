@@ -380,6 +380,8 @@ public final class SecondLawDoom implements SecondLawPart {
     /** Every tick for a player whose arm carries it: a swing at the air is a whip; one that hit somebody has done its work already. */
     private static void armTick(Arm arm, ServerPlayer player, ServerLevel sl) {
         if (!player.swinging || player.swingTime != 0) return;
+        // a forged weapon's blow lands later than its click: that blow is the use, the click is not one more
+        if (net.lukario.circleofinevitability.item.spirit_forge.AttackChains.pending(player)) return;
         long now = sl.getGameTime();
         boolean full = now - arm.swung >= player.getCurrentItemAttackStrengthDelay() * ARM_CHARGE;
         arm.swung = now;

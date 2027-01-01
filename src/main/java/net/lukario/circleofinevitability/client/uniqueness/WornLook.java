@@ -239,6 +239,12 @@ public final class WornLook {
         return entity instanceof Player player ? of(player) : null;
     }
 
+    /** True when this entity (by id) wears a look that hides what its hands hold: for a layer that draws a held item itself. */
+    public static boolean hidesHeld(int entityId) {
+        WornLook look = LOOKS.isEmpty() ? null : byId(entityId);
+        return look != null && look.hideHeld;
+    }
+
     // ---- drawing: the render state (before the model is posed)
 
     @SubscribeEvent

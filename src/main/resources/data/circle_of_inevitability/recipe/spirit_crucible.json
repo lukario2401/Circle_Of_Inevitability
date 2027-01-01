@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "BFB",
+    "BBB"
+  ],
+  "key": {
+    "B": "minecraft:bricks",
+    "C": "minecraft:cauldron",
+    "F": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "circle_of_inevitability:spirit_crucible"
+  }
+}

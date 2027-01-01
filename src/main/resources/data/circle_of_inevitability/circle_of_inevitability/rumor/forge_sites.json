@@ -1,0 +1,12 @@
+{
+  "name": {
+    "translate": "rumor.circle_of_inevitability.forge_sites"
+  },
+  "text": {
+    "translate": "rumor.circle_of_inevitability.forge_sites.text"
+  },
+  "structures": [
+    "circle_of_inevitability:ritual_site",
+    "circle_of_inevitability:gathering_house"
+  ]
+}

@@ -3,6 +3,9 @@ package net.lukario.circleofinevitability.client.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
+import net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons;
+import net.lukario.circleofinevitability.item.spirit_forge.WeaponType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
@@ -33,6 +36,7 @@ public final class FirstPersonSwing {
     // Returning true cancels the event: vanilla does not draw this hand (we already did).
     @SubscribeEvent
     public static boolean onFirstPersonSwingRenderHand(RenderHandEvent event) {
+        if (event.getHand() == InteractionHand.MAIN_HAND && SwingPlayer.handEmpty(Minecraft.getInstance().player)) return true;     // the lance is thrown: nothing there
         if (failed || event.getHand() != InteractionHand.MAIN_HAND) return false;
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -47,6 +51,7 @@ public final class FirstPersonSwing {
         poseStack.pushPose();
         try {
             applyItemTransform(poseStack, pose, right, event.getEquipProgress());
+            toGrip(poseStack, stack, pose, right);
             minecraft.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, stack,
                     right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                     poseStack, event.getNodeCollector(), event.getPackedLight());
@@ -85,6 +90,33 @@ public final class FirstPersonSwing {
     }
 
     /**
+     * How far from the fist a weapon is held in first person at rest (its model's firstperson_righthand, tools/model_gen/spirit_forge), in pixels; null: in
+     * the fist. Swings are written for the fist (toGrip). tools/swing_stage/swing_stage.py offsets prints them from the models.
+     */
+    private static float[] restOffset(WeaponType type) {
+        return switch (type) {
+            case KATANA -> KATANA_OFF;
+            case SCYTHE -> SCYTHE_OFF;
+            case SPEAR -> SPEAR_OFF;
+            case DAGGER, SWORD, RAPIER -> null;
+        };
+    }
+
+    private static final float[] KATANA_OFF = {-.83f, -2.72f, -5.54f}, SCYTHE_OFF = {-.93f, -4.83f, -5.88f}, SPEAR_OFF = {-.73f, -4.59f, -5.63f};
+
+    /**
+     * Katana, scythe and spear are held lower and further off at rest, so that they stay in the picture. A swing turns round the fist: while it
+     * plays they are taken back into it, or the whole blade would swing below the screen.
+     */
+    private static void toGrip(PoseStack poseStack, ItemStack stack, SwingAnimation.Pose pose, boolean right) {
+        ForgedWeapon weapon = SpiritWeapons.of(stack);
+        float[] off = weapon == null ? null : restOffset(weapon.type());
+        if (off == null) return;
+        float back = -Math.max(0f, Math.min(1f, pose.weight)) / 16;
+        poseStack.translate((right ? 1 : -1) * off[0] * back, off[1] * back, off[2] * back);
+    }
+
+    /**
      * Moves the pose stack to where the item in the local player's main hand is drawn this frame, swing and all: by this class while one of our swings
      * plays, else as vanilla does (ItemInHandRenderer). For a look that goes along with a held item in first person, like the Judge's
      * blade that grows out of a weapon. Not for an item being used (eaten, drawn, raised to block): those have spots of their own.
@@ -94,6 +126,7 @@ public final class FirstPersonSwing {
         SwingAnimation.Pose pose = !failed && vanillaWouldSwingIt(player, stack) ? SwingPlayer.poseFor(player, partialTick) : null;
         if (pose != null) {
             applyItemTransform(poseStack, right ? pose : pose.mirrored(), right, equipProgress);
+            toGrip(poseStack, stack, pose, right);
             return;
         }
         float side = right ? 1 : -1, root = Mth.sin(Mth.sqrt(swingProgress) * Mth.PI);

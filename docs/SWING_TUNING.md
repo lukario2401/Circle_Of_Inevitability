@@ -105,6 +105,8 @@ preview syntax (the `loop` and `pose` forms accept those ids).
 | `item_scale` | First-person item size multiplier, before global scale. | 0.01..10 |
 | `arm_pitch`, `arm_yaw`, `arm_roll` | Third-person sword-arm rotation in degrees. | -3600..3600 |
 | `body_yaw` | Third-person torso twist in degrees. | -3600..3600 |
+| `hold_pitch`, `hold_yaw`, `hold_roll` | Third person: turns the held item in the fist, in degrees. Pitch + lets the tip fall forward and down, from upright out of the fist toward along the arm: a thrust points ahead though the arm is stretched out. | -3600..3600 |
+| `off_pitch`, `off_yaw`, `off_roll` | Third person: the other arm in degrees, yaw + = outward. Only while that hand is empty; all three 0 leaves that arm to vanilla. | -3600..3600 |
 | `weight` | Blend weight for global offsets/scale and suppressing vanilla's post-attack dip. | 0..1 |
 
 Easings: `linear`, `in`, `out`, `in_out`, `out_expo`, `out_back` (case-insensitive).
@@ -144,7 +146,7 @@ and run `load` without restarting; it is not automatically watched.
 
 The JSON has `version: 1`, a `globals` object containing changed settings and an `animations` object
 mapping ids to complete definitions (`ticks`, `mirror`, `keys`). Each key contains `at`, `easing`
-and the pose fields listed above. Use `save` to generate the format. A reload validates every entry
+and the pose fields listed above (the `hold_*` and `off_*` fields may be missing in a file saved before they existed: they count as 0). Use `save` to generate the format. A reload validates every entry
 before replacing anything; a malformed file leaves the current session's definitions in place.
 A bad file at first startup logs a warning and uses built-in defaults; `/swinganim load` reports the
 error in chat. A missing file on an explicit `load` also reports an error.
