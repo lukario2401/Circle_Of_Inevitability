@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.spirit_forge;
 
+import net.lukario.circleofinevitability.combat.Later;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -33,9 +34,12 @@ final class SpiritHooks {
         AttackChains.onHit(player, target, stack, weapon);
     }
 
+    /** The temper answers once the blow is over (within a tick): inside the damage event the target still has the health the blow is about to take. */
     static void temperHit(ServerPlayer player, LivingEntity target, ItemStack stack, ForgedWeapon weapon, float dealt) {
         tell(player, "temper hit");
-        Tempers.onHit(player, target, stack, weapon, dealt);
+        Later.run(player.level(), 1, () -> {
+            if (!player.isRemoved() && target.level() == player.level()) Tempers.onHit(player, target, stack, weapon, dealt);
+        });
     }
 
     static void temperTick(ServerPlayer player, ItemStack stack, ForgedWeapon weapon) {
