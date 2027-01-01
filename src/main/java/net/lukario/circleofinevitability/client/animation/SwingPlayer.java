@@ -3,8 +3,10 @@ package net.lukario.circleofinevitability.client.animation;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.item.spirit_forge.AttackChains;
 import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
+import net.lukario.circleofinevitability.item.spirit_forge.SignatureMoves;
 import net.lukario.circleofinevitability.item.spirit_forge.SpiritWeapons;
 import net.lukario.circleofinevitability.item.spirit_forge.WeaponType;
+import net.lukario.circleofinevitability.network.CForgedMovePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +39,8 @@ import java.util.Set;
  *
  * Forged weapons (item/spirit_forge) are the exception: the server says which step of the chain a swing is (serverStep).
  * Your own plays at the click already, and the server's word only keeps the count right; everybody else's waits for it.
+ *
+ * Their signature moves (move) come from the server too, also your own; no chain swing begins while the hands are busy with one.
  *
  * FirstPersonSwing and ThirdPersonSwing ask poseFor(...) every frame; null means "draw vanilla".
  */
@@ -76,6 +80,15 @@ public final class SwingPlayer {
     private static final Deque<Long> UNANSWERED = new ArrayDeque<>();
     private static int behind;
     private static boolean clickTold, clickedBlock;
+
+    /**
+     * A signature move: when its swing began, until when the hands are busy, and between when the hand is empty (the thrown lance),
+     * all in client ticks. 'item' is what was in the hand.
+     */
+    private record Moving(long start, long busyUntil, long emptyFrom, long emptyUntil, Item item) {}
+    private static final Map<Integer, Moving> MOVING = new HashMap<>();     // entity id -> its last move
+    /** A lance of which nothing more is heard is back in the hand after this many ticks. */
+    private static final int LANCE_LOST = 80;
 
     private SwingPlayer() {}
 
@@ -222,14 +235,17 @@ public final class SwingPlayer {
     private static boolean onForgedSwing(Player player, boolean told) {
         ForgedWeapon weapon = SpiritWeapons.of(player.getMainHandItem());
         if (weapon == null) return false;
+        if (inMove(player)) return true;                                // the server takes no click now
         SwingRule rule = SwingRules.forged(weapon.type());
         Playing playing = PLAYING.get(player.getId());
         Cycle cycle = CYCLES.get(player.getId());
         boolean goingOn = playing != null && playing.fromSwing() && playing.item() == player.getMainHandItem().getItem()
                 && clientTicks - playing.start() < playing.ticks();
         boolean predicted = player == Minecraft.getInstance().player && told;
-        if (goingOn && (!predicted || clickedBlock || cycle == null || cycle.rule != rule
-                || !AttackChains.canCut(weapon.type(), cycle.next - 1, clientTicks - playing.start()))) return true;
+        Moving move = MOVING.get(player.getId());
+        boolean afterMove = goingOn && move != null && move.start() == playing.start();     // its hands are free: any click cuts off the rest of it
+        if (goingOn && (!predicted || clickedBlock || !afterMove && (cycle == null || cycle.rule != rule
+                || !AttackChains.canCut(weapon.type(), cycle.next - 1, clientTicks - playing.start())))) return true;
         playNext(player, rule).guessed = clientTicks;
         if (predicted) UNANSWERED.add(clientTicks);
         return true;
@@ -279,6 +295,60 @@ public final class SwingPlayer {
         if (own) forgetPreview();
     }
 
+    /** A signature move of this player began, its lance came back, or it was broken off (CForgedMovePacket). */
+    public static void move(int entityId, int type, int phase) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || type < 0 || type >= WeaponType.values().length) return;
+        if (minecraft.level.getEntity(entityId) instanceof Player player) move(player, WeaponType.values()[type], phase);
+    }
+
+    static void move(Player player, WeaponType type, int phase) {
+        int id = player.getId();
+        Moving before = MOVING.remove(id);
+        ItemStack held = player.getMainHandItem();
+        ForgedWeapon weapon = SpiritWeapons.of(held);
+        if (phase == CForgedMovePacket.OVER || weapon == null || !weapon.is(type)) return;
+        CYCLES.remove(id);                                              // the chain begins anew after it
+        if (phase == CForgedMovePacket.LANCE_BACK) {
+            MOVING.put(id, new Moving(clientTicks, before == null ? clientTicks : before.busyUntil(), 0, 0, held.getItem()));
+            moveSwing(player, SignatureMoves.CATCH_SWING);
+            return;
+        }
+        SignatureMoves.Move move = SignatureMoves.MOVES.get(type);
+        boolean lance = type == WeaponType.SPEAR;
+        MOVING.put(id, new Moving(clientTicks, clientTicks + move.busy(), lance ? clientTicks + SignatureMoves.LANCE_AT : 0,
+                lance ? clientTicks + LANCE_LOST : 0, held.getItem()));
+        if (player == Minecraft.getInstance().player) {                 // clicks that were on their way: the server dropped them
+            UNANSWERED.clear();
+            behind = 0;
+        }
+        moveSwing(player, move.swing());
+    }
+
+    private static void moveSwing(Player player, String id) {
+        SwingAnimation animation = SwingAnimations.get(id);
+        if (animation == null) PLAYING.remove(player.getId());
+        else play(player, animation, 1, true);
+        if (player == Minecraft.getInstance().player) forgetPreview();
+    }
+
+    private static boolean inMove(Player player) {
+        Moving move = MOVING.get(player.getId());
+        return move != null && player.getMainHandItem().getItem() == move.item() && (clientTicks < move.busyUntil() || clientTicks < move.emptyUntil());
+    }
+
+    /** True while the weapon in this player's main hand is not there to be seen: a spear that was thrown. */
+    public static boolean handEmpty(Player player) {
+        Moving move = player == null ? null : MOVING.get(player.getId());
+        return move != null && clientTicks >= move.emptyFrom() && clientTicks < move.emptyUntil() && player.getMainHandItem().getItem() == move.item();
+    }
+
+    /** As the server does (SignatureMoves): in a move the weapon is not used, so the client must not begin to either. */
+    @SubscribeEvent
+    public static boolean onSwingPlayerUses(PlayerInteractEvent.RightClickItem event) {
+        return event.getEntity() == Minecraft.getInstance().player && event.getHand() == InteractionHand.MAIN_HAND && inMove(Minecraft.getInstance().player);
+    }
+
     // Your clicks that the server hears of (on the client alone: in single player these events come from the server's side too)
     @SubscribeEvent
     public static void onSwingPlayerHitsEntity(AttackEntityEvent event) {
@@ -315,6 +385,7 @@ public final class SwingPlayer {
             CYCLES.clear();
             LAST_SWING_TIME.clear();
             UNANSWERED.clear();
+            MOVING.clear();
             PlayerPathwayCache.clear();
             return;
         }
@@ -335,6 +406,7 @@ public final class SwingPlayer {
             clickedBlock = false;
             LAST_SWING_TIME.keySet().retainAll(seen);
             CYCLES.keySet().retainAll(seen);
+            MOVING.keySet().retainAll(seen);
             for (Iterator<Map.Entry<Integer, Playing>> it = PLAYING.entrySet().iterator(); it.hasNext(); ) {
                 Map.Entry<Integer, Playing> entry = it.next();
                 Playing playing = entry.getValue();

@@ -44,6 +44,9 @@ MOD = 'net/lukario/circleofinevitability/'
 WORK = '/tmp/swing_stage'
 # the steps of each chain and the tick its blow lands (AttackChains), and how soon the next one can begin (20 / hits per second)
 CHAINS = {'dagger': ([2] * 5, 7.1), 'sword': ([3, 3, 3, 4], 12.5), 'rapier': ([2] * 3, 9.1), 'katana': ([2, 3, 3, 3], 14.3), 'scythe': ([6] * 3, 22.2), 'spear': ([4, 4, 4, 5], 18.2)}
+# the signature moves: the weapon, the tick that matters (green), from and until when it is in the hand (the thrown spear)
+MOVES = {'spirit_move_dagger': ('dagger', 2, 0, 99), 'spirit_move_sword': ('sword', 5, 0, 99), 'spirit_move_rapier': ('rapier', 12, 0, 99), 'spirit_move_katana': ('katana', 5.5, 0, 99),
+         'spirit_move_scythe': ('scythe', 14, 0, 99), 'spirit_move_spear': ('spear', 5, 0, 5), 'spirit_move_spear_catch': ('spear', 2, 2, 99)}
 NAMES = ('item_x item_y item_z item_pitch item_yaw item_roll item_scale arm_pitch arm_yaw arm_roll body hold_pitch hold_yaw hold_roll off_pitch off_yaw off_roll weight').split()
 VIEWS = {'front': ((2.3, 2.1, 6.2), (0, 1.02, .35)), 'side': ((-6.6, 1.7, .75), (0, 1.02, .75)), 'back': ((1.1, 2.4, -6.1), (0, 1.02, .5))}
 
@@ -173,7 +176,7 @@ def _dummy(picture, z):
 
 
 def cell(job):
-    view, p, weapon, stand_in, slashes, t, reach, width, left, close = job
+    view, p, weapon, stand_in, slashes, t, reach, width, left, close, held = job
     thing = R.Weapon(weapon, stand_in)
     if view == 'first':
         picture = R.Picture(width, round(width * 9 / 16), (0, 1.62, 0), (0, 1.62, 1), 70)
@@ -182,7 +185,8 @@ def cell(job):
         for s in slashes:
             R.trail(picture, s, t)
         picture.clear_depth()                                                                       # (the hand is drawn over the world)
-        thing.draw(picture, R.first_person(p, thing, left))
+        if held:
+            thing.draw(picture, R.first_person(p, thing, left))
         im = picture.image()
         pen, x, y = ImageDraw.Draw(im), im.width // 2, im.height // 2
         pen.line((x - 4, y, x + 4, y), fill=(255, 255, 255))
@@ -195,7 +199,8 @@ def cell(job):
         _dummy(picture, reach * .72)
     stance = R.Stance(p, left)
     stance.draw(picture)
-    thing.draw(picture, stance.item @ thing.place('thirdperson_righthand', left))
+    if held:
+        thing.draw(picture, stance.item @ thing.place('thirdperson_righthand', left))
     for s in slashes:
         R.trail(picture, s, t)
     return picture.image()
@@ -217,18 +222,19 @@ def sheet(names, weapon=None, ticks=None, views=('first', 'front', 'side', 'back
     wants = []
     for name in names:
         chain = chain_of(name)
-        impact = CHAINS[chain[0]][0][chain[1]] if chain else lengths[name]['keys'][2]
+        impact = CHAINS[chain[0]][0][chain[1]] if chain else MOVES[name][1] if name in MOVES else lengths[name]['keys'][2]
         wants.append((name, ticks or moments(lengths[name]['ticks'], impact), impact, chain))
     answers = poses([w[:2] for w in wants], alone)
     with_trails = not plain and any(w[3] for w in wants) and build_trails()
     jobs, rows = [], []
     for (name, times, impact, chain), answer in zip(wants, answers):
-        held = weapon or (chain[0] if chain else 'vanilla sword')
+        held = weapon or (chain[0] if chain else MOVES[name][0] if name in MOVES else 'vanilla sword')
+        since, until = MOVES[name][2:] if name in MOVES else (0, 99)
         reach = {'dagger': 2, 'rapier': 3.5, 'scythe': 3.5, 'spear': 4.5}.get(held, 3)
         slashes = trails(chain[0], chain[1], sequence, awake, impact, left) if with_trails and chain else []
         for view in views:
             rows.append((name, view, times, impact, answer['ticks'], len(jobs)))
-            jobs += [(view, p, held, stand_in, slashes, t, reach, width, left, close) for t, p in zip(times, answer['poses'])]
+            jobs += [(view, p, held, stand_in, slashes, t, reach, width, left, close, since <= t <= until) for t, p in zip(times, answer['poses'])]
     with Pool() as pool:
         pictures = pool.map(cell, jobs, chunksize=2)
     columns = max(len(r[2]) for r in rows)
@@ -283,7 +289,7 @@ def check(names, alone=False):
         times = [t * .5 for t in range(length * 2 + 1)]
         answer = poses([(name, times)], alone)[0]
         chain = chain_of(name)
-        weapon = chain[0] if chain else 'vanilla sword'
+        weapon = chain[0] if chain else MOVES[name][0] if name in MOVES else 'vanilla sword'
         print(f'{name}: {length} ticks, keys at {answer["keys"]}')
         print('  tick | first: fist x y, tip x y (1 = edge of the screen, 16:9), tip depth, flat seen | third: blade right up ahead, edge right up ahead | other hand off, along')
         for t, p in zip(times, answer['poses']):

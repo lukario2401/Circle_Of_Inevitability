@@ -4,6 +4,7 @@
     python3 tools/fx_stage/stage.py web tangled                  only these
     python3 tools/fx_stage/stage.py --draw out.png web@34 unsealed@18:front unsealed@18:own      draws a moment so many ticks after it began, seen from ...
     python3 tools/fx_stage/stage.py --tests                      runs the looks' own game tests on it
+    python3 tools/fx_stage/stage.py --play spirit_moves ...      the same with another class of PLAYS
 
 The real sources are compiled (the class, its preview, ModelFx, SlashFx, ParticleFx, ParticleShapes, SpellFx, Later, Showing...); around them stand the
 few bits of Minecraft they touch, made of nothing (stand_ins.txt). So it finds what throws, what is sent and never taken away, a sound that is not
@@ -28,6 +29,7 @@ WORK = '/tmp/fx_stage'
 
 SPINDLE = MOD + 'item/artifacts/uniqueness/fate_spindle/'
 EDICT = MOD + 'blasphemy_slate/beyonder_characteristics/eternal_edict/'
+FORGE = MOD + 'item/spirit_forge/'
 PLAYER = 'net.minecraft.world.entity.player.Player player'
 LIVING = 'net.minecraft.world.entity.LivingEntity one'
 
@@ -50,6 +52,22 @@ PLAYS = {
         'values': {
             SPINDLE + 'FateSpindle': 'public static boolean isSpindle(net.minecraft.world.item.ItemStack stack) { return false; }',
             SPINDLE + 'SpindleTuning': 'public static final int[] GRAND_MOVEMENTS = {40, 100, 160, 240};',
+        },
+    },
+    'spirit_moves': {
+        'preview': FORGE + 'SpiritMoveFxPreview', 'looks': FORGE + 'SpiritMoveFx', 'tests': None,
+        'sources': [FORGE + c for c in ('ChainTrails', 'WeaponType', 'Hilt', 'IngotTier', 'SpiritForgeSounds')],
+        'sounds': 'SPIRIT_FORGE', 'others': [],
+        'over': '', 'named': {},
+        'values': {
+            FORGE + 'SpiritWeapons': 'public static ForgedWeapon of(net.minecraft.world.item.ItemStack stack) { return new ForgedWeapon(WeaponType.SPEAR, 5, true); }',
+            FORGE + 'ForgedWeapon': 'private final WeaponType type; private final int sequence; private final boolean awake;'
+                                    ' public ForgedWeapon(WeaponType type, int sequence, boolean awake) { this.type = type; this.sequence = sequence; this.awake = awake; }'
+                                    ' public ForgedWeapon(WeaponType type, int sequence, Object quality, Object temper, Hilt hilt, String maker, String name, boolean awake) { this(type, sequence, awake); }'
+                                    ' public WeaponType type() { return type; } public int sequence() { return sequence; } public boolean awake() { return awake; }'
+                                    ' public Hilt hilt() { return Hilt.LEATHER; } public IngotTier tier() { return IngotTier.of(sequence); }',
+            FORGE + 'Quality': 'public static final Quality SOUND = new Quality();',
+            FORGE + 'AttackChains': None,
         },
     },
 }
@@ -92,6 +110,11 @@ def build(play, tests=False):
         body = ''.join('    public static void {}({}{}) {{ stage.Stage.call("{}.{}"); }}\n'.format(c.split('(')[0], PLAYER, ', ' + c.split('(', 1)[1][:-1] if not c.endswith('()') else '', short, c.split('(')[0]) for c in calls)
         put(name, f'package {package(name)};\npublic class {short} {{\n{body}}}\n')
     for name, body in what['values'].items():
+        if body is None:                                                                            # the table of the chains, without what swings them
+            text = read(name)
+            body = text[text.index('    public record Step('):text.index('        SpiritWeapons.chainsLeadSwings')] + '    }'
+            put(name, f'package {package(name)};\nimport java.util.*;\npublic class {os.path.basename(name)} {{ {body} }}\n')
+            continue
         put(name, f'package {package(name)};\npublic class {os.path.basename(name)} {{ {body} }}\n')
 
     # the shows of the preview class, without its command
@@ -104,8 +127,13 @@ def build(play, tests=False):
 
     # the sounds that are registered: another name is reported
     text = read(MOD + 'sounds/ModSounds')
-    at = text.index(f'{what["sounds"]} = group("')
-    names = re.findall(r'"([a-z_0-9]+)"', text[at:text.index(');', at)])[1:]
+    whole = re.search(rf'{what["sounds"]} = allOf\("(\w+)"\)', text)
+    if whole:
+        with open(os.path.join(HERE, '../../src/main/resources/assets/circle_of_inevitability/sounds.json')) as f:
+            names = [key.split('.', 1)[1] for key in json.load(f) if key.startswith(whole.group(1) + '.')]
+    else:
+        at = text.index(f'{what["sounds"]} = group("')
+        names = re.findall(r'"([a-z_0-9]+)"', text[at:text.index(');', at)])[1:]
     put(MOD + 'sounds/ModSounds', f'''package {package(MOD + "sounds/ModSounds")};
 import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.registries.RegistryObject;
@@ -120,7 +148,7 @@ public class ModSounds {{
         }}
     }}
     public static final Map<String, RegistryObject<SoundEvent>> {what["sounds"]} = new Group(false, {", ".join(f'"{n}"' for n in names)});
-    public static final Map<String, RegistryObject<SoundEvent>> {", ".join(o + " = new Group(true)" for o in what["others"])};
+    {"public static final Map<String, RegistryObject<SoundEvent>> " + ", ".join(o + " = new Group(true)" for o in what["others"]) + ";" if what["others"] else ""}
 }}
 ''')
     for name in ('Stage', 'Run') + (('Tests',) if tests else ()):
@@ -166,6 +194,10 @@ def board(play, wants, columns=4, size=(480, 360)):
 
 def main(args):
     play = 'fate_spindle'
+    if '--play' in args:
+        at = args.index('--play')
+        play = args[at + 1]
+        args = args[:at] + args[at + 2:]
     if '--tests' in args:
         build(play, tests=True)
         print(run('stage.Tests', PLAYS[play]['tests'].replace('/', '.')))

@@ -163,6 +163,7 @@ public final class AttackChains {
     /** The click's own attack never happens: the blow lands later (land), through player.attack again. */
     @SubscribeEvent(priority = Priority.HIGHEST)
     public static boolean onAttackChainsClick(AttackEntityEvent event) {
+        if (event.getEntity() instanceof ServerPlayer busy && SignatureMoves.busy(busy)) return true;            // in a move, or the lance is away
         if (!(event.getEntity() instanceof ServerPlayer player) || landing(player) || letsThrough(player)
                 || player.isUsingItem() || !SpiritWeapons.isForged(player.getMainHandItem())) return false;      // (a charging spear strikes by itself)
         begin(player, event.getTarget());
@@ -183,7 +184,8 @@ public final class AttackChains {
     }
 
     private static void begin(ServerPlayer player, @Nullable Entity clicked) {
-        if (!player.isAlive() || player.isSpectator() || player.isUsingItem() || !SpiritWeapons.isForged(player.getMainHandItem()) || landing(player) || letsThrough(player)) return;
+        if (!player.isAlive() || player.isSpectator() || player.isUsingItem() || !SpiritWeapons.isForged(player.getMainHandItem()) || landing(player) || letsThrough(player)
+                || SignatureMoves.busy(player)) return;
         long now = player.level().getGameTime();
         State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
         Swing before = state.last;
@@ -218,6 +220,12 @@ public final class AttackChains {
         return Mth.clamp((since + .5f) / player.getCurrentItemAttackStrengthDelay(), 0f, 1f);
     }
 
+    /** A blow on its way is dropped and the chain starts over: a signature move begins. */
+    static void cancel(Player player) {
+        State state = STATES.remove(player.getUUID());
+        if (state != null && state.last != null) state.last.done = true;
+    }
+
     // =========================
     // The blow
     // =========================
@@ -247,8 +255,9 @@ public final class AttackChains {
             for (LivingEntity other : others) {
                 if (!other.isAlive() || !player.isAlive()) continue;
                 state.struck.add(other);
-                if (SpiritWeapons.strike(player, other, stack, share))
-                    ChainTrails.impact(sl, player, other, swing.type, swing.index, weapon, weapon.awake());
+                if (!SpiritWeapons.strike(player, other, stack, share)) continue;
+                ChainTrails.impact(sl, player, other, swing.type, swing.index, weapon, weapon.awake());
+                SpiritForgeSounds.hit(sl, other, swing.type, weapon.awake(), SpiritForgeSounds.last(swing.type, swing.index));
             }
         } finally {
             state.landing = false;
@@ -307,7 +316,7 @@ public final class AttackChains {
         return all;
     }
 
-    private static boolean seen(ServerPlayer player, ServerLevel sl, Vec3 eye, LivingEntity one) {
+    static boolean seen(ServerPlayer player, ServerLevel sl, Vec3 eye, LivingEntity one) {
         return Spells.clearLine(player, sl, eye, one.getBoundingBox().getCenter()) || Spells.clearLine(player, sl, eye, one.getEyePosition());
     }
 
@@ -316,7 +325,7 @@ public final class AttackChains {
     }
 
     /** The weapon's reach, with what Pathways and tempers add to it (they use the same attribute). */
-    private static double reach(Player player, WeaponType type) {
+    static double reach(Player player, WeaponType type) {
         return Math.max(type.reach(), player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE));
     }
 
@@ -377,20 +386,13 @@ public final class AttackChains {
         if (swing == null) return;
         PacketHandler.sendToTrackingAndSelf(new CForgedSwingPacket(player.getId(), swing.type.ordinal(), swing.index), player);
         ChainTrails.play(swing.level, player, swing.type, swing.index, weapon, weapon.awake(), swing.step.impact());
-        float pitch = switch (swing.type) {
-            case DAGGER -> 1.7f;
-            case RAPIER -> 1.85f;
-            case KATANA -> 1.35f;
-            case SWORD -> 1.1f;
-            case SPEAR -> .9f;
-            case SCYTHE -> .65f;
-        };
-        Spells.sound(swing.level, player.getEyePosition(), SoundEvents.PLAYER_ATTACK_SWEEP, .45f, pitch + .04f * swing.index);
+        SpiritForgeSounds.swing(swing.level, player, swing.type, swing.index, weapon.awake());
     }
 
     /** A charged hit of the main hand landed on 'target' (the one aimed at, not those swept along). */
     public static void onHit(ServerPlayer player, LivingEntity target, ItemStack stack, ForgedWeapon weapon) {
         ChainTrails.impact(player.level(), player, target, weapon.type(), step(player), weapon, weapon.awake());
+        SpiritForgeSounds.hit(player.level(), target, weapon.type(), weapon.awake(), SpiritForgeSounds.last(weapon.type(), step(player)));
     }
 
     /** What this step of the chain multiplies the hit by; asked once, just before the hit. */

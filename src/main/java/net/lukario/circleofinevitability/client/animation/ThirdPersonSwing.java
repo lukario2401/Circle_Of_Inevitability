@@ -112,6 +112,8 @@ public final class ThirdPersonSwing {
         if (failed || minecraft.level == null) return;
         try {
             if (!(minecraft.level.getEntity(state.id) instanceof Player player)) return;
+            boolean thrown = SwingPlayer.handEmpty(player);                 // a spear that has left the hand
+            if (thrown) (state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
             SwingAnimation.Pose pose = SwingPlayer.poseFor(player, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
             if (pose == null) return;
             if (state.isUsingItem && state.useItemHand == InteractionHand.MAIN_HAND) return;  // eating, blocking...: vanilla
@@ -133,7 +135,7 @@ public final class ThirdPersonSwing {
                 else state.rightArmPose = ours;
             }
             boolean turned = pose.holdPitch != 0 || pose.holdYaw != 0 || pose.holdRoll != 0;
-            if ((forged || turned) && !held.isEmpty() && HandGear.gearOf(held) == null) {
+            if (!thrown && (forged || turned) && !held.isEmpty() && HandGear.gearOf(held) == null) {
                 HELD_BY_US.add(state.id);
                 (right ? state.rightHandItemState : state.leftHandItemState).clear();   // our layer draws it
             }

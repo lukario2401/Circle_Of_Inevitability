@@ -33,6 +33,7 @@ public final class FirstPersonSwing {
     // Returning true cancels the event: vanilla does not draw this hand (we already did).
     @SubscribeEvent
     public static boolean onFirstPersonSwingRenderHand(RenderHandEvent event) {
+        if (event.getHand() == InteractionHand.MAIN_HAND && SwingPlayer.handEmpty(Minecraft.getInstance().player)) return true;     // the lance is thrown: nothing there
         if (failed || event.getHand() != InteractionHand.MAIN_HAND) return false;
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;

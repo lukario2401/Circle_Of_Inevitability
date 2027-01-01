@@ -60,6 +60,8 @@ Ops set a player up with the `/soul` command, for example:
 
 The seven abilities are on G, H, J, K, L, N and M (category "Circle Of Inevitability" in Controls > Key Binds);
 sneak while pressing a key for the second cast. Soul Essence is shown above the hotbar.
+B is the signature move of a forged spirit weapon in your hand (Sequence 5 ingots and stronger, awake), else the Monocle's gaze:
+see [The Spirit Forge](docs/SPIRIT_FORGE.md).
 
 Demoness now weaves flame, silk and plague into Despair, harvests it with backstabs, prepares mirror
 ambushes and spends mirror charge on chosen catastrophes. See [Demoness mechanics](docs/pathways/DEMONESS.md)

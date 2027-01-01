@@ -145,12 +145,75 @@ One line for each step in `AttackChains.CHAINS`: `new Step(swing id, ticks, impa
 id in `client/animation/SpiritForgeSwings` with its cut arriving `impact` ticks in, and its trail in `ChainTrails`. The client
 makes its swing rule from the same table.
 
+### Signature moves
+
+One for each weapon, on its own key: **B**, rebindable (Controls > Key Binds, "Spirit weapon: signature move"). Code: `item/spirit_forge/SignatureMoves`.
+
+It needs a forged weapon in the main hand, awake, from an ingot of Sequence 5 or stronger. It costs 10% of a full bar of the *ingot's* Sequence, once, whatever it
+hits (free in creative), and then rests for 8 seconds, shown by the hotbar. Asleep, too weak, too little spirituality, resting, nobody to aim at, no room, held or
+silenced: it says so and costs nothing. The chain starts over after a move, and a blow that was on its way is dropped. Put the weapon away and the move is over at once.
+
+| Weapon | Move | What happens | Swing, ticks | Hands busy |
+|---|---|---|---|---|
+| Dagger | Shadow Step | An enemy on the crosshair within 8 blocks: at tick 2 you stand behind its back, facing it. Your next hit within 3 s counts as from behind (1.5x) | 12 | 3 |
+| Sword | Crescent | At tick 5 a slash 2.6 wide and 1.2 high flies 10 blocks, one a tick, through everybody: 150% each. A wall stops it | 20 | 12 |
+| Rapier | Thousand Points | An enemy on the crosshair within reach + 0.5: thrusts at ticks 3, 5, 7, 9 (45%) and 12 (90%) while it stays within reach + 1.5 and before you. It is slowed | 18 | 14 |
+| Katana | Severing Line | Ticks 4 to 7: 8 blocks ahead, over steps of a block, to a wall or the edge of a drop deeper than 6. At tick 11 everybody within 1.3 blocks of the way takes 150% | 22 | 14 |
+| Scythe | Reaping | Everybody in sight within 6 blocks is drawn in from tick 2 to 11 (not what nothing moves), and at tick 14 all within reach + 0.5 take 125% | 30 | 18 |
+| Spear | Returning Lance | Thrown at tick 5: 2 blocks a tick, 20 blocks or to a wall, through everybody (120%), then back to you through anything (80%). Until then the hand is empty and cannot attack | 14, the catch 10 | 14, or until it is back |
+
+Shares are of a full hit: metal, spirit damage, temper and enchantments (`SpiritWeapons.strikeFree`, a hit that is paid for already). They are constants at the top of
+`SignatureMoves`; the swings (`client/animation/SpiritForgeSwings`) and looks (`SpiritMoveFx`) are made to the ticks above.
+
+**The key.** The Monocle's gaze has B too. While both are on one key, a press with a forged weapon in the main hand is the move's alone, also when it is refused; without one
+the gaze works as ever (`client/spirit_forge/SignatureMoveKeyClient`).
+
+**Add a move.** A line in `SignatureMoves.MOVES` (name, swing id, its length, how long the hands are busy, the method) and the method, an `Act`:
+
+```java
+private static boolean myMove(Cast c, int tick) {
+    if (tick == 0) return (c.target = Spells.aimEnemy(c.player, c.level, 6)) != null || refuse(c.player, "no_target");   // before it is paid for
+    if (tick < 5) return true;                                                                                            // once a tick: more to come
+    c.strike(c.target, 2f);                                                                                               // two full hits, free
+    return false;                                                                                                         // that was all
+}
+```
+
+Then its swing, its look and its name in `en_us.json` (`spirit_move.circle_of_inevitability.<weapon>`).
+
+`SForgedMovePacket` carries the key press; `CForgedMovePacket` tells everyone in sight that a move began, that the lance is back or that it was broken off
+(`SwingPlayer.move` plays the swing, drops clicks while the hands are busy and hides the thrown spear). Tests: `-PonlyTests=spirit_forge_move_*`.
+
 ### For other code
 
+- `SignatureMoves.busy(player)`: in a move, or the lance is away (server). `lanceAway(player)`, `cost(sequence)`.
 - `AttackChains.landing(player)`: this attack or hurt is the blow itself. `pending(player)`: clicked, not landed yet.
 - `charge(player)`, `step(player)` (from 0), `ticksSinceSwing(player)` (the swing before this one; `NEVER` when none).
 - `onSwing` is called by `AttackChains` as a step begins: put a hook for that in there.
 - Tests: `-PonlyTests=spirit_forge_chain_*`. In a test, `player.attack(mob)` only starts the swing; look at the mob after `impact` ticks.
+
+### Looks and sounds of chains and moves
+
+| What | Where |
+|---|---|
+| Swings of the chains and moves | `client/animation/SpiritForgeSwings` |
+| Trails and sparks of the chains, the ten vein colours (`VEIN`) | `item/spirit_forge/ChainTrails` |
+| Looks of the six moves | `item/spirit_forge/SpiritMoveFx` |
+| Which sound when | `item/spirit_forge/SpiritForgeSounds`, names `spirit_forge.*` in `sounds.json` |
+| Flying crescent, lance, shadow, hooks (models) | `tools/model_gen/spirit_forge_moves/models.py` |
+| The sounds themselves | `tools/model_gen/spirit_forge_moves/sounds.py` |
+
+In the game: `/spiritmovefx all` (or one name, TAB lists them) plays the looks, `/swinganim spirit_move_sword` the swing. Put two or three zombies in front of you.
+
+Without the game:
+
+```
+python3 tools/swing_stage/swing_stage.py all out/                                  every chain, first and third person, with its trails
+python3 tools/model_gen/spirit_forge_moves/scenes.py out.png crescent reaping      swing and look of a move together, tick by tick
+python3 tools/fx_stage/stage.py --play spirit_moves                                what every look sends, what throws, what is never taken away
+```
+
+Run one of these at a time: they share a folder in /tmp.
 
 ## The stations and their minigames (part 4)
 

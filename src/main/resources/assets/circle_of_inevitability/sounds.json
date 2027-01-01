@@ -22021,5 +22021,359 @@
         "name": "circle_of_inevitability:fool_pathway/telegram"
       }
     ]
+  },
+  "spirit_forge.swing_dagger": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.swing_dagger",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_dagger_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_dagger_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_dagger_3"
+      }
+    ]
+  },
+  "spirit_forge.swing_sword": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.swing_sword",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_sword_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_sword_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_sword_3"
+      }
+    ]
+  },
+  "spirit_forge.swing_rapier": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.swing_rapier",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_rapier_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_rapier_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_rapier_3"
+      }
+    ]
+  },
+  "spirit_forge.swing_katana": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.swing_katana",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_katana_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_katana_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_katana_3"
+      }
+    ]
+  },
+  "spirit_forge.swing_scythe": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.swing_scythe",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_scythe_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_scythe_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_scythe_3"
+      }
+    ]
+  },
+  "spirit_forge.swing_spear": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.swing_spear",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_spear_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_spear_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/swing_spear_3"
+      }
+    ]
+  },
+  "spirit_forge.spirit_breath": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.spirit_breath",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/spirit_breath_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/spirit_breath_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/spirit_breath_3"
+      }
+    ]
+  },
+  "spirit_forge.hit_steel": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.hit_steel",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_steel_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_steel_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_steel_3"
+      }
+    ]
+  },
+  "spirit_forge.hit_blade": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.hit_blade",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_blade_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_blade_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_blade_3"
+      }
+    ]
+  },
+  "spirit_forge.hit_point": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.hit_point",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_point_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_point_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_point_3"
+      }
+    ]
+  },
+  "spirit_forge.hit_heavy": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.hit_heavy",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_heavy_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_heavy_2"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_heavy_3"
+      }
+    ]
+  },
+  "spirit_forge.hit_last": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.hit_last",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_last_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/hit_last_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "spirit_forge.shadow_gone": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.shadow_gone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/shadow_gone",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "spirit_forge.shadow_there": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.shadow_there",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/shadow_there",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "spirit_forge.crescent_cut": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.crescent_cut",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/crescent_cut_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/crescent_cut_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.crescent_flies": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.crescent_flies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/crescent_flies",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.crescent_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.crescent_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/crescent_breaks_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/crescent_breaks_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.point": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.point",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/point_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/point_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/point_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "spirit_forge.point_last": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.point_last",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/point_last",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.sever_dash": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.sever_dash",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/sever_dash",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.sever_wound": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.sever_wound",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/sever_wound_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/sever_wound_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/sever_wound_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.reap_hooks": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.reap_hooks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/reap_hooks",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.reap_drags": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.reap_drags",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/reap_drags",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.reap_sweep": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.reap_sweep",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/reap_sweep",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.lance_throw": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.lance_throw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/lance_throw",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.lance_whirls": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.lance_whirls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/lance_whirls_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/lance_whirls_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "spirit_forge.lance_pierces": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.lance_pierces",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/lance_pierces_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/lance_pierces_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "spirit_forge.lance_caught": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.lance_caught",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/lance_caught",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "spirit_forge.move_gathers": {
+    "subtitle": "subtitles.circle_of_inevitability.spirit_forge.move_gathers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:spirit_forge/move_gathers_1"
+      },
+      {
+        "name": "circle_of_inevitability:spirit_forge/move_gathers_2"
+      }
+    ]
   }
 }

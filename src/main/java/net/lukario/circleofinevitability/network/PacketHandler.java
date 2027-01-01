@@ -434,6 +434,14 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CForgedSwingPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CForgedSwingPacket::encode).decoder(CForgedSwingPacket::new)
                 .consumerMainThread(CForgedSwingPacket::handle).add();
+        // Client -> Server: the signature move key with a forged weapon in hand (item/spirit_forge/SignatureMoves)
+        INSTANCE.messageBuilder(SForgedMovePacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SForgedMovePacket::encode).decoder(SForgedMovePacket::new)
+                .consumerMainThread(SForgedMovePacket::handle).add();
+        // Server -> Client: a signature move began, its lance is back, or it was broken off (client/animation/SwingPlayer)
+        INSTANCE.messageBuilder(CForgedMovePacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CForgedMovePacket::encode).decoder(CForgedMovePacket::new)
+                .consumerMainThread(CForgedMovePacket::handle).add();
         // ---- Spirit Forge, part 4. Client -> Server: a click on a rune above the awakening altar
         INSTANCE.messageBuilder(SRunePacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SRunePacket::encode).decoder(SRunePacket::new)

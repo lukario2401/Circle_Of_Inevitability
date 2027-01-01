@@ -59,6 +59,7 @@ client overrides take precedence until reset.
 | `PlayerPathwayCache` | Other players' Pathways on this client. |
 | `network/CPlayerPathwayPacket` | Server -> client: one player's Pathway (sent by `PathwaySync`). |
 | `network/CForgedSwingPacket` | Server -> client: a player began this step of a forged weapon's chain (sent by `AttackChains`). |
+| `network/CForgedMovePacket` | Server -> client: a signature move of a forged weapon began, its lance is back, or it was broken off (sent by `SignatureMoves`; `SwingPlayer.move`, `handEmpty`). |
 
 ### When vanilla still draws
 

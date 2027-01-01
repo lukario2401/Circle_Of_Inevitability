@@ -1510,6 +1510,9 @@ public final class ModSounds {
     /** The new Fool Pathway's (tools/model_gen/fool_pathway/sounds.py): foolPathway("reveal"). The first nine are the voices of the authorities. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> FOOL_PATHWAY = allOf("fool_pathway");
 
+    /** Everything of the Spirit Forge ("spirit_forge." in sounds.json): SPIRIT_FORGE.get("swing_sword"). Swings, blows and moves: tools/model_gen/spirit_forge_moves/sounds.py. */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> SPIRIT_FORGE = allOf("spirit_forge");
+
     /** One of the new Fool Pathway's sounds (see FOOL_PATHWAY). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent foolPathway(String name) {
         RegistryObject<SoundEvent> sound = FOOL_PATHWAY.get(name);

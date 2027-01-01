@@ -226,7 +226,11 @@ public final class SpiritWeapons {
      * swallowed by the short invulnerability after another hit. Called from inside another strike (by a temper) it does nothing.
      */
     public static boolean strike(ServerPlayer player, LivingEntity target, ItemStack stack, float share) {
-        return SpiritWeaponHits.strike(player, target, stack, share);
+        return SpiritWeaponHits.strike(player, target, stack, share, false);
+    }
+    /** The same for a hit that is paid for already: each hit of a signature move (SignatureMoves.Cast.strike). It costs nothing, now or for others this tick. */
+    static boolean strikeFree(ServerPlayer player, LivingEntity target, ItemStack stack, float share) {
+        return SpiritWeaponHits.strike(player, target, stack, share, true);
     }
     /** The next hit of this player with a dagger counts as from behind (Shadow Step), for so many ticks. */
     public static void nextFromBehind(ServerPlayer player, int ticks) { SpiritWeaponHits.nextFromBehind(player, ticks); }

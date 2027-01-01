@@ -1,0 +1,1 @@
+{"type":"minecraft:function","environment":"minecraft:default","function":"circle_of_inevitability:spirit_forge_move_lance_swap","max_ticks":250,"padding":24,"required":true,"setup_ticks":1,"structure":"forge:empty3x3x3"}

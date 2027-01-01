@@ -83,6 +83,8 @@ public final class SpiritWeaponHits {
         float beforeArmor, goldenHearts;
         @Nullable DamageSource source;
         boolean done, landed;
+        /** A move has paid for it (SpiritWeapons.strikeFree). */
+        boolean free;
 
         Blow(ServerPlayer player, Entity target, ItemStack stack, Kind kind, float strength, long rested) {
             this.player = player; this.target = target; this.stack = stack; this.kind = kind; this.strength = strength; this.rested = rested;
@@ -153,6 +155,13 @@ public final class SpiritWeaponHits {
         pace.attacked = now;
         if (!SpiritWeapons.chainsLead(player)) SpiritHooks.swing(player, stack, SpiritWeapons.of(stack));
         return rested;
+    }
+
+    /** They attack now in a way that is no swing (a signature move): no draw cut until they have rested again. */
+    static void attacked(ServerPlayer player) {
+        Pace pace = PACES.computeIfAbsent(player.getUUID(), id -> new Pace());
+        pace.begins(player.level().getGameTime());
+        pace.spent = true;
     }
 
     private static boolean charges(ServerPlayer player) {
@@ -244,7 +253,7 @@ public final class SpiritWeaponHits {
         if (!SpiritWeapons.awake(blow.stack)) return 0;
         float share = blow.kind == Kind.STRIKE ? blow.strength : scaled(blow.strength);
         boolean paid = blow.kind != Kind.SWING && PAID.getOrDefault(blow.player.getUUID(), -1L) == blow.tick;      // the same swing
-        blow.cost = paid || blow.player.isCreative() ? 0
+        blow.cost = paid || blow.free || blow.player.isCreative() ? 0
                 : SpiritWeapons.hitCost(blow.player, blow.weapon) * (blow.kind == Kind.SWING ? share : 1);
         if (SoulCore.getSpirituality(blow.player) < blow.cost) {
             blow.cost = 0;
@@ -306,7 +315,7 @@ public final class SpiritWeaponHits {
         ServerPlayer player = blow.player;
         if (blow.spirit && blow.kind != Kind.SWEPT) {
             if (blow.cost > 0) SoulCore.setSpirituality(player, SoulCore.getSpirituality(player) - blow.cost);
-            PAID.put(player.getUUID(), blow.tick);
+            if (!blow.free) PAID.put(player.getUUID(), blow.tick);
         }
         if (blow.kind == Kind.SWING && blow.strength >= CHAIN_CHARGE) SpiritHooks.hit(player, victim, blow.stack, blow.weapon);
         if (blow.spirit) SpiritHooks.temperHit(player, victim, blow.stack, blow.weapon, event.getAmount());
@@ -361,7 +370,7 @@ public final class SpiritWeaponHits {
     // Strikes of moves
     // =========================
 
-    static boolean strike(ServerPlayer player, LivingEntity target, ItemStack stack, float share) {
+    static boolean strike(ServerPlayer player, LivingEntity target, ItemStack stack, float share, boolean free) {
         ForgedWeapon weapon = SpiritWeapons.of(stack);
         if (weapon == null || share <= 0 || target == player || !target.isAlive() || landing != null || PassedOn.now()
                 || !(player.level() instanceof ServerLevel sl)) return false;
@@ -369,6 +378,7 @@ public final class SpiritWeaponHits {
         float metal = player.getMainHandItem() == stack ? (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) : SpiritWeapons.metalDamage(weapon);
         DamageSource source = player.damageSources().playerAttack(player);
         Blow blow = new Blow(player, target, stack, Kind.STRIKE, share, 0);
+        blow.free = free;
         land(blow, target, EnchantmentHelper.modifyDamage(sl, stack, target, source, metal) * share, source);
         return blow.landed;
     }

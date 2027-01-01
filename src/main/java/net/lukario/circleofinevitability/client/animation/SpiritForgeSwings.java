@@ -59,6 +59,15 @@ public final class SpiritForgeSwings {
     public static final String SPEAR_3 = "spirit_spear_3";
     public static final String SPEAR_4 = "spirit_spear_4";
 
+    // the signature moves (item/spirit_forge/SignatureMoves)
+    public static final String MOVE_DAGGER = "spirit_move_dagger";
+    public static final String MOVE_SWORD = "spirit_move_sword";
+    public static final String MOVE_RAPIER = "spirit_move_rapier";
+    public static final String MOVE_KATANA = "spirit_move_katana";
+    public static final String MOVE_SCYTHE = "spirit_move_scythe";
+    public static final String MOVE_SPEAR = "spirit_move_spear";
+    public static final String MOVE_SPEAR_CATCH = "spirit_move_spear_catch";
+
     // ----------------------------------------------------------------------------------------------------
     // Dagger: a blow every 7 ticks, so each step is there in two; drawn a little larger, it is small
     // ----------------------------------------------------------------------------------------------------
@@ -474,6 +483,171 @@ public final class SpiritForgeSwings {
                     .arm(-72, -47, 0).body(-35).hold(102, 0, -84).off(-74, -50, 0))
             .key(1, Easing.IN_OUT, Pose.REST);
 
+    // ----------------------------------------------------------------------------------------------------
+    // The signature moves. Nobody clicks these: SignatureMoves plays them, and its blows and looks (SpiritMoveFx) come at the ticks named here
+    // ----------------------------------------------------------------------------------------------------
+
+    /** Shadow Step: folded up small with the dagger turned back along the arm, gone, and there again behind them with the point raised. */
+    public static final SwingAnimation MOVE_DAGGER_SWING = SwingAnimation.of(MOVE_DAGGER, 12)
+            .key(0, Easing.LINEAR, Pose.REST)
+            // pulled in: fist at the chest, blade turned back
+            .key(1f / 12, Easing.LINEAR, Pose.REST.item(-0.36f, -0.06f, 0.16f).itemRot(-158, -60, -53).scale(1.1f)
+                    .arm(-58, -52, 0).body(-36).hold(150, 20, -60).off(-50, -40, 0))
+            // tick 2, the blink is over: the fist beside the head, the point on them
+            .key(2f / 12, Easing.IN, Pose.REST.item(0, 0.44f, 0.04f).itemRot(-113, 10, -10).scale(1.2f)
+                    .arm(-132, 22, 0).body(24).hold(158, 36, -51).off(-62, -22, 0))
+            // waiting for the moment
+            .key(8f / 12, Easing.OUT, Pose.REST.item(0.02f, 0.46f, 0.08f).itemRot(-111, 11, -10).scale(1.2f)
+                    .arm(-136, 24, 0).body(27).hold(160, 36, -51).off(-60, -20, 0))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Crescent: both hands drive the blade from far behind the right shoulder down to the left hip; the slash leaves it at tick 5. */
+    public static final SwingAnimation MOVE_SWORD_SWING = SwingAnimation.of(MOVE_SWORD, 20)
+            .key(0, Easing.LINEAR, Pose.REST)
+            // the blade all the way down the back, chest turned away
+            .key(3.4f / 20, Easing.IN_OUT, Pose.REST.item(0.12f, 0.32f, 0.08f).itemRot(-18, 28, -44).scale(1.08f)
+                    .arm(-146, 0, 0).body(44).hold(-18, 0, -40).off(-108, -46, 0))
+            // tick 5: it crosses the middle, and the slash flies off it
+            .key(5f / 20, Easing.IN, Pose.REST.item(-0.14f, 0.08f, -0.2f).itemRot(-108, 34, -46).scale(1.12f)
+                    .arm(-86, -26, 0).body(2).hold(66, 0, -46).off(-83, -80, 0))
+            // the whole body goes after it
+            .key(6.8f / 20, Easing.OUT, Pose.REST.item(-0.38f, -0.14f, -0.08f).itemRot(-180, 28, -48).scale(1.08f)
+                    .arm(-42, -46, 0).body(-36).hold(100, 0, -50).off(-72, -70, 0))
+            // a long hold, drifting on
+            .key(13f / 20, Easing.OUT, Pose.REST.item(-0.42f, -0.17f, -0.07f).itemRot(-190, 26, -48).scale(1.08f)
+                    .arm(-36, -50, 0).body(-42).hold(107, 0, -50).off(-72, -68, 0))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Thousand Points: five thrusts, each at another spot (ticks 3, 5, 7, 9), and the last with everything behind it (12). */
+    public static final SwingAnimation MOVE_RAPIER_SWING = SwingAnimation.of(MOVE_RAPIER, 18)
+            .key(0, Easing.LINEAR, Pose.REST)
+            .key(1.9f / 18, Easing.LINEAR, Pose.REST.item(0.2f, 0.28f, 0.42f).itemRot(-118, 12, -63)
+                    .arm(-56, 22, 0).body(20).hold(73, 49, -60).off(40, -30, 0))
+            // high and to the right
+            .key(3f / 18, Easing.IN, Pose.REST.item(0.12f, 0.34f, 0.06f).itemRot(-127.7f, 10.7f, -63)
+                    .arm(-104, -10, 0).body(-28).hold(50, -25, -64).off(54, -50, 0))
+            .key(4.1f / 18, Easing.OUT, Pose.REST.item(-0.08f, 0.02f, 0.36f).itemRot(-112, 20, -63)
+                    .arm(-60, -2, 0).body(-4).hold(50, 20, -62).off(48, -42, 0))
+            // low and to the left
+            .key(5f / 18, Easing.IN, Pose.REST.item(-0.26f, -0.14f, 0.06f).itemRot(-111, 18.2f, -63)
+                    .arm(-66, -22, 0).body(-30).hold(24, 3, -73).off(54, -52, 0))
+            .key(6.1f / 18, Easing.OUT, Pose.REST.item(0.1f, 0.02f, 0.36f).itemRot(-119, 22, -63)
+                    .arm(-62, -14, 0).body(-4).hold(40, 14, -68).off(48, -42, 0))
+            // from the right (the arm: high and across)
+            .key(7f / 18, Easing.IN, Pose.REST.item(0.32f, 0.1f, 0.06f).itemRot(-131.2f, 23.7f, -63)
+                    .arm(-98, -34, 0).body(-26).hold(25, -29, -72).off(54, -50, 0))
+            .key(8.1f / 18, Easing.OUT, Pose.REST.item(0.2f, -0.06f, 0.36f).itemRot(-122, 23, -63)
+                    .arm(-58, -4, 0).body(-4).hold(44, 20, -66).off(48, -42, 0))
+            // low and to the right
+            .key(9f / 18, Easing.IN, Pose.REST.item(0.06f, -0.16f, 0.06f).itemRot(-115.9f, 22.8f, -63)
+                    .arm(-72, 4, 0).body(-30).hold(49, 5, -66).off(56, -52, 0))
+            // drawn back as far as it goes
+            .key(10.7f / 18, Easing.OUT, Pose.REST.item(0.2f, -0.02f, 0.6f).itemRot(-118, 26, -63)
+                    .arm(36, 14, 0).body(46).hold(-36, 21, 78).off(-76, -6, 0))
+            // tick 12: the lunge
+            .key(12f / 18, Easing.IN, Pose.REST.item(-0.1f, 0.04f, -0.18f).itemRot(-116.4f, 15.6f, -63)
+                    .arm(-88, -16, 0).body(-52).hold(16, -22, -79).off(68, -64, 0))
+            .key(13.2f / 18, Easing.OUT, Pose.REST.item(-0.09f, 0.03f, -0.1f).itemRot(-116, 16, -63)
+                    .arm(-86, -15, 0).body(-48).hold(19, -18, -77).off(65, -60, 0))
+            .key(15f / 18, Easing.OUT, Pose.REST.item(-0.08f, 0.02f, -0.08f).itemRot(-116, 17, -63)
+                    .arm(-85, -14, 0).body(-46).hold(21, -16, -76).off(63, -58, 0))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Severing Line: low with the blade in its sheath, then past everybody in one flat line; still; the blood is flicked off; back into the sheath. */
+    public static final SwingAnimation MOVE_KATANA_SWING = SwingAnimation.of(MOVE_KATANA, 22)
+            .key(0, Easing.LINEAR, Pose.REST)
+            // both hands at the left hip, the shoulder ahead
+            .key(1.8f / 22, Easing.LINEAR, Pose.REST.item(-0.64f, -0.22f, 0.1f).itemRot(-26, -24, 96)
+                    .arm(-32, -62, 0).body(-38).hold(54, -56, 126))
+            // drawn tight until tick 4
+            .key(4f / 22, Easing.IN_OUT, Pose.REST.item(-0.7f, -0.26f, 0.14f).itemRot(-20, -22, 96)
+                    .arm(-27, -66, 0).body(-48).hold(54, -56, 126))
+            // the draw, flat across, while the body is already on its way
+            .key(5.5f / 22, Easing.IN, Pose.REST.item(-0.18f, 0.02f, -0.18f).itemRot(-108, -36, 94).scale(1.1f)
+                    .arm(-80, 0, 0).body(0).hold(74, 0, 92).off(10, 6, 0))
+            // tick 7: past them, the arm all the way out
+            .key(7f / 22, Easing.OUT, Pose.REST.item(0.06f, 0.1f, -0.08f).itemRot(-178, -25, 96).scale(1.05f)
+                    .arm(-90, 56, 0).body(34).hold(106, 0, 96).off(36, 18, 0))
+            // nothing moves
+            .key(13f / 22, Easing.OUT, Pose.REST.item(0.07f, 0.11f, -0.07f).itemRot(-181, -24, 96).scale(1.05f)
+                    .arm(-91, 58, 0).body(36).hold(108, 0, 96).off(37, 19, 0))
+            // one flick, down and out
+            .key(14.4f / 22, Easing.IN, Pose.REST.item(0.06f, 0, -0.2f).itemRot(-152, -38, 34)
+                    .arm(-46, 38, 0).body(24).hold(70, 12, 40).off(24, 12, 0))
+            .key(15.4f / 22, Easing.OUT, Pose.REST.item(0.07f, -0.02f, -0.19f).itemRot(-157, -36, 36)
+                    .arm(-43, 40, 0).body(25).hold(74, 12, 38).off(24, 12, 0))
+            // round to the left hip, as if into the sheath
+            .key(19f / 22, Easing.IN_OUT, Pose.REST.item(-0.6f, -0.2f, 0.06f).itemRot(-34, -24, 92)
+                    .arm(-34, -58, 0).body(-28).hold(54, -50, 120))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Reaping: the blade goes out over their heads and drags them all in (ticks 2 to 11), then it comes round the whole circle (14). */
+    public static final SwingAnimation MOVE_SCYTHE_SWING = SwingAnimation.of(MOVE_SCYTHE, 30)
+            .key(0, Easing.LINEAR, Pose.REST)
+            // out and up, the blade hanging behind them
+            .key(2.3f / 30, Easing.IN_OUT, Pose.REST.item(-0.1f, 0.1f, -0.34f).itemRot(-95, 19, -42).scale(1.15f)
+                    .arm(-108, -14, 0).body(-14).hold(68, -24, 3).off(-98, -60, 0))
+            // drags: slowly, it is heavy
+            .key(7f / 30, Easing.IN_OUT, Pose.REST.item(0, -0.04f, -0.08f).itemRot(-80, 30, -46).scale(1.15f)
+                    .arm(-72, -4, 0).body(14).hold(6, 14, -4).off(-82, -60, 0))
+            .key(10.8f / 30, Easing.IN_OUT, Pose.REST.item(0.1f, -0.2f, 0.08f).itemRot(-58, 42, -56).scale(1.15f)
+                    .arm(-66, 16, 0).body(34).hold(14, 20, -40).off(-76, -56, 0))
+            // swung back to the right
+            .key(12.2f / 30, Easing.LINEAR, Pose.REST.item(0.14f, -0.27f, -0.02f).itemRot(-46, 54, -82).scale(1.15f)
+                    .arm(-64, 38, 0).body(48).hold(14, 0, -86).off(-74, -46, 0))
+            // tick 14: across the front
+            .key(14f / 30, Easing.IN, Pose.REST.item(-0.08f, -0.36f, -0.14f).itemRot(-98, 58, -84).scale(1.15f)
+                    .arm(-66, -16, 0).body(2).hold(62, 0, -90).off(-82, -86, 0))
+            // out of sight on the left while the body turns on
+            .key(15.6f / 30, Easing.LINEAR, Pose.REST.item(-1.7f, -0.2f, 0).itemRot(-160, 50, -84).scale(1.15f)
+                    .arm(-66, -40, 0).body(-102).hold(96, 0, -90).off(-82, -76, 0))
+            .key(17.2f / 30, Easing.LINEAR, Pose.REST.item(-1.7f, -0.2f, 0).itemRot(-160, 50, -84).scale(1.15f)
+                    .arm(-66, -42, 0).body(-194).hold(98, 0, -90).off(-82, -76, 0))
+            // round the back: it comes in again from the right
+            .key(17.202f / 30, Easing.LINEAR, Pose.REST.item(1.9f, -0.3f, 0).itemRot(-60, 54, -84).scale(1.15f)
+                    .arm(-66, -42, 0).body(-194).hold(98, 0, -90).off(-82, -76, 0))
+            // past the front a second time, slower
+            .key(19.6f / 30, Easing.LINEAR, Pose.REST.item(-0.06f, -0.38f, -0.1f).itemRot(-100, 56, -82).scale(1.15f)
+                    .arm(-62, -44, 0).body(-318).hold(99, 0, -88).off(-82, -74, 0))
+            // and its weight runs out on the left
+            .key(22.4f / 30, Easing.OUT, Pose.REST.item(-0.32f, -0.2f, -0.12f).itemRot(-154, 51, -80).scale(1.15f)
+                    .arm(-55, -50, 0).body(-396).hold(106, 0, -86).off(-82, -72, 0))
+            // (a whole turn less is the same pose: so the way back to rest is short)
+            .key(22.402f / 30, Easing.LINEAR, Pose.REST.item(-0.32f, -0.2f, -0.12f).itemRot(-154, 51, -80).scale(1.15f)
+                    .arm(-55, -50, 0).body(-36).hold(106, 0, -86).off(-82, -72, 0))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Returning Lance, the throw: over the shoulder like a javelin; at tick 5 the spear is gone and the hand still reaches after it. */
+    public static final SwingAnimation MOVE_SPEAR_SWING = SwingAnimation.of(MOVE_SPEAR, 14)
+            .key(0, Easing.LINEAR, Pose.REST)
+            // the shaft beside the ear, the other arm points the way
+            .key(3.3f / 14, Easing.IN_OUT, Pose.REST.item(0.34f, 0.66f, 0.72f).itemRot(-128, 2, -63)
+                    .arm(-162, 16, 0).body(48).hold(145, -57, -84).off(-84, -12, 0))
+            // tick 5: it leaves the hand
+            .key(5f / 14, Easing.IN, Pose.REST.item(0, 0.5f, -0.24f).itemRot(-125.4f, 1, -63)
+                    .arm(-112, -8, 0).body(-18).hold(64, -29, -73).off(30, -30, 0))
+            // the empty arm swings through
+            .key(6.6f / 14, Easing.OUT, Pose.REST.item(-0.06f, 0.42f, -0.3f).itemRot(-122, 4, -63)
+                    .arm(-72, -22, 0).body(-40).hold(40, -20, -70).off(44, -40, 0))
+            // and stays reaching out
+            .key(10.5f / 14, Easing.OUT, Pose.REST.item(-0.06f, 0.4f, -0.3f).itemRot(-121, 4, -63)
+                    .arm(-92, -14, 0).body(-28).hold(40, -20, -70).off(36, -34, 0))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Returning Lance, the catch: the hand is already up, at tick 2 the spear is in it, and its swing is taken down into the guard. */
+    public static final SwingAnimation MOVE_SPEAR_CATCH_SWING = SwingAnimation.of(MOVE_SPEAR_CATCH, 10)
+            .key(0, Easing.LINEAR, Pose.REST)
+            // tick 2: caught, high and to the right
+            .key(2f / 10, Easing.LINEAR, Pose.REST.item(0.06f, 0.26f, -0.16f).itemRot(-30, 6, -18)
+                    .arm(-124, 26, 0).body(-14).hold(20, 20, -30).off(20, -16, 0))
+            // it still pulls the arm back
+            .key(3.2f / 10, Easing.OUT, Pose.REST.item(0.12f, 0.32f, -0.02f).itemRot(-10, 10, -30)
+                    .arm(-136, 40, 0).body(20).hold(4, 20, -30).off(10, -10, 0))
+            // and comes round and down
+            .key(6.4f / 10, Easing.IN_OUT, Pose.REST.item(-0.04f, -0.04f, 0.16f).itemRot(-62, 10, -20)
+                    .arm(-50, -14, 0).body(14).hold(40, 0, -10).off(-52, -46, 0))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
     static void registerAll() {
         SwingAnimations.register(DAGGER_1_SWING);
         SwingAnimations.register(DAGGER_2_SWING);
@@ -498,5 +672,12 @@ public final class SpiritForgeSwings {
         SwingAnimations.register(SPEAR_2_SWING);
         SwingAnimations.register(SPEAR_3_SWING);
         SwingAnimations.register(SPEAR_4_SWING);
+        SwingAnimations.register(MOVE_DAGGER_SWING);
+        SwingAnimations.register(MOVE_SWORD_SWING);
+        SwingAnimations.register(MOVE_RAPIER_SWING);
+        SwingAnimations.register(MOVE_KATANA_SWING);
+        SwingAnimations.register(MOVE_SCYTHE_SWING);
+        SwingAnimations.register(MOVE_SPEAR_SWING);
+        SwingAnimations.register(MOVE_SPEAR_CATCH_SWING);
     }
 }
