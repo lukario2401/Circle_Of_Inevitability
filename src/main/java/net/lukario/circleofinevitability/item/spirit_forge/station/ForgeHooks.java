@@ -16,12 +16,16 @@ import net.lukario.circleofinevitability.item.spirit_forge.Tempers;
 import net.lukario.circleofinevitability.item.spirit_forge.WeaponType;
 import net.lukario.circleofinevitability.ritual.RitualAltar;
 import net.lukario.circleofinevitability.ritual.RitualTableBlock;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -36,6 +40,18 @@ final class ForgeHooks {
 
     /** Its Sequence, or -1 if it is no spirit ingot. */
     static int ingotSequence(ItemStack stack) { return stack.isEmpty() ? -1 : SpiritMaterials.ingotSequence(stack); }
+    /** Ticks outside the band that an unfinished smelt left on this ingot, 0 for a clean one. */
+    static int spoiled(ItemStack ingot) { return Math.max(0, ingot.getOrDefault(ModDataComponents.SPIRIT_SMELT_SPOILED.get(), 0)); }
+    /** Marks an ingot that comes out of an unfinished smelt, and says so in its tooltip. */
+    static void spoil(ItemStack ingot, int ticks) {
+        if (ingot.isEmpty() || ticks <= 0) return;
+        if (!ingot.has(ModDataComponents.SPIRIT_SMELT_SPOILED.get())) {
+            List<Component> lines = new ArrayList<>(ingot.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+            lines.add(Component.translatable("tooltip.circle_of_inevitability.spirit_ingot.spoiled").withStyle(style -> style.withItalic(false).withColor(ChatFormatting.RED)));
+            ingot.set(DataComponents.LORE, new ItemLore(lines));
+        }
+        ingot.set(ModDataComponents.SPIRIT_SMELT_SPOILED.get(), ticks);
+    }
     /** "iron", "diamond" or "netherite": what an ingot of that Sequence is smelted with. */
     static String metalOf(int sequence) {
         return switch (IngotTier.of(sequence).metal()) {

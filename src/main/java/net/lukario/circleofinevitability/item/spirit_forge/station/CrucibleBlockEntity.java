@@ -146,7 +146,7 @@ public class CrucibleBlockEntity extends StationBlockEntity {
             if (!lit) sound(SoundEvents.FIRECHARGE_USE, .7f, .8f);
             lit = true;
             if (piece.isEmpty() && !game.running) {
-                game.start(player.getRandom().nextFloat() * 6.28f);
+                game.start(player.getRandom().nextFloat() * 6.28f, ForgeHooks.spoiled(ingot));
                 hint(player, "smelt_begins");
             }
             game.pump();
@@ -209,10 +209,13 @@ public class CrucibleBlockEntity extends StationBlockEntity {
     /** Nothing to do when the smith leaves: the fire burns down, and the score stands still until somebody goes on. */
     @Override protected void giveUp(ServerLevel sl) {}
     @Override protected boolean isPlaying() { return false; }
+    @Override protected boolean atWork() { return game.running; }
     @Override protected boolean isEmpty() { return piece.isEmpty() && metal.isEmpty() && ingot.isEmpty(); }
 
+    /** Out of a running smelt the ingot takes the time outside the band with it: the next smelt begins with that. */
     @Override
     protected List<ItemStack> takeOthers() {
+        if (game.running) ForgeHooks.spoil(ingot, game.outside);
         List<ItemStack> all = List.of(metal, ingot);
         metal = ItemStack.EMPTY;
         ingot = ItemStack.EMPTY;

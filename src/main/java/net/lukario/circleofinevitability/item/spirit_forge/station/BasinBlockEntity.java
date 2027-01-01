@@ -170,6 +170,7 @@ public class BasinBlockEntity extends StationBlockEntity {
         changed();
     }
     @Override protected boolean isPlaying() { return game.running; }
+    @Override protected boolean atWork() { return game.running; }
     @Override protected boolean isEmpty() { return piece.isEmpty() && characteristic.isEmpty(); }
 
     @Override

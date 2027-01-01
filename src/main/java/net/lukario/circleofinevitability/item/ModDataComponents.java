@@ -48,6 +48,10 @@ public final class ModDataComponents {
                     .persistent(net.lukario.circleofinevitability.item.spirit_forge.station.Billet.CODEC)
                     .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.station.Billet.STREAM_CODEC)
                     .build());
+    /** On a spirit ingot out of an unfinished smelt: the ticks outside the heat band that the next one begins with (station/ForgeHooks.spoil). */
+    public static final RegistryObject<DataComponentType<Integer>> SPIRIT_SMELT_SPOILED =
+            DATA_COMPONENTS.register("spirit_smelt_spoiled", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
     /** Which rumor a paper carries (structure/Rumor); without it, any. */
     public static final RegistryObject<DataComponentType<net.minecraft.resources.Identifier>> RUMOR =

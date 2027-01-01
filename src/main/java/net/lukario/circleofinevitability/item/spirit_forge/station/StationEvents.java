@@ -24,13 +24,28 @@ public final class StationEvents {
                 : level.getBlockEntity(pos) instanceof AltarBlockEntity altar && altar.awakening();
     }
 
-    /** Both sides: it is a strike, and breaks nothing (in creative one click would). */
+    /** Another smith's work runs in it: this player's hands stay off. */
+    private static boolean refuses(Level level, BlockPos pos, Player player) {
+        return !player.isSpectator() && level.getBlockEntity(pos) instanceof StationBlockEntity station && station.refusesBreak(player);
+    }
+
+    /** Both sides: it is a strike, or somebody else's work, and breaks nothing (in creative one click would). */
     @SubscribeEvent
     public static boolean onStationStruck(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.ABORT || !holdsOff(event.getLevel(), event.getPos(), event.getEntity())) return false;
-        if (event.getEntity() instanceof ServerPlayer player && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
-            if (player.level().getBlockEntity(event.getPos()) instanceof AnvilBlockEntity anvil) anvil.leftClicked(player);
-            else if (player.level().getBlockEntity(event.getPos()) instanceof AltarBlockEntity altar) altar.leftClicked(player);
+        if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.ABORT) return false;
+        ServerPlayer starts = event.getEntity() instanceof ServerPlayer one && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START ? one : null;
+        StationBlockEntity station = event.getLevel().getBlockEntity(event.getPos()) instanceof StationBlockEntity one ? one : null;
+        if (refuses(event.getLevel(), event.getPos(), event.getEntity())) {
+            if (starts != null) station.mayWork(starts);                                        // says who works here
+            return true;
+        }
+        if (!holdsOff(event.getLevel(), event.getPos(), event.getEntity())) {
+            if (starts != null && station != null) station.warnsOfBreaking(starts);
+            return false;
+        }
+        if (starts != null) {
+            if (station instanceof AnvilBlockEntity anvil) anvil.leftClicked(starts);
+            else if (station instanceof AltarBlockEntity altar) altar.leftClicked(starts);
         }
         return true;
     }
@@ -38,7 +53,12 @@ public final class StationEvents {
     /** Should a client have broken it all the same. */
     @SubscribeEvent
     public static boolean onStationBroken(BlockEvent.BreakEvent event) {
-        return event.getPlayer() instanceof ServerPlayer player && holdsOff(player.level(), event.getPos(), player);
+        if (!(event.getPlayer() instanceof ServerPlayer player)) return false;
+        if (refuses(player.level(), event.getPos(), player)) {
+            if (player.level().getBlockEntity(event.getPos()) instanceof StationBlockEntity station) station.mayWork(player);
+            return true;
+        }
+        return holdsOff(player.level(), event.getPos(), player);
     }
 
     /** Sneaking with something in the other hand, the game would not ask the block at all. */

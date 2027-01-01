@@ -374,14 +374,20 @@ Sequence 9 to 7, 23 to 72 in those of 6 to 4, 33 to 98 in those of 3 to 0.
 | Basin | A lean of 1 | Blade and Characteristic |
 | Altar | 3 wrong runes, over the whole life of the blade | Blade and hilt; 6 damage, but never the last heart |
 
-A craftsman has one extra mistake in each (`Craftsman.extraMistakes`), slower cooling and never makes Crude. Nothing else destroys anything.
+A craftsman has one extra mistake in each (`Craftsman.extraMistakes`), slower cooling and never makes Crude. One thing more ruins all that is in the block: its smith breaks it by hand while a smelt,
+a quench or an awakening runs. Nothing else destroys anything.
 
 ### Leaving, logging out, breaking the block
 
 - Whoever works at a station is its smith. Nobody else can change, take or add anything until the smith has been more than 8 blocks away, dead or offline for 10 s. Then the next one may go on with what lies in it.
-- Leaving, logging out, a server restart and breaking the block all count as giving up. Crucible: the fire burns down and the score stands still. Anvil: nothing changes. Basin: the blade comes out dark with a
+- Leaving, logging out, a server restart and the block being blown up all count as giving up. Crucible: the fire burns down and the score stands still. Anvil: nothing changes. Basin: the blade comes out dark with a
   flaw that takes 25% off its quench score for good; the Characteristic is kept. Altar: the wrong runes stay on the blade, and a new row begins next time.
-- A broken station drops what was in it. Water and fuel are lost.
+- **Breaking the block while work runs** (`atWork`: a smelt, a quench, an awakening; the anvil never, its strikes are in the billet):
+  - The smith, by hand: everything in it is ruined and only the block drops. The first left click warns. In creative that one click already breaks it. The altar cannot be broken by hand at all while its runes are lit.
+  - Another player, while the station has a smith: refused, in creative too. Once it is free (see above) they can, and it counts as below.
+  - Anything else (explosion, command, an ability): nothing is destroyed and no fault forgotten. Basin and altar as above. Crucible: metal and ingot drop and the progress is lost, but the ingot keeps
+    the ticks it was outside the band (`spirit_smelt_spoiled`, with a line in its tooltip), and its next smelt starts with them. Without any such tick it stays clean.
+- At any other time a broken station drops what was in it. Water and fuel are always lost.
 - Things go only into an empty hand. With a full one they stay where they are.
 
 ### A new weapon's outline
@@ -424,6 +430,7 @@ north. Return true from `drawsMelt()` or `drawsWater()` to take those over.
 ### Tests
 
 `./gradlew runGameTestServer -PonlyTests='spirit_forge_station_*'`. They click the block entities directly and turn their clocks on with `StationBlockEntity.ahead`, so each is over within one tick.
+Breaking while work runs: `smith_breaks_smelt`, `smith_breaks_quench` (in creative), `other_breaks`, `removed_mid_smelt`, `removed_clean`, `broken_before_work`, and `broken` for all four stations.
 
 ## Materials, blueprints, books, tempers, resonance, the craftsman (part 5)
 

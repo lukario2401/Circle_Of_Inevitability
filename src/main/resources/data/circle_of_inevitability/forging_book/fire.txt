@@ -35,7 +35,7 @@ The band drifts all the time, so small corrections work best.
 ---
 # Too hot
 Every moment outside the band costs you score. Three seconds far above it burn the metal, and then metal and ingot are gone.
-When in doubt, let it cool a little.
+Breaking the crucible while it melts ruins them too.
 ---
 # The glow
 Take the billet out with an empty hand. It shows its heat.

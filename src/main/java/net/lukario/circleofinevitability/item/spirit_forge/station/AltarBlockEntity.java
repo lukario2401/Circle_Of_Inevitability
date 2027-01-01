@@ -234,6 +234,7 @@ public class AltarBlockEntity extends StationBlockEntity {
     /** The wrong runes stay on the blade; the row begins anew. */
     @Override protected void giveUp(ServerLevel sl) { stop(); }
     @Override protected boolean isPlaying() { return game.running; }
+    @Override protected boolean atWork() { return game.running; }
     @Override protected boolean isEmpty() { return piece.isEmpty() && hilt.isEmpty() && finished.isEmpty(); }
 
     @Override

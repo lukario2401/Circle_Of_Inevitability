@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,7 +39,8 @@ import java.util.UUID;
  *  - Whoever puts something in is its smith. Nobody else changes anything until the smith is gone for SMITH_LEAVES ticks.
  *  - Things are taken out of the hand first and given only into an empty hand, and their slot here is emptied in the same call.
  *  - A game that was running when the smith left, the chunk was unloaded or the block broke ends as given up (giveUp).
- *  - Only ruin() destroys something.
+ *  - Only ruin() destroys something. The smith's own hands on the block while work runs in it (atWork) are a ruin too; whatever else removes
+ *    the block destroys nothing, and what went wrong so far stays on the piece or the ingot.
  */
 public abstract class StationBlockEntity extends BlockEntity {
 
@@ -53,6 +55,9 @@ public abstract class StationBlockEntity extends BlockEntity {
     private long handsAt = -1000;
     /** Just read from the disk: what was running then was given up. */
     private boolean fresh;
+    /** Who is breaking the block by hand, and the game time of that: it counts only within that tick. */
+    private @Nullable UUID breaker;
+    private long brokenAt = -1000;
     /** For tests only, neither saved nor sent: how far this station's clock is ahead of the world's, so that a test need not wait. */
     public long ahead;
 
@@ -108,6 +113,8 @@ public abstract class StationBlockEntity extends BlockEntity {
     /** A running game ends without an end. */
     protected abstract void giveUp(ServerLevel sl);
     protected abstract boolean isPlaying();
+    /** Is work running that can go wrong, smith or no smith? Both sides ask. Until it ends, nobody gets out of it by breaking the block. */
+    protected abstract boolean atWork();
     /** Everything that lies in here besides the piece; the slots are empty afterwards. */
     protected abstract List<ItemStack> takeOthers();
     protected abstract boolean isEmpty();
@@ -159,6 +166,21 @@ public abstract class StationBlockEntity extends BlockEntity {
             }
         }
         tick(sl, player);
+    }
+
+    // ---- breaking it by hand
+
+    /** Somebody else's work runs in it: this player may not break it. Both sides ask. */
+    public boolean refusesBreak(Player player) { return atWork() && smith != null && !smith.equals(player.getUUID()); }
+
+    /** A left click begins: the smith hears what breaking it would do. */
+    public void warnsOfBreaking(ServerPlayer player) { if (atWork() && player.getUUID().equals(smith)) hint(player, "break_warning"); }
+
+    /** This player's hands remove the block in this very moment. */
+    public void brokenBy(Player player) {
+        if (level == null || level.isClientSide()) return;
+        breaker = player.getUUID();
+        brokenAt = level.getGameTime();
     }
 
     // ---- hands
@@ -225,11 +247,14 @@ public abstract class StationBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** The block is gone, however it went: what is in it falls out. */
+    /** The block is gone. By the hands of its smith while work ran in it: all is ruined. In any other way: what is in it falls out. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (!(level instanceof ServerLevel sl)) return;
+        boolean byHand = smith != null && smith.equals(breaker) && brokenAt == sl.getGameTime();
+        breaker = null;
+        if (byHand && atWork()) ruin(sl, sl.getPlayerByUUID(smith) instanceof ServerPlayer player ? player : null, "ruined.broken");
         if (isPlaying()) giveUp(sl);
         List<ItemStack> others = takeOthers();
         ItemStack last = piece;

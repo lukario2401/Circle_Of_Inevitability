@@ -63,6 +63,13 @@ public abstract class StationBlock extends BaseEntityBlock {
         return (where, pos, itsState, entity) -> { if (entity instanceof StationBlockEntity station) station.serverTick(); };
     }
 
+    /** Before a player's hands take the block away (explosions and commands never come by here): its entity learns whose they are. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level.getBlockEntity(pos) instanceof StationBlockEntity station) station.brokenBy(player);
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     /** With something in the main hand. Whatever means nothing to this station is used as anywhere else. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {

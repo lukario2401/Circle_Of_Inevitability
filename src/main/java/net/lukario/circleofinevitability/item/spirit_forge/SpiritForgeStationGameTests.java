@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
+import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.item.spirit_forge.station.AltarBlockEntity;
 import net.lukario.circleofinevitability.item.spirit_forge.station.AnvilBlockEntity;
 import net.lukario.circleofinevitability.item.spirit_forge.station.BasinBlockEntity;
@@ -24,6 +25,7 @@ import net.lukario.circleofinevitability.item.spirit_forge.station.StationBlockE
 import net.lukario.circleofinevitability.ritual.RitualTableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -39,8 +41,10 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -108,6 +112,12 @@ public final class SpiritForgeStationGameTests {
         test("full_hand", SpiritForgeStationGameTests::fullHand);
         test("one_smith", SpiritForgeStationGameTests::oneSmith);
         test("broken", SpiritForgeStationGameTests::broken);
+        test("smith_breaks_smelt", SpiritForgeStationGameTests::smithBreaksSmelt);
+        test("smith_breaks_quench", SpiritForgeStationGameTests::smithBreaksQuench);
+        test("other_breaks", SpiritForgeStationGameTests::otherBreaks);
+        test("removed_mid_smelt", SpiritForgeStationGameTests::removedMidSmelt);
+        test("removed_clean", SpiritForgeStationGameTests::removedClean);
+        test("broken_before_work", SpiritForgeStationGameTests::brokenBeforeWork);
         test("saved", SpiritForgeStationGameTests::saved);
     }
 
@@ -1014,6 +1024,156 @@ public final class SpiritForgeStationGameTests {
         check(h, count(fell) == 1 && count(fell, SpiritWeapons::isForged) == 1, "Altar, with a weapon: " + fell);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check(h, p.getInventory().isEmpty(), "Something came into the hand");
+        h.succeed();
+    }
+
+    /** This player breaks it by hand: what fell out besides the block itself. */
+    private static List<ItemStack> digs(GameTestHelper h, StationBlockEntity station, ServerPlayer p) {
+        fallen(h, station);
+        Item block = station.getBlockState().getBlock().asItem();
+        p.gameMode.destroyBlock(station.getBlockPos());
+        List<ItemStack> fell = fallen(h, station);
+        fell.removeIf(one -> one.is(block));
+        return fell;
+    }
+    private static boolean gone(GameTestHelper h, StationBlockEntity station) { return h.getLevel().getBlockState(station.getBlockPos()).isAir(); }
+    private static int spoiled(ItemStack stack) { return stack.getOrDefault(ModDataComponents.SPIRIT_SMELT_SPOILED.get(), 0); }
+    private static ItemStack ingotOf(GameTestHelper h, List<ItemStack> fell, int sequence) {
+        check(h, count(fell) == 4 && count(fell, one -> one.is(Items.IRON_INGOT)) == 3 && count(fell, one -> SpiritMaterials.ingotSequence(one) == sequence) == 1, "Out fell " + fell);
+        return fell.stream().filter(SpiritMaterials::isIngot).findFirst().orElse(ItemStack.EMPTY);
+    }
+    /** A smelt that has gone well for a while and is then left to cool, out of its band. */
+    private static void smeltsBadly(GameTestHelper h, CrucibleBlockEntity crucible, ServerPlayer p) {
+        pumps(crucible, p, 200, () -> false);
+        ticks(crucible, 100);
+        check(h, crucible.smelting() && crucible.progress() > 0 && crucible.hasMetal() && p.getUUID().equals(crucible.smith()), "No smelt to break off");
+    }
+
+    private static void smithBreaksSmelt(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = smith(h, "forge-cheat", crucible);
+        load(crucible, p, 9);
+        smeltsBadly(h, crucible, p);
+        List<ItemStack> fell = digs(h, crucible, p);
+        check(h, gone(h, crucible) && fell.isEmpty(), "Broken by its smith, out fell " + fell);
+        check(h, !crucible.hasMetal() && !crucible.hasIngot() && !crucible.smelting() && p.getInventory().isEmpty(), "Something is left");
+        h.succeed();
+    }
+
+    /** In creative, where one click breaks it. */
+    private static void smithBreaksQuench(GameTestHelper h) {
+        BasinBlockEntity basin = basin(h);
+        ServerPlayer p = smith(h, "forge-splasher", basin);
+        water(basin, p);
+        click(basin, p, characteristic(h, true));
+        click(basin, p, blade(h, 9).stack());
+        ticks(basin, 10);
+        check(h, basin.quenching(), "No quench to break off");
+        p.setGameMode(GameType.CREATIVE);
+        List<ItemStack> fell = digs(h, basin, p);
+        check(h, gone(h, basin) && fell.isEmpty() && basin.work() == null && basin.characteristic().isEmpty(), "Broken by its smith, out fell " + fell);
+        h.succeed();
+    }
+
+    private static void otherBreaks(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = smith(h, "forge-owner", crucible), other = smith(h, "forge-vandal", crucible);
+        load(crucible, p, 9);
+        smeltsBadly(h, crucible, p);
+        for (GameType mode : List.of(GameType.CREATIVE, GameType.SURVIVAL)) {
+            other.setGameMode(mode);
+            check(h, digs(h, crucible, other).isEmpty() && !gone(h, crucible) && crucible.smelting() && crucible.hasMetal() && crucible.hasIngot(), "Broken by another, " + mode);
+        }
+        leaves(p);
+        ticks(crucible, ForgeTuning.SMITH_LEAVES - 1);
+        check(h, digs(h, crucible, other).isEmpty() && !gone(h, crucible), "Broken too soon");
+        ticks(crucible, 1);
+        ItemStack ingot = ingotOf(h, digs(h, crucible, other), 9);
+        check(h, gone(h, crucible) && spoiled(ingot) > 0, "Once the smith is gone: " + ingot);
+
+        // the basin gives up as soon as its smith leaves: then there is no work to guard
+        BasinBlockEntity basin = basin(h);
+        stand(p, basin);
+        water(basin, p);
+        click(basin, p, blade(h, 9).stack());
+        ticks(basin, 10);
+        check(h, digs(h, basin, other).isEmpty() && !gone(h, basin) && basin.quenching(), "A quench broken by another");
+        leaves(p);
+        ticks(basin, 1);
+        List<ItemStack> fell = digs(h, basin, other);
+        check(h, gone(h, basin) && count(fell) == 1 && Billet.of(fell.get(0)).quenchFlaw() == ForgeTuning.FLAW, "The basin: " + fell);
+        h.succeed();
+    }
+
+    /** As by an explosion or a command. All comes back, but what went wrong stays with the ingot. */
+    private static void removedMidSmelt(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = smith(h, "forge-blown-up", crucible);
+        load(crucible, p, 9);
+        smeltsBadly(h, crucible, p);
+        fallen(h, crucible);
+        h.getLevel().removeBlock(crucible.getBlockPos(), false);
+        ItemStack ingot = ingotOf(h, fallen(h, crucible), 9);
+        int faults = spoiled(ingot);
+        check(h, faults > 20 && ingot.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().size() == 1, "No mark: " + faults);
+
+        // a second time, as soon as the smelt has begun: neither forgotten nor written down twice
+        crucible = crucible(h);
+        click(crucible, p, metal(9, 3));
+        click(crucible, p, ingot);
+        click(crucible, p, new ItemStack(Items.COAL_BLOCK));
+        click(crucible, p);
+        check(h, crucible.smelting(), "It does not smelt again");
+        ingot = ingotOf(h, breaks(h, crucible), 9);
+        check(h, spoiled(ingot) == faults && ingot.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().size() == 1, "The second time: " + spoiled(ingot) + " after " + faults);
+
+        crucible = crucible(h);
+        click(crucible, p, metal(9, 3));
+        click(crucible, p, ingot);
+        click(crucible, p, new ItemStack(Items.COAL_BLOCK));
+        CrucibleBlockEntity now = crucible;
+        pumps(crucible, p, 2000, () -> !now.hasMetal());
+        Billet made = crucible.work();
+        float needed = SmeltGame.needed(9), best = needed / (needed + faults);
+        check(h, made != null && made.smelt() > .3f && made.smelt() <= best + .005f, "With " + faults + " faults it became " + made);
+        check(h, count(breaks(h, crucible)) == 1, "One billet");
+        h.succeed();
+    }
+
+    private static void removedClean(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = smith(h, "forge-clean", crucible);
+        load(crucible, p, 9);
+        pumps(crucible, p, 400, () -> crucible.progress() > 0);
+        check(h, crucible.smelting() && crucible.progress() > 0, "It never came into the band");
+        ItemStack ingot = ingotOf(h, breaks(h, crucible), 9);
+        check(h, ItemStack.matches(ingot, SpiritMaterials.ingot(9)), "A clean ingot came back as " + ingot + ", " + spoiled(ingot));
+        h.succeed();
+    }
+
+    /** No work runs: the smith's own hands cost nothing, before a smelt and after it. */
+    private static void brokenBeforeWork(GameTestHelper h) {
+        CrucibleBlockEntity crucible = crucible(h);
+        ServerPlayer p = smith(h, "forge-early", crucible);
+        load(crucible, p, 9);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ItemStack ingot = ingotOf(h, digs(h, crucible, p), 9);
+        check(h, gone(h, crucible) && ItemStack.matches(ingot, SpiritMaterials.ingot(9)), "Before the smelt: " + ingot);
+        for (boolean done : new boolean[]{true, false}) {
+            CrucibleBlockEntity next = crucible(h);
+            if (done) {
+                load(next, p, 9);
+                pumps(next, p, 2000, () -> !next.hasMetal());
+            } else {
+                click(next, p, new ItemStack(Items.COAL_BLOCK));
+                click(next, p, cold(h, raw(h, 9)).stack());
+                click(next, p);
+                ticks(next, 20);
+            }
+            check(h, next.work() != null && next.burning(), "No billet in the fire");
+            List<ItemStack> fell = digs(h, next, p);
+            check(h, gone(h, next) && count(fell) == 1 && count(fell, SpiritForgeStationGameTests::isBillet) == 1, (done ? "A finished billet: " : "A reheating billet: ") + fell);
+        }
         h.succeed();
     }
 

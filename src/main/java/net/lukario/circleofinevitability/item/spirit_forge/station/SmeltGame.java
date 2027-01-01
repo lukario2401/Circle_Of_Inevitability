@@ -20,11 +20,16 @@ public final class SmeltGame {
 
     public void pump() { air = Math.min(1, air + ForgeTuning.PUMP_AIR); }
 
-    /** 'phase' is any number: where in its drift the band starts. */
-    public void start(float phase) {
+    public void start(float phase) { start(phase, 0); }
+    /**
+     * @param phase any number: where in its drift the band starts
+     * @param faults ticks outside the band from a smelt of the same ingot that was cut short; they count in this score
+     */
+    public void start(float phase, int faults) {
         running = true;
         this.phase = phase;
-        age = inside = outside = spared = 0;
+        age = inside = spared = 0;
+        outside = Math.max(0, faults);
         burn = 0;
     }
 

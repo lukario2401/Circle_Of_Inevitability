@@ -210,6 +210,8 @@ public class AnvilBlockEntity extends StationBlockEntity {
     @Override protected void tick(ServerLevel sl, @Nullable ServerPlayer near) {}
     @Override protected void giveUp(ServerLevel sl) {}
     @Override protected boolean isPlaying() { return false; }
+    /** Nothing runs here by itself: every strike is in the billet at once, and it goes wherever the billet goes. */
+    @Override protected boolean atWork() { return false; }
     @Override protected boolean isEmpty() { return piece.isEmpty(); }
     @Override protected List<ItemStack> takeOthers() { return List.of(); }
 
