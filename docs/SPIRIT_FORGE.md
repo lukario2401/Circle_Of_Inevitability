@@ -107,7 +107,50 @@ To come.
 
 ## Attack chains and signature moves (part 3)
 
-To come.
+### How a swing works
+
+Code: `item/spirit_forge/AttackChains`. A forged weapon always swings its own chain, asleep or awake, for every Pathway.
+
+1. A click at somebody, at the air or at a block (only when charged: digging clicks at every block) begins the next step. The
+   click's own attack is cancelled (`AttackEntityEvent`, HIGHEST). The step's trail (`ChainTrails.play`) and sound play and
+   `CForgedSwingPacket` tells everyone who sees the player which step it is.
+2. `impact` ticks later the blow lands, where things are then. It hits the one who was clicked if they are within reach + 1.5
+   blocks and not behind, else the first enemy on the crosshair. Nobody there, or another item in hand: nothing.
+3. That hit goes through `player.attack` with the charge of the click put back, so `AttackEntityEvent`, hurt events, crits,
+   `MeleeCombo`s, tempers and enchantments all happen at the landing, on top of the weapon's own damage.
+4. Everybody else in the arc (in reach, in sight, no friends) is hit through `SpiritWeapons.strike` with `others` of a full
+   hit. Needs a charge over 40%. An arc hits also when nobody was aimed at.
+5. The spear does nothing to anyone nearer than 2 blocks.
+
+A click while a blow is on its way is dropped, unless it is less than 2 ticks from landing: then it lands at once and the next
+step begins. 2 seconds (`RESET`) after the last swing, or with another weapon, a chain starts over.
+
+Charge is counted from swing to swing, because vanilla's attack ticker starts again at the landing. Blows of at least 60% also
+land within the half second in which the same player's last hit protects its target (the dagger and rapier are faster than that).
+
+### The chains
+
+| Weapon | Steps | Lands after (ticks) | Who else |
+|---|---|---|---|
+| Dagger | 5 | 2 | nobody |
+| Sword | 4 | 3, the last 4 | 110 degrees at 50%; the last all around at 75% |
+| Rapier | 3 | 2 | nobody |
+| Katana | 4 | 2, then 3 | nobody |
+| Scythe | 3 | 6 | the half circle in front, in full |
+| Spear | 4 | 4, the last 5 | nobody; the last 150 degrees at 50% |
+
+### Change or add a chain
+
+One line for each step in `AttackChains.CHAINS`: `new Step(swing id, ticks, impact, arc, share, others)`. Write the swing of that
+id in `client/animation/SpiritForgeSwings` with its cut arriving `impact` ticks in, and its trail in `ChainTrails`. The client
+makes its swing rule from the same table.
+
+### For other code
+
+- `AttackChains.landing(player)`: this attack or hurt is the blow itself. `pending(player)`: clicked, not landed yet.
+- `charge(player)`, `step(player)` (from 0), `ticksSinceSwing(player)` (the swing before this one; `NEVER` when none).
+- `onSwing` is called by `AttackChains` as a step begins: put a hook for that in there.
+- Tests: `-PonlyTests=spirit_forge_chain_*`. In a test, `player.attack(mob)` only starts the swing; look at the mob after `impact` ticks.
 
 ## The stations and their minigames (part 4)
 

@@ -293,6 +293,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeWeaponGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeLookGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMoveGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeChainGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeStationGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeMaterialGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit_forge.SpiritMaterialsGameTests.FUNCTIONS.register(modEventBus);

@@ -204,6 +204,7 @@ public final class SwingAnimations {
         register(UPPERCUT_CUT);
         register(SPIN_SLASH_CUT);
         DukeOfEntropySwordSwings.registerAll();
+        SpiritForgeSwings.registerAll();
     }
 
     private SwingAnimations() {}

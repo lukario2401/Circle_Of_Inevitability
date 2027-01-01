@@ -429,6 +429,11 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CRevolverShotPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CRevolverShotPacket::encode).decoder(CRevolverShotPacket::new)
                 .consumerMainThread(CRevolverShotPacket::handle).add();
+        // ---- Spirit Forge, part 3
+        // Server -> Client: a player began this step of a forged weapon's chain (item/spirit_forge/AttackChains, client/animation/SwingPlayer)
+        INSTANCE.messageBuilder(CForgedSwingPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CForgedSwingPacket::encode).decoder(CForgedSwingPacket::new)
+                .consumerMainThread(CForgedSwingPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

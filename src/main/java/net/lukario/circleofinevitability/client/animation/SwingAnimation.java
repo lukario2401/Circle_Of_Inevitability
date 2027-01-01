@@ -71,62 +71,82 @@ public final class SwingAnimation {
      *   arm yaw         positive = the arm swings outward (right arm to the right), negative = across the body
      *   arm roll        rolls the arm around the forward axis, which turns the held blade
      *   body yaw        twists the upper body: positive = chest turns toward the sword arm
+     *   hold            turns the held item in the fist, applied at the grip before the item's own display transform:
+     *                   pitch + = the tip falls forward and down (from upright out of the fist toward along the arm)
+     *   off             the other arm, for two-handed weapons; only while that hand is empty
      * Rotations are degrees. In first person they are applied roll, then yaw, then pitch.
      *
-     * weight (set for you, never typed): 0 for REST, 1 for every pose built from it with item/itemRot/scale/arm/body.
+     * weight (set for you, never typed): 0 for REST, 1 for every pose built from it with item/itemRot/scale/arm/body/hold/off.
      * Keyframes interpolate it (fast in at the start, late out at the end), so it says how far the item is "in the swing". First person uses it to fade in the
      * global offset and scale (SwingAnimations.FIRST_PERSON_*) and to fade out vanilla's post-attack dip, so a swing
      * leaves vanilla's resting spot and comes back to it without a jump.
      */
     public static final class Pose {
-        public static final Pose REST = new Pose(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0);
+        public static final Pose REST = new Pose(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
         public final float itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale;
         public final float armPitch, armYaw, armRoll, bodyYaw;
+        public final float holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll;
         /** 0 = vanilla's resting spot (REST), 1 = fully in the swing; see the class comment. */
         public final float weight;
 
         private Pose(float itemX, float itemY, float itemZ, float itemPitch, float itemYaw, float itemRoll, float itemScale,
-                     float armPitch, float armYaw, float armRoll, float bodyYaw, float weight) {
+                     float armPitch, float armYaw, float armRoll, float bodyYaw,
+                     float holdPitch, float holdYaw, float holdRoll, float offPitch, float offYaw, float offRoll, float weight) {
             this.itemX = itemX; this.itemY = itemY; this.itemZ = itemZ;
             this.itemPitch = itemPitch; this.itemYaw = itemYaw; this.itemRoll = itemRoll; this.itemScale = itemScale;
             this.armPitch = armPitch; this.armYaw = armYaw; this.armRoll = armRoll; this.bodyYaw = bodyYaw;
+            this.holdPitch = holdPitch; this.holdYaw = holdYaw; this.holdRoll = holdRoll;
+            this.offPitch = offPitch; this.offYaw = offYaw; this.offRoll = offRoll;
             this.weight = weight;
         }
 
         /** Same pose, first-person item moved (blocks). */
         public Pose item(float x, float y, float z) {
-            return new Pose(x, y, z, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, bodyYaw, 1f);
+            return new Pose(x, y, z, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, bodyYaw, holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll, 1f);
         }
 
         /** Same pose, first-person item turned (degrees). */
         public Pose itemRot(float pitch, float yaw, float roll) {
-            return new Pose(itemX, itemY, itemZ, pitch, yaw, roll, itemScale, armPitch, armYaw, armRoll, bodyYaw, 1f);
+            return new Pose(itemX, itemY, itemZ, pitch, yaw, roll, itemScale, armPitch, armYaw, armRoll, bodyYaw, holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll, 1f);
         }
 
         /** Same pose, first-person item scaled (1 = normal). */
         public Pose scale(float scale) {
-            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, scale, armPitch, armYaw, armRoll, bodyYaw, 1f);
+            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, scale, armPitch, armYaw, armRoll, bodyYaw, holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll, 1f);
         }
 
         /** Same pose, third-person sword arm turned (degrees). */
         public Pose arm(float pitch, float yaw, float roll) {
-            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, pitch, yaw, roll, bodyYaw, 1f);
+            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, pitch, yaw, roll, bodyYaw, holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll, 1f);
         }
 
         /** Same pose, third-person upper body twisted (degrees). */
         public Pose body(float yaw) {
-            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, yaw, 1f);
+            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, yaw, holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll, 1f);
+        }
+
+        /** Same pose, the held item turned in the fist in third person (degrees): a thrust points ahead though the arm is stretched out. */
+        public Pose hold(float pitch, float yaw, float roll) {
+            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, bodyYaw,
+                    pitch, yaw, roll, offPitch, offYaw, offRoll, 1f);
+        }
+
+        /** Same pose, third-person OTHER arm turned (degrees, same signs as arm: yaw + = outward). All zero: that arm is left to vanilla. */
+        public Pose off(float pitch, float yaw, float roll) {
+            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, bodyYaw,
+                    holdPitch, holdYaw, holdRoll, pitch, yaw, roll, 1f);
         }
 
         /** The same pose for the other side: left/right offsets, yaws and rolls change sign. */
         public Pose mirrored() {
-            return new Pose(-itemX, itemY, itemZ, itemPitch, -itemYaw, -itemRoll, itemScale, armPitch, -armYaw, -armRoll, -bodyYaw, weight);
+            return new Pose(-itemX, itemY, itemZ, itemPitch, -itemYaw, -itemRoll, itemScale, armPitch, -armYaw, -armRoll, -bodyYaw,
+                    holdPitch, -holdYaw, -holdRoll, offPitch, -offYaw, -offRoll, weight);
         }
 
         /** Same pose with another blend weight (used by sampling and the live editor). */
         Pose withWeight(float weight) {
-            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, bodyYaw, weight);
+            return new Pose(itemX, itemY, itemZ, itemPitch, itemYaw, itemRoll, itemScale, armPitch, armYaw, armRoll, bodyYaw, holdPitch, holdYaw, holdRoll, offPitch, offYaw, offRoll, weight);
         }
 
         /**
@@ -147,6 +167,12 @@ public final class SwingAnimation {
                     a.itemRoll + (b.itemRoll - a.itemRoll) * t, a.itemScale + (b.itemScale - a.itemScale) * t,
                     a.armPitch + (b.armPitch - a.armPitch) * t, a.armYaw + (b.armYaw - a.armYaw) * t,
                     a.armRoll + (b.armRoll - a.armRoll) * t, a.bodyYaw + (b.bodyYaw - a.bodyYaw) * t,
+                    a.holdPitch + (b.holdPitch - a.holdPitch) * t,
+                    a.holdYaw + (b.holdYaw - a.holdYaw) * t,
+                    a.holdRoll + (b.holdRoll - a.holdRoll) * t,
+                    a.offPitch + (b.offPitch - a.offPitch) * t,
+                    a.offYaw + (b.offYaw - a.offYaw) * t,
+                    a.offRoll + (b.offRoll - a.offRoll) * t,
                     a.weight + (b.weight - a.weight) * t);
         }
     }

@@ -2,11 +2,13 @@
 
 Custom weapon swings (horizontal, diagonal and vertical cuts, a stab, an uppercut, a wide spin slash)
 that replace vanilla's up-and-down arm swing, in first person and in third person. They are visual
-only: damage, cooldowns, attack speed and hit detection are untouched. All code is client-only and
+only: damage, cooldowns, attack speed and hit detection are untouched (forged weapons are the exception: their
+blow lands when the blade does, on the server, see [SPIRIT_FORGE.md](SPIRIT_FORGE.md)). All code is client-only and
 lives in `src/main/java/net/lukario/circleofinevitability/client/animation/`.
 
 **Error** cycles through the eight shared presets and **Duke Of Entropy** has twelve dedicated
-swings; both require a sword (`minecraft:swords` item tag). See [CUSTOM_SWING_IMPLEMENTATION.md](CUSTOM_SWING_IMPLEMENTATION.md)
+swings; both require a sword (`minecraft:swords` item tag). The six **forged weapons** of the Spirit Forge each have
+their own chain, for every Pathway, and come first. See [CUSTOM_SWING_IMPLEMENTATION.md](CUSTOM_SWING_IMPLEMENTATION.md)
 for the Duke Of Entropy choreography.
 
 For immediate in-game edits, repeat playback, held poses, save/load and Java export, start with
@@ -46,23 +48,24 @@ client overrides take precedence until reset.
 | File | What it is |
 | --- | --- |
 | `SwingAnimation` | One swing: id, length in ticks, mirror flag, keyframes. Also `Easing` and `Pose`. Pure data. |
-| `SwingAnimations` | Registry and compiled global defaults/shared presets; Duke Of Entropy definitions live in `DukeOfEntropySwordSwings`. |
+| `SwingAnimations` | Registry and compiled global defaults/shared presets; Duke Of Entropy definitions live in `DukeOfEntropySwordSwings`, the forged weapons' in `SpiritForgeSwings`. |
 | `SwingTuning` / `SwingAnimationEdits` | Client overrides, validated edits, JSON persistence and Java export. |
 | `SwingRule` | Interface: condition on (player, main-hand stack) + sequence of swing ids + reset time. |
 | `SwingRules` | The registered rules (first match wins) and helpers (`hasPathway`, `pathwayOf`). |
-| `SwingPlayer` | Notices swings, cycles sequences, remembers what plays and what it blends from; `poseFor`, `play`, `preview`. |
+| `SwingPlayer` | Notices swings, cycles sequences, remembers what plays and what it blends from; `poseFor`, `play`, `preview`, `serverStep`. |
 | `FirstPersonSwing` | First-person drawing hook (`applyItemTransform` is the whole first-person transform). |
-| `ThirdPersonSwing` | Third-person posing hook. |
+| `ThirdPersonSwing` | Third-person posing hook (sword arm, body, the other arm) and the layer that draws the held item turned in the fist; `holdOf`, `turnHold`. |
 | `SwingAnimCommand` | `/swinganim` client command. |
 | `PlayerPathwayCache` | Other players' Pathways on this client. |
 | `network/CPlayerPathwayPacket` | Server -> client: one player's Pathway (sent by `PathwaySync`). |
+| `network/CForgedSwingPacket` | Server -> client: a player began this step of a forged weapon's chain (sent by `AttackChains`). |
 
 ### When vanilla still draws
 
 A frame is vanilla unless **all** of these hold: a swing is playing for that player, the item in
 their main hand is the same item as when the swing started, and vanilla would draw that hand with
 its plain attack swing (first person: not an empty hand, map, crossbow, an item being used, a spin
-attack or scoping; third person: the arm pose is ITEM or EMPTY and the main hand is not being used).
+attack or scoping; third person: the arm pose is ITEM or EMPTY, or SPEAR for a forged weapon, and the main hand is not being used).
 Other players without a matching rule, other items, other classes, the off hand: all vanilla.
 
 Our swing lasts its own length (12 to 16 ticks for the presets, vanilla's is 6). If vanilla's swing is
@@ -195,7 +198,9 @@ Rules:
 - Start and end at `Pose.REST` (vanilla's own resting pose), so the swing blends in and out.
 - Keep the four phases (wind-up, cut, hold, recovery) and their easings; see [Phases](#phases).
 - `Pose` fields: `item(x, y, z)`, `itemRot(pitch, yaw, roll)`, `scale(s)` are first person;
-  `arm(pitch, yaw, roll)` and `body(yaw)` are third person. What each one does and which sign goes
+  `arm(pitch, yaw, roll)`, `body(yaw)`, `hold(pitch, yaw, roll)` and `off(pitch, yaw, roll)` are third person.
+  `hold` turns the item in the fist (pitch + = the tip falls forward and down, toward along the arm), `off` moves the other
+  arm while that hand is empty (yaw + = outward). What each one does and which sign goes
   where is in the Javadoc of `SwingAnimation.Pose`.
 - First person, the recipe all eight presets use: `itemRot(-110, yaw, roll)` lays the blade level and
   pointing straight ahead; yaw then swings it (`+80` = pointing left, `-70` = pointing right; between
@@ -252,6 +257,17 @@ Two ways to line the animations up with a combo's steps:
 
 Either way the rule or packet only chooses the picture; the combo's effects stay on the server.
 
+### Steps chosen by the server: the forged weapons
+
+Their rules are made from `AttackChains.CHAINS`, so both sides have the same steps and reset time, and the server names every
+step (`CForgedSwingPacket` -> `SwingPlayer.serverStep`):
+
+- **You**: the swing still plays at the click. The server's word about a click that is on the screen already only sets which
+  step comes next. A step it began that was not predicted is played when its word arrives. A click that the server would drop
+  (the blow before it is still on its way, `AttackChains.canCut`) plays nothing.
+- **Others**: exactly the named step. If vanilla's swing was noticed first, the right step takes over where that one is. Swings
+  the server names no step for (digging) play the next one, and never cut off a step that is playing.
+
 ## Tune timings
 
 Everything is in `SwingAnimations`: the global `SPEED`, each swing's length
@@ -289,6 +305,48 @@ reload.
     with F5 twice.
 11. Left-handed: everything is mirrored automatically; check one swing with Options > Skin
     Customization > Main Hand: Left.
+
+## Seeing a swing without the game
+
+`tools/swing_stage/swing_stage.py` draws any swing of this page as a sheet of pictures: a row in first person (the game's 70 degree
+view, with a crosshair and somebody standing in front), and rows of the player from the front, the side and behind. The impact has a
+green frame. It compiles the real `SwingAnimation` classes and asks them for their poses, so what you see is what the numbers say,
+placed by the same steps as `FirstPersonSwing`, `ThirdPersonSwing` and vanilla's `ItemInHandLayer`. For the forged weapons it also runs
+the real `ChainTrails` and draws their trails as `SlashParticle` does. Weapons are boxes of the right size until their models are in
+the assets. It needs a JDK, Python 3, numpy and Pillow.
+
+```
+python3 tools/swing_stage/swing_stage.py sheet out.png horizontal stab            pictures of these swings
+python3 tools/swing_stage/swing_stage.py sheet out.png spirit_sword_1 --ticks 1,2,2.5,3,3.5,4 --views first,side --size 320
+python3 tools/swing_stage/swing_stage.py all out/                                 a sheet for each forged weapon, its steps blended as in a fight
+python3 tools/swing_stage/swing_stage.py check spirit_spear_1                     the same in numbers, and how far the other hand is off the shaft
+python3 tools/swing_stage/swing_stage.py aim thrust rapier -.1 .1 -.2  0 0  -1 -.5 0     the numbers for a pose you can describe
+python3 tools/swing_stage/swing_stage.py test                                     the forged swings against AttackChains' table, and no jumps
+```
+
+`--asleep`, `--sequence 1`, `--left`, `--plain` (no trail), `--close`, `--weapon scythe` and the ways to call `aim` are explained at the top of
+the file. It does not know the game's light, field of view changes, walking arms or crouching: look once in the game too.
+
+## Swings that cut with the edge (the forged weapons)
+
+`SpiritForgeSwings` reads in another way than the presets, whose level cuts show the flat of the blade. There the blade's own plane is
+the plane of the cut, so one number does the cutting in each view and the edge leads (the models' edge is the side towards -x):
+
+| | First person `itemRot` | Third person `hold` |
+| --- | --- | --- |
+| The cut itself | pitch: `-30` drawn back, `-110` straight ahead, `-190` all the way through | pitch: `10` at a right angle to the arm, `80` in line with it, `110` past it |
+| Its direction | roll: `-90` right to left, `90` left to right, `0` down, `180` up (`-60`: right to left and falling) | roll, the same numbers |
+| Seeing the flat | yaw about `35` for cuts to the left, `-35` for cuts to the right leans the plane of the cut towards you | not needed |
+
+- `hold` turns the weapon around the middle of the fist before its own display transform, in the frame `ItemInHandLayer` has made:
+  first roll (`ZP`, + = counter-clockwise for the holder), then yaw (`YP`, + = tip to the left), then pitch (`XP` of **minus** pitch, + =
+  the tip goes forward and down, from upright out of the fist to along the arm). With the arm stretched out `hold(80, 0, 0)` makes arm
+  and blade one line; that is how thrusts point ahead. With `hold` leave arm roll at 0: `hold` roll does that better.
+- `off` is the other arm, with the same signs as `arm`. `aim off` finds the angles that put its fist on the shaft.
+- The impact is the keyframe with `Easing.IN`, at exactly the tick the blow lands: slow out of the wind-up, fastest in the middle of the
+  view, slowing down after it. Wind-ups shorter than two ticks are `LINEAR`, any other easing would jump.
+- A whole turn of the body (`spirit_sword_4`) ends with two keyframes at the same moment, `body(368)` and `body(8)`: the same pose, but
+  the way back to rest is short. In first person the sword leaves the screen on the right and comes in again from the left.
 
 ## Debug with /swinganim
 
@@ -352,8 +410,8 @@ Goal: any player holding a spear (`minecraft:spears`) stabs twice, then cuts hor
 
 Note: vanilla spears in 26.2 have their own stab animation (`SwingAnimationType.STAB`) and a
 SPEAR arm pose. First person replaces it; in third person our pose is only applied over the ITEM
-or EMPTY arm pose, so a spear would keep vanilla's third-person spear pose. Allowing it there is a
-one-line change in `ThirdPersonSwing` (the `current != ITEM && current != EMPTY` check).
+or EMPTY arm pose (and SPEAR for forged weapons), so a spear would keep vanilla's third-person spear pose. Allowing it
+there is a one-line change in `ThirdPersonSwing` (the check of `current`).
 
 ## Known limitations
 
@@ -364,12 +422,13 @@ one-line change in `ThirdPersonSwing` (the `current != ITEM && current != EMPTY`
   next swing; the client cannot tell why they swung. For yourself only attack-key swings count.
 - Each client counts a player's sequence on its own, so two viewers can show a different cut for the
   same swing (one of them missed a swing because the player was out of view, or the swing came from
-  using a block).
+  using a block). Not for forged weapons: there the server names the step.
 - First-person item offsets (`item`, `itemRot`, `scale`) and the global first-person offset and scale
   only apply to first person; third person moves the arm and body and the held item follows the arm.
-- The model's arm cannot bend at the wrist, so in third person the stab's blade points forward-up
-  rather than straight ahead during the thrust.
-- The off hand is never animated. Clicking again during the first half of a running vanilla swing
+- The model's arm cannot bend at the wrist, so in third person the stab preset's blade points forward-up
+  rather than straight ahead during the thrust. `hold` turns the item in the fist instead; the presets don't use it.
+- An item turned by `hold` (and a forged weapon during its swing) is drawn by our layer, without the glowing effect's outline.
+- The off arm moves only with `off`, and only while that hand is empty. Clicking again during the first half of a running vanilla swing
   does not restart it (vanilla behaviour), so no new animation starts either.
 - While a swing plays, a modded sword with its own first-person transform
   (`IClientItemExtensions.applyForgeHandTransform`) is drawn with ours instead.
