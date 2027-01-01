@@ -1,6 +1,1 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "circle_of_inevitability:block/spirit_anvil"
-  }
-}
+{"model":{"type":"minecraft:model","model":"circle_of_inevitability:item/spirit_forge/spirit_anvil"}}

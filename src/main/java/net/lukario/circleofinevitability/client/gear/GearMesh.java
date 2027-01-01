@@ -34,12 +34,18 @@ import java.util.Optional;
  * Parts whose name starts with "skin_" are never drawn by themselves: pose.skin("tip_2", "skin_tip_life") draws that one's faces in place of another's
  * (a coloured bullet in a chamber).
  *
+ * A file may number its faces with the colour the game paints on them ("lit_tint", "glow_tint" in a part: a number a face, -1 none; the forged weapons
+ * have them): build(place, lit, glow, 2) adds only the faces with that number. pose.only("rune_3") draws that part alone, everything in its place.
+ *
  * The shape's own space: 16 pixels to a block, y up, x to the right, its front toward -z. A part the file does not have is ignored.
  */
 public final class GearMesh {
 
     /** 16 numbers a face: its four corners from the top left round, then its rectangle on the texture (x, y, width, height; 0..1 of it once read). */
-    private record Part(String name, int parent, float x, float y, float z, float[] lit, float[] glow) {}
+    private record Part(String name, int parent, float x, float y, float z, float[] lit, float[] glow, int[] litTint, int[] glowTint) {}
+
+    /** The number of a face without a tint, and what stands for faces of any number. */
+    public static final int NO_TINT = -1, ANY_TINT = Integer.MIN_VALUE;
 
     private static final int FACE = 16;
     private static final Map<String, Optional<GearMesh>> READ = new HashMap<>();
@@ -61,9 +67,17 @@ public final class GearMesh {
             String name = part.get("name").getAsString();
             parts[i] = new Part(name, parent == null || parent.isJsonNull() ? -1 : index.getOrDefault(parent.getAsString(), -1),
                     pivot.get(0).getAsFloat(), pivot.get(1).getAsFloat(), pivot.get(2).getAsFloat(),
-                    faces(part.getAsJsonArray("lit"), width, height), faces(part.getAsJsonArray("glow"), width, height));
+                    faces(part.getAsJsonArray("lit"), width, height), faces(part.getAsJsonArray("glow"), width, height),
+                    tints(part.getAsJsonArray("lit_tint")), tints(part.getAsJsonArray("glow_tint")));
             index.put(name, i);
         }
+    }
+
+    private static int[] tints(JsonArray list) {
+        if (list == null) return null;
+        int[] out = new int[list.size()];
+        for (int i = 0; i < out.length; i++) out[i] = list.get(i).getAsInt();
+        return out;
     }
 
     private static float[] faces(JsonArray list, float width, float height) {
@@ -133,6 +147,7 @@ public final class GearMesh {
         private final Matrix4f[] own = new Matrix4f[parts.length];
         private final boolean[] hidden = new boolean[parts.length];
         private final int[] skins = new int[parts.length];
+        private boolean[] only;
 
         private Pose() {}
 
@@ -175,6 +190,24 @@ public final class GearMesh {
             return this;
         }
 
+        /** Draws these parts and no others (not what hangs on them either), each where it would be anyway. Without a name: all of them again. */
+        public Pose only(String... names) {
+            only = names.length == 0 ? null : new boolean[parts.length];
+            for (String name : names) {
+                Integer i = index.get(name);
+                if (i != null) only[i] = true;
+            }
+            return this;
+        }
+
+        /** How far a part has been moved and turned in all (pixels): for something that is no part but goes along with one. */
+        public Matrix4f moved(String part) {
+            Matrix4f out = new Matrix4f();
+            Integer i = index.get(part);
+            for (int at = i == null ? -1 : i; at >= 0; at = parts[at].parent) if (own[at] != null) out = new Matrix4f(own[at]).mul(out);
+            return out;
+        }
+
         private Matrix4f own(int i) {
             if (own[i] == null) own[i] = new Matrix4f();
             return own[i];
@@ -190,6 +223,11 @@ public final class GearMesh {
 
         /** Adds every face to the two meshes, moved by 'place' (which may mirror). */
         public void build(Matrix4f place, QuadMesh lit, QuadMesh glow) {
+            build(place, lit, glow, ANY_TINT);
+        }
+
+        /** The same with the faces of one tint number only (NO_TINT: those without one). */
+        public void build(Matrix4f place, QuadMesh lit, QuadMesh glow, int tint) {
             Matrix4f[] world = new Matrix4f[parts.length];
             float[][] c = new float[4][3];
             Vector3f v = new Vector3f(), a = new Vector3f(), b = new Vector3f();
@@ -200,6 +238,7 @@ public final class GearMesh {
                 if (hidden[i]) continue;
                 Matrix4f up = part.parent < 0 ? place : world[part.parent];
                 world[i] = own[i] == null ? up : new Matrix4f(up).mul(own[i]);
+                if (only != null && !only[i]) continue;
                 boolean mirrored = world[i].determinant3x3() < 0;
                 Matrix4f at = world[i];
                 if (skins[i] > 0) {
@@ -207,13 +246,14 @@ public final class GearMesh {
                     at = new Matrix4f(at).translate(part.x - skin.x, part.y - skin.y, part.z - skin.z);
                     part = skin;
                 }
-                add(part.lit, at, mirrored, lit, c, v, a, b);
-                add(part.glow, at, mirrored, glow, c, v, a, b);
+                add(part.lit, part.litTint, tint, at, mirrored, lit, c, v, a, b);
+                add(part.glow, part.glowTint, tint, at, mirrored, glow, c, v, a, b);
             }
         }
 
-        private void add(float[] faces, Matrix4f world, boolean mirrored, QuadMesh into, float[][] c, Vector3f v, Vector3f a, Vector3f b) {
+        private void add(float[] faces, int[] tints, int tint, Matrix4f world, boolean mirrored, QuadMesh into, float[][] c, Vector3f v, Vector3f a, Vector3f b) {
             for (int o = 0; o < faces.length; o += FACE) {
+                if (tint != ANY_TINT && tint != (tints == null || o / FACE >= tints.length ? NO_TINT : tints[o / FACE])) continue;
                 for (int n = 0; n < 4; n++) {
                     v.set(faces[o + n * 3], faces[o + n * 3 + 1], faces[o + n * 3 + 2]);
                     world.transformPosition(v);

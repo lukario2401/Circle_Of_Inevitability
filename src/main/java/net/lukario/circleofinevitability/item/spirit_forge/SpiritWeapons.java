@@ -100,6 +100,7 @@ public final class SpiritWeapons {
     /** Changes what it is (a new name, say) and nothing else. Every change of the component goes through here. */
     public static void set(ItemStack stack, ForgedWeapon weapon) {
         stack.set(ModDataComponents.FORGED_WEAPON.get(), weapon);
+        SpiritForgeLook.paint(stack);
     }
 
     /** Makes the stack this weapon, with the damage, speed and reach that go with it. */

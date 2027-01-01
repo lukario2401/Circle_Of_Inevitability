@@ -34,7 +34,7 @@ HILTS = ('leather', 'bone', 'blaze')
 WEAPONS = ('spirit_dagger', 'spirit_sword', 'spirit_rapier', 'spirit_katana', 'spirit_scythe', 'spirit_spear')
 
 # the vein of each Sequence, 9 to 0, and its brighter heart. The same table is in SpiritForgeLook.java: change both
-VEINS = {9: '9FB4C8', 8: '5FC9B4', 7: '58C95A', 6: '3FA2F0', 5: '5B66F2', 4: 'A04BF0', 3: 'E8388F', 2: 'F0452A', 1: 'FFB020', 0: 'FFF3D0'}
+VEINS = {9: '86A8D0', 8: '5FC9B4', 7: '58C95A', 6: '3FA2F0', 5: '5B66F2', 4: 'A04BF0', 3: 'E8388F', 2: 'F0452A', 1: 'FFB020', 0: 'FFF3D0'}
 CORES = {9: 'E4EEF6', 8: 'C6FFF0', 7: 'D2FFB8', 6: 'C4ECFF', 5: 'CBD2FF', 4: 'EBCBFF', 3: 'FFC4E2', 2: 'FFD09A', 1: 'FFF2B0', 0: 'FFFFFF'}
 # base metals: what the gray of the blade is multiplied by
 METALS = {'iron': 'FFFFFF', 'diamond': 'A8EFE8', 'netherite': '77696F'}
@@ -185,12 +185,23 @@ class ForgeGear(Gear):
         return out
 
     def write_mesh(self, id):
-        """gear/spirit_forge/<id>.mesh.json and its still texture, for client/gear/GearMesh."""
+        """gear/spirit_forge/<id>.mesh.json and its still texture, for client/gear/GearMesh. Parts with tinted faces get "lit_tint" and "glow_tint": the
+        tint of each face, -1 for none, in the order of "lit" and "glow"."""
         path = f'textures/gear/spirit_forge/{id}.png'
         full = os.path.join(ASSETS, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         self.image.save(full, optimize=True)
-        return self.save_mesh(folder='gear/spirit_forge', id=id, extra={'texture': f'{NS}:{path}'})
+        count = self.save_mesh(folder='gear/spirit_forge', id=id, extra={'texture': f'{NS}:{path}'})
+        mesh = os.path.join(ASSETS, 'gear', 'spirit_forge', f'{id}.mesh.json')
+        with open(mesh) as f:
+            data = json.load(f)
+        for out in data['parts']:
+            mats = [m for b in self.parts[out['name']].boxes for m in b.mats.values()]      # the order save_mesh writes them in
+            tints = {k: [-1 if getattr(m, 'tint', None) is None else m.tint for m in mats if bool(m.glow) == (k == 'glow')] for k in ('lit', 'glow')}
+            if any(t >= 0 for k in tints.values() for t in k):
+                out.update({k + '_tint': v for k, v in tints.items()})
+        write_json(mesh, data)
+        return count
 
 
 def write_json(path, data):

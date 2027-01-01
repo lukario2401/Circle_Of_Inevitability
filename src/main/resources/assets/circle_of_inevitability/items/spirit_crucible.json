@@ -1,6 +1,1 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "circle_of_inevitability:block/spirit_crucible"
-  }
-}
+{"model":{"type":"minecraft:model","model":"circle_of_inevitability:item/spirit_forge/spirit_crucible","tints":[{"type":"minecraft:constant","value":14174739}]}}

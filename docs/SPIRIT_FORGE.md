@@ -103,7 +103,100 @@ tempers; tests listen there), `SpiritWeaponItem`, `SpiritForgeCommand`.
 
 ## Models and looks (part 2)
 
-To come.
+Every model, texture and icon is made by a Python script in `tools/model_gen/spirit_forge/`. Change the script and run it again; don't edit the files it writes.
+
+| Run `python3 tools/model_gen/spirit_forge/...` | Makes |
+|---|---|
+| `blades.py` | dagger, sword, rapier, katana |
+| `polearms.py` | scythe, spear |
+| `fire_stations.py` | crucible, anvil |
+| `spirit_stations.py` | basin, altar |
+| `icons.py` | shards, ingots, blueprints, books |
+| `weapon_icons.py` | the weapons' pictures in a slot |
+
+`forge_kit.py` is what they are all built with: shapes, materials, colours, and pictures of the result. Its first lines explain it.
+
+### Layers
+
+A weapon is a few models on top of each other: `body` (blade, guard, pommel), one hilt (`leather`, `bone` or `blaze`) and the vein (`asleep` or `awake`).
+`items/spirit_<type>.json` puts them together by what the stack's `custom_model_data` says: flag 0 = awake, string 0 = hilt, colours 0, 1, 2 = vein, its
+bright heart, metal. `SpiritForgeLook.paint(stack)` writes that from the component `forged_weapon`. Call it whenever the component was set or changed; it
+does nothing when the stack looks right already.
+
+Every layer is written twice: as an item model (hand, slot, ground) and as `gear/spirit_forge/<id>_<layer>.mesh.json` for what is drawn without an item.
+
+### Tints
+
+The gray parts of a model are painted by the game, so six models do for every Sequence. Mark a material with `.but(tint=METAL)` (or `VEIN`, `CORE`) and
+paint it in grays; the colour is multiplied onto it. In a mesh file the numbers stand in `lit_tint` and `glow_tint`, one for each face, -1 for none.
+
+| Sequence | Vein | Heart | Metal |
+|---|---|---|---|
+| 9 | `86A8D0` misty gray blue | `E4EEF6` | iron `FFFFFF` |
+| 8 | `5FC9B4` teal | `C6FFF0` | iron |
+| 7 | `58C95A` green | `D2FFB8` | iron |
+| 6 | `3FA2F0` sky blue | `C4ECFF` | diamond `A8EFE8` |
+| 5 | `5B66F2` indigo | `CBD2FF` | diamond |
+| 4 | `A04BF0` violet | `EBCBFF` | diamond |
+| 3 | `E8388F` rose | `FFC4E2` | netherite `77696F` |
+| 2 | `F0452A` ember red | `FFD09A` | netherite |
+| 1 | `FFB020` gold | `FFF2B0` | netherite |
+| 0 | `FFF3D0` white gold | `FFFFFF` | netherite |
+
+The table is in `SpiritForgeLook.java` and in `forge_kit.py`: change both.
+
+Hot metal has one scale for everything, `Heat`: below .25 dark, below .5 red, below .8 orange, then white. `Heat.colour(heat)` is its colour,
+`Heat.of(heat)` its name, `Heat.light(heat)` how much light it gives.
+
+### Drawing a weapon that is no item
+
+A thrown spear, for example, in a look given to `LiveLooks.add` (see `docs/MODEL_FX.md` and `LiveLooks`):
+
+```java
+SpiritForgeLooks.drawWeapon(frame, at, yaw, pitch, roll, 1, stack, light);              // its fist at 'at', its tip toward yaw and pitch
+SpiritForgeLooks.drawWeapon(frame, place, type, sequence, hilt, awake, light);          // anywhere: place from ForgeMesh.place(...), then turn it
+```
+
+`ForgeMesh` does the same for any mesh file.
+
+### Stations
+
+What stands still is the block model (`blockstates/spirit_<station>.json`, `facing` is where its front looks). What moves or glows is drawn by
+`client/spirit_forge/StationLooks`. A block entity implements `StationLook` and its client ticker calls `StationLooks.seen(this)` every tick; three ticks
+after the last call the station is gone. `partial` is how far the frame is between two ticks.
+
+| Station | Asks | For |
+|---|---|---|
+| all | `station()`, `at()`, `facing()` | which one (`StationLook.CRUCIBLE` ...), where, how it stands |
+| crucible | `heat`, `burning` | coals, flames, sparks, the colour of the melt |
+| | `pump` | the bellows: 0 open, 1 pressed |
+| | `melt` | how full of metal, 0 to 1 |
+| anvil | `billet()` | thickness of the metal, [row][column], 0 = none |
+| | `outline()` | where the weapon wants metal: the ghost lines |
+| | `billetHeat` | its colour and light |
+| | `hammer`, `struckRow()`, `struckColumn()` | 0 rests, 1 on that cell (-1: the middle) |
+| basin | `blade()`, `billetHeat` | the blade in the cradle and how hot it is |
+| | `lowered`, `leanX`, `leanZ` | 0 up, 1 down; how far it leans, in degrees |
+| | `water()`, `waterLevel`, `steam` | colour, 0 to 1 full, 0 to 1 |
+| | `sigils()` | the colour the marks on the rim shine in, -1 = they don't |
+| altar | `weapon()`, `hilted()` | the weapon on it, with or without its hilt |
+| | `runes()`, `lit()`, `runeFlash` | how many (up to 8, from the smith's left), which shine (bits), 1 as one is lit and then back to 0 |
+
+Columns run along the anvil (west to east when it faces north), rows from its front to its back. Everything but the first two has a default, so a station
+only says what it has. All distances and angles of the moves are in the table at the top of `StationLooks`.
+
+### Adding more
+
+- **A weapon**: a `Weapon('spirit_<id>')` in `blades.py` or `polearms.py` (give it a body, three hilts, `asleep` and `awake`), its name in `WEAPONS` in
+  `forge_kit.py`, a drawing in `weapon_icons.py`. In Java its line in `WeaponType` is enough.
+- **A hilt**: a line in `Hilt`, its id in `HILTS` in `forge_kit.py`, a grip for every weapon and its icon. Run all weapon scripts again.
+- **A tier**: a line in `IngotTier`, its vein and heart in both colour tables, then `icons.py`.
+- **A station**: a `Station('spirit_<id>')` (a part named `base` stands still, the others move), its id in `StationLook`, a method in `StationLooks`.
+
+### Looking at it without the game
+
+Give a script `--look <folder>` and it only draws pictures, such as a weapon from all sides, in the hand and in your own view. In code: `weapon.look(folder)`.
+In the game, `-PonlyTests=spirit_forge_look_*` checks the colours and that no file is missing.
 
 ## Attack chains and signature moves (part 3)
 
