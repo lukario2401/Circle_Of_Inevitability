@@ -12,9 +12,12 @@
     python3 tools/swing_stage/swing_stage.py aim off scythe -62 -16 4  60 0 -84  -14 -7  the off(...) that puts the other fist on the shaft 7 to 14 pixels below the
                                                                                          main one, with arm(-62, -16), body(4), hold(60, 0, -84)
     python3 tools/swing_stage/swing_stage.py offsets                                     prints how far from the fist each model is held at rest (FirstPersonSwing.restOffset)
+    python3 tools/swing_stage/swing_stage.py count                                       how many slashes and particles every step sends
     python3 tools/swing_stage/swing_stage.py test                                        runs tools/tests/SpiritForgeSwingsTest.java
 
 Options of sheet and all: --weapon sword (what is held; else guessed from the id), --plain (no trail), --asleep, --sequence 5, --left (left handed),
+--temper "Red Priest" (its particles), --bare (no weapon in the hand), --look 20 (first person, looking so far down), and the views 'down' (first person, looking at
+your feet) and 'high' (from above behind),
 --alone (from rest; else a step of a chain starts where the step before it was interrupted), --close (third person from nearer), --stand-in.
 
 The green frame is the impact. The real SwingAnimation classes are compiled and asked for their poses, and the real ChainTrails for its trails (with the
@@ -42,14 +45,15 @@ import render as R
 HERE = os.path.dirname(os.path.abspath(__file__))
 JAVA = os.path.join(HERE, '../../src/main/java/')
 MOD = 'net/lukario/circleofinevitability/'
-WORK = '/tmp/swing_stage'
+WORK = os.environ.get('SWING_STAGE', '/tmp/swing_stage')                                           # (its own folder for each of several at once)
 # the steps of each chain and the tick its blow lands (AttackChains), and how soon the next one can begin (20 / hits per second)
 CHAINS = {'dagger': ([2] * 5, 7.1), 'sword': ([3, 3, 3, 4], 12.5), 'rapier': ([2] * 3, 9.1), 'katana': ([2, 3, 3, 3], 14.3), 'scythe': ([6] * 3, 22.2), 'spear': ([4, 4, 4, 5], 18.2)}
 # the signature moves: the weapon, the tick that matters (green), from and until when it is in the hand (the thrown spear)
 MOVES = {'spirit_move_dagger': ('dagger', 2, 0, 99), 'spirit_move_sword': ('sword', 5, 0, 99), 'spirit_move_rapier': ('rapier', 12, 0, 99), 'spirit_move_katana': ('katana', 5.5, 0, 99),
          'spirit_move_scythe': ('scythe', 14, 0, 99), 'spirit_move_spear': ('spear', 5, 0, 5), 'spirit_move_spear_catch': ('spear', 2, 2, 99)}
 NAMES = ('item_x item_y item_z item_pitch item_yaw item_roll item_scale arm_pitch arm_yaw arm_roll body hold_pitch hold_yaw hold_roll off_pitch off_yaw off_roll weight').split()
-VIEWS = {'front': ((2.3, 2.1, 6.2), (0, 1.02, .35)), 'side': ((-6.6, 1.7, .75), (0, 1.02, .75)), 'back': ((1.1, 2.4, -6.1), (0, 1.02, .5))}
+VIEWS = {'front': ((2.3, 2.1, 6.2), (0, 1.02, .35)), 'side': ((-6.6, 1.7, .75), (0, 1.02, .75)), 'back': ((1.1, 2.4, -6.1), (0, 1.02, .5)),
+         'high': ((3.4, 4.6, -4.2), (0, .7, .7))}
 
 
 # ---------- asking the mod's own classes
@@ -103,22 +107,25 @@ def build_trails():
     with open(os.path.join(HERE, '../fx_stage/stand_ins.txt')) as f:
         for part in f.read().split('\n== ')[1:]:
             name, text = part.split('\n', 1)
-            if not re.search(r'TestKit|Spells|EternalEdict|ModSounds|GameTest', name):
+            if not re.search(r'TestKit|EternalEdict|ModSounds|GameTest', name):
                 _put(name.replace('.', '/'), f'package {name.rsplit(".", 1)[0]};\n{text}')
     for name in ('ModelFx', 'SlashFx', 'ParticleFx'):                                               # (all but how they are sent)
         text = _read(MOD + 'particles/fx/' + name)
         text = text[:text.index('// ---------- saving / networking')] + '}\n'
         _put(MOD + 'particles/fx/' + name, re.sub(r'import (com\.mojang|net\.minecraft\.network)[^\n]*\n', '', text))
-    for name in (MOD + 'particles/fx/ParticleShapes', forge + 'WeaponType', forge + 'ChainTrails'):
+    for name in (MOD + 'particles/fx/ParticleShapes', forge + 'WeaponType', forge + 'ChainTrails', *(forge + 'swing/' + os.path.basename(f)[:-5] for f in glob.glob(os.path.join(JAVA, forge, 'swing/*.java')))):
         _put(name, _read(name))
-    _put(forge + 'ForgedWeapon', f'package {forge[:-1].replace("/", ".")};\npublic record ForgedWeapon(WeaponType type, int sequence, boolean awake) {{}}\n')
+    _put(forge + 'AttackChains', f'package {forge[:-1].replace("/", ".")};\npublic class AttackChains {{ public static final java.util.Map<WeaponType, java.util.List<Integer>> CHAINS = java.util.Map.of('
+         + ', '.join(f'WeaponType.{w.upper()}, java.util.List.of({", ".join(map(str, c[0]))})' for w, c in CHAINS.items()) + '); }\n')
+    _put(forge + 'ForgedWeapon', f'package {forge[:-1].replace("/", ".")};\npublic record ForgedWeapon(WeaponType type, int sequence, java.util.Optional<Temper> temper, boolean awake) {{\n    public record Temper(String pathway, int sequence) {{}}\n}}\n')
     _put('stage/Stage', '''package stage;
 import net.minecraft.world.phys.Vec3;
 public class Stage {
     public static int errors;
-    public static void particle(Object level, Object viewer, Object what, Vec3 at, Vec3 speed) { TrailDump.sent(what, at); }
+    public static void particle(Object level, Object viewer, Object what, Vec3 at, Vec3 speed) { TrailDump.sent(what, at, speed); }
     public static void sound(Object level, String name) {}
     public static void packet(Object to, Object packet) {}
+    public static java.util.List<net.minecraft.world.entity.LivingEntity> foes = new java.util.ArrayList<>();
     public static void screen(Object p, String name, String picture, int ticks) {}
 }
 ''')
@@ -163,8 +170,22 @@ def poses(wants, alone=False):
     return answers
 
 
-def trails(weapon, step, sequence, awake, impact, left):
-    return _ask('trails', 'stage.TrailDump', [f'{weapon};{step};{sequence};{str(awake).lower()};{impact};{str(left).lower()};trail'])[0]['slashes']
+def trails(weapon, step, sequence, awake, impact, left, temper=None, what='trail'):
+    """What a step sends ('trail'), or what it does where it lands ('impact'; counted from the same beginning)."""
+    return _ask('trails', 'stage.TrailDump', [f'{weapon};{step};{sequence};{str(awake).lower()};{impact};{str(left).lower()};{what};{temper or "-"}'])[0]
+
+
+def count(temper=None):
+    """How much each step of each chain sends: slashes and particles of the swing, then of the blow, awake and asleep."""
+    build_trails()
+    print('step               awake: slashes particles + where it lands    asleep: the same')
+    for weapon, (impacts, _) in CHAINS.items():
+        for step, impact in enumerate(impacts):
+            row = []
+            for awake in (True, False):
+                a, b = (trails(weapon, step, 5, awake, impact, False, temper, what) for what in ('trail', 'impact'))
+                row.append('%7d %6d  + %3d %3d' % (len(a['slashes']), len(a['particles']), len(b['slashes']), len(b['particles'])))
+            print(f'{weapon + " " + str(step + 1):12}', *row, sep='      ')
 
 
 # ---------- pictures
@@ -177,14 +198,14 @@ def _dummy(picture, z):
 
 
 def cell(job):
-    view, p, weapon, stand_in, slashes, t, reach, width, left, close, held = job
+    view, p, weapon, stand_in, (trail, blow), t, reach, width, left, close, held, look = job
     thing = R.Weapon(weapon, stand_in)
-    if view == 'first':
-        picture = R.Picture(width, round(width * 9 / 16), (0, 1.62, 0), (0, 1.62, 1), 70)
+    if view in ('first', 'down'):
+        down = math.radians({'down': 42}.get(view, look))
+        picture = R.Picture(width, round(width * 9 / 16), (0, 1.62, 0), (0, 1.62 - math.sin(down), math.cos(down)), 70)
         picture.ground()
         _dummy(picture, reach * .72)
-        for s in slashes:
-            R.trail(picture, s, t)
+        R.effects(picture, [trail, blow], t)
         picture.clear_depth()                                                                       # (the hand is drawn over the world)
         if held:
             thing.draw(picture, R.first_person(p, thing, left))
@@ -202,8 +223,7 @@ def cell(job):
     stance.draw(picture)
     if held:
         thing.draw(picture, stance.item @ thing.place('thirdperson_righthand', left))
-    for s in slashes:
-        R.trail(picture, s, t)
+    R.effects(picture, [trail, blow] if view == 'side' and not close else [trail], t)
     return picture.image()
 
 
@@ -218,7 +238,7 @@ def moments(ticks, impact):
 
 
 def sheet(names, weapon=None, ticks=None, views=('first', 'front', 'side', 'back'), width=230, plain=False, awake=True, sequence=5, left=False, alone=False, close=False,
-          stand_in=False, title=None):
+          stand_in=False, title=None, temper=None, bare=False, look=0):
     lengths = {a['id']: a for a in poses([(n, [0]) for n in names], True)}
     wants = []
     for name in names:
@@ -232,10 +252,10 @@ def sheet(names, weapon=None, ticks=None, views=('first', 'front', 'side', 'back
         held = weapon or (chain[0] if chain else MOVES[name][0] if name in MOVES else 'vanilla sword')
         since, until = MOVES[name][2:] if name in MOVES else (0, 99)
         reach = {'dagger': 2, 'rapier': 3.5, 'scythe': 3.5, 'spear': 4.5}.get(held, 3)
-        slashes = trails(chain[0], chain[1], sequence, awake, impact, left) if with_trails and chain else []
+        shown = [trails(chain[0], chain[1], sequence, awake, impact, left, temper, what) for what in ('trail', 'impact')] if with_trails and chain else [None, None]
         for view in views:
             rows.append((name, view, times, impact, answer['ticks'], len(jobs)))
-            jobs += [(view, p, held, stand_in, slashes, t, reach, width, left, close, since <= t <= until) for t, p in zip(times, answer['poses'])]
+            jobs += [(view, p, held, stand_in, shown, t, reach, width, left, close, since <= t <= until and not bare, look) for t, p in zip(times, answer['poses'])]
     with Pool() as pool:
         pictures = pool.map(cell, jobs, chunksize=2)
     columns = max(len(r[2]) for r in rows)
@@ -393,8 +413,10 @@ def main(args):
         return
     ticks, views = option('--ticks'), option('--views', 'first,front,side,back')
     o = dict(weapon=option('--weapon'), width=int(option('--size', 230)), plain=option('--plain', False), awake=not option('--asleep', False), sequence=int(option('--sequence', 5)),
-             left=option('--left', False), alone=option('--alone', False), close=option('--close', False), stand_in=option('--stand-in', False), views=views.split(','),
+             left=option('--left', False), alone=option('--alone', False), close=option('--close', False), stand_in=option('--stand-in', False), temper=option('--temper'), bare=option('--bare', False), look=float(option('--look', 0)), views=views.split(','),
              ticks=[float(t) for t in ticks.split(',')] if ticks else None)
+    if args[0] == 'count':
+        return count(o['temper'])
     build()
     if args[0] == 'offsets':
         for name in R.STAND_INS:

@@ -313,7 +313,7 @@ reload.
 view, with a crosshair and somebody standing in front), and rows of the player from the front, the side and behind. The impact has a
 green frame. It compiles the real `SwingAnimation` classes and asks them for their poses, so what you see is what the numbers say,
 placed by the same steps as `FirstPersonSwing`, `ThirdPersonSwing` and vanilla's `ItemInHandLayer`. For the forged weapons it also runs
-the real `ChainTrails` and draws their trails as `SlashParticle` does. Weapons are boxes of the right size until their models are in
+the real `ChainTrails` and draws their slashes and particles as the game does. Weapons are boxes of the right size until their models are in
 the assets. It needs a JDK, Python 3, numpy and Pillow.
 
 ```

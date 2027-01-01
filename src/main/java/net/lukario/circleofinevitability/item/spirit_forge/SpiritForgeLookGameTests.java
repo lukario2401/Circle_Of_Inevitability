@@ -4,13 +4,21 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModDataComponents;
+import net.lukario.circleofinevitability.item.spirit_forge.swing.Ink;
+import net.lukario.circleofinevitability.item.spirit_forge.swing.SwingLooks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
 import java.io.InputStream;
@@ -35,6 +43,7 @@ public final class SpiritForgeLookGameTests {
         FUNCTIONS.register("spirit_forge_look_weapon_files", () -> SpiritForgeLookGameTests::weaponFiles);
         FUNCTIONS.register("spirit_forge_look_station_files", () -> SpiritForgeLookGameTests::stationFiles);
         FUNCTIONS.register("spirit_forge_look_material_files", () -> SpiritForgeLookGameTests::materialFiles);
+        FUNCTIONS.register("spirit_forge_look_swings", () -> SpiritForgeLookGameTests::swings);
     }
 
     private static final String ASSETS = "/assets/circle_of_inevitability/";
@@ -112,6 +121,24 @@ public final class SpiritForgeLookGameTests {
         for (Heat one : Heat.values()) h.assertTrue(Heat.of(one.from()) == one, one + " begins at " + one.from());
         h.assertTrue(Heat.of(.24f) == Heat.DARK && Heat.of(.49f) == Heat.RED && Heat.of(.79f) == Heat.ORANGE && Heat.of(1) == Heat.WHITE, "What lies between");
         h.assertTrue(Heat.colour(-1) == Heat.colour(0) && Heat.colour(2) == Heat.colour(1) && Heat.colour(Float.NaN) == Heat.colour(0), "A number outside is the nearest");
+        h.succeed();
+    }
+
+    /** Every step of every chain has a look that plays, asleep and awake, with every temper, and every temper has its colours. */
+    private static void swings(GameTestHelper h) {
+        for (String pathway : Tempers.pathways()) h.assertTrue(Ink.knows(pathway), "The swings of a weapon tempered by " + pathway + " have its colours");
+        ServerPlayer p = TestKit.player(h, "forge-looks", new Vec3(1.5, 1, 1.5));
+        Mob target = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
+        List<String> tempers = new ArrayList<>(Tempers.pathways());
+        tempers.add("");
+        for (WeaponType type : WeaponType.values()) {
+            h.assertTrue(SwingLooks.of(type) != null, type + " has a look in SwingLooks");
+            for (int step = 0; step < AttackChains.CHAINS.get(type).size(); step++) for (String pathway : tempers) for (boolean awake : new boolean[]{true, false}) {
+                ForgedWeapon weapon = SpiritWeapons.of(SpiritWeapons.make(type, 5, Quality.SOUND, pathway.isEmpty() ? null : new ForgedWeapon.Temper(pathway, 5), Hilt.LEATHER, ""));
+                ChainTrails.play(h.getLevel(), p, type, step, weapon, awake, 0);
+                ChainTrails.impact(h.getLevel(), p, target, type, step, weapon, awake);
+            }
+        }
         h.succeed();
     }
 

@@ -256,7 +256,7 @@ land within the half second in which the same player's last hit protects its tar
 ### Change or add a chain
 
 One line for each step in `AttackChains.CHAINS`: `new Step(swing id, ticks, impact, arc, share, others)`. Write the swing of that
-id in `client/animation/SpiritForgeSwings` with its cut arriving `impact` ticks in, and its trail in `ChainTrails`. The client
+id in `client/animation/SpiritForgeSwings` with its cut arriving `impact` ticks in, and draw it in the weapon's class in `swing/` (below, "Swing effects"). The client
 makes its swing rule from the same table.
 
 ### Signature moves
@@ -311,13 +311,14 @@ Then its swing, its look and its name in `en_us.json` (`spirit_move.circle_of_in
 | What | Where |
 |---|---|
 | Swings of the chains and moves | `client/animation/SpiritForgeSwings` |
-| Trails and sparks of the chains, the ten vein colours (`VEIN`) | `item/spirit_forge/ChainTrails` |
+| When the chains' effects play, the ten vein colours (`VEIN`) | `item/spirit_forge/ChainTrails` |
+| The effects of each weapon's chain | `item/spirit_forge/swing/<Weapon>Look` |
 | Looks of the six moves | `item/spirit_forge/SpiritMoveFx` |
 | Which sound when | `item/spirit_forge/SpiritForgeSounds`, names `spirit_forge.*` in `sounds.json` |
 | Flying crescent, lance, shadow, hooks (models) | `tools/model_gen/spirit_forge_moves/models.py` |
 | The sounds themselves | `tools/model_gen/spirit_forge_moves/sounds.py` |
 
-In the game: `/spiritmovefx all` (or one name, TAB lists them) plays the looks, `/swinganim spirit_move_sword` the swing. Put two or three zombies in front of you.
+In the game: `/spiritmovefx all` (or one name, TAB lists them) plays the looks, `/spiritmovefx chain_sword` a whole chain, `sword_3` its third attack, `asleep_sword` the chain asleep, `/swinganim spirit_move_sword` the swing. Put two or three zombies in front of you.
 
 Without the game:
 
@@ -328,6 +329,45 @@ python3 tools/fx_stage/stage.py --play spirit_moves                             
 ```
 
 Run one of these at a time: they share a folder in /tmp.
+
+### Swing effects
+
+Every weapon has effects of its own, on the stroke, round the one who swings and where the blow lands, so that it can be told by them alone. They build up to the last step of the chain.
+
+| Weapon | Theme | On the stroke | Around you | The last step |
+|---|---|---|---|---|
+| Dagger | Claws in the dark | Ragged rips, black inside; barbed fangs for the stabs | A skid and a shadow under the left, then the right foot | A huge X of claws, a pool of shadow snaps open |
+| Sword | A knight's light | A wing of feathers with a bright edge | Each cut writes a third of a ring of heraldic signs | Three wings whirl round, the ring closes, rays rise |
+| Rapier | The stars | A needle with star beads, an open compass rose at its point | A star chart on the ground, an astrolabe behind the shoulder | Four stars are joined round the target, the chart is whole |
+| Katana | Ink and water | One brush stroke, a hairline stays | Ripples as on still water, petals | Straight down: the ripples part, petals rain |
+| Scythe | The grave | A torn shroud on a bright edge, souls dragged out of it | Mist drawn in while it is raised, blown out by the blow | The ground tears open, the dead stand up round you |
+| Spear | The gale | A lance of wind with a screw round it | Dust from the rear foot, a wedge of arrows on the ground | A wall of wind with breaking waves, a gust |
+
+Colours: the vein of the Sequence, and the temper's colour in places (`Ink.accent`); a tempered blade also sheds its temper's particles along the stroke (`Ink.TEMPERS`, one line each).
+Asleep a stroke is faint pale steel, with a few particles and nothing around you.
+
+**Add one.** A class in `item/spirit_forge/swing` that implements `SwingLook` (`strokes`, `around`, `lands`, and `gathers` if something comes before the blow) and a line in `SwingLooks`. Draw with the `Pen`:
+
+```java
+@Override public void strokes(Pen pen, int step) {
+    SlashFx cut = CUT.arc(step == 0 ? -160 : 160).rotation(0, 0, 20);   // minus: from right to left; the last number tilts it
+    pen.cut(pen.ink.body(cut, 0xE0), 1.15, .5f);                        // 1.15 blocks up, half of its way done when the blow lands
+    pen.shed(pen.ink.lit(SPARK, 0xFF), 8, cut, 1.15, .5f, .05, .1, 0);  // particles off it as the blade passes
+}
+```
+
+The Pen takes care of left-handed players, of when things appear, and of how much is drawn: at most `MOST` (44) particles a step, fewer when more than four weapons swing within 24 blocks in a
+second (`Crowd`), none that would fly before your own crosshair. `ground`, `body`, `lineExtra` and the other "extras" are left out asleep, in a big crowd and for viewers with particles on Minimal. The server sends
+all of it, so everybody near sees the same. Pictures: `textures/particle/slash/forge` and `fx/forge`, drawn by `tools/model_gen/spirit_forge/swing_fx/<weapon>.py`.
+
+Looking at it without the game (`--bare` hides the weapon, `down` looks at your feet, `high` from above behind; `count` says how much every step sends):
+
+```
+python3 tools/swing_stage/swing_stage.py sheet out.png spirit_sword_4 --views first,down,side,high --ticks 3,4,5,7,10 --temper "Red Priest" --bare
+python3 tools/swing_stage/swing_stage.py count
+```
+
+Test: `-PonlyTests=spirit_forge_look_swings`.
 
 ## The stations and their minigames (part 4)
 

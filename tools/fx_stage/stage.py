@@ -56,7 +56,8 @@ PLAYS = {
     },
     'spirit_moves': {
         'preview': FORGE + 'SpiritMoveFxPreview', 'looks': FORGE + 'SpiritMoveFx', 'tests': None,
-        'sources': [FORGE + c for c in ('ChainTrails', 'WeaponType', 'Hilt', 'IngotTier', 'SpiritForgeSounds')],
+        'sources': [FORGE + c for c in ('ChainTrails', 'WeaponType', 'Hilt', 'IngotTier', 'SpiritForgeSounds')]
+                   + [FORGE + 'swing/' + f[:-5] for f in sorted(os.listdir(JAVA + FORGE + 'swing'))],
         'sounds': 'SPIRIT_FORGE', 'others': [],
         'over': '', 'named': {},
         'values': {
@@ -65,6 +66,7 @@ PLAYS = {
                                     ' public ForgedWeapon(WeaponType type, int sequence, boolean awake) { this.type = type; this.sequence = sequence; this.awake = awake; }'
                                     ' public ForgedWeapon(WeaponType type, int sequence, Object quality, Object temper, Hilt hilt, String maker, String name, boolean awake) { this(type, sequence, awake); }'
                                     ' public WeaponType type() { return type; } public int sequence() { return sequence; } public boolean awake() { return awake; }'
+                                    ' public record Temper(String pathway, int sequence) {} public java.util.Optional<Temper> temper() { return java.util.Optional.empty(); }'
                                     ' public Hilt hilt() { return Hilt.LEATHER; } public IngotTier tier() { return IngotTier.of(sequence); }',
             FORGE + 'Quality': 'public static final Quality SOUND = new Quality();',
             FORGE + 'AttackChains': None,

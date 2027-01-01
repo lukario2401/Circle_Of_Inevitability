@@ -233,6 +233,9 @@ public class ServerPlayer extends net.minecraft.world.entity.player.Player {
     public class Connection { public void send(Object packet) { stage.Stage.packet(ServerPlayer.this, packet); } }
     public final Connection connection = new Connection();
     public boolean hasDisconnected() { return false; }
+    public enum Particles { ALL, DECREASED, MINIMAL }
+    public record Information(Particles particleStatus) {}
+    public Information clientInformation() { return new Information(Particles.ALL); }
 }
 
 == net.minecraft.world.entity.LightningBolt

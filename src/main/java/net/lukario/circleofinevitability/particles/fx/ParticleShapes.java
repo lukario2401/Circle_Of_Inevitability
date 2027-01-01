@@ -180,9 +180,14 @@ public final class ParticleShapes {
      * vector makes a flat line lie on the ground like a crack. Vec3.ZERO = don't care.
      */
     public static void slashBetween(Level level, SlashFx line, Vec3 from, Vec3 to, Vec3 across) {
+        if (from.distanceToSqr(to) < 1.0E-8) return;
+        spawn(level, between(line, from, to, across), from.add(to).scale(0.5));
+    }
+
+    /** The line that slashBetween plays, to be put in the middle between the two points (for spawnFor). The points must not be the same. */
+    public static SlashFx between(SlashFx line, Vec3 from, Vec3 to, Vec3 across) {
         Vec3 delta = to.subtract(from);
-        double length = delta.length();
-        if (length < 1.0E-4) return;
+        double length = Math.max(1.0E-4, delta.length());
         Vec3 dir = delta.scale(1.0 / length);
 
         // the slash's 'forward' must be perpendicular to the line; its 'right' then becomes the line itself
@@ -199,7 +204,7 @@ public final class ParticleShapes {
         Vec3 flatUp = flatRight.cross(Vec3.directionFromRotation(pitch, yaw)).normalize();
         float roll = (float) Math.toDegrees(Math.atan2(dir.dot(flatUp), dir.dot(flatRight)));
 
-        spawn(level, line.rotation(yaw, pitch, roll).radius((float) (length / 2)), from.add(to).scale(0.5));
+        return line.rotation(yaw, pitch, roll).radius((float) (length / 2));
     }
 
     /**

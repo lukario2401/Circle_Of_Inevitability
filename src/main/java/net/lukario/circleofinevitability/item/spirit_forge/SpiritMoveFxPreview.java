@@ -25,8 +25,10 @@ import java.util.Optional;
  *
  *   /spiritmovefx all            every one after another, each named in chat (about a minute)
  *   /spiritmovefx crescent       just that one (TAB lists the names)
+ *   /spiritmovefx chain_sword    a whole chain of attacks, awake; asleep_sword: the same asleep
+ *   /spiritmovefx sword_3        just the third attack of that chain
  *
- * It uses the creatures within 16 blocks, or you when there is none: put two or three zombies before you. The colour is that of the forged weapon in
+ * It uses the creatures within 16 blocks, or you when there is none: put two or three zombies before you. The colour (and the temper) is that of the forged weapon in
  * your hand, else Sequence 5. The swing that goes with a look is /swinganim spirit_move_sword. To add one, add a Show to SHOWS.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
@@ -89,19 +91,41 @@ public final class SpiritMoveFxPreview {
             new Show("chain_scythe", 96, (sl, you, t) -> chain(sl, you, t, WeaponType.SCYTHE, 23)),
             new Show("chain_spear", 96, (sl, you, t) -> chain(sl, you, t, WeaponType.SPEAR, 19)));
 
+    /** What 'all' leaves out: every single attack, and the chains asleep. */
+    private static final List<Show> SINGLE = new ArrayList<>();
+    static {
+        for (WeaponType type : WeaponType.values()) {
+            for (int i = 0; i < AttackChains.CHAINS.get(type).size(); i++) {
+                int step = i;
+                SINGLE.add(new Show(type.id() + "_" + (i + 1), 20, (sl, you, t) -> attack(sl, you, t, type, step, held(you, type), true)));
+            }
+            SINGLE.add(new Show("asleep_" + type.id(), 80, (sl, you, t) -> chain(sl, you, t, type, Math.round(20 / type.hitsPerSecond()), false)));
+        }
+    }
+
     /** A whole chain awake, a step every 'every' ticks, each of them landing. */
-    private static void chain(ServerLevel sl, ServerPlayer you, LivingEntity target, WeaponType type, int every) {
-        ForgedWeapon held = SpiritWeapons.of(you.getMainHandItem());
-        ForgedWeapon weapon = held != null ? held : new ForgedWeapon(type, 5, Quality.SOUND, Optional.empty(), Hilt.LEATHER, "", "", true);
-        List<AttackChains.Step> steps = AttackChains.CHAINS.get(type);
-        Later.times(sl, 0, every, steps.size(), i -> {
-            SpiritForgeSounds.swing(sl, you, type, i, true);
-            ChainTrails.play(sl, you, type, i, weapon, true, steps.get(i).impact());
-            Later.run(sl, steps.get(i).impact(), () -> {
-                ChainTrails.impact(sl, you, target, type, i, weapon, true);
-                SpiritForgeSounds.hit(sl, target, type, true, SpiritForgeSounds.last(type, i));
-            });
+    private static void chain(ServerLevel sl, ServerPlayer you, LivingEntity target, WeaponType type, int every) { chain(sl, you, target, type, every, true); }
+
+    private static void chain(ServerLevel sl, ServerPlayer you, LivingEntity target, WeaponType type, int every, boolean awake) {
+        ForgedWeapon weapon = held(you, type);
+        Later.times(sl, 0, every, AttackChains.CHAINS.get(type).size(), i -> attack(sl, you, target, type, i, weapon, awake));
+    }
+
+    /** One attack of a chain, landing. */
+    private static void attack(ServerLevel sl, ServerPlayer you, LivingEntity target, WeaponType type, int step, ForgedWeapon weapon, boolean awake) {
+        int impact = AttackChains.CHAINS.get(type).get(step).impact();
+        SpiritForgeSounds.swing(sl, you, type, step, awake);
+        ChainTrails.play(sl, you, type, step, weapon, awake, impact);
+        Later.run(sl, impact, () -> {
+            ChainTrails.impact(sl, you, target, type, step, weapon, awake);
+            SpiritForgeSounds.hit(sl, target, type, awake, SpiritForgeSounds.last(type, step));
         });
+    }
+
+    /** The forged weapon in their hand (for its colours), else one of that kind of Sequence 5. */
+    private static ForgedWeapon held(ServerPlayer you, WeaponType type) {
+        ForgedWeapon held = SpiritWeapons.of(you.getMainHandItem());
+        return held != null ? held : new ForgedWeapon(type, 5, Quality.SOUND, Optional.empty(), Hilt.LEATHER, "", "", true);
     }
 
     private static Vec3 flat(Vec3 way) {
@@ -125,6 +149,7 @@ public final class SpiritMoveFxPreview {
     private static List<String> names() {
         List<String> names = new ArrayList<>(List.of("all"));
         for (Show show : SHOWS) names.add(show.name);
+        for (Show show : SINGLE) names.add(show.name);
         return names;
     }
 
@@ -159,7 +184,7 @@ public final class SpiritMoveFxPreview {
                                 oneByOne(sl, you);
                                 return 1;
                             }
-                            for (Show show : SHOWS) {
+                            for (List<Show> shows : List.of(SHOWS, SINGLE)) for (Show show : shows) {
                                 if (!show.name.equals(name)) continue;
                                 play(sl, you, show);
                                 return 1;

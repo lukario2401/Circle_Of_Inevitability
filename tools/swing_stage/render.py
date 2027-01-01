@@ -123,6 +123,8 @@ class Picture:
             th, tw = texture.shape[:2]
             color = color * texture[np.clip((a[:, 1] * th).astype(int), 0, th - 1), np.clip((a[:, 0] * tw).astype(int), 0, tw - 1)]
         alpha = np.clip(color[:, 3:], 0, 1)
+        if not solid:
+            alpha = np.where(alpha < .1, 0, alpha)                                                  # VANILLA core/particle.fsh throws these away
         part = self.color[y0:y1, x0:x1]
         part[ok] = part[ok] + color[:, :3] * alpha if add else part[ok] * (1 - alpha) + color[:, :3] * alpha
         if solid:
@@ -478,3 +480,45 @@ def trail(picture, s, ticks, seed=5):
                     picture.polygon([before[0], before[1], now[1], now[0]], (1, 1, 1), [(before[2], .03), (before[2], .97), (now[2], .97), (now[2], .03)],
                                     picture_, add=s['add'], solid=False, tints=[before[3], before[3], now[3], now[3]])
                 before = now
+
+
+# ---------- particles: ParticleFxParticle and VANILLA Particle.tick
+
+def _particle(picture, p, ticks, i):
+    t = ticks - p['delay']
+    random = np.random.RandomState(1000 + i)
+    life = p['life'] + random.randint(0, p['lifeRandom'] + 1)
+    grown, start = 1 + (random.rand() * 2 - 1) * p['sizeRandom'], random.rand() * 360 if p['turned'] else 0
+    if t < 0 or t >= life:
+        return None
+    place, speed = np.array(p['at']), np.array(p['speed'])
+    before = place
+    for _ in range(int(t) + 1):
+        before = place
+        speed = speed - (0, .04 * p['gravity'], 0)
+        place = place + speed
+        speed = speed * p['friction']
+    on, k = before + (place - before) * (t - int(t)), min(1, int(t) / life)                         # (colours change once a tick)
+    grow = min(1, t / life)
+    color = _argb(p['color']) * (1 - k) + _argb(p['end']) * k
+    if not p['glow']:
+        color[:3] *= .92
+    half, a = (p['size'] + (p['endSize'] - p['size']) * grow) * grown, math.radians(start + p['spin'] * t)
+    x, y = (picture.r * math.cos(a) + picture.u * math.sin(a)) * half, (picture.u * math.cos(a) - picture.r * math.sin(a)) * half
+    frames = p['textures']
+    return (on - picture.eye) @ picture.f, [on - x + y, on - x - y, on + x - y, on + x + y], color, _slash_picture(frames[min(len(frames) - 1, int(k * len(frames)))])
+
+
+def effects(picture, what, ticks):
+    """All that was sent: [{slashes, particles}]."""
+    seen = []
+    for part in what:
+        for i, p in enumerate(part['particles'] if part else ()):
+            one = _particle(picture, p, ticks, i)
+            if one:
+                seen.append(one)
+    for _, corners, color, texture in sorted(seen, key=lambda s: -s[0]):
+        picture.polygon(corners, color, [(0, 0), (0, 1), (1, 1), (1, 0)], texture, solid=False)
+    for part in what:
+        for s in part['slashes'] if part else ():
+            trail(picture, s, ticks)
