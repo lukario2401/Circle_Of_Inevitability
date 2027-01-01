@@ -92,6 +92,7 @@ public final class SpiritForgeLookGameTests {
         for (int sequence = 0; sequence <= 9; sequence++) {
             int vein = SpiritForgeLook.vein(sequence), heart = SpiritForgeLook.heart(sequence);
             h.assertTrue(veins.add(vein), "No two Sequences share a vein: " + sequence);
+            h.assertTrue(ChainTrails.veinColour(sequence) == vein, "Trails and moves have the colour of the blade: " + sequence);
             h.assertTrue(bright(heart) > bright(vein), "The heart is brighter than the vein: " + sequence);
             h.assertTrue(SpiritForgeLook.metalOf(sequence) == IngotTier.of(sequence).metal(), "The metal of Sequence " + sequence);
             h.assertTrue(SpiritForgeLook.colours(sequence).size() == 3, "Three colours for Sequence " + sequence);

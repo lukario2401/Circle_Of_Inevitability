@@ -29,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -155,7 +156,7 @@ public final class SignatureMoves {
         Vec3 at = Vec3.ZERO, dir = Vec3.ZERO;                           // sword, katana, spear: where it is and which way it goes
         List<Vec3> path = List.of();                                    // katana
         final Set<LivingEntity> struck = new HashSet<>();               // everybody hit once already
-        boolean flying, returning;                                      // sword, spear
+        boolean flying, returning;                                      // sword, spear; katana: the dash carries them
         double flown;
         int backTicks;
 
@@ -260,6 +261,10 @@ public final class SignatureMoves {
         boolean flying = cast.flying;
         cast.flying = false;
         end(cast);
+        if (flying && cast.weapon.is(WeaponType.KATANA) && cast.player.isAlive() && cast.player.level() == cast.level) {
+            cast.player.setDeltaMovement(Vec3.ZERO);                       // or the speed of the dash would carry them on, far in the air
+            cast.player.hurtMarked = true;
+        }
         if (flying && cast.weapon.is(WeaponType.SWORD)) SpiritMoveFx.crescentEnd(cast.level, cast.tag, cast.at, cast.dir, cast.seq);
         if (flying && cast.weapon.is(WeaponType.SPEAR)) SpiritMoveFx.lanceGone(cast.level, cast.tag, cast.at, cast.seq);
         tell(cast, CForgedMovePacket.OVER);
@@ -428,6 +433,7 @@ public final class SignatureMoves {
             c.dir = Spells.flatLook(player);
             c.at = player.position();
             c.path = way(player, c.level, c.dir);
+            c.flying = true;
             FallGuard.protect(player, 40);
             SpiritMoveFx.severDash(c.level, player, c.at, c.path.get(c.path.size() - 1), c.seq);
         }
@@ -445,6 +451,7 @@ public final class SignatureMoves {
             return true;
         }
         if (tick == SEVER_TO) {
+            c.flying = false;
             player.setDeltaMovement(c.dir.x * .05, Math.min(0, player.getDeltaMovement().y), c.dir.z * .05);
             player.hurtMarked = true;
             player.fallDistance = 0;
@@ -466,7 +473,7 @@ public final class SignatureMoves {
 
     /**
      * The way of the dash, a spot for the feet every PACE blocks, the first one where they stand: up steps of a block and down any slope, to a wall
-     * or to the edge of a drop too deep. Somebody in the air flies level.
+     * or to the edge of lava or a drop too deep. Somebody in the air flies level.
      */
     private static List<Vec3> way(ServerPlayer player, ServerLevel sl, Vec3 dir) {
         List<Vec3> way = new ArrayList<>();
@@ -486,6 +493,7 @@ public final class SignatureMoves {
                 if (down > SEVER_DEEPEST) break;
                 next = next.add(0, -down, 0);
             }
+            if (sl.getFluidState(BlockPos.containing(next)).is(FluidTags.LAVA)) break;
             way.add(next);
             at = next;
         }

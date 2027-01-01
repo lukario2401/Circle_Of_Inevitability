@@ -33,9 +33,9 @@ public final class ChainTrails {
 
     /**
      * The glowing vein of each Sequence, 0xRRGGBB, from Sequence 0 to 9: white gold, gold, ember red, rose, violet, indigo,
-     * sky blue, green, teal, misty gray blue. The same colours as the models' (client/spirit_forge/SpiritForgeLooks).
+     * sky blue, green, teal, misty gray blue. The same table as the models' (SpiritForgeLook.VEINS): change both.
      */
-    static final int[] VEIN = {0xFFF0B8, 0xFFBE2E, 0xFF5226, 0xFF5E98, 0xB45CFF, 0x5F62FF, 0x52B8FF, 0x52D868, 0x2CC9B4, 0x9FB4CC};
+    static final int[] VEIN = {0xFFF3D0, 0xFFB020, 0xF0452A, 0xE8388F, 0xA04BF0, 0x5B66F2, 0x3FA2F0, 0x58C95A, 0x5FC9B4, 0x86A8D0};
     /** What a sleeping blade leaves behind. */
     private static final int STEEL = 0xC6D2DE;
 

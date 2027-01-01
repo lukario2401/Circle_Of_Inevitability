@@ -252,7 +252,7 @@ silenced: it says so and costs nothing. The chain starts over after a move, and 
 | Dagger | Shadow Step | An enemy on the crosshair within 8 blocks: at tick 2 you stand behind its back, facing it. Your next hit within 3 s counts as from behind (1.5x) | 12 | 3 |
 | Sword | Crescent | At tick 5 a slash 2.6 wide and 1.2 high flies 10 blocks, one a tick, through everybody: 150% each. A wall stops it | 20 | 12 |
 | Rapier | Thousand Points | An enemy on the crosshair within reach + 0.5: thrusts at ticks 3, 5, 7, 9 (45%) and 12 (90%) while it stays within reach + 1.5 and before you. It is slowed | 18 | 14 |
-| Katana | Severing Line | Ticks 4 to 7: 8 blocks ahead, over steps of a block, to a wall or the edge of a drop deeper than 6. At tick 11 everybody within 1.3 blocks of the way takes 150% | 22 | 14 |
+| Katana | Severing Line | Ticks 4 to 7: 8 blocks ahead, over steps of a block, to a wall, lava or the edge of a drop deeper than 6. At tick 11 everybody within 1.3 blocks of the way takes 150% | 22 | 14 |
 | Scythe | Reaping | Everybody in sight within 6 blocks is drawn in from tick 2 to 11 (not what nothing moves), and at tick 14 all within reach + 0.5 take 125% | 30 | 18 |
 | Spear | Returning Lance | Thrown at tick 5: 2 blocks a tick, 20 blocks or to a wall, through everybody (120%), then back to you through anything (80%). Until then the hand is empty and cannot attack | 14, the catch 10 | 14, or until it is back |
 
