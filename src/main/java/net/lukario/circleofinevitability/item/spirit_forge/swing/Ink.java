@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.spirit_forge.swing;
 
+import net.lukario.circleofinevitability.item.spirit_forge.TemperColours;
 import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.SlashFx;
@@ -29,11 +30,20 @@ public record Ink(int rgb, int accent, boolean awake, Shed shed) {
             "Moon", new Shed(0xE0607C, ParticleFx.of("fx/crescent").color(0xFFFFE8EC).endColor(0x00E0607C).size(.065f).endSize(.045f).sizeRandom(.4f).lifetime(14, 8).friction(.93f).spin(5).randomRotation().glow(), 5, .008));
 
     /** True when this Pathway's temper has colours and particles here. */
-    public static boolean knows(String pathway) { return TEMPERS.containsKey(pathway); }
+    public static boolean knows(String pathway) { return shed(pathway) != null; }
+
+    /** The temper's own line, or else motes in its colour (TemperColours). */
+    private static Shed shed(String pathway) {
+        Shed own = TEMPERS.get(pathway);
+        if (own != null) return own;
+        TemperColours.Look look = TemperColours.of(pathway);
+        return look == null ? null : new Shed(look.colour(), ParticleFx.of("fx/everlasting/mote").color(0xFF000000 | look.colour()).endColor(look.colour())
+                .size(.08f).endSize(.03f).sizeRandom(.4f).lifetime(12, 8).friction(.93f).glow(), 6, look.up());
+    }
 
     public static Ink of(ForgedWeapon weapon, int vein, boolean awake) {
         if (!awake) return new Ink(STEEL, STEEL, false, null);
-        Shed shed = weapon.temper().isPresent() ? TEMPERS.get(weapon.temper().get().pathway()) : null;
+        Shed shed = weapon.temper().isPresent() ? shed(weapon.temper().get().pathway()) : null;
         return new Ink(vein, shed == null ? vein : shed.accent, true, shed);
     }
 

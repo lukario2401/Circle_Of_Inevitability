@@ -209,7 +209,7 @@ def build():
         text = read(MOD + 'particles/fx/' + name)
         text = text[:text.index('// ---------- saving / networking')] + '}\n'
         put(MOD + 'particles/fx/' + name, re.sub(r'import (com\.mojang|net\.minecraft\.network)[^\n]*\n', '', text))
-    for name in ('item/spirit_forge/WeaponType', 'client/spirit_forge/BladePlace', 'client/spirit_forge/TemperAuras'):
+    for name in ('item/spirit_forge/WeaponType', 'item/spirit_forge/TemperColours', 'client/spirit_forge/BladePlace', 'client/spirit_forge/TemperAuras'):
         put(MOD + name, read(MOD + name))
     put(MOD + 'client/spirit_forge/Main', DUMP)
     put('dump/Dump', RECORD)

@@ -371,6 +371,20 @@ def spear(b):
     b.feather(12.5, .5, 1, 2)
 
 
+@weapon
+def shuriken(b):
+    for dt, ds in ((1, 0), (-1, 0), (0, 1), (0, -1)):                        # a star of four points: along the diagonals of the slot and across them
+        across = lambda k, w: (k * dt + w * ds, k * ds + w * dt)
+        b.area([across(1.5, -4.2), across(13, 0), across(1.5, 4.2)], 'metal', 5 if ds < 0 or dt > 0 else 3)
+        b.rod([across(3, 0), across(10.5, 0)], .45, 'metal', lambda t, s: 7, .3)
+    b.disc(0, 0, 3.6, 'metal', lit)
+    b.disc(0, 0, 1.9, 'hilt', lit)
+    for lo, hi in ((3.5, 9), (-9, -3.5)):                                     # a line of light along every point, and the eye
+        b.light(b.spots(lo, hi, -.5, .5))
+        b.light(b.spots(-.5, .5, lo, hi))
+    b.light(b.spots(-.6, .6, -.6, .6), b.spots(-.1, .6, -.1, .6))
+
+
 def draw(id, scale=1.0, middle=(MIDDLE, MIDDLE), outline=True):
     """The whole weapon on one Page. scale: smaller, for its blueprint."""
     b = Blade(scale, middle)

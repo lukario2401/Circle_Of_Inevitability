@@ -58,6 +58,12 @@ bar of the same Sequence, recovery halved.
 Quality multiplies the spirit damage only: Crude 0.75, Sound 1, Fine 1.15, Masterwork 1.3. Parry, sweep, draw cut and the like are constants at the top of
 `SpiritWeaponHits`. After a change run `-PonlyTests=spirit_forge_weapon_*`: `numbers` fails when a Sequence leaves 90 to 115 or 35 to 43 seconds.
 
+### Shurikens
+
+Thrown, not swung (`Shurikens`, its numbers at the top). Left click throws three, 0.2 s apart; right click throws three at once, one ahead and one 12 degrees to either
+side; sneak + right click still wakes them. A set holds nine (a bar under the item shows what is left) and reloads by itself in 3 s once empty. Every shuriken that lands
+is a strike: .55 of the metal's damage, with spirit damage, temper and cost. They have no signature move.
+
 ### Add a weapon or a tier
 
 - **A weapon**: a line in `WeaponType`; its name and the two tooltip lines in `en_us.json` (`item...spirit_<id>`, `tooltip...spirit_weapon.<id>.good` and `.bad`);
@@ -173,7 +179,7 @@ colours of its Sequence, those of its temper, and now and then a glint on a mast
 | Twilight Giant | dusk-orange dust that falls, and glints |
 | Moon | pale crimson and silver crescents and drops that float |
 
-- **A new temper**: one line in `TemperAuras.TEMPERS`, by the same name as in `Tempers`: its `ParticleFx`, how many a second, how far from the middle of the blade, and which way they go.
+- **A new temper** gets motes in its colour from `TemperColours` without anything here. For particles of its own, one line in `TemperAuras.TEMPERS`, by the same name as in `Tempers`: its `ParticleFx`, how many a second, how far from the middle of the blade, and which way they go.
 - **Limits**: 3 a tick for each player you see, half as many beyond 16 blocks, none beyond 32. In your own view 1 a tick, small, beside the cutting edge and never near the crosshair. Nothing while a
   swing plays (`ChainTrails` draws that), an item is used or the player is not drawn. The game's particle setting holds, except for the Tyrant's arc (a `SlashFx`, like every slash).
 - **Where the blade is**: `BladePlace.bladePoint(type, share, rightArm, bodyYaw, crouching)`, blocks from the feet, share 0 at the root and 1 at the tip. Its table holds how large each weapon is in the hand,
@@ -555,6 +561,43 @@ two texts (`temper.circle_of_inevitability.<pathway>.trait` and `.drawback`).
 | Tyrant | every 5th hit: lightning for 12 | in rain, 3% each second: lightning for 4 on you |
 | Twilight Giant | +25% damage; half a block more reach at any strength | 10% slower |
 | Moon | 2 health per hit, never more than it dealt | 0.3 food per hit, 0.2 every 4 s awake |
+| Wanderer | Every fourth hit drops a falling star on the target. | Weaker while you stand still. |
+| Error | Each hit steals back a little spirituality. | Now and then it steals from you instead. |
+| Justiciar | Hits harder those with more health than you. | Weaker against the badly wounded. |
+| Fool | Every fifth hit ties the target up with threads. | Now and then a hit falls short by half. |
+| Miracle Invoker | Now and then a hit heals you three hearts. | It draws a little of your spirituality as it waits. |
+| Frenzied Mage | Hits much harder while you are below half health. | Now and then it cuts your own hand. |
+| Ferry Man | Finishes off the dying: harder below a third of their health. | It drags you down in water. |
+| Demoness | Hits freeze and slow the target. | Monsters around you notice you. |
+| Profane Presbyter | Wounds it makes cannot be healed for a while. | Weaker while you are unhurt. |
+| Abyss | Hits leave a corroding filth. | Now and then your sight goes dark. |
+| Mother | Hits poison the target. | Roots hold you: you jump lower. |
+| Visionary | Every sixth hit fills the target with dread. | Now and then your head swims. |
+| White Tower | Each hit on the same target in a row is harder. | Lost in thought, you break blocks slowly. |
+| Left Hand Of Decay | Hits make the target decay. | The decay reaches back and sickens you at times. |
+| Servant Of Concealment | Every fourth hit blinds the target. | Slower in sunlight. |
+| Chained | Every fourth hit binds the target in place. | The shackles slow your swings. |
+| Duke Of Entropy | Hits bring a random affliction. | Some hits come out weak. |
+| Hermit | Every third hit strikes again with starlight. | Weaker in company. |
+| Paragon | Finely made: a hit costs much less spirituality. | Heavy: your swings are slower. |
+| Condenser | Hits make the target heavy. | Dense: falls hurt you more. |
+| Planeswalker | Every fourth hit repeats on another enemy nearby. | Weaker while your feet are off the ground. |
+| Door | Reaches a whole block further. | Leaves you open: less armor. |
+| Wheel Of Fortune | Lucky hits strike much harder. | Unlucky hits barely strike. |
+| Sublunary Eye | Hits mark the target: it glows and cannot hide. | At night you glow as well. |
+| Death | Hits wither the target. | You have two hearts fewer. |
+| Hanged Man | Hits leave a bleeding wound. | Now and then it takes your blood too. |
+| Eternal Aeon | Each hit heals you and your friends nearby. | Weak against beasts that meant no harm. |
+| Chaos Mist | Hits harder those who wear armor. | A hit costs more spirituality. |
+| Eternal Edict | The target's attacks may fail. | Weaker while you sprint. |
+| Second Law | Hits sap the target's strength. | It slowly drains your spirituality. |
+| Everlasting | Every hit in a row makes the next one harder. | Its ravings draw monsters to you. |
+| Tail Devourer | A kill feeds and heals you. | It hungers, and bites you when you are starving. |
+| Chaos Primogenitor | Hits bring fire, frost or lightning by chance. | Now and then your arms grow weak. |
+| Patriarch | Hits sow seeds of desire, each making the next harder. | Weaker when nobody is near you. |
+| Black Emperor | Hits harder those with less health to their name than you. | Weaker against giants. |
+
+The numbers of each are on its line in `Tempers.TEMPERS`. A new Pathway needs that line, its two texts and a colour in `TemperColours`.
 
 - **Who and with what:** only a Paragon can quench with a Characteristic, and only an ingot of the same Sequence (part 4, the basin).
 - **Strength:** goes by that Sequence: 40% at Sequence 9, even steps up to 100% at Sequence 0. Drawbacks do not grow. (Weapons from before that rule may have two

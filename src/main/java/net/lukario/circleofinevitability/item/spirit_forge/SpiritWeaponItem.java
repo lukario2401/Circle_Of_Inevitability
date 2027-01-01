@@ -44,6 +44,11 @@ public class SpiritWeaponItem extends Item {
             }
             return InteractionResult.CONSUME;
         }
+        if (type == WeaponType.SHURIKEN) {
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+            if (user instanceof ServerPlayer player) Shurikens.spread(player);
+            return InteractionResult.CONSUME;
+        }
         if (type == WeaponType.SPEAR) return super.use(level, user, hand);                    // the vanilla spear's charge
         if (type != WeaponType.SWORD || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (user instanceof ServerPlayer player) SpiritWeaponHits.parry(player, stack);
@@ -55,6 +60,25 @@ public class SpiritWeaponItem extends Item {
         ForgedWeapon weapon = SpiritWeapons.of(stack);
         if (weapon == null) SpiritWeapons.dress(stack, new ForgedWeapon(type, 9, Quality.SOUND, java.util.Optional.empty(), Hilt.LEATHER, "", "", false));
         else if (!stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE)) SpiritWeapons.dress(stack, weapon);      // given with the component alone
+        if (type == WeaponType.SHURIKEN && owner instanceof ServerPlayer player) Shurikens.reloads(player, stack);
+    }
+
+    /** A set of shurikens shows how many are left, once one is gone. */
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return type == WeaponType.SHURIKEN && stack.has(net.lukario.circleofinevitability.item.ModDataComponents.QUIVER.get());
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        Quiver quiver = stack.get(net.lukario.circleofinevitability.item.ModDataComponents.QUIVER.get());
+        return quiver == null ? 13 : Math.round(13f * quiver.left() / Shurikens.SIZE);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        ForgedWeapon weapon = SpiritWeapons.of(stack);
+        return weapon == null ? 0xFFFFFF : SpiritForgeLook.vein(weapon.sequence());
     }
 
     /** Waking it changes the stack, which would make the hand put it away and take it out again. */

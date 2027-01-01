@@ -247,7 +247,8 @@ public final class SpiritForgeStationGameTests {
 
     /** The first Characteristic that gives a temper, or that gives none. */
     private static ItemStack characteristic(GameTestHelper h, boolean tempers, int sequence) {
-        for (String pathway : SequenceCommands.PATHWAYS) {
+        // every Pathway tempers, so one without a temper is one of no Pathway
+        for (String pathway : tempers ? SequenceCommands.PATHWAYS : List.of("none")) {
             ItemStack stack = BeyonderCharacteristicItem.of(pathway, sequence);
             if (Tempers.of(stack) != null == tempers) return stack;
         }

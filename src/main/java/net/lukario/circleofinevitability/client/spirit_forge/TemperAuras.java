@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.client.spirit_forge;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.client.animation.SwingPlayer;
 import net.lukario.circleofinevitability.client.uniqueness.WornLook;
+import net.lukario.circleofinevitability.item.spirit_forge.TemperColours;
 import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
 import net.lukario.circleofinevitability.item.spirit_forge.Quality;
 import net.lukario.circleofinevitability.item.spirit_forge.SpiritForgeLook;
@@ -96,6 +97,18 @@ public final class TemperAuras {
             Map.entry("Twilight Giant", new Temper(0, motes(DUST,        20,       1f,     .008f,    -.004f,  0),      motes(DUSK_GLINT, 4,    1f,   .004f, -.008f, 0))),
             Map.entry("Moon",           new Temper(0, motes(CRESCENT,    5,        1f,     .009f,    .007f,   0),      motes(MOON_DROP,  5,    .9f,  .007f, .004f,  0))));
 
+    /** The tempers without particles of their own: motes in their colour (TemperColours), made when first seen. */
+    private static final Map<String, Temper> PLAIN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static Temper temperOf(String pathway) {
+        Temper own = TEMPERS.get(pathway);
+        if (own != null) return own;
+        TemperColours.Look look = TemperColours.of(pathway);
+        return look == null ? null : PLAIN.computeIfAbsent(pathway, name -> new Temper(0, motes(ParticleFx.of("fx/everlasting/mote")
+                .color(0xF0000000 | look.colour()).endColor(look.colour()).size(.06f).endSize(.022f).sizeRandom(.45f).lifetime(22, 12).friction(.96f).glow(),
+                11, .9f, .012f, look.up(), .002f)));
+    }
+
     /** In your own view everything is this much smaller (and never larger than NEAR_MOST), slower, rarer and on the side of the cutting edge only (the blade is drawn over it), and gone after so many ticks: it is right before your eyes. */
     private static final float NEAR_SIZE = .42f, NEAR_MOST = .03f, NEAR_SPEED = .35f, NEAR_RATE = .5f, NEAR_ASIDE = 2f;
     private static final int NEAR_TICKS = 11;
@@ -185,7 +198,7 @@ public final class TemperAuras {
         int left = hand.ownView ? 1 : MOST;
         if (hand.turning != 0) left = turns(hand, weapon, random, left);
         if (!weapon.awake()) return;
-        Temper temper = weapon.temper().isPresent() ? TEMPERS.get(weapon.temper().get().pathway()) : null;
+        Temper temper = weapon.temper().isPresent() ? temperOf(weapon.temper().get().pathway()) : null;
         if (temper != null) {
             if (left == MOST || hand.ownView && left > 0) {
                 if (random.nextFloat() < temper.arcs / 20 * much) left = arc(hand, random);

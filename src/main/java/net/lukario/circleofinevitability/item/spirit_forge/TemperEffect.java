@@ -11,17 +11,22 @@ import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.status.Concealment;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -52,6 +57,8 @@ interface TemperEffect {
     default float damage(ServerPlayer player, LivingEntity target, Power power) { return 1f; }
     /** More blocks of reach. Server and client. */
     default float reach(Power power) { return 0f; }
+    /** The cost of every hit is multiplied by this. */
+    default float cost() { return 1f; }
 
     /** True once every 'ticks' ticks of this player. */
     private static boolean every(ServerPlayer player, int ticks) { return player.tickCount % ticks == 0; }
@@ -111,6 +118,119 @@ interface TemperEffect {
             float amount = Math.min(health * power.trait(), dealt);
             if (amount > 0 && player.isAlive()) Healing.apply(player, amount);
         }
+    }
+
+    // =========================
+    // General shapes: most tempers are one of these with a few numbers
+    // =========================
+
+    /** What a hit does to its target, beside the damage. */
+    @FunctionalInterface
+    interface Blow { void on(ServerPlayer player, LivingEntity target, float dealt, Power power); }
+
+    /** Every 'hits'th hit of this player does it. 'needsTarget': only to a target that is still alive (a killing blow leaves it for the next one). */
+    final class Every implements TemperEffect {
+        private final int hits;
+        private final boolean needsTarget;
+        private final Blow what;
+        private final PlayerMap<Integer> count = PlayerMap.untilLogout();
+
+        Every(int hits, boolean needsTarget, Blow what) { this.hits = hits; this.needsTarget = needsTarget; this.what = what; }
+
+        @Override public void hit(ServerPlayer player, LivingEntity target, float dealt, Power power) {
+            Integer before = count.get(player);
+            int now = (before == null ? 0 : before) + 1;
+            if (now < hits || needsTarget && !target.isAlive()) {
+                count.put(player, now);
+                return;
+            }
+            count.put(player, 0);
+            what.on(player, target, dealt, power);
+        }
+    }
+
+    /** Something done to a living target with every hit. */
+    static TemperEffect onHit(Blow what) { return new Every(1, true, what); }
+
+    /** Something done to whoever the hit killed. */
+    static TemperEffect onKill(Blow what) {
+        return new TemperEffect() {
+            @Override public void hit(ServerPlayer player, LivingEntity target, float dealt, Power power) {
+                if (!target.isAlive()) what.on(player, target, dealt, power);
+            }
+        };
+    }
+
+    /** What the whole hit is multiplied by. */
+    @FunctionalInterface
+    interface Factor { float of(ServerPlayer player, LivingEntity target, Power power); }
+
+    static TemperEffect damage(Factor factor) {
+        return new TemperEffect() {
+            @Override public float damage(ServerPlayer player, LivingEntity target, Power power) { return factor.of(player, target, power); }
+        };
+    }
+
+    /** Up to 'more' damage while it holds. */
+    static TemperEffect moreWhen(float more, BiPredicate<ServerPlayer, LivingEntity> when) {
+        return damage((player, target, power) -> when.test(player, target) ? 1f + more * power.trait() : 1f);
+    }
+
+    /** 'less' weaker while it holds. */
+    static TemperEffect weakerWhen(float less, BiPredicate<ServerPlayer, LivingEntity> when) {
+        return damage((player, target, power) -> when.test(player, target) ? 1f - less * power.drawback() : 1f);
+    }
+
+    /** A 'chance' that a hit is multiplied by 'by'; resonance makes a good chance better, a bad one rarer. */
+    static TemperEffect chance(float chance, float by) {
+        return damage((player, target, power) -> {
+            float odds = chance * (by > 1 ? power.trait() : power.drawback());
+            return Tempers.roll.test(player.getRandom(), odds) ? by : 1f;
+        });
+    }
+
+    /** Something that happens to the holder every 'ticks' ticks it is awake in their hand. Never in creative. */
+    static TemperEffect now(int ticks, BiConsumer<ServerPlayer, Power> what) {
+        return new TemperEffect() {
+            @Override public void tick(ServerPlayer player, Power power) {
+                if (every(player, ticks) && !spared(player)) what.accept(player, power);
+            }
+        };
+    }
+
+    /** An attribute of the holder changed by 'amount' while it is awake in their hand (and while 'when' holds). Good or bad by its sign. */
+    static TemperEffect stat(Holder<Attribute> attribute, String name, double amount, AttributeModifier.Operation how, boolean bad, Predicate<ServerPlayer> when) {
+        Identifier id = Physique.id("spirit_forge_temper_" + name);
+        return new TemperEffect() {
+            @Override public void tick(ServerPlayer player, Power power) {
+                if (!when.test(player)) { Physique.remove(player, attribute, id); return; }
+                Physique.keep(player, attribute, id, amount * (bad ? power.drawback() : power.trait()), how, true);
+            }
+            @Override public void end(ServerPlayer player) { Physique.remove(player, attribute, id); }
+        };
+    }
+
+    /** The cost of every hit is multiplied by 'factor'. */
+    static TemperEffect cost(float factor) {
+        return new TemperEffect() {
+            @Override public float cost() { return factor; }
+        };
+    }
+
+    /** Takes health from the holder, never the last of it. */
+    static void bleedSelf(ServerPlayer player, float health) {
+        if (!spared(player)) Spells.payBlood(player, health, 0f);
+    }
+
+    /** Takes 'share' of a full bar of their spirituality. */
+    static void drainSpirit(ServerPlayer player, float share) {
+        if (spared(player)) return;
+        SoulCore.setSpirituality(player, Math.max(0, SoulCore.getSpirituality(player) - Beyonder.maxSpirituality(player) * share));
+    }
+
+    /** A potion effect on a living body for so many seconds. */
+    static void effect(LivingEntity one, Holder<MobEffect> effect, float seconds, int level) {
+        one.addEffect(new MobEffectInstance(effect, Math.max(1, Math.round(seconds * 20)), level, false, true, true));
     }
 
     // =========================

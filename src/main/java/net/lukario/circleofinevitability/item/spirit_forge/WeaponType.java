@@ -14,7 +14,8 @@ public enum WeaponType {
     RAPIER("rapier",   .75f,   2.2f,   0f,            3.5f,   0f),
     KATANA("katana",   1.10f,  1.4f,   0f,            3f,     0f),
     SCYTHE("scythe",   1.25f,  .9f,    0f,            3.5f,   -.05f),
-    SPEAR("spear",     .85f,   1.1f,   2f,            4.5f,   0f);
+    SPEAR("spear",     .85f,   1.1f,   2f,            4.5f,   0f),
+    SHURIKEN("shuriken", .55f, 2.4f, 0, 3f, 0);
 
     private final String id;
     private final float damage, hitsPerSecond, minReach, reach, walking;

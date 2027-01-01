@@ -35,6 +35,7 @@ public final class BladePlace {
         row(WeaponType.KATANA,   .85,                  .3,   -3.6,  -5.9,  .66,     1.1,           -.4, 3.5,  -.5, 8,       0, 14,      .8, 18,       1.7, 21.5,     3.6, 25.2);
         // the scythe's four numbers for your own view are those of Held('spirit_scythe', (x, y, z, size)) in polearms.py; the first is .85 * its hand_scale
         row(WeaponType.SCYTHE,   .748,                 1.6,  -7.8,  -6.2,  .95,     2.2,           -.4, 18,   -4.2, 20,     -8.6, 20.1,  -13.1, 17.8,  -16.9, 13,    -19.6, 5.1);
+        row(WeaponType.SHURIKEN, .527,                 1.13, -.87,  -.35,  .4216,    4,             0, 1,      0, 8);
         row(WeaponType.SPEAR,    .85,                  .4,   -5.5,  -6,    .62,     1.7,           0, 15.4,   0, 31);
     }
 

@@ -15,7 +15,8 @@ public final class SwingLooks {
             WeaponType.RAPIER, new RapierLook(),     // stars: needles of light, each leaves a star, the last one joins them
             WeaponType.KATANA, new KatanaLook(),     // ink and water: brush strokes, petals, ripples round the feet
             WeaponType.SCYTHE, new ScytheLook(),     // the grave: torn shrouds, souls, mist along the ground
-            WeaponType.SPEAR,  new SpearLook()));    // a gale: a screw of wind round the shaft, dust from under the feet
+            WeaponType.SPEAR,  new SpearLook(),      // a gale: a screw of wind round the shaft, dust from under the feet
+            WeaponType.SHURIKEN, new ShurikenLook()));   // a flick off the hand and a small cross where it bites
 
     public static SwingLook of(WeaponType type) { return LOOKS.get(type); }
 }

@@ -216,6 +216,7 @@ public final class SignatureMoves {
         if (weapon == null || !player.isAlive() || player.isSpectator() || player.isUsingItem() || now(player) != null
                 || AttackChains.landing(player) || DetachedCamera.blocksCasts(player)) return false;
         Move move = MOVES.get(weapon.type());
+        if (move == null) return refuse(player, "no_move");
         if (weapon.sequence() > FROM_SEQUENCE) return refuse(player, "too_weak", FROM_SEQUENCE);
         if (!weapon.awake()) return refuse(player, "asleep");
         if (locked(player)) return refuse(player, "locked");

@@ -31,7 +31,7 @@ from gear_kit import Gear, Mat, turned, rgb, mix, render, round_view, sheet, spe
 
 VEIN, CORE, METAL = 0, 1, 2                                                # colours in custom_model_data, in this order
 HILTS = ('leather', 'bone', 'blaze')
-WEAPONS = ('spirit_dagger', 'spirit_sword', 'spirit_rapier', 'spirit_katana', 'spirit_scythe', 'spirit_spear')
+WEAPONS = ('spirit_dagger', 'spirit_sword', 'spirit_rapier', 'spirit_katana', 'spirit_scythe', 'spirit_spear', 'spirit_shuriken')
 
 # the vein of each Sequence, 9 to 0, and its brighter heart. The same table is in SpiritForgeLook.java: change both
 VEINS = {9: '86A8D0', 8: '5FC9B4', 7: '58C95A', 6: '3FA2F0', 5: '5B66F2', 4: 'A04BF0', 3: 'E8388F', 2: 'F0452A', 1: 'FFB020', 0: 'FFF3D0'}

@@ -103,6 +103,9 @@ public final class AttackChains {
                 new Step("spirit_spear_2",  19, 4,   0, 1, 0),
                 new Step("spirit_spear_3",  19, 4,   0, 1, 0),
                 new Step("spirit_spear_4",  23, 5, 150, 1, .5f)));
+        // thrown, not swung: a click is Shurikens.burst, this line is only its swing
+        CHAINS.put(WeaponType.SHURIKEN, List.of(
+                new Step("spirit_shuriken_1", 10, 2,   0, 1, 0)));
         SpiritWeapons.chainsLeadSwings = true;
         AirSwings.on(player -> begin(player, null));        // (this class is loaded at start, by its event listeners)
     }
@@ -201,6 +204,11 @@ public final class AttackChains {
     private static void begin(ServerPlayer player, @Nullable Entity clicked) {
         if (!player.isAlive() || player.isSpectator() || player.isUsingItem() || !SpiritWeapons.isForged(player.getMainHandItem()) || landing(player) || letsThrough(player)
                 || SignatureMoves.busy(player)) return;
+        ForgedWeapon held = SpiritWeapons.of(player.getMainHandItem());
+        if (held != null && held.type() == WeaponType.SHURIKEN) {
+            Shurikens.burst(player);
+            return;
+        }
         long now = player.level().getGameTime();
         State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
         Swing before = state.last;

@@ -113,7 +113,7 @@ def build_trails():
         text = _read(MOD + 'particles/fx/' + name)
         text = text[:text.index('// ---------- saving / networking')] + '}\n'
         _put(MOD + 'particles/fx/' + name, re.sub(r'import (com\.mojang|net\.minecraft\.network)[^\n]*\n', '', text))
-    for name in (MOD + 'particles/fx/ParticleShapes', forge + 'WeaponType', forge + 'ChainTrails', *(forge + 'swing/' + os.path.basename(f)[:-5] for f in glob.glob(os.path.join(JAVA, forge, 'swing/*.java')))):
+    for name in (MOD + 'particles/fx/ParticleShapes', forge + 'WeaponType', forge + 'TemperColours', forge + 'ChainTrails', *(forge + 'swing/' + os.path.basename(f)[:-5] for f in glob.glob(os.path.join(JAVA, forge, 'swing/*.java')))):
         _put(name, _read(name))
     _put(forge + 'AttackChains', f'package {forge[:-1].replace("/", ".")};\npublic class AttackChains {{ public static final java.util.Map<WeaponType, java.util.List<Integer>> CHAINS = java.util.Map.of('
          + ', '.join(f'WeaponType.{w.upper()}, java.util.List.of({", ".join(map(str, c[0]))})' for w, c in CHAINS.items()) + '); }\n')

@@ -67,6 +67,11 @@ public final class SpiritForgeWeaponGameTests {
         add("echo", SpiritForgeWeaponGameTests::echo);
         add("hooks", SpiritForgeWeaponGameTests::hooks);
         add("numbers", SpiritForgeWeaponGameTests::numbers);
+        add("shuriken_left", SpiritForgeWeaponGameTests::shurikenLeft);
+        add("shuriken_right", SpiritForgeWeaponGameTests::shurikenRight);
+        add("shuriken_reload", SpiritForgeWeaponGameTests::shurikenReload);
+        add("shuriken_click", SpiritForgeWeaponGameTests::shurikenClick);
+        add("every_temper", SpiritForgeWeaponGameTests::everyTemper);
     }
 
     private SpiritForgeWeaponGameTests() {}
@@ -130,6 +135,114 @@ public final class SpiritForgeWeaponGameTests {
     }
 
     private static double ahead(WeaponType type) { return type == WeaponType.SPEAR ? 3.5 : 2; }
+
+    // =========================
+    // Shurikens
+    // =========================
+
+    private static int left(GameTestHelper h, ServerPlayer p) { return Shurikens.left(p.getMainHandItem(), h.getLevel().getGameTime()); }
+
+    private static void shurikenLeft(GameTestHelper h) {
+        ServerPlayer p = player(h, 9);
+        hold(p, WeaponType.SHURIKEN, 9, false);
+        p.doTick();                                             // what the item does to their attributes
+        Mob cow = cow(h, p, 0, 3);
+        float full = cow.getHealth();
+        Shurikens.burst(p);
+        h.assertTrue(left(h, p) == 8, "The first leaves at once: " + left(h, p));
+        h.runAfterDelay(Shurikens.GAP_TICKS - 1, () -> h.assertTrue(left(h, p) == 8, "The second waits: " + left(h, p)));
+        h.runAfterDelay(Shurikens.GAP_TICKS + 1, () -> h.assertTrue(left(h, p) == 7, "Second after 0.2 s: " + left(h, p)));
+        h.runAfterDelay(Shurikens.GAP_TICKS * 2 + 1, () -> h.assertTrue(left(h, p) == 6, "Third: " + left(h, p)));
+        h.runAfterDelay(20, () -> {
+            float each = SpiritWeapons.metalDamage(SpiritWeapons.of(p.getMainHandItem()));
+            near(h, full - cow.getHealth(), each * Shurikens.VOLLEY, "All three land");
+            h.succeed();
+        });
+    }
+
+    private static void shurikenRight(GameTestHelper h) {
+        ServerPlayer p = player(h, 9);
+        ItemStack stack = hold(p, WeaponType.SHURIKEN, 9, true);
+        // far enough that the side ones pass the middle cow by
+        Mob ahead = cow(h, p, 0, 6);
+        double aside = 6 * Math.tan(Math.toRadians(Shurikens.SPREAD_DEGREES));
+        Mob one = cow(h, p, aside, 6), other = cow(h, p, -aside, 6);
+        stack.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(left(h, p) == 6, "Three at once: " + left(h, p));
+        h.runAfterDelay(12, () -> {
+            for (Mob cow : new Mob[]{ahead, one, other}) h.assertTrue(cow.getHealth() < cow.getMaxHealth(), "One each: " + cow.getHealth());
+            h.assertTrue(spent(p) > 0, "Awake, they cost spirituality");
+            h.succeed();
+        });
+    }
+
+    private static void shurikenReload(GameTestHelper h) {
+        ServerPlayer p = player(h, 9);
+        ItemStack stack = hold(p, WeaponType.SHURIKEN, 9, false);
+        int gap = Shurikens.SPREAD_LOCK + 1;
+        for (int i = 0; i < 3; i++) h.runAfterDelay(gap * i, () -> Shurikens.spread(p));
+        h.runAfterDelay(gap * 2 + 2, () -> {
+            h.assertTrue(left(h, p) == 0, "Nine are gone: " + left(h, p));
+            Shurikens.spread(p);
+            h.assertTrue(left(h, p) == 0, "None left to throw");
+        });
+        h.runAfterDelay(gap * 2 + Shurikens.RELOAD_TICKS - 2, () -> h.assertTrue(left(h, p) == 0, "Not reloaded yet"));
+        h.runAfterDelay(gap * 2 + Shurikens.RELOAD_TICKS + 1, () -> {
+            h.assertTrue(left(h, p) == Shurikens.SIZE, "Full after 3 s: " + left(h, p));
+            Shurikens.reloads(p, stack);
+            h.assertTrue(!stack.has(net.lukario.circleofinevitability.item.ModDataComponents.QUIVER.get()), "The bar is gone");
+            Shurikens.spread(p);
+            h.assertTrue(left(h, p) == 6, "And they fly again: " + left(h, p));
+            h.succeed();
+        });
+    }
+
+    /** The real left click, not the methods behind it. */
+    private static void shurikenClick(GameTestHelper h) {
+        TestKit.room(h);
+        ServerPlayer p = TestKit.player(h).namePrefix("smith-").spawn();
+        SoulCore.setSequence(p, 9);
+        hold(p, WeaponType.SHURIKEN, 9, false);
+        Mob cow = cow(h, p, 0, 2);
+        float full = cow.getHealth();
+        p.attack(cow);
+        h.assertTrue(cow.getHealth() == full && left(h, p) == 8, "A click throws, it does not stab: " + left(h, p));
+        h.runAfterDelay(Shurikens.BURST_LOCK + 1, () -> {
+            h.assertTrue(left(h, p) == 6 && cow.getHealth() < full, "Three: " + left(h, p));
+            net.lukario.circleofinevitability.combat.AirSwings.swung(p);
+            h.assertTrue(left(h, p) == 5, "A click at the air throws too: " + left(h, p));
+            h.succeed();
+        });
+    }
+
+    /** Every Pathway's temper takes hits, ticks and lets go without failing, and leaves no attribute behind. */
+    private static void everyTemper(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        Mob cow = cow(h, p, 0, 2), beside = cow(h, p, 1, 3);
+        for (String pathway : Tempers.pathways()) {
+            ItemStack stack = SpiritWeapons.make(WeaponType.SWORD, 0, Quality.SOUND, new ForgedWeapon.Temper(pathway, 0), Hilt.LEATHER, "");
+            SpiritWeapons.setAwake(stack, true);
+            p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            ForgedWeapon weapon = SpiritWeapons.of(stack);
+            var speed = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
+            var health = p.getMaxHealth();
+            for (int i = 0; i < 12; i++) {
+                cow.setHealth(cow.getMaxHealth());
+                float factor = Tempers.damageFactor(p, cow, weapon);
+                h.assertTrue(factor > 0 && factor < 4, pathway + " multiplies by " + factor);
+                Tempers.onHit(p, cow, stack, weapon, 5);
+                p.tickCount += 100;
+                Tempers.onTick(p, stack, weapon);
+                p.setHealth(p.getMaxHealth());
+            }
+            h.assertTrue(Tempers.costFactor(p, weapon) > 0, pathway + " has a cost");
+            Tempers.onEnd(p);
+            p.removeAllEffects();
+            near(h, p.getMaxHealth(), health, pathway + " gives the health back");
+            near(h, p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED), speed, pathway + " gives the speed back");
+        }
+        h.succeed();
+    }
 
     // =========================
     // What it is

@@ -108,7 +108,9 @@ public final class SpiritForgeMaterialGameTests {
             check(h, temper != null && temper.pathway().equals(pathway) && temper.sequence() == 5, pathway + " gives " + temper);
             check(h, Tempers.describe(SpiritWeapons.of(sword(pathway)), null).size() == 3, pathway + " is described in three lines");
         }
-        check(h, !Tempers.exists("Paragon") && Tempers.of(BeyonderCharacteristicItem.of("Paragon", 5)) == null, "A Paragon's Characteristic tempers nothing");
+        check(h, new HashSet<>(Tempers.pathways()).equals(new HashSet<>(SequenceCommands.PATHWAYS)), "Every Pathway has a temper");
+        for (String pathway : SequenceCommands.PATHWAYS) check(h, TemperColours.of(pathway) != null, pathway + " has no colour");
+        check(h, !Tempers.exists("none") && Tempers.of(BeyonderCharacteristicItem.of("none", 5)) == null, "No Pathway, no temper");
         check(h, Tempers.of(new ItemStack(Items.DIAMOND)) == null && Tempers.of(ItemStack.EMPTY) == null, "Nor does anything else");
         h.succeed();
     }
@@ -158,7 +160,7 @@ public final class SpiritForgeMaterialGameTests {
         ServerPlayer player = player(h, "temper-none", "none");
         Mob target = TestKit.dummy(h, EntityTypes.HUSK, SPOT, 200, 200);
         player.setHealth(10);
-        for (ItemStack stack : new ItemStack[]{sword(null), sword("none"), sword("Paragon")}) {
+        for (ItemStack stack : new ItemStack[]{sword(null), sword("none")}) {
             ForgedWeapon weapon = SpiritWeapons.of(stack);
             for (int i = 0; i < 6; i++) hit(player, target, stack, 5);
             tick(player, stack, 80);

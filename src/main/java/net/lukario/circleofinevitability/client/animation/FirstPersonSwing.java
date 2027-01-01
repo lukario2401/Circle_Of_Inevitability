@@ -98,7 +98,7 @@ public final class FirstPersonSwing {
             case KATANA -> KATANA_OFF;
             case SCYTHE -> SCYTHE_OFF;
             case SPEAR -> SPEAR_OFF;
-            case DAGGER, SWORD, RAPIER -> null;
+            case DAGGER, SWORD, RAPIER, SHURIKEN -> null;
         };
     }
 

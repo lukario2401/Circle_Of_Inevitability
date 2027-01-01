@@ -30,7 +30,7 @@ public final class SpiritForgeSounds {
     public static void swing(ServerLevel sl, ServerPlayer player, WeaponType type, int step, boolean awake) {
         boolean last = last(type, step);
         float pitch = last ? .92f : 1 + .04f * step;
-        play(sl, player.getEyePosition(), "swing_" + type.id(), (awake ? .8f : .6f) * (last ? 1.2f : 1), about(sl, pitch));
+        play(sl, player.getEyePosition(), "swing_" + (type == WeaponType.SHURIKEN ? WeaponType.DAGGER : type).id(), (awake ? .8f : .6f) * (last ? 1.2f : 1), about(sl, pitch));
         if (awake) play(sl, player.getEyePosition(), "spirit_breath", last ? .6f : .42f, about(sl, breath(type) * pitch));
     }
 
@@ -44,7 +44,7 @@ public final class SpiritForgeSounds {
         String kind = switch (type) {
             case RAPIER, SPEAR -> "hit_point";
             case SCYTHE -> "hit_heavy";
-            case DAGGER, SWORD, KATANA -> "hit_blade";
+            case DAGGER, SWORD, KATANA, SHURIKEN -> "hit_blade";
         };
         play(sl, at, kind, last ? .95f : .75f, about(sl, weight(type)));
         if (last) play(sl, at, "hit_last", .7f, about(sl, weight(type)));
@@ -55,6 +55,7 @@ public final class SpiritForgeSounds {
     /** A small blade strikes higher than a large one. */
     static float weight(WeaponType type) {
         return switch (type) {
+            case SHURIKEN -> 1.4f;
             case DAGGER -> 1.28f;
             case RAPIER -> 1.18f;
             case KATANA -> 1.1f;

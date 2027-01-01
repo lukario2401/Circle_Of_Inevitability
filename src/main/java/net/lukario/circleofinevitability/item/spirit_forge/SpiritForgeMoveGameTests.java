@@ -120,6 +120,10 @@ public final class SpiritForgeMoveGameTests {
         Set<String> swings = new HashSet<>();
         for (WeaponType type : WeaponType.values()) {
             SignatureMoves.Move move = SignatureMoves.MOVES.get(type);
+            if (type == WeaponType.SHURIKEN) {                              // thrown: its two throws are all it does
+                h.assertTrue(move == null, "Shurikens have no move");
+                continue;
+            }
             h.assertTrue(move != null && swings.add(move.swing()) && move.ticks() > 0 && move.busy() > 0, type + " has a move with a swing of its own");
             h.assertTrue(move.busy() <= move.ticks() && move.busy() < SignatureMoves.COOLDOWN_TICKS, type + ": the hands are free before its swing is over");
         }

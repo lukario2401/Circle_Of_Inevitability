@@ -31,6 +31,12 @@ public final class ModDataComponents {
                     .persistent(net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon.CODEC)
                     .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon.STREAM_CODEC)
                     .build());
+    /** What is left in a set of shurikens (item/spirit_forge/Shurikens). */
+    public static final RegistryObject<DataComponentType<net.lukario.circleofinevitability.item.spirit_forge.Quiver>> QUIVER =
+            DATA_COMPONENTS.register("quiver", () -> DataComponentType.<net.lukario.circleofinevitability.item.spirit_forge.Quiver>builder()
+                    .persistent(net.lukario.circleofinevitability.item.spirit_forge.Quiver.CODEC)
+                    .networkSynchronized(net.lukario.circleofinevitability.item.spirit_forge.Quiver.STREAM_CODEC)
+                    .build());
     // ---- Spirit Forge, part 4 (the billet)
     // ---- Spirit Forge, part 5 (which weapon a blueprint is of)
 

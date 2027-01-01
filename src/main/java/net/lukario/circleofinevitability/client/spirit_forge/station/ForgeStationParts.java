@@ -150,8 +150,6 @@ public final class ForgeStationParts {
         private static final float REACHES = 5;
         /** The signs: how long they take to come and go, how clearly they are seen and how much light lies on them, how much of it comes and goes, and how fast. */
         private static final float SIGNS_COME = 12, SIGNS = .85f, SIGNS_SHINE = .32f, PULSE = .16f, PULSE_SPEED = .1f;
-        /** Their colour by the Pathway of the Characteristic, as its temper looks on a blade (TemperAuras). Another Pathway: the colour of the spirit in the blade. */
-        private static final Map<String, Integer> TEMPERS = Map.of("Red Priest", 0xFF7A3C, "Sun", 0xFFD45A, "Darkness", 0xA080FF, "Tyrant", 0x7FC4FF, "Twilight Giant", 0xFFA850, "Moon", 0xF890A4);
 
         private static final class Crane extends Kept {
             final Eased down = new Eased(), signs = new Eased();
@@ -185,7 +183,11 @@ public final class ForgeStationParts {
                     .turn("winch", WINCH * (out - CHAIN_UP), 0, 0);
             brush.solid("cradle", "chain", "winch");
 
-            if (view.charged) crane.colour = TEMPERS.getOrDefault(view.temper, view.vein);
+            if (view.charged) {
+                // the colour of the Characteristic's temper (TemperColours); another Pathway: that of the spirit in the blade
+                var look = net.lukario.circleofinevitability.item.spirit_forge.TemperColours.of(view.temper);
+                crane.colour = look == null ? view.vein : 0xFF000000 | look.colour();
+            }
             float signs = crane.signs.step(view.charged ? 1 : 0, kept.ticks, 1 / SIGNS_COME), pulse = PULSE * LiveMesh.sin(view.time * PULSE_SPEED);
             brush.shines(crane.colour, signs * (SIGNS + .5f * pulse), signs * (SIGNS_SHINE + pulse), "sigils");
         }

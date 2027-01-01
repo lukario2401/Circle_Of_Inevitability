@@ -30,6 +30,8 @@ import net.lukario.circleofinevitability.client.animation.SwingAnimation.Pose;
 public final class SpiritForgeSwings {
     private SpiritForgeSwings() {}
 
+    public static final String SHURIKEN_1 = "spirit_shuriken_1";
+
     public static final String DAGGER_1 = "spirit_dagger_1";
     public static final String DAGGER_2 = "spirit_dagger_2";
     public static final String DAGGER_3 = "spirit_dagger_3";
@@ -73,6 +75,17 @@ public final class SpiritForgeSwings {
     // ----------------------------------------------------------------------------------------------------
 
     /** Quick straight stab at the heart. */
+    /** A flick from the shoulder: drawn back beside the head, let go straight ahead. */
+    public static final SwingAnimation SHURIKEN_1_SWING = SwingAnimation.of(SHURIKEN_1, 10)
+            .key(0, Easing.LINEAR, Pose.REST)
+            .key(0.9f / 10, Easing.LINEAR, Pose.REST.item(0.06f, 0.16f, 0.12f).itemRot(-60, 30, -40)
+                    .arm(-40, 35, 0).body(22).hold(-30, 10, 30))
+            .key(2f / 10, Easing.IN, Pose.REST.item(-0.22f, 0.08f, -0.18f).itemRot(-105, -10, -75)
+                    .arm(-88, -18, 0).body(-18).hold(60, -25, -30))
+            .key(5f / 10, Easing.OUT, Pose.REST.item(-0.18f, 0.02f, -0.06f).itemRot(-95, -14, -70)
+                    .arm(-60, -14, 0).body(-14).hold(45, -20, -25))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
     public static final SwingAnimation DAGGER_1_SWING = SwingAnimation.of(DAGGER_1, 9)
             .key(0, Easing.LINEAR, Pose.REST)
             // hand pulled back beside the hip, point ahead
@@ -649,6 +662,7 @@ public final class SpiritForgeSwings {
             .key(1, Easing.IN_OUT, Pose.REST);
 
     static void registerAll() {
+        SwingAnimations.register(SHURIKEN_1_SWING);
         SwingAnimations.register(DAGGER_1_SWING);
         SwingAnimations.register(DAGGER_2_SWING);
         SwingAnimations.register(DAGGER_3_SWING);
