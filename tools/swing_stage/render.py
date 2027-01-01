@@ -202,7 +202,16 @@ class Weapon:
     def __init__(self, name, stand_in=False):
         self.name, self.quads, self.display = name, None, None
         path = None if stand_in else _model_path(name)
-        if path:
+        layers = [] if stand_in else _layers(name)
+        if layers:                                                                                  # body, hilt and vein lie over each other (items/spirit_<name>.json)
+            self.quads = []
+            for layer in layers:
+                quads, self.display = _load(layer, TINTS)
+                self.quads += quads
+            high = max(c[1] for q in self.quads for c in q[0])
+            top = [c for q in self.quads for c in q[0] if c[1] > high - .05]
+            self.tip_at = tuple(sum(c[i] for c in top) / len(top) for i in range(3))
+        elif path:
             self.quads, self.display = _load(path)
         self.real = self.quads is not None
 
@@ -215,6 +224,15 @@ class Weapon:
             return move(side * x / 16, y / 16, z / 16) @ turn('x', r[0]) @ turn('y', side * r[1]) @ turn('z', side * r[2]) @ size(*s) @ move(-.5, -.5, -.5) @ size(1 / 16)
         (x, y, z), lean, s = HANDHELD[which]
         return move(side * x / 16, y / 16, z / 16) @ turn('y', -90 * side) @ turn('z', lean * side) @ size(s / 16) @ move(0, -MIDDLE, 0)
+
+    def rest_offset(self):
+        """How far from the fist the real model is held in first person at rest, in pixels (FirstPersonSwing.restOffset)."""
+        if not self.real or self.name not in STAND_INS:
+            return 0, 0, 0
+        fist, held = 'thirdperson_righthand', 'firstperson_righthand'
+        plain = Weapon(self.name, True)
+        grip = np.linalg.inv(self.place(fist)) @ np.array([*at(plain.place(fist), 0, 0, 0), 1])
+        return tuple((at(self.place(held), *grip[:3]) - at(plain.place(held), 0, 0, 0)) * 16)
 
     def draw(self, picture, m, lit=True):
         if self.real:
@@ -250,7 +268,17 @@ def _model_path(name):
     return None
 
 
-def _load(path):
+# the colours of an awake Sequence 5 weapon of diamond (item/spirit_forge/SpiritForgeLook): vein, its heart, the metal
+TINTS = ((.36, .40, .95), (.86, .88, 1.), (.72, .84, .86))
+
+
+def _layers(name):
+    """The model files a forged weapon is drawn with, one over the other: awake, with a leather hilt."""
+    paths = [os.path.join(ASSETS, f'models/item/spirit_forge/spirit_{name}_{layer}.json') for layer in ('body', 'leather', 'awake')]
+    return paths if all(os.path.exists(p) for p in paths) else []
+
+
+def _load(path, tints=()):
     """A block/item model file with its parents -> quads (corners, uv, texture, tint) in pixels, and its display transforms."""
     elements, textures, display = None, {}, {}
     while path:
@@ -292,7 +320,7 @@ def _load(path):
             u0, v0, u1, v1 = (v / 16 for v in face.get('uv', (0, 0, 16, 16)))
             uv = [(u0, v0), (u0, v1), (u1, v1), (u1, v0)]
             k = face.get('rotation', 0) // 90
-            quads.append(([at(spin, *c) for c in corners[side]], uv[k:] + uv[:k], picture(face['texture']), (1, 1, 1)))
+            quads.append(([at(spin, *c) for c in corners[side]], uv[k:] + uv[:k], picture(face['texture']), tints[face['tintindex']] if face.get('tintindex', -1) in range(len(tints)) else (1, 1, 1)))
     return quads, display
 
 
@@ -355,7 +383,8 @@ def first_person(p, weapon, left=False):
     m = move(0, 1.62, 0) @ size(-1, 1, -1)                                                          # (camera: x right, y up, z toward you)
     m = m @ move(side * .56, -.52, -.72) @ move(side * p['global'][0] * w, p['global'][1] * w, p['global'][2] * w)
     m = m @ move(side * p['item'][0], p['item'][1], p['item'][2]) @ turn('z', side * p['rot'][2]) @ turn('y', side * p['rot'][1]) @ turn('x', p['rot'][0])
-    return m @ size(p['scale'] * (1 + (p['global'][3] - 1) * w)) @ weapon.place('firstperson_righthand', left)
+    dx, dy, dz = (-v * w / 16 for v in weapon.rest_offset())                                         # FirstPersonSwing.toGrip
+    return m @ size(p['scale'] * (1 + (p['global'][3] - 1) * w)) @ move(side * dx, dy, dz) @ weapon.place('firstperson_righthand', left)
 
 
 # ---------- trails: SlashParticle.render, number for number (only its random streaks are others)

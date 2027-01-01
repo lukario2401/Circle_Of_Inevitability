@@ -11,6 +11,7 @@
                                                                                          at 0, 0 (the crosshair; 1 = the edge of the screen)
     python3 tools/swing_stage/swing_stage.py aim off scythe -62 -16 4  60 0 -84  -14 -7  the off(...) that puts the other fist on the shaft 7 to 14 pixels below the
                                                                                          main one, with arm(-62, -16), body(4), hold(60, 0, -84)
+    python3 tools/swing_stage/swing_stage.py offsets                                     prints how far from the fist each model is held at rest (FirstPersonSwing.restOffset)
     python3 tools/swing_stage/swing_stage.py test                                        runs tools/tests/SpiritForgeSwingsTest.java
 
 Options of sheet and all: --weapon sword (what is held; else guessed from the id), --plain (no trail), --asleep, --sequence 5, --left (left handed),
@@ -395,6 +396,10 @@ def main(args):
              left=option('--left', False), alone=option('--alone', False), close=option('--close', False), stand_in=option('--stand-in', False), views=views.split(','),
              ticks=[float(t) for t in ticks.split(',')] if ticks else None)
     build()
+    if args[0] == 'offsets':
+        for name in R.STAND_INS:
+            print(name, *('%.2f' % v for v in R.Weapon(name).rest_offset()))
+        return
     if args[0] == 'test':
         os.makedirs(WORK + '/test')
         done = subprocess.run(['javac', '-nowarn', '-cp', WORK + '/swings', '-d', WORK + '/test', os.path.join(HERE, '../tests/SpiritForgeSwingsTest.java')], capture_output=True, text=True)

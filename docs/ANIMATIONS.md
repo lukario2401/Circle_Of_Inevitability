@@ -346,6 +346,9 @@ the plane of the cut, so one number does the cutting in each view and the edge l
 - `off` is the other arm, with the same signs as `arm`. `aim off` finds the angles that put its fist on the shaft.
 - The impact is the keyframe with `Easing.IN`, at exactly the tick the blow lands: slow out of the wind-up, fastest in the middle of the
   view, slowing down after it. Wind-ups shorter than two ticks are `LINEAR`, any other easing would jump.
+- Katana, scythe and spear are held lower and further off at rest in first person (their models' `firstperson_righthand`). A swing takes them
+  back into the fist as its `weight` comes in (`FirstPersonSwing.toGrip`), so write every pose for the fist. Changing that display means
+  changing `FirstPersonSwing.restOffset` too: `python3 tools/swing_stage/swing_stage.py offsets` prints the numbers.
 - A whole turn of the body (`spirit_sword_4`) ends with two keyframes at the same moment, `body(368)` and `body(8)`: the same pose, but
   the way back to rest is short. In first person the sword leaves the screen on the right and comes in again from the left.
 
