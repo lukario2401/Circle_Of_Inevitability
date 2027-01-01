@@ -166,6 +166,10 @@ final class FalseThought {
 
     static boolean thinks(LivingEntity you, LivingEntity who, FoolingFx.Thought thought) {
         if (who instanceof Player && !Config.foolThoughtsFoolPlayers || !(who.level() instanceof ServerLevel sl)) return false;
+        if (FoolMatchups.knowsThoughts(who)) {
+            Spells.tell(you, net.minecraft.network.chat.Component.literal("They know which thoughts are their own"));
+            return false;
+        }
         FoolingFx.thought(Eyes.all(sl), who, thought, 60, FoolPathway.tag("thought", who));
         long until = sl.getGameTime() + (who instanceof Mob && FoolPathway.sequenceOf(you) <= 2 ? DAY : FoolPathway.grownTime(you, 4, TICKS));
         Thinking now = new Thinking(thought, you, who, until);
@@ -203,6 +207,9 @@ final class FalseThought {
         LAID.remove(what);
         thinks(laid.you, who, laid.thought);
     }
+
+    /** Another thought that is not theirs comes on top: both are gone. */
+    static boolean cancels(LivingEntity who) { return ON.remove(who.getUUID()) != null; }
 
     static boolean handsAreEmpty(LivingEntity who) { return EMPTY.is(who); }
 

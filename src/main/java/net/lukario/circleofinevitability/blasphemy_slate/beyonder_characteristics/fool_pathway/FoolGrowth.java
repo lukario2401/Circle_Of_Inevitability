@@ -345,10 +345,23 @@ final class FoolGrowth {
                 .at(2, "You see it as a pale line in the air before it happens.")
                 .at(0, "Nothing that means you harm comes as a surprise: from 32 blocks away, two seconds before.");
         GROWTH.grow("a_spark", "A spark between two fingers").at(7, "Control Flames takes over.");
-        GROWTH.grow("acrobat", "Acrobat").at(7, "12 blocks.").at(6, "One more heart, and blows and shots 10% stronger.").at(5, "20 blocks.").at(4, "No fall hurts you.");
+        GROWTH.grow("acrobat", "Acrobat").at(7, "12 blocks.").at(6, "One more heart, and blows and shots 10% stronger.").at(5, "20 blocks.").at(4, "No fall hurts you, and Half a god takes over.");
         GROWTH.grow("a_face_that_says_nothing", "A face that says nothing").at(1, "Not even a god knows what you think.");
         GROWTH.grow("the_air_pipe", "The air pipe").at(6, "20 blocks.").at(5, "60 blocks.").at(4, "As deep as you like.");
         GROWTH.grow("soft_bones", "Soft bones").at(5, "A quarter as long.").at(3, "Not at all.");
+        GROWTH.grow("a_good_memory", "A good memory").at(6, "Every face.").at(3, "Every creature you have ever met. That is why you can call them up.");
+        GROWTH.grow("who_is_behind_the_door", "Who is behind the door").at(5, "16 blocks deep.").at(3, "Also who was there last.");
+        GROWTH.grow("you_know_everybody", "You know everybody").at(5, "Puppets and parasites too.").at(2, "And whatever is not what it looks like.");
+        GROWTH.grow("half_a_god", "Half a god").at(3, "Two more hearts.").at(2, "Two more hearts.").at(1, "Two more hearts.").at(0, "No more: the body of a Fool is the weakest among the gods.");
+        GROWTH.grow("fifty_heads", "Fifty heads").at(3, "Six hundred: a tenth as long.").at(2, "Five thousand, and nothing takes hold of all of them.");
+        GROWTH.grow("prayers", "Prayers").at(2, "In every world, and you hear what they wish for.").at(0, "You can answer all of them at once.");
+        GROWTH.grow("getting_up_from_the_dead", "Getting up from the dead").at(1, "All of them are back on the day you advance.").at(0, "Two more.");
+        GROWTH.grow("everything_grows_back", "Everything grows back").at(1, "3% a second.").at(0, "4% a second.");
+        GROWTH.grow("mythical_form", "Mythical Form")
+                .at(3, "For 60 seconds. You are in three heaps at once: sneak, and you go to the one you look at. As long as one of them is left, you do not die.")
+                .at(2, "For 90 seconds, complete and three blocks tall. No madness any more. Its tentacles drag every enemy within 10 blocks closer and take threads while you do something else.")
+                .at(1, "For 2 minutes, behind a curtain: nobody farther than 12 blocks away can aim at you, and every enemy behind it closes an eye every 6 seconds.")
+                .at(0, "As long as you like. Every 3 seconds a hem of the cloak does a trick by itself: a card, an Air Bullet, a thread. All your Lies are you, and whoever looks at you loses an eye every 2 seconds.");
         GROWTH.grow("quick_hands", "Quick hands").at(4, "Nobody hears your steps when you walk either.").at(1, "Half as fast again.");
     }
 

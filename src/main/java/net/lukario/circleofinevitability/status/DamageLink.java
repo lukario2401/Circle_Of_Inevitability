@@ -38,6 +38,7 @@ import java.util.UUID;
  *   DamageLink.share(enemies, 0.5f, 200, player);      // for 10 seconds, each takes half of what any other one takes
  *   DamageLink.isShared(entity)                        // (player = who gets the kill; may be null)
  *   DamageLink.sharedWith(entity)                      // the others in its group that are still alive
+ *   DamageLink.sharedBy(entity)                        // the id of whoever tied it together (null: nobody)
  *   DamageLink.unshare(entity)                         // take one out of its group
  *   DamageLink.addShareListener((from, to, amount, credit) -> ...)   // each time pain passes on: its look
  *
@@ -209,6 +210,12 @@ public final class DamageLink {
 
     public static boolean isShared(LivingEntity entity) {
         return entity.level() instanceof ServerLevel sl && liveBond(entity, sl) != null;
+    }
+
+    /** Who tied this entity's group together (the credit that was given to share), or null. */
+    public static UUID sharedBy(LivingEntity entity) {
+        Bond bond = entity.level() instanceof ServerLevel sl ? liveBond(entity, sl) : null;
+        return bond == null ? null : bond.credit;
     }
 
     /** The rule this entity's group shares by (what was given to share, or the one made for a plain fraction); null: it is in no group. */

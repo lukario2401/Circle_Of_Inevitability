@@ -243,7 +243,7 @@ public final class Visionary {
                             VisionaryAdvanced.strikeMental(p, t, 36);
                             if (t.isAlive()) Spells.keepEffect(t, MobEffects.WEAKNESS, 0, 100);
                         }
-                        case "suggestion" -> VisionaryMind.mark(p, t, id, 160, t instanceof Player || Spells.isBoss(t) ? .2f : .3f);
+                        case "suggestion" -> { if (!net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.cancelsThought(t)) VisionaryMind.mark(p, t, id, 160, t instanceof Player || Spells.isBoss(t) ? .2f : .3f); }
                         case "dream_entry" -> { s.link = t.getUUID(); s.linkUntil = now + 160; s.lostSight = 0; }
                         default -> { return AbilityWheel.Result.REFUSED; }
                     }

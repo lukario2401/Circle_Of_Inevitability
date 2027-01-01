@@ -123,6 +123,7 @@ public final class FiveEyes {
     /** The most this one can lose to you. */
     public static int most(LivingEntity you, LivingEntity who) {
         int kind = who.getType() == EntityTypes.WARDEN || who.is(INSTINCT) ? 3 : who.is(MACHINES) || Construct.isConstruct(who) ? 1 : ALL;
+        if (FoolPermissions.FOOLING.keepsOff(who, you)) return 0;                                       // somebody stronger says what is false here
         int yours = FoolPathway.sequenceOf(you), theirs = Beyonders.isBeyonder(who) ? SequenceGap.sequenceOf(who) : SequenceGap.NO_PATHWAY;
         if (yours > 7) kind = Math.min(kind, 3);
         if (theirs == yours && "White Tower".equals(Beyonders.pathwayOf(who))) kind = Math.min(kind, 3);

@@ -32,7 +32,7 @@ final class NoWayOut {
         Eyes all = Eyes.all(sl);
         String tag = FoolPathway.tag("no_way_out", you);
         GraftFx.noWayOut(all, at, WIDE, ticks, tag);
-        Enclosure.at(at, WIDE).height(24).lasts(ticks).keeps(one -> Spells.isEnemy(you, one)).onLoop((one, from, to) -> {
+        Enclosure.at(at, WIDE).height(24).lasts(ticks).keeps(one -> Spells.isEnemy(you, one) && !FoolMatchups.walksOut(you, one)).onLoop((one, from, to) -> {
             GraftFx.wayTurns(all, from, one.getYRot());
             GraftFx.wayTurns(all, to, one.getYRot());
         }).open(you, sl, "fool_no_way_out");

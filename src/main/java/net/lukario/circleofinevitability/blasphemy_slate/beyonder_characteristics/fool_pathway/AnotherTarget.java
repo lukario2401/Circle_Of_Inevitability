@@ -75,8 +75,10 @@ final class AnotherTarget {
         }
         if (one.other != null && one.other.isAlive() && one.other.level() == victim.level()) {
             turning = true;
+            boolean deadly = FoolRituals.deadly(victim, amount);
             try {
                 FoolPathway.strikeFlat(victim, one.other, amount, FoolPathway.How.PLAIN);
+                if (deadly && !one.other.isAlive()) FoolRituals.fooled(victim, "fate");
             } finally {
                 turning = false;
             }

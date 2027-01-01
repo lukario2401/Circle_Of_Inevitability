@@ -38,6 +38,8 @@ final class TakeThreads {
         final LivingEntity you, hand, target;
         double ticks;
         int out, shown = -1, age;
+        /** They come by themselves: it costs nothing. */
+        boolean free;
 
         Hold(LivingEntity you, LivingEntity hand, LivingEntity target) {
             this.you = you;
@@ -154,7 +156,7 @@ final class TakeThreads {
         double times = times(you, target);
         double slow = hold.hand == you ? 1 : 2;                                                          // a puppet has slower fingers
         hold.ticks = times == 0 ? 20 * YOURS[sequence] : hold.ticks + 1 / (times * slow);
-        if (hold.age % 20 == 0 && hold.hand == you && you instanceof Player player && !Spells.paySpirituality(player, FoolPathway.price(player, "take_the_threads", 900) / 6f)) {
+        if (!hold.free && hold.age % 20 == 0 && hold.hand == you && you instanceof Player player && !Spells.paySpirituality(player, FoolPathway.price(player, "take_the_threads", 900) / 6f)) {
             ends(hold, false);
             return;
         }

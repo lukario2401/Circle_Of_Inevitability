@@ -892,10 +892,20 @@ public final class Spells {
     public static void strikeStill(LivingEntity caster, LivingEntity target, float damage) {
         Vec3 before = target.getDeltaMovement();
         boolean marked = target.hurtMarked;
-        strike(caster, target, damage);
+        boolean first = STILL.add(target.getUUID());
+        try {
+            strike(caster, target, damage);
+        } finally {
+            if (first) STILL.remove(target.getUUID());
+        }
         target.setDeltaMovement(before);
         target.hurtMarked = marked;
     }
+
+    private static final Set<UUID> STILL = new HashSet<>();
+
+    /** True while a strikeStill lands on them: a storm, a field, a place that hurts, not a blow that was aimed at them. */
+    public static boolean isStill(LivingEntity target) { return !STILL.isEmpty() && STILL.contains(target.getUUID()); }
 
     /** The entities a strikeThrough is landing on right now (only during the strike itself). */
     private static final Set<UUID> PIERCING = new HashSet<>();

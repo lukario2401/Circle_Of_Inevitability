@@ -78,7 +78,7 @@ final class AirBullet {
     }
 
     /** It starts one step away from its target, on the side it is not looking at. */
-    private static void beside(LivingEntity you, ServerLevel sl, LivingEntity target, Strength strength, int sequence) {
+    static void beside(LivingEntity you, ServerLevel sl, LivingEntity target, Strength strength, int sequence) {
         Vec3 body = target.getBoundingBox().getCenter(), from = body.subtract(Spells.flatLook(target).scale(STEP));
         GraftFx.snap(Eyes.all(sl), from, body.subtract(from).normalize());
         Later.run(sl, 1, () -> flies(you, sl, from, body.subtract(from).normalize(), 24, strength, sequence, 0, new HashSet<>()));

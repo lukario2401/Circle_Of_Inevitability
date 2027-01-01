@@ -111,7 +111,7 @@ final class PaperDaggers {
     private static void cuts(LivingEntity you, LivingEntity target, ServerLevel sl, float damage, int sequence) { cuts(you, target, sl, damage, sequence, false); }
 
     private static void cuts(LivingEntity you, LivingEntity target, ServerLevel sl, float damage, int sequence, boolean through) {
-        if (!target.isAlive() || target.level() != sl) return;
+        if (!target.isAlive() || target.level() != sl || FoolMatchups.stealsIt(you, target)) return;
         if (sequence <= 6) target.stopUsingItem();
         PaperFx.cuts(Eyes.all(sl), target, you.getEyePosition());
         target.invulnerableTime = 0;                                                                // each of them cuts

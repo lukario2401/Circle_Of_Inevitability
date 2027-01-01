@@ -1,0 +1,103 @@
+{
+  "pathway": "Fool",
+  "rules": [
+    {
+      "description": "ask the coin, the rod or a dream for somebody who stands beside you",
+      "sequence": 9,
+      "deed": "asked_for_another",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "feel a danger in time, so that it misses you",
+      "sequence": 9,
+      "deed": "danger_in_time",
+      "percent": 1,
+      "cooldown_seconds": 20
+    },
+    {
+      "description": "smile while you have less than a third of your health",
+      "sequence": 8,
+      "deed": "smiled_hurt",
+      "percent": 2,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "an enemy strikes an image of you",
+      "sequence": 8,
+      "deed": "image_struck",
+      "percent": 1,
+      "cooldown_seconds": 10
+    },
+    {
+      "description": "a Reveal that at least three others are watching",
+      "sequence": 7,
+      "deed": "reveal_watched",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "the same with a figurine in your sleeve",
+      "sequence": 7,
+      "deed": "reveal_prepared",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "be taken for somebody else in a trade, a talk or a night in their house, each face once a day",
+      "sequence": 6,
+      "deed": "taken_for_another",
+      "percent": 2,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "your puppet defeats an enemy while you are more than 32 blocks away",
+      "sequence": 5,
+      "deed": "puppet_far_kill",
+      "percent": 2,
+      "cooldown_seconds": 10
+    },
+    {
+      "description": "somebody runs and doesn't know from what",
+      "sequence": 4,
+      "deed": "ran_unknowing",
+      "percent": 2,
+      "cooldown_seconds": 30
+    },
+    {
+      "description": "dig up a pottery sherd",
+      "sequence": 3,
+      "deed": "sherd_dug_up",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "stand in an old building you have never been in",
+      "sequence": 3,
+      "deed": "new_structure",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "fulfil a wish for somebody else, once for each Wish it was worth",
+      "sequence": 2,
+      "deed": "wish_fulfilled",
+      "percent": 1,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "a whole Minecraft day in which a town of your puppets goes about its life and nobody notices",
+      "sequence": 1,
+      "deed": "puppet_town_day",
+      "percent": 3,
+      "cooldown_seconds": 0
+    },
+    {
+      "description": "a divination about you that fails",
+      "sequence": 1,
+      "deed": "divination_failed",
+      "percent": 1,
+      "cooldown_seconds": 120
+    }
+  ]
+}

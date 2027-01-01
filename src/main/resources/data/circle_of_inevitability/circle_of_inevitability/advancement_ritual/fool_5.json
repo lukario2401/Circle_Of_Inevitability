@@ -1,0 +1,14 @@
+{
+  "pathway": "Fool",
+  "sequence": 5,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 2
+    },
+    {
+      "type": "now",
+      "what": "singer"
+    }
+  ]
+}

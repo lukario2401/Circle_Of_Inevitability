@@ -48,6 +48,7 @@ final class Smile {
     static @Nullable String waits(ServerPlayer player) { return RESTS.is(player) ? "Your face needs " + (RESTS.left(player) / 20 + 1) + " seconds of rest" : null; }
 
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {
+        FoolDeeds.smiles(player);
         smiles(player, sl);
         return AbilityWheel.Result.DONE;
     }
@@ -136,6 +137,7 @@ final class Smile {
             if (!who.isAlive()) return;
             if (who != you && Spells.isEnemy(you, who)) {
                 FoolPathway.strikeFlat(you, who, bill, FoolPathway.How.TRUE);
+                if (!who.isAlive() && FoolRituals.deadly(you, bill)) FoolRituals.fooled(you, "fate");
                 return;
             }
             billing = true;

@@ -314,6 +314,7 @@ final class Deck {
 
     /** It cuts, and then it comes true. */
     static void hits(LivingEntity you, LivingEntity target, ServerLevel sl, CardsFx.Card card, float share, Vec3 from) {
+        if (FoolMatchups.stealsIt(you, target)) return;
         int sequence = FoolPathway.sequenceOf(you), turn = card == CardsFx.Card.WHEEL_OF_FORTUNE ? you.getRandom().nextInt(4) : 0;
         Eyes all = Eyes.all(sl);
         Hand hand = of(you);

@@ -47,6 +47,7 @@ final class Reveal {
         Eyes all = Eyes.all(sl);
         FoolingFx.bows(all, you);
         BOWS.set(you, FoolingFx.BOW);
+        if (you instanceof ServerPlayer player) FoolDeeds.reveals(player, target);
         if (sequence <= 6 && you instanceof ServerPlayer player) stepsOutElsewhere(player, sl);
         Later.run(sl, FoolingFx.BOW, () -> {
             if (!you.isAlive() || !target.isAlive() || target.level() != sl) return;

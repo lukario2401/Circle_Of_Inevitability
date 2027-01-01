@@ -47,6 +47,9 @@ import java.util.UUID;
  *   Yesterday, CallItUp, HideInTheFog, FogAndFrost, OldWounds, Scenes      key 7 (one more scene, depth or question: one block)
  *   Wishes, City, Kingdom          what has been earned, the city one can wish for, and the palace behind the Curtain
  *   FoolPassives, FoolEvents       what one has without doing anything, and everything that listens to the world
+ *   FoolPermissions, Authority, FoolForms      what nobody near you does without your leave, and the Mythical Form
+ *   GoodMemory, Seeing, Prayers, Returns, CarefulWhatYouSay      the passives that are more than a line
+ *   FoolRituals, FoolAscension, FoolMatchups      how one advances, the second in which the world forgets, and how this Pathway meets the others
  *   FoolMobs, FoolGuide            the creatures of this Pathway; what /beyonder guide says
  *
  * To add an ability: write its cast (it returns AbilityWheel.Result), add a line to a key below and one to FoolGrowth. Its icon is ability_menus/fool_pathway/<id>.
@@ -103,6 +106,15 @@ public final class FoolPathway {
         HideInTheFog.init();
         FogAndFrost.init();
         Scenes.init();
+        FoolPermissions.init();
+        FoolForms.init();
+        Returns.init();
+        Prayers.init();
+        CarefulWhatYouSay.init();
+        GoodMemory.init();
+        FoolRituals.init();
+        FoolAscension.init();
+        FoolMatchups.init();
     }
 
     private FoolPathway() {}
@@ -261,6 +273,9 @@ public final class FoolPathway {
         add(key, "the_curtain", "The Curtain", 1, 36000, TheCurtain::cast,
                 "A thin shadow falls around you like a curtain, 24 blocks wide, for 40 seconds. Nobody gets in or out, and nobody outside sees, hears or divines anything. Inside you do a fifth more damage, and every enemy closes an eye every 6 seconds. The same key opens it.")
                 .free(TheCurtain::open).notCopyable();
+        add(key, "mythical_form", "Mythical Form", 4, 13000, FoolForms::cast,
+                "You fall apart into fifty small transparent worms that nobody should look at, held together by black threads in the shape of a person. For 40 seconds blows go through you and do 40% less, everything within 12 blocks is wrong, and the worms bite whoever is nearest. It costs you your mind a little, and when it ends you are weak for 20 seconds. The same key ends it.")
+                .free(FoolForms::is).notCopyable();
         return key;
     }
 
@@ -295,6 +310,10 @@ public final class FoolPathway {
     /** Nothing ever becomes free: a fiftieth of the whole bar at least, a twentieth once it has changed form. A direct attack has a price for every Sequence instead. */
     static int price(Player player, String id, double price) {
         if (Yesterday.free(player, id)) return 0;
+        return (int) Math.round(priceOf(player, id, price) * FoolRituals.price(player, id));
+    }
+
+    private static int priceOf(Player player, String id, double price) {
         GrowthOwn own = own(id);
         if (own != null) return (int) Math.round(own.now(player) * price / own.first());
         double least = Spells.maxSpiritualityOf(player) / (FoolGrowth.GROWTH.hasForm(id, sequenceOf(player)) ? 20 : 50);
@@ -349,6 +368,9 @@ public final class FoolPathway {
             StruckByAMiracle.second = false;
         }
     }
+
+    /** Somebody else wears the form of the Fool for a while (status/LentForm). */
+    public static void lendsForm(ServerPlayer player, ServerLevel sl) { FoolForms.grows(player, sl); }
 
     /** Key 7: History. */
     public static void foolKeySeven(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) { if (ready(player, bypassClassCheck, 3)) HISTORY_KEY.press(player); }
@@ -518,6 +540,12 @@ public final class FoolPathway {
         Spells.tell(who, Component.literal("A paper figurine went in your place."));
         return true;
     }
+
+    /** For the Demoness: a figurine catches the curse of a weaker one, and in the fog that of a strong one as well. */
+    public static boolean catchesCurse(LivingEntity by, LivingEntity who) { return FoolMatchups.catchesCurse(by, who); }
+
+    /** For the Visionary: a false thought and a suggestion cancel each other. True: there was one, and now there is none. */
+    public static boolean cancelsThought(LivingEntity who) { return FalseThought.cancels(who); }
 
     static String tag(String what, Entity who) { return "fool_" + what + "_" + who.getId(); }
 

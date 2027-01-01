@@ -74,7 +74,7 @@ public final class FoolPuppetsGameTests {
 
     private FoolPuppetsGameTests() {}
 
-    private static Mob puppet(GameTestHelper h, ServerPlayer p, double x, double z) {
+    static Mob puppet(GameTestHelper h, ServerPlayer p, double x, double z) {
         Mob mob = mob(h, EntityTypes.HUSK, x, z, 100);
         h.assertTrue(Puppets.takes(p, mob) && Puppets.isOf(mob, p) && Puppets.of(p).contains(mob), "it is yours");
         return mob;
@@ -351,7 +351,7 @@ public final class FoolPuppetsGameTests {
         done(h, p, "change_places");
         h.runAfterDelay(8, () -> {
             h.assertTrue(!p.hasEffect(MobEffects.POISON) && lost(p) < 2, "you have left it there: " + lost(p));
-            h.assertTrue(lost(puppet) >= 39, "and it has your wounds: " + lost(puppet));
+            h.assertTrue(lost(puppet) >= 35, "and it has your wounds, less what grew back meanwhile: " + lost(puppet));
             h.succeed();
         });
     }

@@ -290,7 +290,9 @@ final class GrantAWish {
         STARS.values().forEach(shown -> shown.remove(one.getUUID()));
         if (!wisher.read.contains(you.getUUID())) return;
         MysteriesFx.wishGranted(Eyes.all(sl), one);
-        Wishes.earns(you, wisher.count < 0 ? -wisher.count : wisher.want.worth);
+        int worth = wisher.count < 0 ? -wisher.count : wisher.want.worth;
+        Wishes.earns(you, worth);
+        FoolDeeds.fulfils(you, one, worth);
     }
 
     private static @Nullable ServerPlayer reader(ServerLevel sl, Wisher wisher) {

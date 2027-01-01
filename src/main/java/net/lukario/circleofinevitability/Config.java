@@ -145,6 +145,21 @@ public class Config
             .comment("The city a Fool Beyonder has wished for stays in the world for good. Off: it is gone after ten minutes, and everything is as it was.")
             .define("foolCityStays", true);
 
+    private static final java.util.Map<net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.Authority, ForgeConfigSpec.BooleanValue> FOOL_PERMISSIONS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (var authority : net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.Authority.values())
+            FOOL_PERMISSIONS.put(authority, BUILDER.comment("Fool Pathway: the Permission of " + authority.title + ", from Sequence " + authority.heldFrom() + ". false turns it off for everybody.").define(authority.configName(), true));
+    }
+
+    private static final ForgeConfigSpec.IntValue FOOL_RETURNS = BUILDER
+            .comment("How often a Fool Beyonder gets up from the dead from Sequence 2 on. One comes back every Minecraft day, and Sequence 0 has two more. 0: they stay dead.")
+            .defineInRange("foolReturnsFromTheDead", 4, 0, 20);
+
+    private static final ForgeConfigSpec.BooleanValue FOOL_WORDS_HAPPEN = BUILDER
+            .comment("Small things a Fool of Sequence 0 mentions in the chat simply happen: rain, sunshine, luck. Off: words stay words for everybody.")
+            .define("foolWordsHappen", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -168,6 +183,8 @@ public class Config
     public static boolean foolFacesFoolPlayers = true;
     public static int foolMostPuppets = 40;
     public static boolean foolCityStays = true;
+    public static int foolReturnsFromTheDead = 4;
+    public static boolean foolWordsHappen = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -211,6 +228,9 @@ public class Config
         foolFacesFoolPlayers = FOOL_FACES_FOOL_PLAYERS.get();
         foolMostPuppets = FOOL_MOST_PUPPETS.get();
         foolCityStays = FOOL_CITY_STAYS.get();
+        foolReturnsFromTheDead = FOOL_RETURNS.get();
+        foolWordsHappen = FOOL_WORDS_HAPPEN.get();
+        FOOL_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());
         darknessHidesNames = DARKNESS_HIDES_NAMES.get();
         darknessSolitudeMinutes = DARKNESS_SOLITUDE_MINUTES.get();
         DARKNESS_PERMISSIONS.forEach((authority, value) -> authority.allowed = value.get());

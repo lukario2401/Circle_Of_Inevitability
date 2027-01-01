@@ -63,10 +63,11 @@ final class FoolTheWorld {
 
     /** What your enemies do lands where you stood two seconds ago (combat/LateImage), and what you begin is finished at once (FoolEvents). */
     static AbilityWheel.Result time(ServerPlayer player, ServerLevel sl) {
-        FoolingFx.foolTime(Eyes.all(sl), player, TIME, FoolPathway.tag("time", player));
-        IN_TIME.set(player, TIME);
-        LateImage.show(player, BEHIND, TIME);
-        rests(player, "time", TIME);
+        int ticks = FoolRituals.lasts(player, "time", TIME);
+        FoolingFx.foolTime(Eyes.all(sl), player, ticks, FoolPathway.tag("time", player));
+        IN_TIME.set(player, ticks);
+        LateImage.show(player, BEHIND, ticks);
+        rests(player, "time", ticks);
         return AbilityWheel.Result.DONE;
     }
 
@@ -74,7 +75,7 @@ final class FoolTheWorld {
 
     /** You and the you of ten seconds ago change places. */
     static AbilityWheel.Result history(ServerPlayer player, ServerLevel sl) {
-        Rewind.Moment then = Rewind.moment(player, HISTORY);
+        Rewind.Moment then = Rewind.moment(player, FoolRituals.lasts(player, "history", HISTORY));
         History.Moment place = History.asFarAs(player, History.KEEP_TICKS);
         if (then == null && place == null) return FoolPathway.refuse(player, "There is no you of ten seconds ago yet");
         if (OneWay.stops(player, null)) return AbilityWheel.Result.REFUSED;
@@ -84,7 +85,7 @@ final class FoolTheWorld {
             if (!player.isAlive()) return;
             Vec3 was = player.position();
             float yaw = player.getYRot();
-            Lies.Lie image = Images.stands(player, sl, was, yaw, "history", 1, 200, Math.max(1, player.getHealth()), false, null);
+            Lies.Lie image = Images.stands(player, sl, was, yaw, "history", 1, FoolRituals.lasts(player, "history", 200), Math.max(1, player.getHealth()), false, null);
             Root.remove(player);
             Cleansing.cleanseStatuses(player);
             Spells.cleanse(player);
@@ -109,17 +110,18 @@ final class FoolTheWorld {
         LivingEntity target = Spells.aimEnemy(player, sl, FATE_REACH);
         if (target == null) return FoolPathway.refuse(player, "Look at an enemy");
         fated(player, sl, target);
-        rests(player, "fate", FATE);
+        rests(player, "fate", FoolRituals.lasts(player, "fate", FATE));
         return AbilityWheel.Result.DONE;
     }
 
     static void fated(LivingEntity you, ServerLevel sl, LivingEntity target) {
-        FoolingFx.foolFate(Eyes.all(sl), you, target, FATE, FoolPathway.tag("fate", target));
-        DamageLink.redirectWhen(you, target, 1, FATE, () -> {
+        int ticks = FoolRituals.lasts(you, "fate", FATE);
+        FoolingFx.foolFate(Eyes.all(sl), you, target, ticks, FoolPathway.tag("fate", target));
+        DamageLink.redirectWhen(you, target, 1, ticks, () -> {
             FoolingFx.fateStrikes(Eyes.all(sl), you, target);
             return true;
         });
-        Later.repeat(sl, 10, FATE, tick -> {                                                             // what clings to you, too
+        Later.repeat(sl, 10, ticks, tick -> {                                                             // what clings to you, too
             if (!you.isAlive() || !target.isAlive() || target.level() != you.level()) return false;
             for (MobEffectInstance bad : List.copyOf(Spells.harmfulEffects(you))) {
                 target.addEffect(new MobEffectInstance(bad), you);

@@ -1,0 +1,18 @@
+{
+  "pathway": "Fool",
+  "sequence": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 2
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 9
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 6
+    }
+  ]
+}

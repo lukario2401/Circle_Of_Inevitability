@@ -199,7 +199,7 @@ public final class FoolKeysGameTests {
     /** What reaches the tests beside this one, or takes the player away. */
     private static final Set<String> NOT_HERE = Set.of("walk_in_the_spirit_world", "speak_the_future", "fool_history", "two_places", "the_seven_lights", "fool_time",
             "small_as_a_bookmark", "body_and_spirit", "change_the_place", "take_the_threads", "pull_a_thread", "through_its_eyes", "threads_of_a_concept",
-            "something_is_wrong", "go_unseen", "grant_a_wish", "make_a_wish", "the_curtain",
+            "something_is_wrong", "mythical_form", "go_unseen", "grant_a_wish", "make_a_wish", "the_curtain",
             "call_it_up", "hide_in_the_fog", "fog_and_frost", "a_scene_from_the_past");
 
     private static void everything(GameTestHelper h, int sequence) {

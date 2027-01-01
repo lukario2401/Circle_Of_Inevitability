@@ -85,6 +85,7 @@ final class Dreams {
     static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl) {
         int sequence = FoolPathway.sequenceOf(player);
         if (ASLEEP_NOW.is(player)) return FoolPathway.refuse(player, "You are dreaming already");
+        FoolDeeds.asks(player);
         List<String> about = chosen(player);
         if (sequence <= 2) {                                                                                    // with open eyes
             for (String one : about) sees(player, sl, one);

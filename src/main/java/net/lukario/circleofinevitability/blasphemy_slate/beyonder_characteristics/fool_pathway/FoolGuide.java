@@ -52,13 +52,26 @@ public final class FoolGuide {
         for (CallItUp.What one : CallItUp.What.values()) cards.add(card("Call It Up", one.title, "call_" + one.id, one.says, one == CallItUp.What.THING ? "" : "Up to twice as long the more of its kind you have met.", 3));
         for (HistoryFx.Depth one : HistoryFx.Depth.values()) cards.add(card("How deep you can hide", one.title, "fog_" + one.id, HideInTheFog.DEPTHS.get(one).says(), HideInTheFog.DEPTHS.get(one).price() + " a second.", 3));
         for (HistoryFx.Scene one : HistoryFx.Scene.values()) cards.add(card("A Scene from the Past", one.title, "scene_" + one.id, Scenes.SCENES.get(one).says(), "", 2));
+        for (Authority one : Authority.values()) cards.add(card("What nobody does without your leave", "The Permission of " + one.title, "permission_" + one.id, FoolPermissions.of(one).text(),
+                "32 blocks around you at Sequence 2, 64 at 1, 128 at 0. Nobody stronger than you is bound. /beyonder permission switches it off and on.", one.heldFrom()));
+        for (GoodMemory.Kind one : GoodMemory.Kind.values()) cards.add(card("A good memory", one.title, "a_good_memory", "What you remember. The newest first.", "", one.from));
+        passive(cards, 9, "a_good_memory", "A good memory", "You remember what lies in which chest, every sign you have read and every place you have been to. It is written in this guide.", "a_good_memory");
         passive(cards, 9, "feeling_for_danger", "Feeling for danger", "Half a second before something hits you, the edge of your screen turns yellow on that side.", "feeling_for_danger");
         passive(cards, 9, "a_spark", "A spark between two fingers", "Touch a candle or a campfire with an empty hand, and it burns. Paper in your hand burns where you put it.", "a_spark");
         passive(cards, 8, "acrobat", "Acrobat", "Two more hearts, a quarter faster on your feet, and you fall 8 blocks without a scratch.", "acrobat");
         passive(cards, 8, "a_face_that_says_nothing", "A face that says nothing", "Nobody can read you: no health, no mood, no Sequence, no thoughts. Only somebody of Sequence 0 can.", "a_face_that_says_nothing");
+        passive(cards, 8, "who_is_behind_the_door", "Who is behind the door", "Stand in front of a door or a wall, and you see who is behind it, 4 blocks deep.", "who_is_behind_the_door");
         passive(cards, 7, "the_air_pipe", "The air pipe", "You breathe under water, down to 5 blocks deep.", "the_air_pipe");
         passive(cards, 7, "soft_bones", "Soft bones", "Webs, ropes, chains and cages hold you half as long.", "soft_bones");
         passive(cards, 7, "quick_hands", "Quick hands", "You strike, draw, load and eat a quarter faster, and when you sneak nothing hears your steps.", "quick_hands");
+        passive(cards, 6, "you_know_everybody", "You know everybody", "No disguise works on you: look at somebody, and you read who it really is.", "you_know_everybody");
+        passive(cards, 4, "half_a_god", "Half a god", "Four more hearts, and a fifth of all damage doesn't get through.", "half_a_god");
+        passive(cards, 4, "fifty_heads", "Fifty heads", "Your mind is spread over your worms: fear, sleep, charm and madness last a fifth as long.", "fifty_heads");
+        passive(cards, 3, "prayers", "Prayers", "Whoever writes these three lines in the chat is heard by you: " + String.join(" / ", Prayers.LINES) + ". Friends only write your name. You see where they are, and you can send them the thing in your hand, a card, or yourself for 8000.", "prayers");
+        passive(cards, 2, "getting_up_from_the_dead", "Getting up from the dead", "You die, and five seconds later you stand up within 32 blocks of your body with half of your health. Four times, and one comes back every Minecraft day.", "getting_up_from_the_dead");
+        passive(cards, 2, "everything_grows_back", "Everything grows back", "2% of your health comes back every second, whatever is happening to you.", "everything_grows_back");
+        cards.add(card("Passives", "A weak body", "a_weak_body", "Blasts, lightning and storms that hit everything at once do a quarter more to you.", "", 0));
+        cards.add(card("Passives", "Careful what you say", "careful_what_you_say", "Small things you mention in the chat simply happen, without a price: rain, sunshine, thunder, flowers, somebody's luck, somebody who should get well, or that you are hungry.", "/beyonder permission switches it off and on.", 0));
         return new AbilityGuide(FoolPathway.PATHWAY, cards);
     }
 

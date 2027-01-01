@@ -6,7 +6,7 @@ Code: `blasphemy_slate/beyonder_characteristics/fool_pathway/`. Looks and sounds
 
 Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key opens the list, the key alone repeats the pick. In game `/beyonder` has a page for it (`FoolGuide`). There are no cooldowns; between two casts of a held key are 8 ticks.
 
-**Built:** the five eyes, Lies, all seven keys at every Sequence from 9 to 0, what works by itself from Sequence 9 to 7 on, and the creatures for these keys. **Not yet:** the Permissions, the other passives, the Pathway's own Mythical Forms, potions, rituals and acting, what is special against other Pathways. The design's "Ideas that would fit well" are not to be built unless they are asked for.
+**Built:** everything in its design: the five eyes, Lies, all seven keys, the Mythical Forms, the nine Permissions, what works by itself, potions, rituals and acting, the other Pathways, and the creatures. The design's "Ideas that would fit well" are not to be built unless they are asked for.
 
 ## Built
 
@@ -23,7 +23,11 @@ Play it: `/beyonder pathway @s "Fool"`, `/beyonder sequence @s 0`. Sneak + a key
 | Key 5, Puppetry (5) | `Puppets`, `Orders`, `PuppetPowers` (on `status/Marionette`), `TakeThreads`, `PullAThread`, `GiveAnOrder`, `ThroughItsEyes` (on `status/Parasite`), `WormOfSpirit`, `ChangePlaces`, `OldThreads`, `ThreadsOfAConcept` (on `combat/Works`) |
 | Key 6, Miracles and Mysteries (4) | `SomethingIsWrong`, `LetThemOut`, `GoUnseen`, `GrantAWish` and `Wishes`, `MakeAWish` (with `City`, on `combat/Unbroken`, `Rewind`, `Silence`), `StruckByAMiracle`, `TheCurtain` and `Kingdom` (on `combat/Dome`, `Seclusion`, `BorrowedBlocks`) |
 | Key 7, History (3) | `Yesterday`, `Acquaintances` (whom and what you know) and `CallItUp`, `HideInTheFog` (on `combat/Seclusion`), `FogAndFrost`, `OldWounds` (on `combat/Wounds`), `Scenes` (on `combat/BorrowedBlocks`, `KeptPlaces`) |
-| By itself, Sequence 9 to 7 | `FoolPassives` |
+| The five Mythical Forms (key 6, Sequence 4) | `FoolForms` (on `status/GiantForm`) |
+| The nine Permissions | `FoolPermissions` (on `combat/Permissions`), one for each `Authority` |
+| By itself | `FoolPassives`; `GoodMemory`, `Seeing` (behind a door, under a face), `Prayers`, `Returns` (from the dead), `CarefulWhatYouSay` |
+| Becoming stronger | `FoolRituals`, `FoolDeeds` (acting), `FoolAscension` (the moment somebody becomes the Fool), and the files under [ADVANCING.md](../../ADVANCING.md) |
+| The other Pathways | `FoolMatchups` |
 | What you chose last, and what you keep | `Kept` (saved with the player) |
 | Creatures, guide, events | `FoolMobs`, `FoolGuide`, `FoolEvents` |
 
@@ -339,6 +343,7 @@ One word (Sequence 0, a creature that is not yours, 5 seconds): **Stop**: it sta
 | **Grant a Wish** | 2 | 4 000 | A small star floats over everybody who wishes for something. Read it, fulfil it in any way you like, and you have earned Wishes. Or let it come true on the spot, for 1 Wish of your own. Another player you ask. The same one has the same wish once in three days. |
 | **Make a Wish** | 2 | 12 000 | Spend what you have earned on a miracle for yourself. The bigger the wish, the more it twists: of those worth 3 and more, one in three comes out a little differently. With a limit it is half as strong and never twists. |
 | **Struck by a Miracle** | 2 | see below | The least likely thing that can happen to somebody happens to the enemy you look at, within 32 blocks, and to everybody within 4 blocks of it. No shield and no dodge. You don't know what it will be, and neither does any prophet, because there is no reason for it. |
+| **Mythical Form** | 4 | 13 000 | You fall apart into small transparent worms that nobody should look at. See [Mythical Forms](#mythical-forms). The same key ends it. |
 | **The Curtain** | 1 | 36 000 | A thin shadow falls around you like a curtain, 24 blocks wide, for 40 seconds. Nobody gets in or out, and nobody outside sees, hears or divines anything. Inside you do a fifth more damage, and every enemy closes an eye every 6 seconds. The same key opens it. |
 
 **Wishes.** You hold 9 of them at Sequence 2, 18 at 1 and 36 at 0; the stars over your hearts show how many. They are saved with you. In code: `Wishes.of`, `earns`, `pays`.
@@ -443,6 +448,36 @@ Everything that ever happened is still there, as points of light in a gray fog. 
 | The harbour when the weather changed | Whoever is under the open sky is struck, 25 damage every 2 seconds. A roof helps |
 | Your own | A place you have recorded, with what stood in it. Recording is free, and a new one replaces the old |
 
+## Mythical Forms
+
+Price 13 000, key 6. Each form keeps what the one before it could do (`FoolForms`).
+
+| Sequence | How long | What it does |
+|---|---|---|
+| 4 | 40 s | Fifty worms held together by black threads. Blows go through you and do 40% less, it is as if Something Is Wrong within 12 blocks, and every 2 seconds the worms bite whoever is nearest. It costs you a little of your mind, and you are weak for 20 seconds afterwards |
+| 3 | 60 s | You are in three heaps at once. Sneak, and you go to the one you look at. As long as one is left, you do not die |
+| 2 | 90 s | Complete, three blocks tall, and no madness any more. Tentacles drag every enemy within 10 blocks closer and take threads while you do something else |
+| 1 | 2 min | Behind a curtain: nobody farther than 12 blocks away can aim at you, and every enemy behind it closes an eye every 6 seconds |
+| 0 | As long as you like | Every 3 seconds a hem of the cloak does a trick by itself: a card, an Air Bullet, a thread. All your Lies are you, and whoever looks at you from within 24 blocks loses an eye every 2 seconds |
+
+Other Pathways can lend it (`status/LentForm`).
+
+## Permissions
+
+What nobody within your reach does without your leave. They bind enemies only; friends are left alone, and somebody of a stronger Sequence is never bound. `/beyonder permission` shows and switches yours, and the server has a switch for each in the config. The emblem on the screen shows a point for each that you hold: half in part, whole in full.
+
+| Permission | From | What it says | Server switch |
+|---|---|---|---|
+| **Destiny** | 0 | Luck, misfortune, curses and prophecies do not reach you or your friends, and no enemy is ever luckier than anybody else. | `foolPermissionDestiny` |
+| **The Spirit World** | 0 | Spirits, Vexes and Allays serve you. An enemy's spirituality comes back at half speed, and its intuition is silent. | `foolPermissionSpiritWorld` |
+| **Fooling** | 0 | Every enemy has at least one eye closed, and no thinking opens the last one. True sight, divination and every sense for danger show it what you like. Nobody else's lies work on you or your friends. | `foolPermissionFooling` |
+| **Grafting** | 1 | What enemies have tied together comes apart: reflected damage, shared damage, blows that are passed on. At Sequence 0 homing shots of enemies lose their target, their beacons and auras help nobody but themselves, and every fifth blow meant for you lands on somebody else. | `foolPermissionGrafting` |
+| **Shapeshifting** | 0 | Nobody changes shape unless you let them. Disguises fall off, and the Mythical Form of a weaker Sequence ends after 3 seconds. | `foolPermissionShapeshifting` |
+| **Puppetry** | 0 | Nothing obeys an enemy. Its servants, tamed beasts and puppets stand still, and after 10 seconds they follow you until you leave. | `foolPermissionPuppetry` |
+| **The Realm of Mysteries** | 1 | Nothing about you gets out: no enemy sees your name, your health or your Sequence, and no map, compass or divination finds you. At Sequence 0 nobody outside sees or divines what happens within your reach, and no enemy inside can call for help. | `foolPermissionMysteries` |
+| **Miracles** | 2 | Whoever escapes death by a totem, a ward or a second life gets up with half a heart and nothing else. At Sequence 0 it does not happen at all, and a friend who dies near you gets up again, once in every Minecraft day. | `foolPermissionMiracles` |
+| **History** | 0 | What happened stays happened. No enemy rewinds, undoes or calls back anything. | `foolPermissionHistory` |
+
 ## By itself
 
 | Passive | From | What it does |
@@ -455,7 +490,89 @@ Everything that ever happened is still there, as points of light in a gray fog. 
 | Soft bones | 7 | Holds (`root/Root`) last half as long, and a web tears after a second |
 | Quick hands | 7 | You strike, draw, load and eat a quarter faster, and your steps make no sound when you sneak |
 
+| A good memory | 9 | What lies in which chest, every sign you have read and every place you have been to, written in the guide. Faces from 6, creatures from 3 |
+| Who is behind the door | 8 | You see who is behind a wall or a door, 4 blocks deep. 16 blocks from 5, and who was there last from 3 |
+| You know everybody | 6 | Look at somebody who wears another face, and you read who it is. Puppets and parasites from 5, every false thing from 2 |
+| Half a god | 4 | Four more hearts (7 more than a human at Sequence 4, then 9, 11, 13 and 13), and a fifth of all damage does not get through |
+| Fifty heads | 4 | Fear, sleep, charm and madness last a fifth as long, a tenth from 3, and from 2 on nothing takes hold at all |
+| Prayers | 3 | Somebody who writes the three lines in the chat is heard by you, in every world from 2 on. You see where they are, and send them the thing in your hand, a card, or yourself for 8 000. Friends only write your name. At 0 you can answer all at once |
+| Getting up from the dead | 2 | You die, and 5 seconds later you stand up within 32 blocks of your body with half of your health. Four times, six at Sequence 0; one comes back every Minecraft day, and all on the day you become Sequence 1. Config: `foolReturnsFromTheDead`, 0 switches it off |
+| Everything grows back | 2 | 2% of your health every second, 3% at 1, 4% at 0 |
+| A weak body | 0 | What hits everything at once (blasts, lightning, storms) does a quarter more to you. This is the one weakness of a Fool |
+| Careful what you say | 0 | Rain, sunshine, thunder, flowers, luck, "get well" or "hungry" in the chat simply happens, to you or to whoever you name. Your switch: `/beyonder permission`. The server's: `foolWordsHappen` |
+
+The three lines: "The Fool that doesn't belong to this era", "The mysterious ruler above the gray fog", "The King of Yellow and Black who wields good luck".
+
 At Sequence 0 every enemy within 24 blocks always has one eye closed.
+
+## Becoming stronger
+
+Recipes, rituals and acting are data packs ([ADVANCING.md](../../ADVANCING.md)); every potion also needs the characteristic of its Sequence.
+
+| Potion for | Ingredients |
+|---|---|
+| 8 | 1 Goat Horn, 1 Rose Bush, 1 Sunflower, 3 Poisonous Potato |
+| 7 | 1 Hanging Roots, 1 Ink Sac, 3 Prismarine Crystals, 4 Fern, 1 Firework Star |
+| 6 | 1 Mob Head of any kind, 1 Phantom Membrane, 8 Slime Ball, 3 Kelp |
+| 5 | 1 Amethyst Shard, 2 Spider Eye, 3 Bone Meal, 1 Ghast Tear, 7 String |
+| 4 | 1 Ender Eye, 1 Soul Lantern, 1 Ritual Blood Vial, 1 Birch Log, 1 Glow Berries, 1 Carved Pumpkin |
+| 3 | 2 Echo Shard, 1 Heart Of The Sea, 4 Blue Ice, 1 Ritual Blood Vial, 4 different Pottery Sherds |
+| 2 | 1 Nether Star, 1 Clock, 1 Ender Pearl, 3 Ritual Blood Vial |
+| 1 | 2 Nether Star, 9 Chorus Fruit, 6 Ritual Blood Vial |
+| 0 | 3 Nether Star, 1 Dragon Egg |
+
+| Ritual for | Altar rank | What it takes |
+|---|---|---|
+| 5 | 2 | By the sea, three dolphins within 16 blocks, or somebody of the Tyrant Pathway who sings |
+| 4 | 3 | In the last ten minutes one of your puppets or Lies has killed a boss or a Beyonder of Sequence 4 or stronger, and at least 8 villagers or players were watching |
+| 3 | 3 | A book that you signed yourself and that has lain somewhere for ten Minecraft days without anybody touching it. It is taken |
+| 2 | 3 | Beside you stands a Sniffer that you dug up as an egg and hatched yourself |
+| 1 | 3 | A village where nobody lives but your puppets: at least twelve that live and work there, each with a name and a bed |
+| 0 | 3 | Since your last potion you have fooled time (Skip the Middle of something that takes a whole day), history (somebody kills the you of an hour ago and believes it was you) or fate (a deadly blow goes to somebody else) |
+
+**What you fooled last stays with you.** As the Fool, Fool Time, Fool History or Fool Fate costs you half, and what it does lasts half as long again.
+
+| Acting at | What counts | Digested |
+|---|---|---|
+| 9 | Ask the coin, the rod or a dream for somebody who stands beside you | 2% |
+| 9 | Feel a danger in time, so that it misses you | 1% |
+| 8 | Smile while you have less than a third of your health | 2% |
+| 8 | An enemy strikes an image of you | 1% |
+| 7 | A Reveal that at least three others are watching | 2% |
+| 7 | The same with a figurine in your sleeve | 2% |
+| 6 | Be taken for somebody else in a trade, a talk or a night in their house, each face once a day | 2% |
+| 5 | Your puppet defeats an enemy while you are more than 32 blocks away | 2% |
+| 4 | Somebody runs and doesn't know from what | 2% |
+| 3 | Dig up a pottery sherd | 3% |
+| 3 | Stand in an old building you have never been in | 3% |
+| 2 | Fulfil a wish for somebody else, once for each Wish it was worth | 1% |
+| 1 | A whole Minecraft day in which a town of your puppets goes about its life and nobody notices | 3% |
+| 1 | A divination about you that fails | 1% |
+
+**The moment somebody becomes the Fool** (`FoolAscension`): for a second everybody within 64 blocks forgets what they were doing, their hands are empty, and every player reads a telegram.
+
+## Against other Pathways
+
+All in `FoolMatchups`; the same holds for creatures.
+
+| Pathway | What is special |
+|---|---|
+| Visionary | It knows its own thoughts: a False Thought does nothing but close an eye, and your false thought and its suggestion cancel each other |
+| White Tower | At your own Sequence three of its eyes close at most |
+| Justiciar | A contract finds you under any face |
+| Wheel of Fortune, Eternal Edict | You cannot jam the fate of a stronger one, nor of an Eternal Edict of your own Sequence. The Wheel never takes a puppet for alive |
+| Death | No figurine saves you from it, and one blow takes a puppet that has no worm in it; it turns on you |
+| Red Priest | Its fire and blasts burn paper, so no figurine helps. Any flame of it is one you can jump to |
+| Demoness | A figurine catches the curse of a weaker one. Against a strong one you need the fog as well |
+| Everlasting | Strikes at an image or a puppet find the real you, whole |
+| Chained, Abyss, Patriarch | The same, with half of the blow |
+| Second Law | When it strikes an image of you, you rot along for 5 seconds |
+| Mother | What she heals opens an eye, and a puppet she heals is alive again and nobody's |
+| Tail Devourer | It eats a puppet with a worm in it, and one of your abilities is gone for a minute |
+| Door | One of your own Sequence or stronger walks out of No Way Out |
+| Error | One of your own Sequence or stronger pockets a third of your cards and paper daggers, and a theft also takes somebody you have called up |
+| Sun | Within 16 blocks of it your Lies last half as long |
+| Darkness | A stronger one slips into a follower of its own Pathway that you have called up |
 
 ## Creatures
 
@@ -483,6 +600,9 @@ Each can be beaten by noticing one thing.
 | 2 | It jams whether you hit | Wait it out |
 | 1 | No Way Out | Stop running |
 | 0 | Below half of its health it becomes a star | One blow of a quarter of its health puts it out |
+| 4 | Hurt, it falls apart into worms | Keep 12 blocks away until it is over. It is weak afterwards |
+| 2 | It dies and gets up near its body, with half of its health | Four times. The fifth time it stays down |
+| 0 | You stand in a hall full of people, and all of them attack you | All except one. Strike the one who only watches |
 
 ## Numbers
 
@@ -880,7 +1000,7 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 - 7: 12 blocks.
 - 6: One more heart, and blows and shots 10% stronger.
 - 5: 20 blocks.
-- 4: No fall hurts you.
+- 4: No fall hurts you, and Half a god takes over.
 
 **A face that says nothing**
 - 1: Not even a god knows what you think.
@@ -897,6 +1017,46 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 **Quick hands**
 - 4: Nobody hears your steps when you walk either.
 - 1: Half as fast again.
+
+**A good memory**
+- 6: Every face.
+- 3: Every creature you have ever met. That is why you can call them up.
+
+**Who is behind the door**
+- 5: 16 blocks deep.
+- 3: Also who was there last.
+
+**You know everybody**
+- 5: Puppets and parasites too.
+- 2: And whatever is not what it looks like.
+
+**Half a god**
+- 3: Two more hearts.
+- 2: Two more hearts.
+- 1: Two more hearts.
+- 0: No more: the body of a Fool is the weakest among the gods.
+
+**Fifty heads**
+- 3: Six hundred: a tenth as long.
+- 2: Five thousand, and nothing takes hold of all of them.
+
+**Prayers**
+- 2: In every world, and you hear what they wish for.
+- 0: You can answer all of them at once.
+
+**Getting up from the dead**
+- 1: All of them are back on the day you advance.
+- 0: Two more.
+
+**Everything grows back**
+- 1: 3% a second.
+- 0: 4% a second.
+
+**Mythical Form**
+- 3: For 60 seconds. You are in three heaps at once: sneak, and you go to the one you look at. As long as one of them is left, you do not die.
+- 2: For 90 seconds, complete and three blocks tall. No madness any more. Its tentacles drag every enemy within 10 blocks closer and take threads while you do something else.
+- 1: For 2 minutes, behind a curtain: nobody farther than 12 blocks away can aim at you, and every enemy behind it closes an eye every 6 seconds.
+- 0: As long as you like. Every 3 seconds a hem of the cloak does a trick by itself: a card, an Air Bullet, a thread. All your Lies are you, and whoever looks at you loses an eye every 2 seconds.
 
 ## Where it differs from the design
 
@@ -935,10 +1095,20 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 - Your own scene leaves out chests, signs and bosses, and the creatures in it are only looks.
 - What hurts by the second in a place does not push anybody (`FoolPathway.How.STILL`), or it would carry them out of it.
 - A place you change lets nothing in it change for good: every block is back after the minute, or when the server stops.
+- Destiny: only good luck is forbidden to enemies. Whoever wants to be unlucky may be.
+- Spirits, Vexes and Allays serve you by choosing your enemies, not by following you.
+- Mysteries: a name, health and Sequence are hidden through `combat/Information`.
+- The book for the ritual to Sequence 3 has to have been seen in an inventory once after it was signed: the ten days count from the last time somebody carried it, in a chest, a frame or a lectern.
+- For the ritual to Sequence 2 you have to be online when the egg hatches.
+- Fate is fooled when Another Target, Something Is Wrong or a Smile turns a deadly blow aside. Crops that were just sown count as a whole day for Skip the Middle.
+- The beds of the puppet town are counted in the village, one for each puppet; nobody checks who sleeps in which.
+- Chosen History: Fool History goes back 15 seconds instead of 10 for your health.
+- Error pockets a third of what you throw, not all of it.
+- Careful What You Say listens for whole words in English. One more word is one line.
 
 ## Tests
 
-`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 38 for key 7 in `FoolHistoryGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
+`./gradlew runGameTestServer -PonlyTests=fool_pathway_*` (68 for keys 1 to 3 in `FoolKeysGameTests`, 17 for key 4 in `FoolShapesGameTests`, 27 for key 5 in `FoolPuppetsGameTests`, 33 for key 6 and the lent forms in `FoolMysteriesGameTests`, 38 for key 7 in `FoolHistoryGameTests`, 36 for what ties it together in `FoolTogetherGameTests`, 6 for models and pictures in `FoolModelGameTests`). `everything_at_<n>` casts all that is known at a Sequence, one after the other. Each test needs its file in `data/circle_of_inevitability/test_instance/`. At Sequence 0 enemies near the player always have one eye closed, so a quarter of their blows goes past: do not count on one that hits.
 
 ## One more of something
 
@@ -969,6 +1139,13 @@ Everything else: 15% more damage, 10% more reach and 10% more time for each Sequ
 | Trade for puppets that work | One line in `Orders.TRADES` |
 | Word for a strange creature | One line in `GiveAnOrder.WORDS` |
 | Ability a puppet can use | One `power(...)` in `PuppetPowers` |
+| Permission, or what one forbids | One line each in `Authority` and `FoolPermissions`, and a question `binds(you, who)` where it matters |
+| Something a Mythical Form does | One line in `FoolForms.second`, a trick for the cloak in `HEMS` |
+| Word that simply happens | One `say(...)` in `CarefulWhatYouSay` |
+| Answer to a prayer | One line in `Prayers.ANSWERS` |
+| Something to remember | One value in `GoodMemory.Kind` |
+| Ritual, potion, way of acting | A file ([ADVANCING.md](../../ADVANCING.md)); a deed is `Acting.did(...)` in `FoolDeeds` |
+| Special against a Pathway | One method in `FoolMatchups` and one call; blows that find you: one entry in `FINDS_YOU` |
 | Passive | One line in `FoolPassives.tick`, one in `FoolGuide` |
 | Creature | One `register(...)` in `FoolMobs` |
 | What a sleeve holds, what fate puts, who has instinct, what is a machine, who is never called up | One line in a data pack tag: `fool_sleeve_holds`, `fool_fate_can_put` (items), `fool_instinct`, `fool_machines`, `fool_never_called_up` (creatures) |

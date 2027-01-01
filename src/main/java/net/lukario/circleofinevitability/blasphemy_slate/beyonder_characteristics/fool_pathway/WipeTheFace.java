@@ -104,6 +104,12 @@ final class WipeTheFace {
         return best;
     }
 
+    /** Their hands are empty for a moment. */
+    static void emptyHands(LivingEntity who, int ticks) {
+        NO_HANDS.set(who, ticks);
+        who.stopUsingItem();
+    }
+
     static boolean noHands(LivingEntity who) { return NO_HANDS.is(who); }
 
     static void stops() { NO_HANDS.clear(); }

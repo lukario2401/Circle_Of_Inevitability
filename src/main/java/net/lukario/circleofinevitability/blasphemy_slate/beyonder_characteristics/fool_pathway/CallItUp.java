@@ -364,6 +364,16 @@ final class CallItUp {
         Guise.takeOff(called.mob);
     }
 
+    /** How much longer it stays. */
+    static int left(Mob mob) { return called(mob) instanceof Called called ? (int) Math.max(0, Math.min(STAYS, called.until - mob.level().getGameTime())) : 0; }
+
+    /** Somebody else has it now. */
+    static void changesSides(Mob mob) {
+        if (!(called(mob) instanceof Called called)) return;
+        over(called);
+        net.lukario.circleofinevitability.status.Marionette.release(mob);
+    }
+
     static void goesBack(Mob mob) { if (called(mob) instanceof Called called) goesBack(called); }
 
     private static void goesBack(Called called) {
@@ -379,6 +389,7 @@ final class CallItUp {
     static void died(LivingEntity who, @Nullable LivingEntity killer) {
         if (!is(who) || !(called(who) instanceof Called called)) return;
         if (called.known.what() == What.YOURSELF && killer != null && called.you instanceof ServerPlayer you && called.lie != null && called.lie.isTrueFor(killer)) Kept.of(you).putInt(SELF_KILLED, Kept.of(you).getIntOr(SELF_KILLED, 0) + 1);
+        if (called.known.what() == What.YOURSELF && killer != null && called.lie != null && called.lie.isTrueFor(killer)) FoolRituals.fooled(called.you, "history");
         HistoryFx.goesBack(Eyes.all((ServerLevel) who.level()), who);
         over(called);
     }

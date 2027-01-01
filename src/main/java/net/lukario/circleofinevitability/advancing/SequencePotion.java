@@ -1,5 +1,11 @@
 package net.lukario.circleofinevitability.advancing;
 
+import java.util.Optional;
+import java.util.Collection;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
@@ -20,14 +26,29 @@ import java.util.List;
 public record SequencePotion(String pathway, int sequence, List<Ingredient> ingredients) implements PathwayFiles.ForSequence {
     public static final ResourceKey<Registry<SequencePotion>> REGISTRY = PathwayFiles.registry("sequence_potion");
 
-    public record Ingredient(Holder<Item> item, int count) {
-        static final Codec<Ingredient> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Item.CODEC.fieldOf("item").forGetter(Ingredient::item),
-                Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Ingredient::count)
-        ).apply(i, Ingredient::new));
+    /**
+     * {"item": "minecraft:bone", "count": 3}, or anything of a kind: {"tag": "minecraft:skulls"}. With "different": true each one has to be another
+     * item of that kind: {"tag": "minecraft:decorated_pot_sherds", "count": 4, "different": true}. "name" is what the player is told to look for.
+     */
+    public record Ingredient(Optional<Holder<Item>> item, Optional<TagKey<Item>> tag, int count, boolean different, String name) {
+        static final Codec<Ingredient> CODEC = RecordCodecBuilder.<Ingredient>create(i -> i.group(
+                Item.CODEC.optionalFieldOf("item").forGetter(Ingredient::item),
+                TagKey.codec(Registries.ITEM).optionalFieldOf("tag").forGetter(Ingredient::tag),
+                Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Ingredient::count),
+                Codec.BOOL.optionalFieldOf("different", false).forGetter(Ingredient::different),
+                Codec.STRING.optionalFieldOf("name", "").forGetter(Ingredient::name)
+        ).apply(i, Ingredient::new)).validate(one -> one.item.isPresent() != one.tag.isPresent() ? DataResult.success(one) : DataResult.error(() -> "An ingredient is either an \"item\" or a \"tag\""));
+
+        public boolean is(ItemStack stack) { return item.isPresent() ? stack.is(item.get()) : tag.isPresent() && stack.is(tag.get()); }
+
+        /** Whether all of it lies there. */
+        public boolean isIn(Collection<ItemStack> stacks) {
+            return (different ? stacks.stream().filter(this::is).map(ItemStack::getItem).distinct().count() : stacks.stream().filter(this::is).mapToInt(ItemStack::getCount).sum()) >= count;
+        }
 
         public Component label() {
-            return Component.literal(count + " ").append(item.value().getDefaultInstance().getHoverName());
+            if (item.isPresent() && name.isEmpty()) return Component.literal(count + " ").append(item.get().value().getDefaultInstance().getHoverName());
+            return Component.literal(count + " " + (different ? "different " : "") + (name.isEmpty() ? tag.map(one -> one.location().getPath().replace('_', ' ')).orElse("") : name));
         }
     }
 

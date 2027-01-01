@@ -80,6 +80,8 @@ final class JamFate {
         for (String id : Kept.chosen(player, "jam_fate", "hits").split(",")) for (FateFx.Jam jam : FateFx.Jam.values()) if (jam.id.equals(id)) {
             LivingEntity target = harms(jam) || jam == FateFx.Jam.HITS && enemy != null ? enemy : jam == FateFx.Jam.WORTH_IT || friend == null ? player : friend;
             if (target == null) continue;
+            String tug = target == enemy ? FoolMatchups.tugOfWar(player, target) : null;
+            if (tug != null) return done ? AbilityWheel.Result.DONE : FoolPathway.refuse(player, tug);
             done = true;
             List<LivingEntity> all = new ArrayList<>(List.of(target));
             if (sequence == 0) for (LivingEntity one : target == enemy ? FoolPathway.foes(player, sl, target.position(), AROUND) : Spells.alliesAround(player, sl, target.position(), AROUND)) if (!all.contains(one)) all.add(one);

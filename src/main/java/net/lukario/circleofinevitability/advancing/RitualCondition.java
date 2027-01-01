@@ -323,15 +323,18 @@ public interface RitualCondition {
     /** {"type": "now", "what": "god_asleep"}: something only the code of a Pathway can tell. It registers the name once: Now.register("god_asleep", (player, table) -> ..., () -> text) */
     record Now(String what) implements RitualCondition {
         public interface Test { boolean isMet(ServerPlayer player, @Nullable BlockPos table); }
-        private record Entry(Test test, java.util.function.Supplier<Component> text) {}
+        private record Entry(Test test, java.util.function.Supplier<Component> text, java.util.function.Consumer<ServerPlayer> spends) {}
         private static final Map<String, Entry> ALL = new java.util.concurrent.ConcurrentHashMap<>();
         static final MapCodec<Now> CODEC = Codec.STRING.fieldOf("what").xmap(Now::new, Now::what);
 
-        public static void register(String what, Test test, java.util.function.Supplier<Component> text) { ALL.put(what, new Entry(test, text)); }
+        public static void register(String what, Test test, java.util.function.Supplier<Component> text) { register(what, test, text, player -> {}); }
+        /** One that also costs something: 'spends' takes it once the whole ritual is met. */
+        public static void register(String what, Test test, java.util.function.Supplier<Component> text, java.util.function.Consumer<ServerPlayer> spends) { ALL.put(what, new Entry(test, text, spends)); }
 
         public String type() { return "now"; }
         /** A name nobody has registered is never met: its text says so. */
         public boolean isMet(ServerPlayer player, @Nullable BlockPos table) { return ALL.containsKey(what) && ALL.get(what).test.isMet(player, table); }
         public Component text() { return ALL.containsKey(what) ? ALL.get(what).text.get() : Component.literal("Nobody has registered \"" + what + "\""); }
+        @Override public void spend(ServerPlayer player) { if (ALL.containsKey(what)) ALL.get(what).spends.accept(player); }
     }
 }

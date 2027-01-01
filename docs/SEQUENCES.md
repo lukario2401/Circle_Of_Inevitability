@@ -168,6 +168,13 @@ What a Beyonder always has from a Sequence on (that Sequence and every stronger 
 | Feeling for danger; a spark between two fingers (in `FoolPassives`; see [FOOL.md](pathways/fool_pathway/FOOL.md)) | Fool | 9 |
 | Acrobat: two more hearts, a quarter faster, 8 blocks of falling; a face that says nothing | Fool | 8 |
 | The air pipe, soft bones, quick hands | Fool | 7 |
+| A good memory | Fool | 9 |
+| Who is behind the door | Fool | 8 |
+| You know everybody | Fool | 6 |
+| Half a god, fifty heads | Fool | 4 |
+| Prayers | Fool | 3 |
+| Getting up from the dead, everything grows back | Fool | 2 |
+| Careful what you say; a weak body | Fool | 0 |
 | The Night: from 0 to 10, each level 4% more damage, 10% faster spirituality, 2% cheaper, 2% less damage taken; Sleepless; Eyes of the night; Feeling for danger (in `Night`, `DarknessPassives`; see [DARKNESS.md](pathways/darkness_pathway/DARKNESS.md)) | Darkness | 9 |
 | Trained by night: blows and shots 15% stronger (5% more at 7, 6, 5), climbs walls | Darkness | 8 |
 | You see spirits: those that wander at night are there for you and for nobody else; from 4 they tell you what lies hidden, at 1 they bow (in `WildSpirits`) | Darkness | 6 |

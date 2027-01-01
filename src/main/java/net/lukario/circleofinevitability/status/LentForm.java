@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayForm;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness_pathway.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway.DoorPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict;
@@ -56,6 +57,7 @@ public final class LentForm {
     static {
         FORMS.put(DoorPathway.PATHWAY, DoorPathway::lendsForm);
         FORMS.put(DarknessPathway.PATHWAY, DarknessPathway::lendsForm);
+        FORMS.put(FoolPathway.PATHWAY, FoolPathway::lendsForm);
         FORMS.put(BlackEmperorPathway.PATHWAY, BlackEmperorPathway::lendsForm);
         FORMS.put(EternalAeon.PATHWAY, EternalAeon::lendsForm);
         FORMS.put(Everlasting.PATHWAY, Everlasting::lendsForm);

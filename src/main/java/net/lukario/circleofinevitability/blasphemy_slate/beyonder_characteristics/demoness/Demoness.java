@@ -1344,6 +1344,7 @@ public class Demoness {
 
     // Sneak - Curse: for CURSE_TICKS everything the target takes is stored; then it all hits it again at once.
     private static void curse(LivingEntity player, ServerLevel sl, LivingEntity target) {
+        if (net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool_pathway.FoolPathway.catchesCurse(player, target)) return;
         DemonessFx.curseMark(sl, target, CURSE_TICKS, CURSE_TAG);
         StoredDamage.start(target, player, CURSE_TAG, CURSE_TICKS,
                 (victim, amount, total, level) -> DemonessFx.curseCharge(level, victim, total / CURSE_FULL),

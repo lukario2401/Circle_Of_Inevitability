@@ -63,15 +63,16 @@ public final class PotionBrewing {
         if (recipe == null) { say(player, "no_recipe", what.pathway(), what.sequence()); return; }
         if (!CampfireBlock.isLitCampfire(level.getBlockState(pos.below()))) { say(player, "no_fire"); return; }
         for (SequencePotion.Ingredient part : recipe.ingredients()) {
-            int there = inside.stream().map(ItemEntity::getItem).filter(stack -> stack.is(part.item())).mapToInt(ItemStack::getCount).sum();
-            if (there < part.count()) { say(player, "missing", what.pathway(), what.sequence(), recipe.ingredientList()); return; }
+            if (!part.isIn(inside.stream().map(ItemEntity::getItem).toList())) { say(player, "missing", what.pathway(), what.sequence(), recipe.ingredientList()); return; }
         }
 
         take(main, 1);
         for (SequencePotion.Ingredient part : recipe.ingredients()) {
             int left = part.count();
+            java.util.Set<net.minecraft.world.item.Item> taken = new java.util.HashSet<>();
             for (ItemEntity item : inside) {
-                if (left > 0 && item.isAlive() && item.getItem().is(part.item())) left -= take(item, left);
+                if (left <= 0 || !item.isAlive() || !part.is(item.getItem()) || part.different() && !taken.add(item.getItem().getItem())) continue;
+                left -= take(item, part.different() ? 1 : left);
             }
         }
         LayeredCauldronBlock.lowerFillLevel(level.getBlockState(pos), level, pos);

@@ -1,0 +1,26 @@
+{
+  "pathway": "Fool",
+  "sequence": 7,
+  "ingredients": [
+    {
+      "item": "minecraft:hanging_roots",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "count": 1
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 3
+    },
+    {
+      "item": "minecraft:fern",
+      "count": 4
+    },
+    {
+      "item": "minecraft:firework_star",
+      "count": 1
+    }
+  ]
+}

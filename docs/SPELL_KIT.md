@@ -530,6 +530,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 | `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`DukeOfEntropySovereign`) |
 | `strikeWhole(player, target, damage)` | A `strikeTrue` that whatever saves from death may still answer: nothing softens it, but a `Substitute`, a `DeathWard` or a totem has its say. For harm past armor to a player, who can always still be saved ([`Executions`](#executions-who-may-be-ended-outright)) |
 | `strikeStill(player, target, damage)` | A `strike` that does not push. For what hurts every second in a place (cold, fire, a battlefield): with ordinary strikes a few beats of it carry everybody out of there |
+| `isStill(entity)` | `true` while a `strikeStill` is landing on it: a place hurts it, nobody has aimed |
 | `isSpellHit(entity)` | `true` while any of the three strikes above is landing on it. Such a hit looks like a player's attack to the game; this tells it from a swing in a hurt event (an Imperative: Reality halves only abilities) |
 | `cleanse(entity)` | Every harmful potion effect off, the fire out, and every status that listens to [`Cleansing`](#cleansing) (Corrosion, and any of your own) |
 | `lightNear(sl, center, radius, minLight)` | The blocks giving off at least `minLight` light (torch 14, lantern and glowstone 15) within `radius` (8 at most: every block is looked at), nearest first |
@@ -3492,7 +3493,7 @@ Each of these is one class in `status/` that looks after itself: it counts its o
 
 ### DamageLink
 
-Makes damage go somewhere else. Two kinds.
+Makes damage go somewhere else. Two kinds. `DamageLink.sharedBy(entity)` is the id of whoever tied a group together, or null.
 
 **Redirect:** part of what one entity takes is dealt to another instead.
 
@@ -7167,6 +7168,7 @@ Guise.of(who)                     Guise.takeOff(who)            // what they loo
 Guise.isFace(entity)              Guise.bodyOf(entity)          // is this only the look of somebody, and of whom
 Guise.figure(sl, at, yaw, look, 1200)                           // the look alone, standing somewhere
 Guise.addListener(who -> ...)                                   // a guise has come off
+Guise.addImmunity(who -> ...)                                   // true: this one cannot put on any face
 ```
 
 - It is only a look. Blows at it land on the body, no ability picks it, creatures do not seek it. Names above heads are `FalseName`, who falls for it is yours to decide.

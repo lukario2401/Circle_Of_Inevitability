@@ -381,7 +381,7 @@ final class TakeAFace {
 
     /** This creature lets you pass, for the face you wear. */
     static boolean passes(LivingEntity you, LivingEntity mob) {
-        if (WEARS.isEmpty() || !WEARS.contains(you.getUUID()) || Spells.isBoss(mob) || Provoked.within(mob, you, STRUCK) || mob.getType() == EntityTypes.WARDEN) return false;
+        if (WEARS.isEmpty() || !WEARS.contains(you.getUUID()) || Spells.isBoss(mob) || Provoked.within(mob, you, STRUCK) || mob.getType() == EntityTypes.WARDEN || FoolMatchups.knowsTheFace(mob)) return false;
         Guise.Look look = Guise.of(you);
         if (look == null) return false;
         int sequence = FoolPathway.sequenceOf(you);

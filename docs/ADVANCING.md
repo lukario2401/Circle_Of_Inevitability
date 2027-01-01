@@ -27,6 +27,8 @@ Everything below is a JSON file under `src/main/resources/data/circle_of_inevita
 
 The characteristic is always needed and is not listed. Any item id works as an ingredient.
 
+An ingredient can also be anything out of an item tag: `{ "tag": "minecraft:skulls", "count": 1, "name": "Mob Head of any kind" }`. With `"different": true` every piece has to be another item (four different pottery sherds). `name` is what the player reads; it may be left out.
+
 ### A ritual: `advancement_ritual/`
 
 ```json
@@ -59,7 +61,7 @@ The characteristic is always needed and is not listed. Any item id works as an i
 | `last_death` | `radius` (8), `or_biome` (`minecraft:soul_sand_valley`): where they last died; whoever never died stands in that biome |
 | `characteristic` | `pathways`, `most` (1): a Beyonder characteristic of one of these, of any Sequence. Up to `most` of the same are taken. Code hears which: `RitualCondition.Characteristic.addListener` |
 | `done` | `deed`, `text`: the code has said `Milestones.done(player, "my_deed")` since the last potion |
-| `now` | `what`: something only code can tell, registered once with `RitualCondition.Now.register("my_name", (player, table) -> ..., () -> text)`. There are `deepest_fear`, `solitude` and `god_asleep` |
+| `now` | `what`: something only code can tell, registered once with `RitualCondition.Now.register("my_name", (player, table) -> ..., () -> text)`. A fourth argument `player -> ...` takes what it costs once the whole ritual is met. There are `deepest_fear`, `solitude`, `god_asleep`, and for the [Fool](pathways/fool_pathway/FOOL.md#becoming-stronger) `singer`, `performance`, `signed_long_ago`, `brought_back`, `puppet_town` and `fooled_once` |
 
 An empty `conditions` list frees that Pathway from the shared ritual.
 
@@ -89,8 +91,9 @@ Some things no statistic counts. A rule can name a `deed` instead of a `statisti
 | `lost_found` | they pick up what another player threw away, or open a loot chest nobody has opened |
 | `new_door`, `act_seen`, `image_struck`, `ball_found`, `blow_avoided`, `new_page`, `not_found`, `enemy_hidden`, `scene_brought` | said by the abilities of the [Door](pathways/door_pathway/DOOR.md#becoming-stronger) |
 | `sunrise_seen`, `poem_heard`, `dream_told`, `laid_to_rest`, `friend_soothed`, `new_spirit`, `new_strong_spirit`, `village_watched`, `ran_away`, `stood_still`, `nobody_saw_you`, `searched_in_vain`, `beyonder_mishap` | said by [Darkness](pathways/darkness_pathway/DARKNESS.md#becoming-stronger) |
+| `asked_for_another`, `danger_in_time`, `smiled_hurt`, `reveal_watched`, `reveal_prepared`, `taken_for_another`, `puppet_far_kill`, `ran_unknowing`, `sherd_dug_up`, `new_structure`, `wish_fulfilled`, `puppet_town_day`, `divination_failed` | said by the [Fool](pathways/fool_pathway/FOOL.md#becoming-stronger) |
 
-Rules exist for Miracle Invoker (not yet for the new Fool), Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
+Rules exist for Fool, Miracle Invoker, Door, Error, Red Priest, Tyrant, Sun, Darkness, Servant Of Concealment, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
 
 ### In code
 

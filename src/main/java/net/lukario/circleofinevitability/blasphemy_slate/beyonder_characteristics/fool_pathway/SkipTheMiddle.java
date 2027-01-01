@@ -44,6 +44,8 @@ final class SkipTheMiddle {
 
     static final double REACH = 24, FIELD = 4;
     static final int HUSH = 40;
+    /** What would take a whole Minecraft day, nearly: an animal grows up in 24000 ticks. */
+    static final int WHOLE_DAY = 23000;
 
     /** What it does with whatever they look at. False: it was not that. */
     interface Skip { boolean skips(ServerPlayer you, ServerLevel sl, int sequence, @Nullable LivingEntity one, @Nullable BlockPos block); }
@@ -58,6 +60,7 @@ final class SkipTheMiddle {
         });
         skip("animal", (you, sl, sequence, one, block) -> {
             if (!(one instanceof AgeableMob young) || !young.isBaby()) return false;
+            if (young.getAge() <= -WHOLE_DAY) FoolRituals.fooled(you, "time");                                // it has only just been born
             done(sl, one.position().add(0, 1.4, 0), () -> young.setAge(0));
             return true;
         });
@@ -110,6 +113,7 @@ final class SkipTheMiddle {
             List<BlockPos> grows = new ArrayList<>();
             for (BlockPos pos : BlockPos.betweenClosed(block.offset(-(int) FIELD, -1, -(int) FIELD), block.offset((int) FIELD, 1, (int) FIELD))) if (sl.getBlockState(pos).getBlock() instanceof BonemealableBlock plant && !sl.getBlockState(pos).is(Blocks.GRASS_BLOCK) && plant.isValidBonemealTarget(sl, pos, sl.getBlockState(pos))) grows.add(pos.immutable());
             if (grows.isEmpty()) return false;
+            if (grows.stream().anyMatch(pos -> sl.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && crop.getAge(sl.getBlockState(pos)) == 0)) FoolRituals.fooled(you, "time");       // it has only just been sown
             done(sl, Vec3.atCenterOf(block).add(0, 1, 0), () -> { for (BlockPos pos : grows) for (int n = 0; n < 12; n++) {
                 BlockState state = sl.getBlockState(pos);
                 if (!(state.getBlock() instanceof BonemealableBlock plant) || !plant.isValidBonemealTarget(sl, pos, state)) break;

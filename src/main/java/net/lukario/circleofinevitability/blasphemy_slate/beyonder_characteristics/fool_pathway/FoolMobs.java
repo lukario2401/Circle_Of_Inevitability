@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 
 /**
- * Creatures of the Fool Pathway, for what keys 1 to 6 can do. Each can be beaten by noticing one thing (FOOL.md says which). Another power: one more register(...)
+ * Creatures of the Fool Pathway, for what keys 1 to 7 can do. Each can be beaten by noticing one thing (FOOL.md says which). Another power: one more register(...)
  * with an .entry of its own.
  */
 public final class FoolMobs {
@@ -31,6 +31,52 @@ public final class FoolMobs {
     static final String PAPER = "fool_is_paper";
 
     private FoolMobs() {}
+
+    static final int GETS_UP = 4, HALL = 8, HALL_TICKS = 300;
+    static final float HALL_STRIKES = 5;
+    private static final String GOT_UP = "fool_got_up";
+
+    /** Sequence 2 and stronger: it dies, and it gets up near its body. The fifth time it stays down. */
+    static boolean getsUp(LivingEntity who, DamageSource source) {
+        if (!(who instanceof Mob mob) || !(mob.level() instanceof ServerLevel sl) || !FoolPathway.isFool(mob, 2) || Puppets.is(mob) || CallItUp.is(mob) || Lies.is(mob) != null || net.lukario.circleofinevitability.status.Marionette.isSummoned(mob)) return false;
+        int times = mob.getPersistentData().getIntOr(GOT_UP, 0);
+        if (times >= GETS_UP || !net.lukario.circleofinevitability.combat.DeathSaves.allowed(mob, source, false)) return false;
+        mob.getPersistentData().putInt(GOT_UP, times + 1);
+        FormsFx.dies(Eyes.all(sl), mob);
+        Vec3 near = Teleport.standNear(mob, sl, mob.position().add(mob.getRandom().nextInt(9) - 4, 0, mob.getRandom().nextInt(9) - 4), 4);
+        mob.setHealth(mob.getMaxHealth() / 2);
+        mob.clearFire();
+        net.lukario.circleofinevitability.status.HiddenBody.hide(mob, 40);
+        net.lukario.circleofinevitability.combat.DeathSaves.grace(mob, 50);
+        Root.applyOwned(mob, "fool_dead", 50, Set.of(RootRestriction.MOVE, RootRestriction.ATTACK, RootRestriction.ABILITIES));
+        Later.run(sl, 40, () -> {
+            if (!mob.isAlive()) return;
+            if (near != null) Teleport.of(mob).ignoringTeleportRoots().go(sl, near);
+            FormsFx.returns(Eyes.all(sl), mob.position(), mob.getYRot(), 1);
+        });
+        return true;
+    }
+
+    /** A hall full of people, and all of them attack except one. The one who does not is the Fool. */
+    static void hall(Mob mob, LivingEntity target, ServerLevel sl) {
+        int own = mob.getRandom().nextInt(HALL + 1);
+        Vec3 middle = target.position();
+        for (int i = 0; i <= HALL; i++) {
+            double way = Math.PI * 2 * i / (HALL + 1);
+            Vec3 at = Teleport.standNear(mob, sl, middle.add(Math.cos(way) * 6, 0, Math.sin(way) * 6), 3);
+            if (at == null) continue;
+            if (i == own) {
+                Teleport.of(mob).go(sl, at);
+                continue;
+            }
+            Lies.Lie one = Images.stands(mob, sl, at, mob.getYRot(), "hall", HALL, HALL_TICKS, 4, true, null);
+            if (one != null) one.free().every((lie, level) -> { if (lie.body != null && lie.body.isAlive() && target.isAlive() && lie.age() % 20 == 0 && lie.body.distanceTo(target) < 2.6) {
+                lie.body.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                FoolPathway.strikeFlat(mob, target, HALL_STRIKES, FoolPathway.How.STILL);
+            } }).onEnd(lie -> Images.gone(lie.body)).put();
+        }
+        Root.applyOwned(mob, "fool_watches", HALL_TICKS, Set.of(RootRestriction.MOVE, RootRestriction.ATTACK, RootRestriction.ABILITIES));
+    }
 
     /** MobAbilities calls this once. */
     public static void register() {
@@ -153,6 +199,16 @@ public final class FoolMobs {
         MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 7, false, "A Scene from the Past", 2, 1600, 14).entry("a_scene_from_the_past").when((mob, target, sl) -> Scenes.of(mob).isEmpty()).cast((mob, target, sl) -> {
             HistoryFx.Scene[] all = {HistoryFx.Scene.CONSULS, HistoryFx.Scene.BATTLEFIELD, HistoryFx.Scene.SILVER, HistoryFx.Scene.HARBOUR};
             Scenes.comes(mob, sl, all[mob.getRandom().nextInt(all.length)], mob.position());
+            return true;
+        }));
+        // it falls apart into worms: keep 12 blocks away until it is over, it is weak afterwards
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 6, false, "Mythical Form", 4, 2400, 24).entry("mythical_form").when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * .5f && !FoolForms.is(mob) && !net.lukario.circleofinevitability.status.GiantForm.isGiant(mob)).cast((mob, target, sl) -> {
+            FoolForms.grows(mob, sl);
+            return true;
+        }));
+        // a hall full of people, and all of them attack you except one: that one is the Fool
+        MobAbilities.register(MobKit.ability(FoolPathway.PATHWAY, 2, false, "A Hall Full of People", 0, 1600, 24).entry("illusion").sight().when((mob, target, sl) -> !FoolForms.is(mob)).cast((mob, target, sl) -> {
+            hall(mob, target, sl);
             return true;
         }));
         // everybody is drawn to it: one hard blow puts it out in its own hands

@@ -137,7 +137,7 @@ final class Figurines {
 
     /** A blow that would cost a third of your health, or your life: it hits paper, and you stand eight blocks away. True: it did not land. */
     static boolean takes(LivingEntity who, DamageSource source, float amount) {
-        if (Smile.billing || !(who instanceof ServerPlayer you) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || inSleeve(you) <= 0) return false;
+        if (Smile.billing || !(who instanceof ServerPlayer you) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || inSleeve(you) <= 0 || FoolMatchups.paperFails(source)) return false;
         if (amount < you.getMaxHealth() * A_THIRD && amount < you.getHealth()) return false;
         if (!(source.getEntity() instanceof LivingEntity) && source.getDirectEntity() == null && amount < you.getHealth()) return false;
         setSleeve(you, inSleeve(you) - 1);
@@ -167,7 +167,7 @@ final class Figurines {
 
     /** What kills others outright hits paper: one sits in your chest, and it takes ten minutes to fold another one in there. */
     static boolean heart(ServerPlayer you, DamageSource source) {
-        if (Smile.billing || !FoolPathway.isFool(you, 3) || Kept.of(you).getLongOr("fool_heart", 0) > you.level().getGameTime() || source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) return false;
+        if (Smile.billing || FoolMatchups.paperFails(source) || !FoolPathway.isFool(you, 3) || Kept.of(you).getLongOr("fool_heart", 0) > you.level().getGameTime() || source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) return false;
         float blow = DeathSaves.lethalAmount(you);
         if (blow < you.getMaxHealth() * 1.5f) return false;                                             // only what is meant to kill outright
         Kept.of(you).putLong("fool_heart", you.level().getGameTime() + HEART);

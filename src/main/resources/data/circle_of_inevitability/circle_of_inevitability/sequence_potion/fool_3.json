@@ -1,0 +1,28 @@
+{
+  "pathway": "Fool",
+  "sequence": 3,
+  "ingredients": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:heart_of_the_sea",
+      "count": 1
+    },
+    {
+      "item": "minecraft:blue_ice",
+      "count": 4
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 1
+    },
+    {
+      "tag": "minecraft:decorated_pot_sherds",
+      "count": 4,
+      "different": true,
+      "name": "Pottery Sherds"
+    }
+  ]
+}

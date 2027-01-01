@@ -46,6 +46,18 @@ public enum Authority {
         this.inPartFrom = inPartFrom;
     }
 
+    /** Its Permission is held from this Sequence on, in part or in full. */
+    public final int heldFrom() { return Math.max(inPartFrom, IN_FULL); }
+
+    /** The server's own switch for its Permission (config foolPermission&lt;Name&gt;). */
+    public boolean allowed = true;
+
+    public String configName() {
+        StringBuilder name = new StringBuilder("foolPermission");
+        for (String word : id.split("_")) name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        return name.toString();
+    }
+
     /** The colour with everything it needs for particles and lines (0xFFRRGGBB). */
     public int argb() {
         return 0xFF000000 | rgb;

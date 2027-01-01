@@ -254,6 +254,7 @@ public final class Guise {
     /** 0 ticks: until it is taken off. */
     public static boolean wear(LivingEntity who, Look look, int ticks) {
         if (!who.isAlive() || !(who.level() instanceof ServerLevel sl) || isFace(who)) return false;
+        for (var rule : NEVER) if (rule.test(who)) return false;
         Worn before = WORN.remove(who.getUUID());
         if (before != null) drops(before);
         if (who instanceof Mob mob) Likeness.takeOff(mob);
@@ -296,6 +297,11 @@ public final class Guise {
         FIGURES.put(face.getUUID(), face);
         return face;
     }
+
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> NEVER = new java.util.ArrayList<>();
+
+    /** Once, in a static block: while it says true, this one cannot put on any face. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) { NEVER.add(rule); }
 
     public static void addListener(Consumer<LivingEntity> listener) { LISTENERS.add(listener); }
 

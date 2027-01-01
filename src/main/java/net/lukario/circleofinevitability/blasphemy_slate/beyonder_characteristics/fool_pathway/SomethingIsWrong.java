@@ -36,11 +36,14 @@ final class SomethingIsWrong {
     static final class Place {
         final UUID owner;
         final ServerLevel sl;
-        final Vec3 at;
+        Vec3 at;
+        final String tag;
         final double radius;
         final int sequence;
-        final long until;
+        long until;
         int age;
+        /** It goes where you go (your Mythical Form), and does not count among your places. */
+        boolean goesAlong;
         /** Whoever ran away took it along: until when. */
         final Map<UUID, Long> takenAlong = new HashMap<>();
 
@@ -48,12 +51,13 @@ final class SomethingIsWrong {
             this.owner = you.getUUID();
             this.sl = sl;
             this.at = at;
+            this.tag = "fool_wrong_" + BlockPos.containing(at).asLong();
             this.radius = radius;
             this.sequence = FoolPathway.sequenceOf(you);
             this.until = sl.getGameTime() + ticks;
         }
 
-        String tag() { return "fool_wrong_" + BlockPos.containing(at).asLong(); }
+        String tag() { return tag; }
         /** Null while they are not in this world: the place waits. */
         @Nullable LivingEntity you() { return sl.getEntity(owner) instanceof LivingEntity one && one.isAlive() ? one : null; }
 
@@ -93,11 +97,24 @@ final class SomethingIsWrong {
         int sequence = FoolPathway.sequenceOf(you);
         double radius = sequence == 0 ? village : FoolPathway.grownReach(you, 4, reach);
         int ticks = sequence <= 1 && you instanceof ServerPlayer ? HAUNTED : FoolPathway.grownTime(you, 4, TICKS);
-        List<Place> yours = ALL.stream().filter(one -> one.owner.equals(you.getUUID())).toList();
+        List<Place> yours = ALL.stream().filter(one -> one.owner.equals(you.getUUID()) && !one.goesAlong).toList();
         for (Place old : yours) if (old.sl == sl && old.at.distanceTo(at) < old.radius) ends(old);
         if (yours.size() >= MOST) ends(yours.getFirst());
         ALL.add(new Place(you, sl, at, radius, ticks));
     }
+
+    /** It is wrong around you wherever you are, for so long: call it again to keep it. */
+    static void goesAlong(LivingEntity you, ServerLevel sl, double radius, int ticks) {
+        for (Place place : ALL) if (place.goesAlong && place.owner.equals(you.getUUID()) && place.sl == sl) {
+            place.until = sl.getGameTime() + ticks;
+            return;
+        }
+        Place place = new Place(you, sl, you.position(), radius, ticks);
+        place.goesAlong = true;
+        ALL.add(place);
+    }
+
+    static void stopsGoingAlong(LivingEntity you) { for (Place place : List.copyOf(ALL)) if (place.goesAlong && place.owner.equals(you.getUUID())) ends(place); }
 
     static boolean has(LivingEntity you) { return ALL.stream().anyMatch(one -> one.owner.equals(you.getUUID())); }
 
@@ -117,7 +134,8 @@ final class SomethingIsWrong {
             if (age % MysteriesFx.WRONG == 0) looks(place);
             LivingEntity you = place.you();
             if (you == null) continue;
-            if (place.sequence <= 3 && age % 10 == 0) for (LivingEntity one : FoolPathway.foes(you, place.sl, place.at, place.radius)) place.takenAlong.put(one.getUUID(), Math.min(place.until, place.sl.getGameTime() + TICKS));
+            if (place.goesAlong) place.at = you.position();
+            if (place.sequence <= 3 && !place.goesAlong && age % 10 == 0) for (LivingEntity one : FoolPathway.foes(you, place.sl, place.at, place.radius)) place.takenAlong.put(one.getUUID(), Math.min(place.until, place.sl.getGameTime() + TICKS));
             if (age % EYE == EYE - 1) for (LivingEntity one : place.enemies(you)) {
                 FiveEyes.shut(you, one, 1);
                 if (one.position().distanceTo(place.at) > place.radius) MysteriesFx.steps(Eyes.all(place.sl), one.position(), one.getYRot());
@@ -177,6 +195,7 @@ final class SomethingIsWrong {
             turning = true;
             try {
                 FoolPathway.blaming(attacker, () -> FoolPathway.strikeFlat(you, other, amount, FoolPathway.How.PLAIN));
+                if (victim == you && FoolRituals.deadly(you, amount) && !other.isAlive()) FoolRituals.fooled(you, "fate");
             } finally {
                 turning = false;
             }
