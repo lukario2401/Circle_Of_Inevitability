@@ -3382,7 +3382,6 @@
   "item.circle_of_inevitability.spirit_spear": "Spirit Spear",
   "tooltip.circle_of_inevitability.spirit_weapon.kind": "%s %s, Sequence %s",
   "tooltip.circle_of_inevitability.spirit_weapon.maker": "Forged by %s",
-  "tooltip.circle_of_inevitability.spirit_weapon.temper": "Temper: %s, Sequence %s",
   "tooltip.circle_of_inevitability.spirit_weapon.damage": "%s damage, %s more from the spirit while awake",
   "tooltip.circle_of_inevitability.spirit_weapon.cost": "Awake: %s spirituality a second, %s for each hit",
   "tooltip.circle_of_inevitability.spirit_weapon.dagger.good": "10%% faster on your feet, 1.5x damage from behind",

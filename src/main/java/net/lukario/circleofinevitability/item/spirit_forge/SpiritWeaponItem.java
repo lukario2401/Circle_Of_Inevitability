@@ -18,12 +18,16 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * One of the six spirit weapons. Sneak + right click wakes it or puts it to sleep; right click parries with a sword and charges with a spear.
  * What it is stands in its component (ForgedWeapon): make stacks with SpiritWeapons.make. One that has none (/give) becomes a plain Sequence 9.
  */
 public class SpiritWeaponItem extends Item {
+    /** Who reads the tooltips: nobody on a server, the client puts its own player here (client/spirit_forge/SpiritForgeClient). */
+    public static Supplier<@Nullable Player> viewer = () -> null;
+
     private final WeaponType type;
 
     public SpiritWeaponItem(WeaponType type, Properties properties) { super(properties); this.type = type; }
@@ -74,7 +78,7 @@ public class SpiritWeaponItem extends Item {
         Component quality = Component.translatable("quality.circle_of_inevitability." + weapon.quality().id());
         lines.accept(Component.translatable(key + "kind", quality, Component.translatable("item.circle_of_inevitability." + type.itemId()), weapon.sequence()).withStyle(ChatFormatting.AQUA));
         if (!weapon.maker().isEmpty()) lines.accept(Component.translatable(key + "maker", weapon.maker()).withStyle(ChatFormatting.GRAY));
-        weapon.temper().ifPresent(temper -> lines.accept(Component.translatable(key + "temper", temper.pathway(), temper.sequence()).withStyle(ChatFormatting.LIGHT_PURPLE)));
+        Tempers.describe(weapon, viewer.get()).forEach(lines);
         lines.accept(Component.translatable(key + "damage", number(SpiritWeapons.metalDamage(weapon)), number(SpiritWeapons.spiritDamage(weapon))).withStyle(ChatFormatting.GRAY));
         lines.accept(Component.translatable(key + "cost", number(weapon.tier().drainPerSecond()),
                 number(weapon.tier().hitCost() * weapon.type().costShare())).withStyle(ChatFormatting.GRAY));

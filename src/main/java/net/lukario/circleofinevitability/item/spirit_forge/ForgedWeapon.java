@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.spirit_forge;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -24,7 +25,7 @@ public record ForgedWeapon(WeaponType type, int sequence, Quality quality, Optio
     /** The Pathway (exact name, as in SequenceCommands.PATHWAYS) and Sequence of the Characteristic in it. */
     public record Temper(String pathway, int sequence) {
         public static final Codec<Temper> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.STRING.fieldOf("pathway").forGetter(Temper::pathway),
+                Codec.STRING.xmap(PathwayNames::current, name -> name).fieldOf("pathway").forGetter(Temper::pathway),
                 Codec.intRange(0, 9).fieldOf("sequence").forGetter(Temper::sequence)
         ).apply(instance, Temper::new));
     }

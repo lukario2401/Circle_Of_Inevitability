@@ -203,7 +203,7 @@ public final class SpiritWeaponHits {
     /** The blow of a spirit weapon this harm is, when it has just begun; null: it is none. */
     private static @Nullable Blow begins(LivingEntity victim, DamageSource source) {
         if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || victim == player
-                || !source.is(DamageTypes.PLAYER_ATTACK) || Spells.isSpellHit(victim) || PassedOn.now()) return null;
+                || !source.is(DamageTypes.PLAYER_ATTACK) || Spells.isSpellHit(victim) || PassedOn.now() || Tempers.isAnswering()) return null;
         if (landing != null) return landing.source == source && landing.target == victim ? landing : null;
         Blow swing = SWINGS.get(player.getUUID());
         if (swing != null && swing.tick == player.level().getGameTime() && swing.at(victim) && swing.source == null) return swing;
