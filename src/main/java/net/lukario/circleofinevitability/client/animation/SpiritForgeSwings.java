@@ -31,6 +31,7 @@ public final class SpiritForgeSwings {
     private SpiritForgeSwings() {}
 
     public static final String SHURIKEN_1 = "spirit_shuriken_1";
+    public static final String MOVE_SHURIKEN = "spirit_move_shuriken";
 
     public static final String DAGGER_1 = "spirit_dagger_1";
     public static final String DAGGER_2 = "spirit_dagger_2";
@@ -84,6 +85,21 @@ public final class SpiritForgeSwings {
                     .arm(-88, -18, 0).body(-18).hold(60, -25, -30))
             .key(5f / 10, Easing.OUT, Pose.REST.item(-0.18f, 0.02f, -0.06f).itemRot(-95, -14, -70)
                     .arm(-60, -14, 0).body(-14).hold(45, -20, -25))
+            .key(1, Easing.IN_OUT, Pose.REST);
+
+    /** Ring of Stars: wound up across the chest, then swept all the way round, twice. */
+    public static final SwingAnimation MOVE_SHURIKEN_SWING = SwingAnimation.of(MOVE_SHURIKEN, 18)
+            .key(0, Easing.LINEAR, Pose.REST)
+            .key(3f / 18, Easing.IN_OUT, Pose.REST.item(-0.26f, 0.06f, 0.06f).itemRot(-100, -20, -80)
+                    .arm(-70, -44, 0).body(-40).hold(40, -20, -30))
+            .key(4.5f / 18, Easing.IN, Pose.REST.item(0.26f, 0.08f, -0.14f).itemRot(-100, 40, -50)
+                    .arm(-88, 52, 0).body(44).hold(20, 10, 30))
+            .key(7f / 18, Easing.IN_OUT, Pose.REST.item(-0.22f, 0.06f, 0.02f).itemRot(-100, -18, -78)
+                    .arm(-72, -40, 0).body(-36).hold(40, -20, -30))
+            .key(9.5f / 18, Easing.IN, Pose.REST.item(0.28f, 0.1f, -0.16f).itemRot(-102, 42, -48)
+                    .arm(-90, 56, 0).body(48).hold(20, 10, 30))
+            .key(13f / 18, Easing.OUT, Pose.REST.item(0.24f, 0.08f, -0.1f).itemRot(-98, 36, -50)
+                    .arm(-78, 46, 0).body(36).hold(20, 8, 26))
             .key(1, Easing.IN_OUT, Pose.REST);
 
     public static final SwingAnimation DAGGER_1_SWING = SwingAnimation.of(DAGGER_1, 9)
@@ -663,6 +679,7 @@ public final class SpiritForgeSwings {
 
     static void registerAll() {
         SwingAnimations.register(SHURIKEN_1_SWING);
+        SwingAnimations.register(MOVE_SHURIKEN_SWING);
         SwingAnimations.register(DAGGER_1_SWING);
         SwingAnimations.register(DAGGER_2_SWING);
         SwingAnimations.register(DAGGER_3_SWING);

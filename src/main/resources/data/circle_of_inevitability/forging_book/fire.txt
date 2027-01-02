@@ -3,8 +3,8 @@ The first of four books on forging spirit weapons.
 Four steps make a weapon: smelt, hammer, quench and awaken. Bad work can destroy everything you put in.
 ---
 # Blueprints
-First learn the weapon. Hold its blueprint and right click: you know it for good, even after death.
-Without that you cannot forge it.
+A blueprint shows a weapon. Right click the billet on the anvil with it, and it will be that weapon.
+The blueprint is never used up.
 ---
 # Where to look
 Dagger and sword: ritual sites and gathering houses.

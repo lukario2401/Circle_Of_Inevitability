@@ -97,6 +97,7 @@ public final class SignatureMoves {
         MOVES.put(WeaponType.KATANA, new Move("Severing Line",   "spirit_move_katana", 22, 14, SignatureMoves::severingLine));
         MOVES.put(WeaponType.SCYTHE, new Move("Reaping",         "spirit_move_scythe", 30, 18, SignatureMoves::reaping));
         MOVES.put(WeaponType.SPEAR,  new Move("Returning Lance", "spirit_move_spear",  14, 14, SignatureMoves::returningLance));
+        MOVES.put(WeaponType.SHURIKEN, new Move("Ring of Stars", "spirit_move_shuriken", 18, 12, Shurikens::ring));
     }
     /** The spear comes back into the hand. */
     public static final String CATCH_SWING = "spirit_move_spear_catch";
@@ -216,7 +217,6 @@ public final class SignatureMoves {
         if (weapon == null || !player.isAlive() || player.isSpectator() || player.isUsingItem() || now(player) != null
                 || AttackChains.landing(player) || DetachedCamera.blocksCasts(player)) return false;
         Move move = MOVES.get(weapon.type());
-        if (move == null) return refuse(player, "no_move");
         if (weapon.sequence() > FROM_SEQUENCE) return refuse(player, "too_weak", FROM_SEQUENCE);
         if (!weapon.awake()) return refuse(player, "asleep");
         if (locked(player)) return refuse(player, "locked");

@@ -62,7 +62,7 @@ Quality multiplies the spirit damage only: Crude 0.75, Sound 1, Fine 1.15, Maste
 
 Thrown, not swung (`Shurikens`, its numbers at the top). Left click throws three, 0.2 s apart; right click throws three at once, one ahead and one 12 degrees to either
 side; sneak + right click still wakes them. A set holds nine (a bar under the item shows what is left) and reloads by itself in 3 s once empty. Every shuriken that lands
-is a strike: .55 of the metal's damage, with spirit damage, temper and cost. They have no signature move.
+is a strike: .55 of the metal's damage, with spirit damage, temper and cost. Their signature move is the Ring of Stars (below).
 
 ### Add a weapon or a tier
 
@@ -281,6 +281,7 @@ silenced: it says so and costs nothing. The chain starts over after a move, and 
 | Katana | Severing Line | Ticks 4 to 7: 8 blocks ahead, over steps of a block, to a wall, lava or the edge of a drop deeper than 6. At tick 11 everybody within 1.3 blocks of the way takes 150% | 22 | 14 |
 | Scythe | Reaping | Everybody in sight within 6 blocks is drawn in from tick 2 to 11 (not what nothing moves), and at tick 14 all within reach + 0.5 take 125% | 30 | 18 |
 | Spear | Returning Lance | Thrown at tick 5: 2 blocks a tick, 20 blocks or to a wall, through everybody (120%), then back to you through anything (80%). Until then the hand is empty and cannot attack | 14, the catch 10 | 14, or until it is back |
+| Shuriken | Ring of Stars | Twelve stars all around at tick 4 and twelve more between them at tick 9; each ring hits everybody once (90%). The nine of the set are not used | 18 | 12 |
 
 Shares are of a full hit: metal, spirit damage, temper and enchantments (`SpiritWeapons.strikeFree`, a hit that is paid for already). They are constants at the top of
 `SignatureMoves`; the swings (`client/animation/SpiritForgeSwings`) and looks (`SpiritMoveFx`) are made to the ticks above.
@@ -398,7 +399,7 @@ for the needed time. Score: time inside, divided by all the time since it was fi
 Before the smelt begins, sneaking with an empty hand takes ingot and metal back. To **reheat** a billet put it in again and pump: it cannot burn. An empty hand takes it out at 95% heat (or when
 the fuel is gone), a sneaking one at any time. A quenched blade is refused.
 
-**2. Anvil.** Lay a smelted billet on it. An empty hand steps through the weapons whose blueprint you know, until the first strike. Each press of the left button strikes the cell you look at once, 7 ticks apart at least.
+**2. Anvil.** Lay a smelted billet on it. A right click with a blueprint chooses the weapon, and another blueprint changes it, until the first strike. The blueprint is not used up. Each press of the left button strikes the cell you look at once, 7 ticks apart at least.
 White and orange metal moves up to 2 units a strike, red 1. Each unit goes to the neighbour that lacks metal most; where none lacks any it runs on toward the nearest cell that does, up to
 3 cells (red: 1). Metal is never lost. It ends when the outline is matched, when no strikes are left, or with sneak + left click. Score: how much of the error of the first bar is gone, less
 15% for the third strike on dark metal and for each one after it (only a Paragon's billet outlives those).
@@ -527,8 +528,8 @@ The recipe is `recipe/spirit_ingot_N.json`, shapeless. Change a shard count in R
 differ.
 
 ### Blueprints
-`Blueprints`: one item per `WeaponType` by itself (`spirit_blueprint_<id>`). Right click learns the weapon for good; death does not take it.
-Ask `Blueprints.knows(player, type)` on the server only, the client is never told. A new weapon's blueprint needs its name in lang, its icon and a
+`Blueprints`: one item per `WeaponType` by itself (`spirit_blueprint_<id>`). Right click a billet on the Spirit Anvil with it and
+the billet becomes that weapon (`AnvilBlockEntity.chooses`). It is never used up and nothing is learned. A new weapon's blueprint needs its name in lang, its icon and a
 chest: two pools at the end of `loot_table/chests/*.json` hold the blueprints and the books.
 
 | Chest | One of its two blueprints | Its book |

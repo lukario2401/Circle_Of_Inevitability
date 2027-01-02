@@ -54,7 +54,7 @@ def shuriken():
 
 
 def flight():
-    """The one in the air: flat (x, z), seen full from behind by who throws it, spinning about the way it flies (its up)."""
+    """The one in the air: in x, y. Flying, its up (y) is the way and z the sky (ParticleShapes.modelAlong), so it lies flat; it turns by rolling about z."""
     size = 16
     px = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     for x in range(size):
@@ -68,16 +68,16 @@ def flight():
     def box(frm, to, turn=0, uv=(0, 0, 8, 8)):
         e = {'from': frm, 'to': to, 'faces': {f: {'uv': list(uv), 'texture': '#0'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
         if turn:
-            e['rotation'] = {'angle': turn, 'axis': 'y', 'origin': [8, 8, 8]}
+            e['rotation'] = {'angle': turn, 'axis': 'z', 'origin': [8, 8, 8]}
         return e
 
     boxes = []
-    for dx, dz, k in ((1, 0, 0), (0, 1, 1), (-1, 0, 2), (0, -1, 3)):
+    for dx, dy, k in ((1, 0, 0), (0, 1, 1), (-1, 0, 2), (0, -1, 3)):
         for r0, r1, half, h in ((1.0, 3.6, 1.35, .40), (3.6, 5.8, .85, .36), (5.8, 7.6, .35, .32)):
-            xs = sorted((8 + dx * r0 - abs(dz) * half, 8 + dx * r1 + abs(dz) * half))
-            zs = sorted((8 + dz * r0 - abs(dx) * half, 8 + dz * r1 + abs(dx) * half))
-            boxes.append(box([xs[0], 8 - h, zs[0]], [xs[1], 8 + h, zs[1]], uv=(k, k, k + 7, k + 7)))
-    boxes.append(box([6, 7.4, 6], [10, 8.6, 10], 45, uv=(8, 8, 16, 16)))
+            xs = sorted((8 + dx * r0 - abs(dy) * half, 8 + dx * r1 + abs(dy) * half))
+            ys = sorted((8 + dy * r0 - abs(dx) * half, 8 + dy * r1 + abs(dx) * half))
+            boxes.append(box([xs[0], ys[0], 8 - h], [xs[1], ys[1], 8 + h], uv=(k, k, k + 7, k + 7)))
+    boxes.append(box([6, 6, 7.4], [10, 10, 8.6], 45, uv=(8, 8, 16, 16)))
     ref = f'{NS}:model_fx/spirit_forge/shuriken'
     write_json('models/model_fx/spirit_forge/shuriken_flight.json', {'texture_size': [16, 16], 'textures': {'0': ref, 'particle': ref}, 'elements': boxes})
 

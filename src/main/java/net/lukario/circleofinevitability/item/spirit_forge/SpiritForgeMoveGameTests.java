@@ -43,6 +43,7 @@ public final class SpiritForgeMoveGameTests {
         add("crescent", SpiritForgeMoveGameTests::crescent);
         add("crescent_wall", SpiritForgeMoveGameTests::crescentWall);
         add("thousand_points", SpiritForgeMoveGameTests::thousandPoints);
+        add("star_ring", SpiritForgeMoveGameTests::starRing);
         add("severing_line", SpiritForgeMoveGameTests::severingLine);
         add("severing_wall", SpiritForgeMoveGameTests::severingWall);
         add("reaping", SpiritForgeMoveGameTests::reaping);
@@ -77,6 +78,19 @@ public final class SpiritForgeMoveGameTests {
         SpiritWeapons.setAwake(stack, awake);
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return stack;
+    }
+
+    /** Ring of Stars: everybody around is hit, once by each ring, and the set keeps its nine. */
+    private static void starRing(GameTestHelper h) {
+        ServerPlayer p = wielder(h, WeaponType.SHURIKEN, 5, true);
+        Mob front = cow(h, p, 0, 3), back = cow(h, p, 0, -3), side = cow(h, p, 3, 0);
+        h.assertTrue(SignatureMoves.cast(p), "It is cast");
+        h.runAfterDelay(30, () -> {
+            for (Mob one : new Mob[]{front, back, side}) near(h, lost(one), full(WeaponType.SHURIKEN) * Shurikens.RING_SHARE * 2, "Both rings");
+            near(h, spent(p), SignatureMoves.cost(5), "Paid once, by the cast");
+            h.assertTrue(Shurikens.left(p.getMainHandItem(), h.getLevel().getGameTime()) == Shurikens.SIZE, "The set is untouched");
+            h.succeed();
+        });
     }
 
     /** A cow (no armor) that stands still, looking at them. */
@@ -120,10 +134,6 @@ public final class SpiritForgeMoveGameTests {
         Set<String> swings = new HashSet<>();
         for (WeaponType type : WeaponType.values()) {
             SignatureMoves.Move move = SignatureMoves.MOVES.get(type);
-            if (type == WeaponType.SHURIKEN) {                              // thrown: its two throws are all it does
-                h.assertTrue(move == null, "Shurikens have no move");
-                continue;
-            }
             h.assertTrue(move != null && swings.add(move.swing()) && move.ticks() > 0 && move.busy() > 0, type + " has a move with a swing of its own");
             h.assertTrue(move.busy() <= move.ticks() && move.busy() < SignatureMoves.COOLDOWN_TICKS, type + ": the hands are free before its swing is over");
         }

@@ -13,10 +13,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -36,7 +39,9 @@ public final class Shurikens {
     public static final double SPREAD_DEGREES = 12;
     public static final double RANGE = 24, SPEED = 1.8, WIDTH = .35;
 
-    private static final ModelFx STAR = ModelFx.of("spirit_forge/shuriken_flight").pivot(8, 8, 8).scale(.6f).spin(40);
+    // it lies flat in the air and turns about its middle: a roll while it flies ("spin" would tumble it over), over by the time it sticks in a wall
+    private static final ModelFx STAR = ModelFx.of("spirit_forge/shuriken_flight").pivot(8, 8, 8).scale(.6f)
+            .during(0, (int) Math.ceil(RANGE / SPEED), ModelFx.pose().roll(40 * (int) Math.ceil(RANGE / SPEED)));
     private static final Shot SHOT = Shot.of(STAR).speed(SPEED).range(RANGE).width(WIDTH).stick(30);
 
     /** The game time from which their next click throws again. */
@@ -127,10 +132,43 @@ public final class Shurikens {
         ChainTrails.play(level, player, WeaponType.SHURIKEN, 0, weapon, weapon.awake(), 0);
     }
 
+    // ---- the signature move: Ring of Stars
+
+    /** Ticks after the cast at which the two rings leave, and how many stars each has. */
+    public static final int RING_AT = 4, SECOND_RING_AT = 9, RING_STARS = 12;
+    public static final float RING_SHARE = .9f;
+
+    /** Two rings of stars all around, the second turned between the first. Each ring hits everybody once. The set is not touched. */
+    static boolean ring(SignatureMoves.Cast cast, int tick) {
+        if (tick == RING_AT || tick == SECOND_RING_AT) {
+            ServerPlayer player = cast.player;
+            ForgedWeapon weapon = SpiritWeapons.of(player.getMainHandItem());
+            Set<LivingEntity> struck = new HashSet<>();
+            double turn = tick == RING_AT ? 0 : Math.PI / RING_STARS;
+            Vec3 ahead = Spells.flatLook(player), right = Spells.rightOf(player);
+            for (int i = 0; i < RING_STARS; i++) {
+                double a = turn + Math.PI * 2 * i / RING_STARS;
+                Vec3 way = ahead.scale(Math.cos(a)).add(right.scale(Math.sin(a)));
+                Vec3 from = player.position().add(0, 1.1, 0).add(way.scale(.5));
+                SHOT.model(tinted(weapon))
+                        .onHit((target, at) -> {
+                            if (struck.add(target) && cast.strike(target, RING_SHARE)) SpiritForgeSounds.hit(cast.level, target, WeaponType.SHURIKEN, SpiritWeapons.awake(player.getMainHandItem()), false);
+                        })
+                        .fire(player, cast.level, from, way);
+            }
+            SpiritForgeSounds.swing(cast.level, player, WeaponType.SHURIKEN, 0, weapon.awake());
+        }
+        return tick < SECOND_RING_AT;
+    }
+
+    private static ModelFx tinted(ForgedWeapon weapon) {
+        return STAR.color(0xFF000000 | SpiritForgeLook.vein(weapon.sequence()) | (weapon.awake() ? 0 : 0x808080));
+    }
+
     private static void fly(ServerPlayer player, ServerLevel level, ItemStack stack, Vec3 direction) {
         ForgedWeapon weapon = SpiritWeapons.of(stack);
         Vec3 from = player.getEyePosition().add(0, -.18, 0).add(direction.scale(.5));
-        SHOT.model(STAR.color(0xFF000000 | SpiritForgeLook.vein(weapon.sequence()) | (weapon.awake() ? 0 : 0x808080)))
+        SHOT.model(tinted(weapon))
                 .onHit((target, at) -> {
                     if (player.isRemoved() || !player.isAlive() || !SpiritWeapons.strike(player, target, stack, 1)) return;
                     ChainTrails.impact(level, player, target, WeaponType.SHURIKEN, 0, weapon, SpiritWeapons.awake(stack));

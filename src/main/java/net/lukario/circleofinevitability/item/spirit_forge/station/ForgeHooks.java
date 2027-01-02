@@ -4,7 +4,6 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.item.ModDataComponents;
-import net.lukario.circleofinevitability.item.spirit_forge.Blueprints;
 import net.lukario.circleofinevitability.item.spirit_forge.Craftsman;
 import net.lukario.circleofinevitability.item.spirit_forge.ForgedWeapon;
 import net.lukario.circleofinevitability.item.spirit_forge.Hilt;
@@ -85,12 +84,6 @@ final class ForgeHooks {
 
     // ---- the smith
 
-    /** The weapons this player may forge, by item id. Server only. */
-    static List<String> known(ServerPlayer player) {
-        List<String> all = new ArrayList<>();
-        for (WeaponType type : WeaponType.values()) if (Blueprints.knows(player, type)) all.add(type.itemId());
-        return all;
-    }
     /** What this smith's pathway is worth on an ingot of that Sequence, for SmithHelp. 0 for none. */
     static float help(@Nullable Player player, int sequence) { return Craftsman.help(player, sequence); }
     /** Whatever goes wrong, this smith loses nothing of that Sequence. */

@@ -1,6 +1,8 @@
 package net.lukario.circleofinevitability.item.spirit_forge.station;
 
+import net.lukario.circleofinevitability.item.spirit_forge.Blueprints;
 import net.lukario.circleofinevitability.item.spirit_forge.SmithHelp;
+import net.lukario.circleofinevitability.item.spirit_forge.WeaponType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -19,7 +21,7 @@ import java.util.List;
 
 /**
  * Step 2: the billet lies on the anvil under the outline of a weapon, and each left click strikes the cell the smith looks at (HammerGame).
- * An empty hand chooses the weapon before the first strike; sneaking with one takes the billet off. All of the game is in the billet, so it can
+ * A right click with a blueprint chooses the weapon before the first strike; sneaking with one takes the billet off. All of the game is in the billet, so it can
  * be carried to the fire and back. Left clicks come from the client as SAnvilStrikePacket, one for each press.
  */
 public class AnvilBlockEntity extends StationBlockEntity {
@@ -96,11 +98,15 @@ public class AnvilBlockEntity extends StationBlockEntity {
 
     // ---- hands
 
-    @Override public boolean takes(ItemStack stack) { return Billet.of(stack) != null; }
+    @Override public boolean takes(ItemStack stack) { return Billet.of(stack) != null || stack.getItem() instanceof Blueprints; }
 
     @Override
     protected void clicked(ServerPlayer player, ItemStack held) {
         if (handsRest()) return;
+        if (held.getItem() instanceof Blueprints blueprint) {
+            chooses(player, blueprint.weapon);
+            return;
+        }
         if (Billet.of(held) instanceof Billet billet) {
             if (!piece.isEmpty()) hint(player, "anvil_full");
             else if (billet.stage() != Billet.Stage.SMELTED) hint(player, billet.stage() == Billet.Stage.HAMMERED ? "has_shape" : "quenched_no_heat");
@@ -111,7 +117,22 @@ public class AnvilBlockEntity extends StationBlockEntity {
         if (billet == null) hint(player, "needs_billet");
         else if (player.isShiftKeyDown() || billet.stage() != Billet.Stage.SMELTED) givePiece(player);
         else if (billet.strikes() > 0) hint(player, "take_off");
-        else nextWeapon(player, billet);
+        else if (weapon().isEmpty()) hint(player, "show_blueprint");
+        else tellsWeapon(player);
+    }
+
+    /** A right click with a blueprint: the billet here becomes that weapon. The blueprint stays in the hand. */
+    private void chooses(ServerPlayer player, WeaponType type) {
+        Billet billet = work();
+        if (billet == null) hint(player, "needs_billet");
+        else if (billet.stage() != Billet.Stage.SMELTED) hint(player, "take_off_done");
+        else if (billet.strikes() > 0) hint(player, "take_off");
+        else if (Outline.of(player.level(), type.itemId(), billet.sequence()) == null) hint(player, "no_outline");
+        else {
+            setBillet(billet.become(type.itemId()));
+            sound(SoundEvents.BOOK_PAGE_TURN, .8f, 1);
+            tellsWeapon(player);
+        }
     }
 
     private void lays(ServerPlayer player, ItemStack held) {
@@ -121,29 +142,8 @@ public class AnvilBlockEntity extends StationBlockEntity {
         setBillet(billet);
         sound(SoundEvents.ANVIL_LAND, .6f, 1.2f);
         if (billet.strikes() > 0) hintHelped(player, "strike", strikesLeft());
-        else {
-            if (!choices(player, billet).contains(billet.type())) nextWeapon(player, billet);
-            if (!weapon().isEmpty()) hintHelped(player, "weapon_laid", weaponName(), strikesLeft());
-        }
-    }
-
-    /** What they know how to forge and somebody has drawn. */
-    private List<String> choices(ServerPlayer player, Billet billet) {
-        List<String> all = new ArrayList<>(ForgeHooks.known(player));
-        all.removeIf(weapon -> Outline.of(player.level(), weapon, billet.sequence()) == null);
-        return all;
-    }
-
-    private void nextWeapon(ServerPlayer player, Billet billet) {
-        List<String> all = choices(player, billet);
-        if (all.isEmpty()) {
-            if (!billet.type().isEmpty()) setBillet(billet.become(""));
-            hint(player, "no_blueprint");
-            return;
-        }
-        setBillet(billet.become(all.get((all.indexOf(billet.type()) + 1) % all.size())));
-        sound(SoundEvents.BOOK_PAGE_TURN, .8f, 1);
-        tellsWeapon(player);
+        else if (weapon().isEmpty()) hint(player, "show_blueprint");
+        else hintHelped(player, "weapon_laid", weaponName(), strikesLeft());
     }
 
     private void tellsWeapon(ServerPlayer player) { hint(player, "weapon", weaponName(), strikesLeft()); }
@@ -176,10 +176,7 @@ public class AnvilBlockEntity extends StationBlockEntity {
             hint(player, "take_off_done");
             return;
         }
-        // another smith may know other weapons, or the one it was meant for is gone
-        if (billet.strikes() == 0 && !choices(player, billet).contains(billet.type())) nextWeapon(player, billet);
-        else if (!hasOutline()) hint(player, "no_blueprint");
-        else if (!ForgeHooks.known(player).contains(billet.type())) hint(player, "unknown_weapon");          // somebody else began it
+        if (!hasOutline()) hint(player, "show_blueprint");
         else if (player.isShiftKeyDown()) finish(player, billet);
         else strike(sl, player, billet, cell);
         claim(player);

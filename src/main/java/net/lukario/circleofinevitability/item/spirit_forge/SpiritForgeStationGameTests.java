@@ -539,11 +539,15 @@ public final class SpiritForgeStationGameTests {
 
     // ---- 2 anvil
 
-    /** A smith who knows only this weapon, and the billet on the anvil before them. */
+    /** Right clicks the anvil with this weapon's blueprint and says what is left in the hand. */
+    private static ItemStack shows(AnvilBlockEntity anvil, ServerPlayer p, WeaponType weapon) {
+        return click(anvil, p, new ItemStack(Blueprints.ITEMS.get(weapon).get()));
+    }
+
+    /** A smith, the billet on the anvil before them and this weapon chosen. */
     private static ServerPlayer lays(GameTestHelper h, String name, AnvilBlockEntity anvil, WeaponType weapon, Billet billet) {
         ServerPlayer p = smith(h, name, anvil);
-        Blueprints.learn(p, weapon);
-        check(h, click(anvil, p, billet.stack()).isEmpty() && weapon.itemId().equals(anvil.weapon()) && anvil.hasOutline(), "A billet for " + weapon + " on the anvil");
+        check(h, click(anvil, p, billet.stack()).isEmpty() && shows(anvil, p, weapon).getCount() == 1 && weapon.itemId().equals(anvil.weapon()) && anvil.hasOutline(), "A billet for " + weapon + " on the anvil");
         return p;
     }
 
@@ -577,20 +581,19 @@ public final class SpiritForgeStationGameTests {
 
     private static void blueprint(GameTestHelper h) {
         AnvilBlockEntity anvil = anvil(h);
-        ServerPlayer p = smith(h, "forge-unlearned", anvil);
+        ServerPlayer p = smith(h, "forge-drawn", anvil);
+        check(h, shows(anvil, p, WeaponType.SWORD).getCount() == 1 && anvil.work() == null, "A blueprint on a bare anvil");
         check(h, click(anvil, p, raw(h, 9).stack()).isEmpty(), "The billet was not laid on");
-        check(h, anvil.weapon().isEmpty() && !anvil.hasOutline() && anvil.columns() == 0, "A weapon nobody knows");
+        check(h, anvil.weapon().isEmpty() && !anvil.hasOutline() && anvil.columns() == 0, "A weapon without a blueprint");
+        click(anvil, p);
+        check(h, anvil.weapon().isEmpty(), "An empty hand chose one");
         look(p, anvil.toWorld(new Vec3(.5, AnvilBlockEntity.TOP, .5)));
         strike(anvil, p, 0);
         check(h, anvil.work() != null && !anvil.started() && anvil.coldStrikes() == 0, "It was struck without a blueprint");
-        Blueprints.learn(p, WeaponType.SWORD);
-        click(anvil, p);
-        check(h, anvil.weapon().equals("spirit_sword") && anvil.hasOutline(), "The sword was not offered: " + anvil.weapon());
-        Blueprints.learn(p, WeaponType.DAGGER);
-        click(anvil, p);
+        ItemStack kept = shows(anvil, p, WeaponType.SWORD);
+        check(h, kept.getCount() == 1 && anvil.weapon().equals("spirit_sword") && anvil.hasOutline(), "The sword was not drawn: " + anvil.weapon());
+        shows(anvil, p, WeaponType.DAGGER);
         check(h, anvil.weapon().equals("spirit_dagger"), "Nor the dagger: " + anvil.weapon());
-        click(anvil, p);
-        check(h, anvil.weapon().equals("spirit_sword") && p.getMainHandItem().isEmpty(), "Nor the sword again");
         check(h, isBillet(sneakClick(anvil, p)) && anvil.work() == null && breaks(h, anvil).isEmpty(), "The billet back");
         h.succeed();
     }
@@ -698,11 +701,10 @@ public final class SpiritForgeStationGameTests {
     private static void takenOff(GameTestHelper h) {
         AnvilBlockEntity anvil = anvil(h);
         ServerPlayer p = lays(h, "forge-carrier", anvil, WeaponType.KATANA, raw(h, 4));
-        Blueprints.learn(p, WeaponType.SWORD);
         hammers(anvil, p, 5);
         int[] shape = cells(anvil, false);
         int left = anvil.strikesLeft();
-        check(h, click(anvil, p).isEmpty() && anvil.weapon().equals("spirit_katana") && anvil.started(), "Another weapon after the first strike");
+        check(h, shows(anvil, p, WeaponType.SWORD).getCount() == 1 && anvil.weapon().equals("spirit_katana") && anvil.started(), "Another weapon after the first strike");
         ItemStack off = sneakClick(anvil, p);
         check(h, off.getCount() == 1 && Billet.of(off).strikes() == 5 && anvil.work() == null && !anvil.hasOutline(), "Off the anvil");
         check(h, click(anvil, p).isEmpty() && anvil.work() == null, "Given twice");
@@ -1034,7 +1036,6 @@ public final class SpiritForgeStationGameTests {
     private static void oneSmith(GameTestHelper h) {
         AnvilBlockEntity anvil = anvil(h);
         ServerPlayer p = lays(h, "forge-first", anvil, WeaponType.SWORD, raw(h, 9)), other = smith(h, "forge-second", anvil);
-        Blueprints.learn(other, WeaponType.SWORD);
         Billet before = anvil.work();
         check(h, sneakClick(anvil, other).isEmpty() && click(anvil, other, raw(h, 8).stack()).getCount() == 1, "The second took or gave something");
         strike(anvil, other, 20);
@@ -1269,8 +1270,8 @@ public final class SpiritForgeStationGameTests {
         breaks(h, crucible);
 
         AnvilBlockEntity anvil = anvil(h);
-        Blueprints.learn(p, WeaponType.RAPIER);
         click(anvil, p, raw(h, 9).stack());
+        shows(anvil, p, WeaponType.RAPIER);
         hammers(anvil, p, 4);
         AnvilBlockEntity iron = again(h, anvil, AnvilBlockEntity::new);
         check(h, iron.strikesLeft() == anvil.strikesLeft() && iron.struckCell() == anvil.struckCell() && iron.struckAt() == anvil.struckAt()
@@ -1380,8 +1381,8 @@ public final class SpiritForgeStationGameTests {
     private static void paragonCold(GameTestHelper h) {
         AnvilBlockEntity anvil = anvil(h);
         ServerPlayer p = paragon(h, "paragon-cold", anvil, 9);
-        Blueprints.learn(p, WeaponType.SWORD);
         click(anvil, p, cold(h, raw(h, 9)).stack());
+        shows(anvil, p, WeaponType.SWORD);
         int middle = anvil.rows() / 2 * anvil.columns() + anvil.columns() / 2;
         int[] before = cells(anvil, false);
         for (int i = 1; i <= 6; i++) {
@@ -1471,8 +1472,8 @@ public final class SpiritForgeStationGameTests {
         check(h, !crucible.hasMetal() && !crucible.hasIngot() && crucible.smith() == null && crucible.help() == 0 && breaks(h, crucible).isEmpty(), "The metal");
 
         AnvilBlockEntity anvil = anvil(h);
-        Blueprints.learn(p, WeaponType.SWORD);
         click(anvil, p, cold(h, raw(h, 8)).stack());
+        shows(anvil, p, WeaponType.SWORD);
         for (int i = 0; i < ForgeTuning.COLD_STRIKES; i++) strike(anvil, p, 0);
         check(h, anvil.work() == null && breaks(h, anvil).isEmpty(), "The billet: " + anvil.work());
 

@@ -1,6 +1,6 @@
 # The Anvil
 The second step is hammering. It tests your planning and your aim.
-Lay the glowing billet on the anvil. Right click with an empty hand to choose a weapon you have learned.
+Lay the glowing billet on the anvil. Right click it with a blueprint to choose the weapon.
 ---
 # The outline
 A ghost outline of your weapon hangs over the billet. That is the shape you need.

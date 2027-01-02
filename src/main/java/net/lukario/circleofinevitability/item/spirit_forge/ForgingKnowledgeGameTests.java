@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.spirit_forge;
 
+import net.minecraft.world.InteractionHand;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.structure.Rumor;
@@ -11,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,8 +35,6 @@ public final class ForgingKnowledgeGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
 
     static {
-        test("learn", ForgingKnowledgeGameTests::learn);
-        test("remembered", ForgingKnowledgeGameTests::remembered);
         test("books", ForgingKnowledgeGameTests::books);
         test("reading", ForgingKnowledgeGameTests::reading);
         test("chests", ForgingKnowledgeGameTests::chests);
@@ -59,28 +57,6 @@ public final class ForgingKnowledgeGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         item.use(player.level(), player, InteractionHand.MAIN_HAND);
         return player.getItemInHand(InteractionHand.MAIN_HAND);
-    }
-
-    /** The first one is used up and teaches its weapon only, the second one stays. */
-    private static void learn(GameTestHelper h) {
-        ServerPlayer player = TestKit.player(h, "forge-learner");
-        Item blueprint = Blueprints.ITEMS.get(WeaponType.KATANA).get();
-        check(h, Blueprints.known(player).isEmpty(), "A new player knows a weapon");
-        check(h, rightClick(player, blueprint).isEmpty(), "The blueprint was not used up");
-        check(h, Blueprints.known(player).equals(Set.of(WeaponType.KATANA)), "Knows " + Blueprints.known(player));
-        check(h, rightClick(player, blueprint).is(blueprint), "The second blueprint was used up");
-        check(h, Blueprints.forget(player, WeaponType.KATANA) && !Blueprints.knows(player, WeaponType.KATANA), "It was not forgotten");
-        h.succeed();
-    }
-
-    /** Death does not take it. */
-    private static void remembered(GameTestHelper h) {
-        ServerPlayer player = TestKit.player(h, "forge-dead"), reborn = TestKit.player(h, "forge-reborn");
-        Blueprints.learn(player, WeaponType.DAGGER);
-        Blueprints.learn(player, WeaponType.SPEAR);
-        reborn.restoreFrom(player, false);
-        check(h, Blueprints.known(reborn).equals(Set.of(WeaponType.DAGGER, WeaponType.SPEAR)), "After death: " + Blueprints.known(reborn));
-        h.succeed();
     }
 
     /** Every file is there and every page fits into the book. */
